@@ -1,6 +1,76 @@
 import { copy } from "./copy.mjs";
 import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
+import { PLATFORM_TILES } from "../platforms.mjs";
+
+const MARKS = {
+  openai: '<circle cx="16" cy="16" r="7" fill="none" stroke="#c9a45c" stroke-width="2"/>',
+  claude: '<rect x="9" y="9" width="14" height="14" rx="2" fill="none" stroke="#c9a45c" stroke-width="2"/>',
+  perplexity: '<path d="M8 22 L16 8 L24 22" fill="none" stroke="#c9a45c" stroke-width="2" stroke-linejoin="round"/>',
+  google: '<circle cx="12" cy="12" r="2.2" fill="#c9a45c"/><circle cx="20" cy="12" r="2.2" fill="#c9a45c"/><circle cx="12" cy="20" r="2.2" fill="#c9a45c"/><circle cx="20" cy="20" r="2.2" fill="#c9a45c"/>',
+  doubao: '<circle cx="16" cy="16" r="6" fill="#c9a45c"/>',
+  meta: '<circle cx="12" cy="16" r="4" fill="none" stroke="#c9a45c" stroke-width="2"/><circle cx="20" cy="16" r="4" fill="none" stroke="#c9a45c" stroke-width="2"/>',
+  apple: '<circle cx="16" cy="16" r="7" fill="none" stroke="#c9a45c" stroke-width="2"/><circle cx="16" cy="16" r="2" fill="#c9a45c"/>',
+  amazon: '<path d="M8 14h16M8 19h10" fill="none" stroke="#c9a45c" stroke-width="2" stroke-linecap="round"/>',
+  cohere: '<circle cx="10" cy="16" r="2" fill="#c9a45c"/><circle cx="16" cy="16" r="2" fill="#c9a45c"/><circle cx="22" cy="16" r="2" fill="#c9a45c"/>',
+  commoncrawl: '<rect x="8" y="8" width="16" height="16" fill="none" stroke="#c9a45c" stroke-width="2"/>',
+};
+
+const ICONS = {
+  crawlers: '<circle cx="14" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M18 18l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  score: '<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 7a9 9 0 0 1 7 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  structure: '<path d="M7 9h18M7 16h12M7 23h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  tech: '<rect x="6" y="6" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="18" y="6" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="12" y="18" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  export: '<path d="M16 6v12M11 13l5 5 5-5M8 26h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  rank: '<path d="M8 24V14M16 24V8M24 24v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  brand: '<rect x="7" y="10" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  cite: '<path d="M13 18l-3 3a4 4 0 0 1-6-6l3-3M19 14l3-3a4 4 0 0 1 6 6l-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  fakebot: '<path d="M16 6l8 3v7c0 5-3.5 8-8 10-4.5-2-8-5-8-10V9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  prompts: '<path d="M8 8h16M8 16h16M8 24h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  intent: '<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/>',
+  sentiment: '<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18c1.4 2 8.6 2 10 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+};
+
+function platformMark(id) {
+  return `<svg class="platform-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#17352c"/>${MARKS[id] || MARKS.openai}</svg>`;
+}
+
+function featureIcon(id) {
+  return `<svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true">${ICONS[id] || ICONS.structure}</svg>`;
+}
+
+function platformWall(text, lang) {
+  const tiles = PLATFORM_TILES.map((tile) => `
+    <li class="platform-tile">
+      ${platformMark(tile.id)}
+      <span class="platform-text">
+        <span class="platform-name">${escapeText(tile.name[lang] || tile.name.en)}</span>
+        <span class="platform-token">${escapeText(tile.token)}</span>
+      </span>
+    </li>`).join("");
+  return `<aside class="platform-wall" data-component="platform-wall">
+    <h2>${escapeText(text.wallTitle)}</h2>
+    <p>${escapeText(text.wallCaption)}</p>
+    <ul class="platform-grid">${tiles}</ul>
+    <p class="platform-gap">${escapeText(text.wallGap)}</p>
+    <p class="platform-legal">${escapeText(text.wallLegal)}</p>
+  </aside>`;
+}
+
+function featureGrid(text) {
+  const cards = (text.features || []).map((item) => {
+    const cta = item.live
+      ? `<a class="feature-cta" href="#diagnose">${escapeText(text.featureTry)}</a>`
+      : `<span class="feature-cta is-disabled" aria-disabled="true">${escapeText(text.featurePlanned)}</span>`;
+    return `<li class="feature-card${item.live ? "" : " feature-card--planned"}" data-feature="${escapeText(item.id)}">
+      ${featureIcon(item.id)}
+      <h3>${escapeText(item.title)}</h3>
+      <p>${escapeText(item.detail)}</p>
+      ${cta}
+    </li>`;
+  }).join("");
+  return `<ul class="feature-grid" data-component="feature-grid">${cards}</ul>`;
+}
 
 function present(report, text) {
   if (!report) return "";
@@ -129,9 +199,15 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
         <p class="hero-links"><a href="${sampleHref}">${escapeText(text.form.sample)}</a></p>
         ${errorHtml}
       </form>
+      ${platformWall(text, lang === "en" ? "en" : "zh")}
     </section>
     <div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : ""}</div>
     ${sampleHtml ? `<section id="sample" class="wrap section">${sampleHtml}</section>` : ""}
+    <section id="can-do" class="wrap section">
+      <h2>${escapeText(text.featuresTitle)}</h2>
+      <p>${escapeText(text.featuresLead)}</p>
+      ${featureGrid(text)}
+    </section>
     <section id="honesty" class="wrap section">
       <h2>${escapeText(text.honestyTitle)}</h2>
       ${text.honesty.map((paragraph) => `<p>${escapeText(paragraph)}</p>`).join("")}

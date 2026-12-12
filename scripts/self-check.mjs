@@ -15,6 +15,7 @@ import { sampleModels } from "../src/sample.mjs";
 import { reportView } from "../src/ui/components.mjs";
 import { buildBotMatrix, computeScore } from "../src/score.mjs";
 import { AI_BOTS } from "../src/limits.mjs";
+import { PLATFORM_TILES, platformTilesMatchBots } from "../src/platforms.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const failures = [];
@@ -57,6 +58,8 @@ const gptBot = rootMatrix.bots.find((item) => item.name === "GPTBot");
 const claudeBot = rootMatrix.bots.find((item) => item.name === "ClaudeBot");
 check("root robots blocks GPTBot and allows ClaudeBot", gptBot?.state === "blocked" && claudeBot?.state === "allowed");
 check("bot matrix stays on the known list", rootMatrix.bots.length === AI_BOTS.length && rootMatrix.bots.every((item, index) => item.name === AI_BOTS[index]));
+check("platform tiles cover AI_BOTS exactly", platformTilesMatchBots());
+check("doubao tile is only Bytespider", PLATFORM_TILES.some((tile) => tile.name.zh === "豆包" && tile.tokens.length === 1 && tile.tokens[0] === "Bytespider"));
 
 check("blocks loopback", await expectCode("http://127.0.0.1/", "blocked"));
 check("blocks metadata", await expectCode("http://169.254.169.254/", "blocked"));
@@ -417,6 +420,28 @@ check("scope mentions the readiness score", home.text.includes("不是排名预�
 check("english headings are not chinese", headingText.every((item) => !/[\u4e00-\u9fff]/.test(item)));
 check("footer keeps links and privacy", home.text.includes("中文首页") && home.text.includes("不保存你提交的网址") && home.text.includes("网站地图"));
 check("scope is plain language", home.text.includes("网页标题和简介写清楚没有") && home.text.includes("网站地图是否完整") && !home.text.includes("JSON-LD 的 JSON"));
+const canAt = home.text.indexOf('id="can-do"');
+const limitAt = home.text.indexOf('id="honesty"');
+check("can-do section before limits", canAt > 0 && limitAt > canAt && home.text.includes("能做什么") && home.text.includes("这次诊断不能说明什么"));
+check("english can-do before limits", en.text.indexOf('id="can-do"') > 0 && en.text.indexOf('id="can-do"') < en.text.indexOf('id="honesty"') && en.text.includes("What this check can do") && en.text.includes("What this check cannot say"));
+function cardHtml(html, id) {
+  const marker = `data-feature="${id}"`;
+  const at = html.indexOf(marker);
+  const open = html.lastIndexOf("<li", at);
+  const close = html.indexOf("</li>", at);
+  return at > 0 ? html.slice(open, close) : "";
+}
+const wallStart = home.text.indexOf('data-component="platform-wall"');
+const wall = home.text.slice(wallStart, home.text.indexOf('id="result"'));
+check("hero crawler wall is local and honest", wallStart > 0 && wall.includes("豆包") && wall.includes("Bytespider") && wall.includes("不是向这些产品提问") && wall.includes("名称和商标归各自所有者") && wall.includes("Kimi、DeepSeek、文心一言、通义千问") && !wall.includes("<img") && !wall.includes("style="));
+check("english wall denies affiliation", en.text.includes("does not query these products") && en.text.includes("Names and marks belong to their owners") && en.text.includes("Doubao") && en.text.includes("Bytespider"));
+const crawlerCard = cardHtml(home.text, "crawlers");
+const rankCard = cardHtml(home.text, "rank");
+const promptCard = cardHtml(home.text, "prompts");
+check("crawler card starts the check", crawlerCard.includes('href="#diagnose"') && crawlerCard.includes("立即体验") && !crawlerCard.includes("feature-card--planned"));
+check("rank card stays planned", rankCard.includes("feature-card--planned") && rankCard.includes("计划中") && !rankCard.includes("立即体验") && !rankCard.includes("href="));
+check("prompt mining stays planned", promptCard.includes("feature-card--planned") && promptCard.includes("不会根据描述生成提问词"));
+check("english planned card has no trial link", cardHtml(en.text, "rank").includes(">Planned<") && !cardHtml(en.text, "rank").includes("href="));
 check("server log has no url", !/example\.com|developers\.google/.test(logs));
 
 const input = {

@@ -35,7 +35,7 @@ function logEvent(event) {
 function securityHeaders(extra = {}) {
   return {
     "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "no-referrer",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "DENY",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     ...extra,
@@ -76,21 +76,45 @@ function parsePayload(req, raw) {
     return data && typeof data === "object" ? data : {};
   }
   const params = new URLSearchParams(raw);
-  return {
-    url: params.get("url") || "",
-    description: params.get("description") || "",
-    audience: params.get("audience") || "",
-    questions: params.get("questions") || "",
-    lang: params.get("lang") || "",
-  };
+  const data = {};
+  for (const [key, value] of params.entries()) {
+    if (key === "providers") {
+      data.providers = data.providers || [];
+      data.providers.push(value);
+      continue;
+    }
+    if (data[key] == null) data[key] = value;
+  }
+  return data;
+}
+
+function requestHosts(req) {
+  const forwarded = String(req.headers["x-forwarded-host"] || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const host = String(req.headers.host || "").trim();
+  return [...forwarded, host].filter(Boolean);
+}
+
+function hostMatches(hosts, originHost) {
+  const target = String(originHost || "").toLowerCase();
+  return hosts.some((host) => {
+    const value = host.toLowerCase();
+    return value === target || value.replace(/:\d+$/, "") === target.replace(/:\d+$/, "");
+  });
 }
 
 function sameOrigin(req) {
-  const host = req.headers.host;
+  const fetchSite = String(req.headers["sec-fetch-site"] || "").toLowerCase();
+  if (fetchSite === "cross-site") return false;
   const originHeader = req.headers.origin;
   if (!originHeader) return true;
+  if (originHeader === "null") return fetchSite === "same-origin";
   try {
-    return new URL(originHeader).host === host;
+    const origin = new URL(originHeader);
+    if (origin.protocol !== "http:" && origin.protocol !== "https:") return false;
+    return hostMatches(requestHosts(req), origin.host);
   } catch {
     return false;
   }
@@ -100,6 +124,93 @@ function statusFor(error) {
   if (error === "rate-limit" || error === "budget") return 429;
   if (error === "bad-input" || error === "bad-url" || error === "blocked" || error === "origin") return 400;
   return 502;
+}
+
+function wantsToolJson(req) {
+  const accept = String(req.headers.accept || "");
+  const type = String(req.headers["content-type"] || "");
+  if (accept.includes("application/json")) return true;
+  return type.includes("application/json") && !accept.includes("text/html");
+}
+
+function htmlEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+function toolMessage(body, lang) {
+  const en = lang === "en";
+  if (!body?.ok) {
+    const error = body?.error || "unreachable";
+    const lines = {
+      origin: en ? "This submit did not come from this site." : "这次提交不是从本站页面发出的。",
+      "bad-input": en ? "The form could not be used. Go back and check the fields." : "填写的内容没法用。请回到页面检查后再试。",
+      "bad-url": en ? "That address cannot be checked." : "这个网址不能检查。",
+      blocked: en ? "That address was refused." : "这个地址被拒绝了。",
+      "rate-limit": en ? "You have used the runs for this window. Try again later." : "这段时间里的次数已用完。请稍后再试。",
+      budget: en ? "Today's limit is used up." : "今天的次数已用完。",
+      "too-large-request": en ? "That submission is too long." : "提交的内容太长。",
+      unreachable: en ? "The request did not finish. Nothing was stored." : "这次没有完成。没有保存任何内容。",
+    };
+    return lines[error] || lines.unreachable;
+  }
+  const note = body.methodNote ? String(body.methodNote) : (en ? "Done. Nothing was stored." : "已经完成。没有保存任何内容。");
+  return note;
+}
+
+function toolHtml({ lang, title, message, back }) {
+  const home = lang === "en" ? "/en/" : "/";
+  const backHref = back ? `${home}${back}` : home;
+  const backLabel = lang === "en" ? "Back to the page" : "返回首页";
+  return `<!DOCTYPE html>
+<html lang="${lang === "en" ? "en" : "zh-Hans"}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${htmlEscape(title)}</title>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <main class="wrap section">
+    <p class="kicker">澄见</p>
+    <h1>${htmlEscape(title)}</h1>
+    <p>${htmlEscape(message)}</p>
+    <p><a href="${htmlEscape(backHref)}">${htmlEscape(backLabel)}</a></p>
+  </main>
+</body>
+</html>`;
+}
+
+const toolBack = {
+  monitor: "#monitor",
+  geo: "#geo",
+  citations: "#citations",
+  crawlers: "#crawlers",
+  bots: "#botcheck",
+  prompts: "#prompts",
+  intent: "#intent",
+};
+
+function replyNamed(req, res, name, status, body, lang) {
+  replyTool(req, res, status, body, {
+    lang: lang === "en" ? "en" : "zh",
+    title: lang === "en" ? "This submit" : "这次提交",
+    back: toolBack[name] || "",
+  });
+}
+
+function replyTool(req, res, status, body, { lang = "zh", title, back }) {
+  if (wantsToolJson(req)) {
+    jsonSend(res, status, body);
+    return;
+  }
+  const language = lang === "en" ? "en" : "zh";
+  const pageTitle = title || (language === "en" ? "This submit" : "这次提交");
+  send(res, status, toolHtml({
+    lang: language,
+    title: pageTitle,
+    message: toolMessage(body, language),
+    back,
+  }), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
 }
 
 const server = createServer(async (req, res) => {
@@ -124,7 +235,8 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && files[path]) {
       const [file, type] = files[path];
       const body = readFileSync(join(root, file));
-      send(res, 200, body, { "Content-Type": type, "Cache-Control": "public, max-age=3600" });
+      const cache = /\.(?:js|mjs)$/.test(path) ? "no-cache" : "public, max-age=3600";
+      send(res, 200, body, { "Content-Type": type, "Cache-Control": cache });
       return;
     }
     if (req.method === "GET" && path === "/robots.txt") {
@@ -191,7 +303,7 @@ const server = createServer(async (req, res) => {
     if (req.method === "POST" && path === "/api/monitor") {
       if (!sameOrigin(req)) {
         logEvent("monitor-reject");
-        send(res, 400, JSON.stringify({ ok: false, error: "origin" }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        replyNamed(req, res, "monitor", 400, { ok: false, error: "origin" });
         return;
       }
       let payload;
@@ -200,14 +312,14 @@ const server = createServer(async (req, res) => {
       } catch (err) {
         logEvent("monitor-reject");
         const error = err.code === "too-large-request" ? "too-large-request" : "bad-input";
-        send(res, statusFor(error), JSON.stringify({ ok: false, error }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        replyNamed(req, res, "monitor", statusFor(error), { ok: false, error }, payload?.lang);
         return;
       }
       const providers = enabledProviders(process.env);
       const normalized = normalizeMonitorInput(payload, providers.map((item) => item.id));
       if (normalized.error) {
         logEvent("monitor-reject");
-        send(res, 400, JSON.stringify({ ok: false, error: "bad-input" }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        replyNamed(req, res, "monitor", 400, { ok: false, error: "bad-input" }, payload.lang);
         return;
       }
       const sentiment = payload.sentiment === true || payload.sentiment === "1" || payload.sentiment === "on";
@@ -215,17 +327,17 @@ const server = createServer(async (req, res) => {
       const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: dailyCap() });
       if (!slot.ok) {
         logEvent(slot.error === "budget" ? "monitor-budget" : "monitor-limit");
-        send(res, 429, JSON.stringify({ ok: false, error: slot.error }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        replyNamed(req, res, "monitor", 429, { ok: false, error: slot.error }, normalized.value.lang);
         return;
       }
       try {
         const result = await runMonitor({ input: normalized.value, providers });
         if (sentiment) await attachSentiment(result, normalized.value, providers);
         logEvent("monitor-ok");
-        send(res, 200, JSON.stringify(withLabels(normalized.value.lang, result, "monitor")), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        replyNamed(req, res, "monitor", 200, withLabels(normalized.value.lang, result, "monitor"), normalized.value.lang);
       } catch {
         logEvent("monitor-error");
-        send(res, 502, JSON.stringify({ ok: false, error: "unreachable" }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        replyNamed(req, res, "monitor", 502, { ok: false, error: "unreachable" }, normalized.value.lang);
       }
       return;
     }
@@ -393,22 +505,22 @@ async function readPayload(req) {
 async function handleAi(req, res, name, run) {
   if (!sameOrigin(req)) {
     logEvent(`${name}-reject`);
-    jsonSend(res, 400, { ok: false, error: "origin" });
+    replyNamed(req, res, name, 400, { ok: false, error: "origin" });
     return;
   }
   const read = await readPayload(req);
   if (read.error) {
     logEvent(`${name}-reject`);
-    jsonSend(res, statusFor(read.error), { ok: false, error: read.error });
+    replyNamed(req, res, name, statusFor(read.error), { ok: false, error: read.error }, read.payload?.lang);
     return;
   }
   try {
     const outcome = await run(read.payload || {});
     logEvent(outcome.status === 200 ? `${name}-ok` : `${name}-reject`);
-    jsonSend(res, outcome.status, outcome.body);
+    replyNamed(req, res, name, outcome.status, outcome.body, read.payload?.lang || outcome.body?.lang);
   } catch {
     logEvent(`${name}-error`);
-    jsonSend(res, 502, { ok: false, error: "unreachable" });
+    replyNamed(req, res, name, 502, { ok: false, error: "unreachable" }, read.payload?.lang);
   }
 }
 

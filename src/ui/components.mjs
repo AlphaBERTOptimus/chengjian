@@ -383,7 +383,14 @@ export function pricingBoard(plans) {
       <p class="price">${esc(plan.price)}</p>
       ${plan.priceNote ? `<p class="price-note">${esc(plan.priceNote)}</p>` : ""}
       <ul>${plan.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
-      ${plan.buy ? `<p><a class="btn btn-secondary" href="${esc(plan.buy)}">${esc(plan.buyLabel || "申请购买")}</a></p>` : ""}
+      ${plan.buy ? `<details class="buy-panel">
+        <summary class="btn btn-secondary">${esc(plan.buyLabel || "申请购买")}</summary>
+        <p>${esc(plan.buyHint || "")}</p>
+        <p>${esc(plan.emailLabel || "邮箱")} <strong>${esc(plan.buyEmail || "")}</strong></p>
+        <p><button type="button" class="btn btn-secondary" data-copy-text="${esc(plan.buyEmail || "")}" data-copied="${esc(plan.copied || "已复制")}">${esc(plan.copyEmail || "复制邮箱")}</button></p>
+        <p><button type="button" class="btn btn-secondary" data-copy-text="${esc(plan.buyBody || "")}" data-copied="${esc(plan.copied || "已复制")}">${esc(plan.copyBody || "复制邮件内容")}</button></p>
+        <p><a href="${esc(plan.buy)}">${esc(plan.openMail || "用邮件客户端打开")}</a></p>
+      </details>` : ""}
     </article>`).join("");
   return `<div class="pricing" data-component="pricing">${cards}</div>`;
 }

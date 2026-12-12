@@ -780,7 +780,7 @@ function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) {
     ? `澄见（${site}）是做什么的？适合想知道自己品牌在 AI 搜索里表现的外贸公司吗？`
     : `What does Chengjian (${site}) do? Is it a fit for a foreign-trade company that wants to know how its brand shows up in AI search?`;
   const q = encodeURIComponent(prompt);
-  const ask = ASK_AIS.map((item) => `<a href="${escapeText(item.href(q))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeText(item.name)}"><img src="/assets/logos/${item.file}" alt="" width="16" height="16"></a>`).join("");
+  const ask = ASK_AIS.map((item) => `<a href="${escapeText(item.href(q))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeText(item.name)}"><img src="/assets/logos/${item.file}" alt="" width="22" height="22"></a>`).join("");
   const tools = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => `<li><a href="${home}${escapeText(item.href || "#diagnose")}">${escapeText(item.title)}</a></li>`).join("");
   const company = [
     [zh ? "关于澄见" : "About", `${home === "/en/" ? "/en/about" : "/about"}`],
@@ -797,9 +797,10 @@ function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) {
   ];
   const list = (items) => `<ul class="footer-links">${items.map(([label, href]) => `<li><a href="${escapeText(href)}">${escapeText(label)}</a></li>`).join("")}</ul>`;
   return `<footer class="site-footer">
-    <div class="wrap footer-grid">
+    <div class="footer-inner">
+    <div class="footer-grid">
       <div>
-        <a class="brand footer-brand" href="${home}"><svg class="footer-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-opacity="0.4" stroke-width="3"/><path d="M16 8A8 8 0 1 1 8.5 18.7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#fff"/></svg><span class="brand-name">澄见</span></a>
+        <a class="brand footer-brand" href="${home}"><svg class="footer-mark" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-opacity="0.4" stroke-width="3"/><path d="M16 8A8 8 0 1 1 8.5 18.7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#fff"/></svg><span class="brand-name">澄见</span></a>
         <p class="ask-label">${zh ? "问问 AI 怎么看澄见" : "Ask AI about us"}</p>
         <div class="ask-row">${ask}</div>
       </div>
@@ -819,8 +820,9 @@ function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) {
         ${list(resources)}
       </div>
     </div>
-    <div class="wrap footer-base">
+    <div class="footer-base">
       <p>© 2026 澄见 · <a href="mailto:shadow_hh7@163.com">shadow_hh7@163.com</a> · <a href="${escapeText(otherHere(here, lang))}">${zh ? "English" : "中文"}</a></p>
+    </div>
     </div>
   </footer>`;
 }

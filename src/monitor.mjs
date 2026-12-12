@@ -119,6 +119,24 @@ export function reserveMonitor({ ip, calls, now = Date.now(), dailyCap = 200 }) 
   return { ok: true };
 }
 
+const CHAT_TIMEOUT_MS = 45_000;
+export const CHAT_MAX_TOKENS = 2000;
+export const CHAT_RETRY_MAX_TOKENS = 8000;
+
+function logChatFail(status, finishReason) {
+  console.log(JSON.stringify({
+    event: "chat-fail",
+    status: Number(status) || 0,
+    finishReason: finishReason == null ? "" : String(finishReason),
+  }));
+}
+
+function requestBody(provider, base, tokenField, maxTokens) {
+  const body = { ...base, [tokenField]: maxTokens };
+  if (provider?.id === "deepseek") body.thinking = { type: "disabled" };
+  return body;
+}
+
 async function postChat(url, key, body, fetchImpl) {
   const response = await fetchImpl(url, {
     method: "POST",
@@ -128,31 +146,54 @@ async function postChat(url, key, body, fetchImpl) {
       Accept: "application/json",
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(CHAT_TIMEOUT_MS),
   });
   const text = await response.text();
   return { ok: response.ok, status: response.status, text };
 }
 
-export async function postChatCompletion({ provider, messages, fetchImpl = fetch, maxTokens = 700 }) {
-  const url = `${provider.baseUrl.replace(/\/$/, "")}/chat/completions`;
-  const base = { model: provider.model, messages };
-  let response = await postChat(url, provider.key, { ...base, max_tokens: maxTokens }, fetchImpl);
-  if (response.status === 400 && /max_completion_tokens/i.test(response.text || "")) {
-    response = await postChat(url, provider.key, { ...base, max_completion_tokens: maxTokens }, fetchImpl);
-  }
+function readChoice(response) {
   let json = {};
   try {
     json = JSON.parse(response.text || "{}");
   } catch {
     json = {};
   }
-  const content = json.choices?.[0]?.message?.content;
+  const choice = json.choices?.[0] || {};
+  const raw = choice.message?.content;
   return {
-    ok: response.ok && typeof content === "string" && Boolean(content.trim()),
-    status: response.status,
-    content: typeof content === "string" ? content : "",
     json,
+    content: typeof raw === "string" ? raw : "",
+    finishReason: choice.finish_reason == null ? "" : String(choice.finish_reason),
+  };
+}
+
+export async function postChatCompletion({ provider, messages, fetchImpl = fetch, maxTokens = CHAT_MAX_TOKENS }) {
+  const url = `${provider.baseUrl.replace(/\/$/, "")}/chat/completions`;
+  const base = { model: provider.model, messages };
+  const firstLimit = Math.max(CHAT_MAX_TOKENS, Number(maxTokens) || 0);
+  const attempt = async (limit) => {
+    let tokenField = "max_tokens";
+    let response = await postChat(url, provider.key, requestBody(provider, base, tokenField, limit), fetchImpl);
+    if (response.status === 400 && /max_completion_tokens/i.test(response.text || "")) {
+      tokenField = "max_completion_tokens";
+      response = await postChat(url, provider.key, requestBody(provider, base, tokenField, limit), fetchImpl);
+    }
+    const read = readChoice(response);
+    return { ...read, status: response.status, ok: response.ok && Boolean(read.content.trim()) };
+  };
+  let result = await attempt(firstLimit);
+  if (result.status === 200 && !result.content.trim() && result.finishReason === "length") {
+    logChatFail(result.status, result.finishReason);
+    result = await attempt(Math.max(CHAT_RETRY_MAX_TOKENS, firstLimit + 1));
+  }
+  if (!result.ok) logChatFail(result.status, result.finishReason);
+  return {
+    ok: result.ok,
+    status: result.status,
+    content: result.content,
+    finishReason: result.finishReason,
+    json: result.json,
   };
 }
 

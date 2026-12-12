@@ -346,7 +346,7 @@ const server = createServer(async (req, res) => {
       }
       const sentiment = payload.sentiment === true || payload.sentiment === "1" || payload.sentiment === "on";
       const calls = normalized.value.questions.length * normalized.value.providers.length + (sentiment ? 1 : 0);
-      const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: dailyCap() });
+      const slot = reserveMonitor({ ip: clientIp(req), tool: "monitor", calls, dailyCap: dailyCap() });
       if (!slot.ok) {
         logEvent(slot.error === "budget" ? "monitor-budget" : "monitor-limit");
         replyNamed(req, res, "monitor", 429, { ok: false, error: slot.error }, normalized.value.lang);
@@ -375,7 +375,7 @@ const server = createServer(async (req, res) => {
         if (ready.status !== 200) return ready;
         const normalized = ready.normalized;
         const calls = normalized.value.questions.length * normalized.value.providers.length * normalized.value.repeats;
-        const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: dailyCap() });
+        const slot = reserveMonitor({ ip: clientIp(req), tool: "geo", calls, dailyCap: dailyCap() });
         if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
         const result = await runGeo({ input: normalized.value, providers });
         if (!anyModelAnswer(result, "geo")) return { status: 502, body: { ok: false, error: "retry" } };
@@ -390,7 +390,7 @@ const server = createServer(async (req, res) => {
         if (ready.status !== 200) return ready;
         const normalized = ready.normalized;
         const calls = normalized.value.questions.length * normalized.value.providers.length;
-        const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: dailyCap() });
+        const slot = reserveMonitor({ ip: clientIp(req), tool: "citations", calls, dailyCap: dailyCap() });
         if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
         const result = await runCitations({ input: normalized.value, providers });
         if (!anyModelAnswer(result, "citations")) return { status: 502, body: { ok: false, error: "retry" } };
@@ -404,7 +404,7 @@ const server = createServer(async (req, res) => {
         const ready = prepareAi(payload, providers, normalizePromptInput, { single: true });
         if (ready.status !== 200) return ready;
         const normalized = ready.normalized;
-        const slot = reserveMonitor({ ip: clientIp(req), calls: 1, dailyCap: dailyCap() });
+        const slot = reserveMonitor({ ip: clientIp(req), tool: "prompts", calls: 1, dailyCap: dailyCap() });
         if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
         const provider = providers.find((item) => item.id === normalized.value.provider);
         const result = await runPrompts({ input: normalized.value, provider });
@@ -419,7 +419,7 @@ const server = createServer(async (req, res) => {
         const ready = prepareAi(payload, providers, normalizeIntentInput, { single: true });
         if (ready.status !== 200) return ready;
         const normalized = ready.normalized;
-        const slot = reserveMonitor({ ip: clientIp(req), calls: 1, dailyCap: dailyCap() });
+        const slot = reserveMonitor({ ip: clientIp(req), tool: "intent", calls: 1, dailyCap: dailyCap() });
         if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
         const provider = providers.find((item) => item.id === normalized.value.provider);
         const result = await runIntent({ input: normalized.value, provider });
@@ -435,7 +435,7 @@ const server = createServer(async (req, res) => {
         if (ready.status !== 200) return ready;
         const normalized = ready.normalized;
         const calls = 3;
-        const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: dailyCap() });
+        const slot = reserveMonitor({ ip: clientIp(req), tool: "sentiment", calls, dailyCap: dailyCap() });
         if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
         const result = await runBrandSentiment({ input: normalized.value, providers });
         if (!result?.ok) return { status: 502, body: { ok: false, error: "retry" } };

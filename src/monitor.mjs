@@ -29,12 +29,14 @@ export const CATALOG = [
   { id: "qwen", name: { zh: "通义千问", en: "Qwen" }, baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", keyEnv: "DASHSCOPE_API_KEY", modelEnv: "DASHSCOPE_MODEL" },
 ];
 
-const ipRuns = new Map();
+const toolRuns = new Map();
+const hourRuns = new Map();
 let dayKey = "";
 let dayCount = 0;
 
 export function resetMonitorLimits() {
-  ipRuns.clear();
+  toolRuns.clear();
+  hourRuns.clear();
   dayKey = "";
   dayCount = 0;
 }
@@ -110,22 +112,28 @@ export function analyze(answer, { brand, aliases = [], competitors = [], domain 
   };
 }
 
-export function reserveMonitor({ ip, calls, now = Date.now(), dailyCap = 200 }) {
+export function reserveMonitor({ ip, tool = "ai", calls, now = Date.now(), dailyCap = 200 }) {
   const key = String(ip || "unknown").slice(0, 80);
-  const windowMs = 10 * 60 * 1000;
-  const stamps = (ipRuns.get(key) || []).filter((stamp) => now - stamp < windowMs);
+  const toolKey = `${key}|${String(tool || "ai").slice(0, 40)}`;
+  const tenMin = 10 * 60 * 1000;
+  const hour = 60 * 60 * 1000;
+  const toolStamps = (toolRuns.get(toolKey) || []).filter((stamp) => now - stamp < tenMin);
+  const hourStamps = (hourRuns.get(key) || []).filter((stamp) => now - stamp < hour);
   const today = new Date(now).toISOString().slice(0, 10);
   if (today !== dayKey) {
     dayKey = today;
     dayCount = 0;
   }
-  if (stamps.length >= 8) {
-    ipRuns.set(key, stamps);
+  if (toolStamps.length >= 3 || hourStamps.length >= 12) {
+    toolRuns.set(toolKey, toolStamps);
+    hourRuns.set(key, hourStamps);
     return { ok: false, error: "rate-limit" };
   }
   if (dayCount + calls > dailyCap) return { ok: false, error: "budget" };
-  stamps.push(now);
-  ipRuns.set(key, stamps);
+  toolStamps.push(now);
+  hourStamps.push(now);
+  toolRuns.set(toolKey, toolStamps);
+  hourRuns.set(key, hourStamps);
   dayCount += calls;
   return { ok: true };
 }

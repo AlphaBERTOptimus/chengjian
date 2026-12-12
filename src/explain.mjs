@@ -282,7 +282,7 @@ const SPECS = {
   "title-missing": {
     severity: "verified",
     draft: draftTitle,
-    zh: ["网页标题没写（title）", "title 是这份 HTML 文档自己声明的名称。没有它，标签页和摘录就缺少作者给出的名字。这不判断排名。", "在 head 里写一个 title，只描述你提交的业务，不写排名承诺。", "再测时能读到 title，且文字来自你的业务描述。"],
+    zh: ["网页标题没写", "title 是这份 HTML 文档自己声明的名称。没有它，标签页和摘录就缺少作者给出的名字。这不判断排名。", "在 head 里写一个 title，只描述你提交的业务，不写排名承诺。", "再测时能读到 title，且文字来自你的业务描述。"],
     en: ["The page title is missing", "The title is the name this HTML document gives itself. Without it, the tab and snippets lack that name. This is not a ranking judgment.", "Add one title in head. Describe the business you submitted. Do not promise a ranking.", "A re-check can read a title taken from your description."],
   },
   "title-long": {
@@ -294,7 +294,7 @@ const SPECS = {
   "meta-missing": {
     severity: "verified",
     draft: draftMeta,
-    zh: ["网页简介没写（简介）", "meta description 是页面作者准备的摘要。没有这个元素，就没有这段作者摘要。它不是排名开关。", "在 head 里加上 meta name=\"description\"。内容只用你填写的业务描述和目标客户。", "再测时能看到该标签，且句子里含有你业务描述中的原话。"],
+    zh: ["网页简介没写", "meta description 是页面作者准备的摘要。没有这个元素，就没有这段作者摘要。它不是排名开关。", "在 head 里加上 meta name=\"description\"。内容只用你填写的业务描述和目标客户。", "再测时能看到该标签，且句子里含有你业务描述中的原话。"],
     en: ["The short page summary is missing", "A meta description is the summary the page author prepared. Its absence means that summary is not in the HTML. It is not a ranking switch.", "Add meta name=\"description\". Use only the description and audience you typed.", "A re-check shows the tag, and the sentence contains your own wording."],
   },
   "meta-long": {

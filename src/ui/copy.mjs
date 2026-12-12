@@ -324,8 +324,8 @@ export function copy(lang) {
       providers: zh ? "问哪些 AI（最多 3 个）" : "Which AIs (up to 3)",
       submit: zh ? "开始查询" : "Ask now",
       privacy: zh
-        ? "品牌名和问题会发给你选的 AI。我们不保存。每位访客每 10 分钟最多查 2 次。"
-        : "The brand and the questions go to the AIs you pick. We do not keep them. Each visitor gets 2 checks every 10 minutes.",
+        ? "品牌名和问题会发给你选的 AI。我们不保存。每个工具 10 分钟里可以查 3 次。"
+        : "The brand and the questions go to the AIs you pick. We do not keep them. Each tool can be used 3 times in 10 minutes.",
       missing: zh ? "未取得回答" : "No answer received",
       mentioned: zh ? "提到" : "Mentioned",
       notMentioned: zh ? "未提到" : "Not mentioned",

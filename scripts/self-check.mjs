@@ -88,12 +88,25 @@ check("analyze reads a literal mention", mention.mentioned && mention.cited && m
 check("analyze ignores a missing brand", !analyze("只有丙", { brand: "甲乙", competitors: ["丙"], domain: "example.com" }).mentioned);
 check("provider needs a key and a model", enabledProviders({ OPENAI_API_KEY: "k" }).length === 0 && enabledProviders({ OPENAI_API_KEY: "k", OPENAI_MODEL: "m" }).map((item) => item.id).join() === "openai");
 resetMonitorLimits();
-let monitorRun = { ok: false };
-for (let i = 0; i < 8; i += 1) {
-  monitorRun = reserveMonitor({ ip: "203.0.113.8", calls: 1, now: Date.parse("2026-12-12T01:00:00Z") + i * 1000, dailyCap: 100 });
+const limitBase = Date.parse("2026-12-12T01:00:00Z");
+let sameToolOk = true;
+for (let i = 0; i < 3; i += 1) {
+  sameToolOk = sameToolOk && reserveMonitor({ ip: "203.0.113.8", tool: "geo", calls: 1, now: limitBase + i * 1000, dailyCap: 100 }).ok;
 }
-const ninthRun = reserveMonitor({ ip: "203.0.113.8", calls: 1, now: Date.parse("2026-12-12T01:00:09Z"), dailyCap: 100 });
-check("monitor allows several tools then limits", monitorRun.ok && ninthRun.error === "rate-limit");
+const fourthGeo = reserveMonitor({ ip: "203.0.113.8", tool: "geo", calls: 1, now: limitBase + 4000, dailyCap: 100 });
+const switchedTool = reserveMonitor({ ip: "203.0.113.8", tool: "monitor", calls: 1, now: limitBase + 5000, dailyCap: 100 });
+check("each tool allows three runs in ten minutes", sameToolOk && fourthGeo.error === "rate-limit" && switchedTool.ok);
+resetMonitorLimits();
+let hourOk = true;
+let hourCount = 0;
+for (const tool of ["geo", "monitor", "prompts", "intent"]) {
+  for (let i = 0; i < 3; i += 1) {
+    hourOk = hourOk && reserveMonitor({ ip: "203.0.113.11", tool, calls: 1, now: limitBase + hourCount * 1000, dailyCap: 100 }).ok;
+    hourCount += 1;
+  }
+}
+const overHour = reserveMonitor({ ip: "203.0.113.11", tool: "sentiment", calls: 1, now: limitBase + 60000, dailyCap: 100 });
+check("an address can try twelve AI runs an hour", hourOk && hourCount === 12 && overHour.error === "rate-limit");
 resetMonitorLimits();
 check("monitor daily cap returns budget", reserveMonitor({ ip: "203.0.113.9", calls: 4, now: Date.parse("2026-12-12T02:00:00Z"), dailyCap: 5 }).ok === true && reserveMonitor({ ip: "203.0.113.10", calls: 2, now: Date.parse("2026-12-12T02:05:00Z"), dailyCap: 5 }).error === "budget");
 let monitorCalls = 0;

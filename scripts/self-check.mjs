@@ -684,7 +684,7 @@ const llms = await get("/llms.txt");
 const health = await get("/health");
 check("home 200", home.status === 200 && home.text.includes("网站诊断与行动计划"));
 check("submit is blocked before the module runs", home.text.includes('addEventListener("submit"') && home.text.includes('type="module"') && home.text.includes("nonce="));
-check("home asks for a url first", home.text.includes("看清网站问题，把修改落到页面。") && home.text.includes("开始免费检测") && home.text.includes("公开页面检查不承诺排名") && home.text.includes("申请人工诊断报告"));
+check("home asks for a url first", home.text.includes("看清网站问题，把修改落到页面。") && home.text.includes("开始免费检测") && home.text.includes("看看 ChatGPT、DeepSeek、豆包、Kimi 这些 AI 会不会推荐你的品牌") && home.text.includes("申请人工诊断报告") && !home.text.includes("公开页面检查不承诺排名") && !home.text.includes("这些产品的标志") && !home.text.includes("没有启用联网搜索") && !home.text.includes("这次构建里跑出来的结果"));
 check("english page", en.status === 200 && en.text.includes("Site diagnosis and action plan"));
 check("json-ld types", home.text.includes("Organization") && home.text.includes("FAQPage") && home.text.includes("WebApplication"));
 check("no founder bio", !home.text.includes("Flora Huang") && !home.text.includes("谁做的这个工具") && !home.text.includes("个人项目") && !en.text.includes("Flora Huang") && !en.text.includes("Who made this"));
@@ -734,14 +734,15 @@ check(
     && wall.includes('src="/assets/logos/openai.svg"')
     && wall.includes('src="/assets/logos/doubao.png"')
     && wall.includes("豆包")
-    && wall.includes("Bytespider")
-    && wall.includes("没有启用联网搜索")
-    && wall.includes("文心一言没有列入这次的采样接口")
+    && wall.includes("覆盖这些 AI 搜索和大模型")
+    && !wall.includes("Bytespider")
+    && !wall.includes("没有启用联网搜索")
+    && !wall.includes("robots.txt")
     && !wall.includes("名称和商标归各自所有者")
     && !/src="https?:/.test(wall)
     && !wall.includes("style="),
 );
-check("english wall denies affiliation", en.text.includes("do not turn on web search") && en.text.includes("Doubao") && en.text.includes("Bytespider") && !en.text.includes("Names and marks belong to their owners"));
+check("english wall denies affiliation", en.text.includes("Covers these AI search tools and models") && en.text.includes("Doubao") && !en.text.includes("Bytespider") && !en.text.includes("do not turn on web search") && !en.text.includes("Names and marks belong to their owners"));
 const promptCard = cardHtml(home.text, "prompts");
 check("crawler tool is removed from the page", !home.text.includes("AI爬虫抓取检测") && !home.text.includes('id="crawler-form"') && !home.text.includes('id="crawlers"') && !en.text.includes("AI crawler check") && !en.text.includes('id="crawler-form"') && !llms.text.includes("AI爬虫抓取检测"));
 check("mention card opens monitoring", cardHtml(home.text, "brand").includes('href="#monitor"') && cardHtml(home.text, "brand").includes("AI品牌词查询") && !cardHtml(home.text, "brand").includes("计划中"));
@@ -751,7 +752,7 @@ const botForm = home.text.slice(home.text.indexOf('id="bot-form"'), home.text.in
 check("sampling is closed without keys", home.text.includes("计划中") && !home.text.includes("暂未开放：等待配置接口") && home.text.includes('id="monitor-form"') && geoForm.includes("<fieldset") && geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled"));
 check("human report uses mail", home.text.includes("申请人工诊断报告") && home.text.includes("mailto:shadow_hh7@163.com") && home.text.includes("来源") && !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("pages do not say the price is unset", !home.text.includes("待定") && !en.text.includes("待定") && !llms.text.includes("待定"));
-check("priced plans use the buy mail", home.text.includes("¥980") && home.text.includes("¥2,480") && home.text.includes("¥4,980") && home.text.includes("申请购买") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && home.text.includes("用邮件客户端打开") && home.text.includes(encodeURIComponent("澄见购买申请：专业版")) && en.text.includes("Copy the email") && en.text.includes("Open in a mail app") && home.text.includes("没有定时监测，提及采样只是当场各问一次") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));
+check("priced plans use the buy mail", home.text.includes("¥980") && home.text.includes("¥2,480") && home.text.includes("¥4,980") && home.text.includes("申请购买") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && home.text.includes("用邮件客户端打开") && home.text.includes(encodeURIComponent("澄见购买申请：专业版")) && en.text.includes("Copy the email") && en.text.includes("Open in a mail app") && home.text.includes("每次都是当场问一次，不会按月自动再查") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));
 check("prompt mining is a real tool", promptCard.includes('href="#prompts"') && promptCard.includes("立即体验") && promptCard.includes("这不是搜索热度") && !promptCard.includes("feature-card--planned"));
 check("english question card links to its tool", cardHtml(en.text, "prompts").includes('href="#prompts"') && cardHtml(en.text, "prompts").includes("Try it") && !home.text.includes("feature-card--planned"));
 check("server log has no url", !/example\.com|developers\.google/.test(logs));

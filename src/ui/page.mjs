@@ -34,46 +34,85 @@ function platformWall(text, lang) {
   }).join("");
   return `<aside class="platform-wall" data-component="platform-wall">
     <h2>${escapeText(text.wallTitle)}</h2>
-    <p>${escapeText(text.wallCaption)}</p>
     <ul class="platform-grid">${tiles}</ul>
-    <p class="platform-gap">${escapeText(text.wallGap)}</p>
   </aside>`;
 }
 
-const SHOWCASES = {
-  score: { file: "diagnosis-score.png", sample: false },
-  structure: { file: "diagnosis.png", sample: false },
-  tech: { file: "diagnosis-matrix.png", sample: false },
-  export: { file: "diagnosis.png", sample: false },
-  geo: { file: "sample-score.png", sample: true },
-  brand: { file: "sample-report.png", sample: true },
-  cite: { file: "sample-report.png", sample: true },
-  fakebot: { file: "bot-check.png", sample: false },
-  prompts: { file: "sample-report.png", sample: true },
-  intent: { file: "sample-score.png", sample: true },
-  sentiment: { file: "sample-report.png", sample: true },
-};
+function demoRows(rows) {
+  return rows.map(([name, value, meter]) => `<div class="demo-row"><span>${escapeText(name)}</span><span class="demo-value">${escapeText(value)}</span>${meter ? `<span class="meter" aria-hidden="true"><span class="${meter}"></span></span>` : ""}</div>`).join("");
+}
+
+function demoCard(lang, id) {
+  const zh = lang !== "en";
+  const tag = zh ? "示例" : "Sample";
+  const brand = zh ? "甲乙灯具" : "Jia-Yi Lighting";
+  let body = "";
+  if (id === "geo") {
+    body = `<p class="demo-kicker">${escapeText(zh ? "买家问：LED 工矿灯哪家工厂靠谱" : "Buyer asks: which factory makes reliable LED high-bay lights")}</p>${demoRows([
+      ["ChatGPT", zh ? "出现 4/5 · 第 1 个提到" : "Shown 4/5 · mentioned 1st", "m80"],
+      ["DeepSeek", zh ? "出现 3/5 · 第 2 个提到" : "Shown 3/5 · mentioned 2nd", "m60"],
+      [zh ? "豆包" : "Doubao", zh ? "出现 2/5 · 第 3 个提到" : "Shown 2/5 · mentioned 3rd", "m40"],
+      ["Kimi", zh ? "出现 5/5 · 第 1 个提到" : "Shown 5/5 · mentioned 1st", "m100"],
+    ])}`;
+  } else if (id === "brand") {
+    body = `<p class="demo-kicker">${escapeText(brand)}</p>${demoRows([
+      ["ChatGPT", zh ? "提到了" : "Mentioned"],
+      ["DeepSeek", zh ? "没提到" : "Not mentioned"],
+      [zh ? "豆包" : "Doubao", zh ? "提到了" : "Mentioned"],
+      ["Kimi", zh ? "提到了，排在竞品前面" : "Mentioned, ahead of the competitor"],
+    ])}`;
+  } else if (id === "cite") {
+    body = `<p class="demo-kicker">${escapeText(zh ? "回答里引用的网页" : "Pages cited in the answer")}</p>${demoRows([
+      ["jiayi-lighting.example/high-bay", zh ? "你的网站" : "Your site"],
+      ["north-trade.example/led-guide", zh ? "别人的网站" : "Someone else's site"],
+      ["warehouse-weekly.example/buyers", zh ? "别人的网站" : "Someone else's site"],
+    ])}`;
+  } else if (id === "fakebot") {
+    body = demoRows([
+      ["203.0.113.10", zh ? "真 · Google 爬虫" : "Real · Google crawler"],
+      ["198.51.100.8", zh ? "假 · 不是这些公司的爬虫" : "Not that company's crawler"],
+    ]);
+  } else if (id === "prompts") {
+    const questions = zh
+      ? ["工矿灯工厂怎么验厂", "LED 高棚灯交货期一般多久", "北美仓库要不要 UL", "甲乙灯具和乙丙灯具差在哪", "工矿灯坏一盏怎么换"]
+      : ["How do buyers audit a high-bay factory", "How long does an LED high-bay order take", "Does a North American warehouse need UL", "Jia-Yi versus Yi-Bing lights", "How to replace one failed high-bay"];
+    body = `<ol class="demo-questions">${questions.map((item) => `<li>${escapeText(item)}</li>`).join("")}</ol>`;
+  } else if (id === "intent") {
+    body = demoRows(zh
+      ? [["工矿灯多少钱一台", "想下单"], ["甲乙和乙丙哪家更亮", "在比较"], ["甲乙灯具官网", "找官网"]]
+      : [["How much is one high-bay", "Ready to buy"], ["Jia-Yi or Yi-Bing, which is brighter", "Comparing"], ["Jia-Yi Lighting site", "Looking for the site"]]);
+  } else if (id === "sentiment") {
+    body = `<p class="demo-kicker">${escapeText(brand)}</p><div class="mix" aria-hidden="true"><span class="pos"></span><span class="mid"></span><span class="neg"></span></div><p class="demo-mix-label">${escapeText(zh ? "夸奖 62% · 平平带过 28% · 批评 10%" : "Praise 62% · passing note 28% · criticism 10%")}</p><p class="demo-quote">${escapeText(zh ? "「交货准时，色温稳定。」夸奖" : "“Delivered on time, color stayed steady.” Praise")}</p>`;
+  } else if (id === "score") {
+    body = `<div class="demo-score"><div class="demo-ring"><span>72</span></div><div><p class="demo-kicker">${escapeText(zh ? "先改简介，再补买家常问的那几个问题" : "Rewrite the summary first, then add the questions buyers ask")}</p>${demoRows([[zh ? "标题" : "Title", "80", "m80"], [zh ? "简介" : "Summary", "45", "m45 gold"], [zh ? "能不能被读到" : "Can it be read", "90", "m90"]])}</div></div>`;
+  } else if (id === "structure") {
+    body = demoRows(zh
+      ? [["标题", "写清楚了"], ["简介", "太短，买家看不出你卖什么"], ["大标题", "有"], ["买家常问的问题", "页面上还没有"]]
+      : [["Title", "Clear"], ["Summary", "Too short to see what you sell"], ["Main heading", "Present"], ["Questions buyers ask", "Not on the page yet"]]);
+  } else if (id === "tech") {
+    body = demoRows(zh
+      ? [["网站地图", "能打开"], ["正本网址", "已经写成一个网址"], ["关于和联系", "页脚里有"]]
+      : [["Site map", "Opens"], ["The page's own address", "Written as one address"], ["About and contact", "In the footer"]]);
+  } else if (id === "export") {
+    body = `<p class="demo-kicker">${escapeText(zh ? "和上次对照" : "Compared with last time")}</p>${demoRows(zh
+      ? [["简介改清楚了", "已改好"], ["补上买家常问的问题", "还没改"], ["联系方式放到页脚", "已改好"]]
+      : [["Summary is clearer", "Done"], ["Add the questions buyers ask", "Not yet"], ["Contact details in the footer", "Done"]])}`;
+  }
+  return `<figure class="demo-card" data-demo="${escapeText(id)}"><span class="demo-tag">${escapeText(tag)}</span>${body}</figure>`;
+}
 
 function featureShowcases(text, lang, crawlerTool, providers, citationProviders) {
   const needsKey = new Set(["geo", "brand", "prompts", "intent", "sentiment"]);
-  const rows = (text.features || []).filter((item) => (crawlerTool || item.id !== "crawlers") && SHOWCASES[item.id]).map((item) => {
-    const shot = SHOWCASES[item.id];
+  const rows = (text.features || []).filter((item) => (crawlerTool || item.id !== "crawlers") && item.id !== "crawlers").map((item) => {
     const planned = item.id === "cite" ? citationProviders.length === 0 : needsKey.has(item.id) && providers.length === 0;
-    const caption = shot.sample
-      ? (lang === "en" ? "Sample. An invented report. Nothing was fetched." : "示例。虚构报告，没有抓取。")
-      : (lang === "en" ? "A result from this build, not a client." : "这次构建里跑出来的结果，不是客户。");
     return `<article class="feature-row reveal">
       <div class="feature-row__copy">
         ${featureIcon(item.id)}
         <h2>${escapeText(item.title)}</h2>
         <p>${escapeText(item.detail)}</p>
-        ${planned ? `<p class="reminder">${escapeText(text.toolClosed)}</p>` : ""}
         <p><a class="feature-cta" href="${escapeText(item.href || "#diagnose")}">${escapeText(planned ? text.toolClosed : text.featureTry)}</a></p>
       </div>
-      <figure class="hero-shot">
-        <div class="shot-frame"><img src="/assets/shots/${shot.file}" alt="" width="960" height="540"></div>
-        <figcaption class="shot-caption">${escapeText(caption)}</figcaption>
-      </figure>
+      ${demoCard(lang, item.id)}
     </article>`;
   }).join("");
   return `<div class="showcases" data-component="showcases">${rows}</div>`;
@@ -111,7 +150,7 @@ function providerChecks(providers, lang, name = "providers") {
 
 function providerSelect(providers, lang) {
   const options = providers.map((item) => `<option value="${escapeText(item.id)}">${escapeText(lang === "en" ? item.name.en : item.name.zh)}</option>`).join("");
-  return `<label>${escapeText(lang === "en" ? "API" : "接口")}<select name="provider" required>${options}</select></label>`;
+  return `<label>${escapeText(lang === "en" ? "Which AI" : "问哪一家")}<select name="provider" required>${options}</select></label>`;
 }
 
 function closedNote(open, text) {
@@ -241,7 +280,6 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       </div>
       <figure class="hero-shot">
         <div class="shot-frame"><img src="/assets/shots/diagnosis-score.png" alt="" width="960" height="540"></div>
-        <figcaption class="shot-caption">${escapeText(lang === "en" ? "A result from this build, not a client." : "这次构建里跑出来的结果，不是客户。")}</figcaption>
       </figure>
     </section>
     <div class="logo-band wrap">

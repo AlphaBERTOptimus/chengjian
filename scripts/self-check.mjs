@@ -15,7 +15,7 @@ import { sampleModels } from "../src/sample.mjs";
 import { reportView } from "../src/ui/components.mjs";
 import { buildBotMatrix, computeScore } from "../src/score.mjs";
 import { AI_BOTS } from "../src/limits.mjs";
-import { analyze, enabledProviders, normalizeMonitorInput, reserveMonitor, resetMonitorLimits, runMonitor } from "../src/monitor.mjs";
+import { analyze, CHAT_MAX_TOKENS, CHAT_RETRY_MAX_TOKENS, enabledProviders, normalizeMonitorInput, postChatCompletion, reserveMonitor, resetMonitorLimits, runMonitor } from "../src/monitor.mjs";
 import { normalizeGeoInput, rankMentions, runGeo } from "../src/geo.mjs";
 import { belongsToDomain, collectCitationUrls, runCitations } from "../src/citations.mjs";
 import { questionsFromModel, runPrompts } from "../src/prompts.mjs";
@@ -113,6 +113,41 @@ const missed = await runMonitor({
   fetchImpl: async () => { throw new Error("timeout"); },
 });
 check("monitor keeps a failed answer empty", missed.providers[0].answered === 0 && missed.providers[0].questions[0].ok === false);
+const retryBodies = [];
+const retryLogs = [];
+const previousLog = console.log;
+console.log = (...args) => {
+  retryLogs.push(args.map((item) => String(item)).join(" "));
+};
+let retried;
+try {
+  retried = await postChatCompletion({
+    provider: { id: "deepseek", baseUrl: "https://api.deepseek.com", model: "deepseek-flash", key: "secret-key" },
+    messages: [{ role: "user", content: "台灯品牌哪家好" }],
+    fetchImpl: async (_url, options) => {
+      const body = JSON.parse(options.body);
+      retryBodies.push(body);
+      if (retryBodies.length === 1) {
+        return { ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: "", reasoning_content: "把额度用完了" }, finish_reason: "length" }] }) };
+      }
+      return { ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: "甲乙灯具先被提到。", reasoning_content: "不再输出" }, finish_reason: "stop" }] }) };
+    },
+  });
+} finally {
+  console.log = previousLog;
+}
+check(
+  "empty content with finish_reason length is retried once",
+  retried.ok
+    && retried.content === "甲乙灯具先被提到。"
+    && retryBodies.length === 2
+    && retryBodies[0].max_tokens === CHAT_MAX_TOKENS
+    && retryBodies[1].max_tokens === CHAT_RETRY_MAX_TOKENS
+    && retryBodies[0].thinking?.type === "disabled"
+    && retryBodies[1].thinking?.type === "disabled"
+    && retryLogs.some((line) => line.includes('"event":"chat-fail"') && line.includes('"status":200') && line.includes('"finishReason":"length"'))
+    && !retryLogs.some((line) => /台灯|甲乙|reasoning_content|secret-key/.test(line)),
+);
 
 const chatReply = (content) => ({ ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content } }] }) });
 const geoFetch = async () => chatReply("甲乙灯具先出现，然后是丙。");
@@ -125,6 +160,20 @@ const geo = await runGeo({
 });
 check("geo counts appearance and order", geo.providers[0].questions[0].probability === "2/2" && geo.providers[0].questions[0].orders.join() === "1,1" && geo.methodNote.includes("不是搜索引擎排名") && geo.generated === true && rankMentions("丙比甲乙早", { brand: "甲乙", competitors: ["丙"] }).order === 2);
 check("geo result hides the key", !JSON.stringify(geo).includes("secret-key"));
+let geoInflight = 0;
+let geoMaxInflight = 0;
+const paced = await runGeo({
+  input: { ...geoInput.value, repeats: 4 },
+  providers: [{ id: "openai", name: { zh: "OpenAI", en: "OpenAI" }, baseUrl: "https://api.openai.com/v1", model: "gpt-test", key: "secret-key" }],
+  fetchImpl: async () => {
+    geoInflight += 1;
+    geoMaxInflight = Math.max(geoMaxInflight, geoInflight);
+    await new Promise((resolve) => setTimeout(resolve, 15));
+    geoInflight -= 1;
+    return chatReply("甲乙灯具先出现，然后是丙。");
+  },
+});
+check("geo asks at most two calls at once", paced.providers[0].questions[0].asked === 4 && geoMaxInflight === 2);
 
 const cited = collectCitationUrls({
   citations: ["https://example.com/a"],

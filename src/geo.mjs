@@ -51,6 +51,25 @@ export function rankMentions(answer, { brand, aliases = [], competitors = [] } =
   };
 }
 
+async function settleLimited(jobs, limit, run) {
+  const settled = new Array(jobs.length);
+  let cursor = 0;
+  async function worker() {
+    while (cursor < jobs.length) {
+      const index = cursor;
+      cursor += 1;
+      try {
+        settled[index] = { status: "fulfilled", value: await run(jobs[index]) };
+      } catch (reason) {
+        settled[index] = { status: "rejected", reason };
+      }
+    }
+  }
+  const workers = Math.min(limit, jobs.length);
+  await Promise.all(Array.from({ length: workers }, () => worker()));
+  return settled;
+}
+
 export async function runGeo({ input, providers, fetchImpl = fetch }) {
   const selected = input.providers.map((id) => providers.find((item) => item.id === id)).filter(Boolean);
   const jobs = [];
@@ -59,11 +78,11 @@ export async function runGeo({ input, providers, fetchImpl = fetch }) {
       for (let sample = 0; sample < input.repeats; sample += 1) jobs.push({ provider, question, sample });
     }
   }
-  const settled = await Promise.allSettled(jobs.map((job) => postChatCompletion({
+  const settled = await settleLimited(jobs, 2, (job) => postChatCompletion({
     provider: job.provider,
     messages: [{ role: "user", content: job.question }],
     fetchImpl,
-  })));
+  }));
   const lang = input.lang === "en" ? "en" : "zh";
   let cursor = 0;
   const rows = selected.map((provider) => {

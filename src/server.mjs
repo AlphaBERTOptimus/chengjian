@@ -442,7 +442,11 @@ async function attachSentiment(result, input, providers) {
 }
 
 const port = Number(process.env.PORT || 4173);
+// This bounds how long the client may take to send the request, not the
+// model call. Render allows one HTTP response for up to 100 minutes, and a
+// GEO run keeps at most two chat calls in flight, each aborted at 45 seconds.
 server.requestTimeout = 30000;
+server.timeout = 0;
 server.listen(port, "0.0.0.0", () => {
   logEvent("listen");
 });

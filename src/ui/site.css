@@ -56,7 +56,33 @@ p { margin: 0.6rem 0; }
   display: none; margin-left: 0.5rem; background: transparent; color: inherit; border: 1px solid var(--line);
   min-height: 44px; padding: 0 0.8rem; font: inherit;
 }
-.hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 2.5rem; padding: 2.5rem 0 1rem; align-items: start; }
+.hero { display: block; padding: 2.2rem 0 1rem; }
+.check-form--lead { max-width: 42rem; }
+.check-form--lead h1 { margin-top: 0.15rem; }
+.promise { max-width: 38rem; }
+.content-step { margin-top: 0.2rem; }
+.content-step label { margin-top: 0.75rem; }
+.finding-board {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+  align-items: start;
+}
+.finding-list, .finding-details, .coverage, .sop-card { min-width: 0; }
+.finding-heading { margin: 0.95rem 0 0.35rem; font-size: 0.95rem; }
+.finding-button {
+  display: flex; gap: 0.55rem; align-items: baseline; width: 100%;
+  text-align: left; font: inherit; color: inherit; background: #fff;
+  border: 1px solid var(--line); padding: 0.7rem 0.75rem; min-height: 48px; cursor: pointer;
+}
+.finding-button + .finding-button { border-top: 0; }
+.finding-button[aria-pressed="true"] { background: var(--cream); box-shadow: inset 3px 0 0 var(--green); }
+.finding-back { display: none; margin-bottom: 0.7rem; }
+.copy-block { display: grid; gap: 0.45rem; justify-items: start; }
+.export-row { margin: 0.2rem 0 0.8rem; }
+.coverage h3 { margin-top: 0.85rem; }
+.coverage ul { padding-left: 1.1rem; }
 .kicker { color: var(--gold-ink); font-size: 0.92rem; margin: 0 0 0.6rem; }
 .lede { max-width: 40rem; }
 .hero-links { margin-top: 1rem; }
@@ -134,7 +160,13 @@ pre {
 .reminder { border-left: 3px solid var(--gold); padding-left: 0.7rem; }
 .result { min-height: 0; }
 @media (max-width: 900px) {
-  .hero, .pricing, .footer-grid { grid-template-columns: 1fr; }
+  .pricing, .footer-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .finding-board { grid-template-columns: minmax(0, 1fr); }
+  .finding-board.is-ready:not(.is-detail) .finding-details { display: none; }
+  .finding-board.is-ready.is-detail .finding-list { display: none; }
+  .finding-board.is-detail .finding-back { display: inline-flex; }
 }
 @media (max-width: 959px) {
   .menu-toggle { display: inline-flex; align-items: center; }

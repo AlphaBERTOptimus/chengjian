@@ -62,6 +62,7 @@ function paint(report, rows) {
     if (lastInput) run(lastInput, true);
   });
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  enhance(result);
   result.scrollIntoView({ behavior: motion ? "auto" : "smooth", block: "start" });
 }
 
@@ -112,6 +113,68 @@ async function run(input, isRecheck) {
     }
   }
 }
+
+function enhance(root) {
+  (root || document).querySelectorAll("[data-component=finding-board]").forEach((board) => {
+    board.classList.add("is-ready");
+  });
+}
+
+function copyFallback(value, finish) {
+  const area = document.createElement("textarea");
+  area.value = value;
+  area.setAttribute("readonly", "");
+  document.body.appendChild(area);
+  area.select();
+  document.execCommand("copy");
+  area.remove();
+  finish();
+}
+
+document.addEventListener("click", (event) => {
+  const pick = event.target.closest("[data-finding]");
+  if (pick) {
+    const board = pick.closest("[data-component=finding-board]");
+    if (!board) return;
+    const id = pick.dataset.finding;
+    board.querySelectorAll("[data-finding]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button === pick));
+    });
+    board.querySelectorAll("[data-finding-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.findingPanel !== id;
+    });
+    board.classList.add("is-detail");
+    return;
+  }
+  const back = event.target.closest("[data-back]");
+  if (back) {
+    back.closest("[data-component=finding-board]")?.classList.remove("is-detail");
+    return;
+  }
+  const exp = event.target.closest("[data-export]");
+  if (exp) {
+    const report = exp.closest("[data-component=report]");
+    if (!report) return;
+    const blob = new Blob([report.innerText], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "chengjian-report.txt";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    return;
+  }
+  const copyBtn = event.target.closest("[data-copy]");
+  if (!copyBtn) return;
+  const value = copyBtn.closest(".copy-block")?.querySelector("pre")?.textContent || "";
+  const finish = () => { copyBtn.textContent = copyBtn.dataset.copied || "已复制"; };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value).then(finish).catch(() => copyFallback(value, finish));
+  else copyFallback(value, finish);
+});
+
+enhance(document);
 
 form?.addEventListener("submit", (event) => {
   event.preventDefault();

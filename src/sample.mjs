@@ -32,6 +32,21 @@ export function sampleModels(lang) {
     technical: lang === "en" ? "Basic technical check" : "基础技术检查",
     content: lang === "en" ? "Content check" : "内容检查",
     unchecked: lang === "en" ? "Not checked" : "未检查",
+    priority: lang === "en" ? "Do first" : "优先处理",
+    review: lang === "en" ? "Confirm yourself" : "人工核对",
+    optional: lang === "en" ? "Optional" : "可选优化",
+    export: lang === "en" ? "Export this page" : "导出本页报告",
+    back: lang === "en" ? "Back to the list" : "返回列表",
+    copy: lang === "en" ? "Copy" : "复制",
+    copied: lang === "en" ? "Copied" : "已复制",
+    coverageFictional: lang === "en" ? "The addresses below are written to show the report. Nothing was fetched." : "下面的地址是为了展示报告写的，没有抓取。",
+    gotPages: lang === "en" ? "Content pages obtained" : "取得的内容页",
+    gotFiles: lang === "en" ? "Config files obtained" : "取得的配置文件",
+    missed: lang === "en" ? "Not obtained" : "没有取得",
+    missedNone: lang === "en" ? "No further addresses were left unread." : "没有额外未取得的地址。",
+    noPages: lang === "en" ? "No content page was obtained." : "这次没有取得内容页。",
+    noFiles: lang === "en" ? "No config file was obtained." : "这次没有取得配置文件。",
+    noActions: lang === "en" ? "This run has no action items to open." : "这次没有要展开的行动项。",
     fetched: lang === "en" ? "Pages this sample pretends to have read" : "本示例假装读过的页面",
     lockedHint: lang === "en" ? "Evidence, the edit task, and the draft are in the full report." : "证据、修改任务和草稿在完整报告里。",
   };
@@ -63,11 +78,21 @@ export function sampleModels(lang) {
       { role: "home", url: page, status: 200, bytes: 4200 },
       { role: "robots", url: "https://example.invalid/robots.txt", status: 200, bytes: 80 },
     ],
+    coverage: {
+      pages: [{ role: lang === "en" ? "Page checked" : "所查页面", url: page, status: 200 }],
+      files: [{ role: "robots.txt", url: "https://example.invalid/robots.txt", status: 200 }],
+      missed: [{
+        role: "sitemap",
+        url: "https://example.invalid/sitemap.xml",
+        reason: lang === "en" ? "Fictional timeout. The file was not read." : "虚构的超时，没有读到。",
+      }],
+    },
   };
 
   const before = {
     ...shared,
-    title: lang === "en" ? "Sample report, first check" : "示例报告 · 诊断时",
+    kicker: lang === "en" ? "Sample, first check" : "示例 · 诊断时",
+    title: lang === "en" ? "This check is complete" : "本次检查完成",
     passes: [
       { label: passLabel("title-ok", lang), detail: lang === "en" ? "Fictional title: Jia-Yi Lighting" : "虚构 title：甲乙灯具" },
       { label: passLabel("h1-ok", lang), detail: lang === "en" ? "Fictional h1: Office lamps" : "虚构 h1：办公台灯" },
@@ -106,7 +131,8 @@ export function sampleModels(lang) {
 
   const after = {
     ...shared,
-    title: lang === "en" ? "Sample report, after the fictional re-check" : "示例报告 · 复测后",
+    kicker: lang === "en" ? "Sample, after the fictional re-check" : "示例 · 复测后",
+    title: lang === "en" ? "This check is complete" : "本次检查完成",
     recheckTitle: lang === "en" ? "Before / after" : "复测对照",
     recheckNote: lang === "en"
       ? "The “after” column is fictional. It was not fetched."

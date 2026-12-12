@@ -1,5 +1,5 @@
 import { copy } from "./copy.mjs";
-import { pricingBoard, reportView, taskProgress } from "./components.mjs";
+import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
 
 function present(report, text) {
@@ -23,7 +23,6 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   const here = sample ? (lang === "en" ? "/en/sample" : "/sample") : home;
   const onSample = Boolean(sample);
   const link = (hash) => (onSample ? `${home}${hash}` : hash);
-  const steps = text.steps.map((label) => ({ label, state: "step" }));
   const ui = {
     errors: text.errors,
     steps: text.steps,
@@ -100,30 +99,30 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   </header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
+      <form id="diagnose" class="check-form check-form--lead" method="post" action="/api/check" accept-charset="utf-8">
         <p class="kicker">${escapeText(text.hero.eyebrow)}</p>
         <h1 id="hero-title">${escapeText(text.hero.title)}</h1>
-        <p class="lede">${escapeText(text.hero.lede)}</p>
-        ${taskProgress(steps)}
-        <p class="hero-links"><a href="${sampleHref}">${escapeText(text.form.sample)}</a></p>
-      </div>
-      <form id="diagnose" class="check-form" method="post" action="/api/check" accept-charset="utf-8">
-        <h2>${lang === "en" ? "Free check" : "免费诊断"}</h2>
         <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
         <label>${escapeText(text.form.url)}
           <input name="url" type="url" required inputmode="url" autocomplete="url" placeholder="${escapeText(text.form.urlHint)}" maxlength="2000">
         </label>
-        <label>${escapeText(text.form.description)}
-          <textarea name="description" maxlength="600" rows="4" placeholder="${escapeText(text.form.descriptionHint)}"></textarea>
-        </label>
-        <label>${escapeText(text.form.audience)}
-          <input name="audience" maxlength="200" placeholder="${escapeText(text.form.audienceHint)}">
-        </label>
-        <label>${escapeText(text.form.questions)}
-          <textarea name="questions" rows="4" placeholder="${escapeText(text.form.questionsHint)}"></textarea>
-        </label>
         <button class="btn btn-primary" type="submit">${escapeText(text.form.submit)}</button>
+        <p class="lede promise">${escapeText(text.hero.promise)}</p>
+        <details class="content-step">
+          <summary>${lang === "en" ? "Content suggestions (optional)" : "内容建议（可选）"}</summary>
+          <label>${escapeText(text.form.description)}
+            <textarea name="description" maxlength="600" rows="4" placeholder="${escapeText(text.form.descriptionHint)}"></textarea>
+          </label>
+          <label>${escapeText(text.form.audience)}
+            <input name="audience" maxlength="200" placeholder="${escapeText(text.form.audienceHint)}">
+          </label>
+          <label>${escapeText(text.form.questions)}
+            <textarea name="questions" rows="4" placeholder="${escapeText(text.form.questionsHint)}"></textarea>
+          </label>
+          <p>${escapeText(text.hero.lede)}</p>
+        </details>
         <p class="quota">${escapeText(text.quota)}</p>
+        <p class="hero-links"><a href="${sampleHref}">${escapeText(text.form.sample)}</a></p>
         ${errorHtml}
       </form>
     </section>

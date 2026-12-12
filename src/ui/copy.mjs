@@ -12,12 +12,29 @@ export function copy(lang) {
     technical: zh ? "基础技术检查" : "Basic technical check",
     content: zh ? "内容检查" : "Content check",
     unchecked: zh ? "未检查" : "Not checked",
+    priority: zh ? "优先处理" : "Do first",
+    review: zh ? "人工核对" : "Confirm yourself",
+    optional: zh ? "可选优化" : "Optional",
+    export: zh ? "导出本页报告" : "Export this page",
+    back: zh ? "返回列表" : "Back to the list",
+    copy: zh ? "复制" : "Copy",
+    copied: zh ? "已复制" : "Copied",
+    coverageLead: zh ? "下面只列出这次实际读到和没读到的地址，不是全站诊断。" : "Only the addresses this run read or failed to read are listed. This is not a whole-site diagnosis.",
+    coverageFictional: zh ? "下面的地址是为了展示报告写的，没有抓取。" : "The addresses below are written to show the report. Nothing was fetched.",
+    gotPages: zh ? "取得的内容页" : "Content pages obtained",
+    gotFiles: zh ? "取得的配置文件" : "Config files obtained",
+    missed: zh ? "没有取得" : "Not obtained",
+    missedNone: zh ? "没有额外未取得的地址。" : "No further addresses were left unread.",
+    noPages: zh ? "这次没有取得内容页。" : "No content page was obtained.",
+    noFiles: zh ? "这次没有取得配置文件。" : "No config file was obtained.",
+    noActions: zh ? "这次没有要展开的行动项。这不是全站诊断。" : "This run has no action items to open. That is not a whole-site diagnosis.",
+    noExcerpt: zh ? "这次没有可引用的片段。" : "This run has no excerpt to quote.",
     fetched: zh ? "这次读过的地址" : "Addresses read this time",
     lockedHint: zh ? "证据、修改任务和草稿在完整报告里。" : "Evidence, the edit task, and the draft are in the full report.",
   };
   const quota = zh
-    ? `每次最多读取 ${LIMITS.maxPages} 个公开地址（首页、robots.txt、sitemap、llms.txt，以及一个站内页）。每个 IP 每 ${minutes} 分钟最多 ${LIMITS.maxChecksPerWindow} 次，复测也计入。免费结果最多展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整草稿。服务器不保存网址、正文或报告。`
-    : `Each check reads at most ${LIMITS.maxPages} public addresses (homepage, robots.txt, sitemap, llms.txt, and one internal page). Each IP gets ${LIMITS.maxChecksPerWindow} checks every ${minutes} minutes, and a re-check counts. The free result opens at most ${LIMITS.maxUnlocked} items, with one full draft. The server does not keep the URL, the page text, or the report.`;
+    ? `一次最多读取 ${LIMITS.maxPages} 个公开地址（所查页面、robots.txt、sitemap、llms.txt，以及一个站内页）。这不是全站诊断。每个 IP 每 ${minutes} 分钟最多 ${LIMITS.maxChecksPerWindow} 次，复测也计入。免费结果最多展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整草稿。服务器不保存网址、正文或报告。`
+    : `One run reads at most ${LIMITS.maxPages} public addresses (the page you submit, robots.txt, sitemap, llms.txt, and one internal page). That is not a whole-site diagnosis. Each IP gets ${LIMITS.maxChecksPerWindow} checks every ${minutes} minutes, and a re-check counts. The free result opens at most ${LIMITS.maxUnlocked} items, with one full draft. The server does not keep the URL, the page text, or the report.`;
 
   return {
     lang: zh ? "zh-Hans" : "en",
@@ -39,11 +56,14 @@ export function copy(lang) {
     menu: zh ? "菜单" : "Menu",
     skip: zh ? "跳到诊断" : "Skip to the check",
     hero: {
-      eyebrow: zh ? "自助工具 · 不需要先联系人" : "Self-serve · no one to contact first",
-      title: zh ? "网站诊断与行动计划" : "Site diagnosis and action plan",
+      eyebrow: "澄见",
+      title: zh ? "看清网站问题，把修改落到页面。" : "See the problem, and put the edit on the page.",
       lede: zh
-        ? "写下公开网址、业务描述、目标客户，以及你希望被找到的几个问题。工具只读取有限的公开页面，把查得到的问题写成你可以自己执行的修改步骤。"
-        : "Enter a public URL, what the business does, who it is for, and a few questions you want to be found for. The tool reads a limited set of public pages and turns what it can see into edit steps you can do yourself.",
+        ? "先做基础技术检查。业务描述、目标客户和重点问题留到你想要内容建议时再填。"
+        : "Start with the basic technical check. Add a description, audience, and questions only when you want content suggestions.",
+      promise: zh
+        ? "只检查公开页面，不查询AI回答，不承诺排名。"
+        : "Only public pages are checked. AI answers are not queried. Rankings are not promised.",
     },
     steps: zh
       ? ["写下网址和事实", "读取公开页面", "生成行动卡", "你自己改页面", "再测一次"]
@@ -57,7 +77,7 @@ export function copy(lang) {
       descriptionHint: zh ? "用你能负责的事实说明你提供什么。不要写做不到的承诺。" : "State what you offer in facts you can stand behind. Do not promise what you cannot do.",
       audienceHint: zh ? "例如：采购办公用品的行政人员" : "Example: people who buy office supplies",
       questionsHint: zh ? "每行一个问题，最多 5 个" : "One question per line, up to 5",
-      submit: zh ? "开始诊断" : "Run the check",
+      submit: zh ? "开始基础检查" : "Start the basic check",
       sample: zh ? "查看虚构示例" : "View the fictional sample",
       busy: zh ? "正在读取…" : "Reading…",
     },
@@ -157,7 +177,7 @@ export function copy(lang) {
         ? "个人项目，与所在单位无关。"
         : "A personal project. It does not speak for the employer.",
     },
-    resultTitle: zh ? "这次诊断" : "This check",
+    resultTitle: zh ? "本次检查完成" : "This check is complete",
     resultReminder: zh
       ? "下面不是搜索排名，也不是 AI 提及监测。"
       : "What follows is not a ranking report and not an AI-mention monitor.",

@@ -136,6 +136,7 @@ const sample = sampleModels("zh");
 const html = reportView(sample.before);
 check("sample is labeled fictional", html.includes("虚构示例") && html.includes("不是客户"));
 check("sample includes an unverified item", html.includes("待验证"));
+check("sample leads with scope", html.includes("本次检查完成") && html.includes("优先处理") && html.includes('data-component="finding-board"') && html.includes("没有取得") && html.includes("取得的内容页"));
 check("sample has sop card", html.includes('data-component="sop-card"'));
 check("sample recheck exists", (sample.after.recheckRows || []).length >= 2);
 
@@ -365,6 +366,7 @@ const sitemap = await get("/sitemap.xml");
 const llms = await get("/llms.txt");
 const health = await get("/health");
 check("home 200", home.status === 200 && home.text.includes("网站诊断与行动计划"));
+check("home asks for a url first", home.text.includes("看清网站问题，把修改落到页面。") && home.text.includes("开始基础检查") && home.text.includes("只检查公开页面，不查询AI回答，不承诺排名。"));
 check("english page", en.status === 200 && en.text.includes("Site diagnosis and action plan"));
 check("json-ld types", home.text.includes("Organization") && home.text.includes("FAQPage") && home.text.includes("WebApplication"));
 check("founder line", home.text.includes("Flora Huang") && home.text.includes("某国有大行 AI 产品经理，前程序员"));

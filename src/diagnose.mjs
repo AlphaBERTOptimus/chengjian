@@ -275,6 +275,53 @@ export async function crawlSite(rawUrl, deps = {}) {
   };
 }
 
+function roleName(role, lang) {
+  const names = lang === "en"
+    ? { home: "Page checked", extra: "Internal page", robots: "robots.txt", sitemap: "sitemap", llms: "llms.txt" }
+    : { home: "所查页面", extra: "站内页", robots: "robots.txt", sitemap: "sitemap", llms: "llms.txt" };
+  return names[role] || role;
+}
+
+function missReason(res, lang) {
+  const en = lang === "en";
+  if (!res) return en ? "Not requested" : "这次没有请求";
+  if (res.blockedByRobots) return en ? "robots.txt does not allow this tool to fetch it" : "robots.txt 不允许本工具抓取";
+  if (res.offsite) return en ? "Declared on another host, so it was not fetched" : "声明在其他主机，没有抓取";
+  if (res.truncated) return en ? "Larger than this run's read cap" : "超过这次的读取上限";
+  if (res.error) return en ? "The request failed" : "请求失败";
+  if (res.skippedBudget) return en ? "This run hit its page or time cap" : "达到这次的页数或时间上限";
+  if (res.status === 404 || res.status === 410 || res.missing) return en ? "The server said it is not there" : "服务器表示没有这个地址";
+  if (res.uncertain || res.skipped) return en ? "Not fetched in this run" : "这次没有抓取";
+  if (res.status) return `HTTP ${res.status}`;
+  return en ? "No response" : "没有响应";
+}
+
+function takeRow(bucket, missed, kind, res, lang) {
+  const url = res?.url || res?.finalUrl || "";
+  const status = res?.status || 0;
+  const obtained = status === 200 && !res?.blockedByRobots && !res?.error && !res?.skipped && !res?.uncertain && !res?.missing;
+  const row = { role: roleName(kind, lang), url, status };
+  if (obtained) bucket.push(row);
+  else missed.push({ ...row, reason: missReason(res, lang) });
+}
+
+function coverageReport(crawl, lang) {
+  const pages = [];
+  const files = [];
+  const missed = [];
+  takeRow(pages, missed, "home", crawl.home || {}, lang);
+  if (crawl.extra) takeRow(pages, missed, "extra", crawl.extra, lang);
+  const robots = crawl.robots || {};
+  takeRow(files, missed, "robots", {
+    ...robots,
+    status: robots.missing ? 404 : robots.uncertain ? 0 : 200,
+    url: robots.url || "",
+  }, lang);
+  takeRow(files, missed, "sitemap", crawl.sitemap || { skipped: true }, lang);
+  takeRow(files, missed, "llms", crawl.llms || { skipped: true }, lang);
+  return { pages, files, missed };
+}
+
 function pushFinding(findings, code, facts) {
   findings.push({ code, facts });
 }
@@ -609,6 +656,7 @@ export function buildReport(crawl, input) {
   }
 
   const scope = detectScope([input.description, input.audience, ...input.questions].join("\n"), lang);
+  const coverage = coverageReport(crawl, lang);
 
   return {
     ok: true,
@@ -627,6 +675,7 @@ export function buildReport(crawl, input) {
     technicalPasses: passCards.filter((item) => item.group === "technical"),
     contentPasses: passCards.filter((item) => item.group === "content"),
     unchecked,
+    coverage,
     findings: cards,
     locked,
     fetched: (crawl.pages || []).map((item) => ({

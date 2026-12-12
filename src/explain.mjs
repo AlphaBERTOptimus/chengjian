@@ -8,12 +8,13 @@ export const LABELS = {
     inferred: "推测性建议",
     unverified: "待验证",
     finding: "问题与证据",
+    where: "页面与位置",
     why: "为什么",
     evidence: "本次证据",
-    task: "执行步骤",
-    draft: "草稿",
+    task: "修改步骤",
+    draft: "可复制片段",
     role: "执行角色",
-    acceptance: "验收标准",
+    acceptance: "验收方式",
     retest: "复测",
     worked: "完整修改示例",
     unlock: "解锁完整报告",
@@ -32,12 +33,13 @@ export const LABELS = {
     inferred: "Inferred suggestion",
     unverified: "Not yet verified",
     finding: "Problem and evidence",
+    where: "Page and location",
     why: "Why",
     evidence: "Evidence from this check",
-    task: "Steps",
-    draft: "Draft",
+    task: "Edit steps",
+    draft: "Text you can copy",
     role: "Who does it",
-    acceptance: "Done when",
+    acceptance: "How to check it",
     retest: "Re-check",
     worked: "Fully worked example",
     unlock: "Unlock the full report",
@@ -98,6 +100,23 @@ const TECHNICAL = new Set([
 
 export function passGroup(code) {
   return TECHNICAL.has(code) ? "technical" : "content";
+}
+
+const OPTIONAL = new Set([
+  "title-long",
+  "meta-long",
+  "h1-multiple",
+  "llms-missing",
+  "jsonld-absent",
+  "canonical-missing",
+  "sitemap-missing",
+]);
+
+export function sectionFor(card) {
+  if (!card || card.severity === "unverified") return "unchecked";
+  if (card.severity === "verified") return "priority";
+  if (OPTIONAL.has(card.code)) return "optional";
+  return "review";
 }
 
 function flat(text) {

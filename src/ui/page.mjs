@@ -35,9 +35,9 @@ const ICON_ART = {
     mark: (g) => `<circle cx="20" cy="20" r="10" fill="#e7a296"/><circle cx="20" cy="20" r="6.4" fill="#f8ece8"/><circle cx="20" cy="20" r="3.3" fill="url(#${g})"/><circle cx="20" cy="20" r="1.25" fill="#fff"/>`,
   },
   sentiment: {
-    bg: ["#fbeaf1", "#f6d5e2"],
-    fg: ["#ee9bb4", "#d26586"],
-    mark: (g) => `<circle cx="18" cy="20" r="9.2" fill="url(#${g})"/><circle cx="14.8" cy="17.4" r="1.25" fill="#fff"/><circle cx="21.2" cy="17.4" r="1.25" fill="#fff"/><path d="M14.2 21.6c1.2 2.5 6.6 2.5 7.8 0  .2.9-1.4 2.6-3.9 2.6s-3.7-1.7-3.9-2.6z" fill="#fff"/><path d="M26.2 12.2c1.6-2.6 5.2-2.2 5.6.6.3 2.2-2.6 4.4-2.8 4.6-.2-.2-3.1-2.4-2.8-5.2z" fill="#e07a96"/>`,
+    bg: ["#f3f6ec", "#dde6cf"],
+    fg: ["#7d9a62", "#3f5c34"],
+    mark: (g) => `<circle cx="18" cy="20" r="9.2" fill="url(#${g})"/><circle cx="14.8" cy="17.4" r="1.25" fill="#fff"/><circle cx="21.2" cy="17.4" r="1.25" fill="#fff"/><path d="M14.2 21.6c1.2 2.5 6.6 2.5 7.8 0  .2.9-1.4 2.6-3.9 2.6s-3.7-1.7-3.9-2.6z" fill="#fff"/><path d="M26.2 12.2c1.6-2.6 5.2-2.2 5.6.6.3 2.2-2.6 4.4-2.8 4.6-.2-.2-3.1-2.4-2.8-5.2z" fill="#c9a45c"/>`,
   },
   score: {
     bg: ["#e7f3ef", "#d2e7df"],
@@ -800,7 +800,7 @@ function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) {
     <div class="footer-inner">
     <div class="footer-grid">
       <div>
-        <a class="brand footer-brand" href="${home}"><svg class="footer-mark" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-opacity="0.4" stroke-width="3"/><path d="M16 8A8 8 0 1 1 8.5 18.7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#fff"/></svg><span class="brand-name">澄见</span></a>
+        <a class="brand footer-brand" href="${home}"><svg class="footer-mark" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><circle cx="16" cy="16" r="8" fill="none" stroke="#f7f4ee" stroke-opacity="0.4" stroke-width="3"/><path d="M16 8A8 8 0 1 1 8.5 18.7" fill="none" stroke="#f7f4ee" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#f7f4ee"/></svg><span class="brand-name">澄见</span></a>
         <p class="ask-label">${zh ? "问问 AI 怎么看澄见" : "Ask AI about us"}</p>
         <div class="ask-row">${ask}</div>
       </div>

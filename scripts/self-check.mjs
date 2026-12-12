@@ -614,6 +614,13 @@ const forwardedBody = await forwarded.json();
 check("forwarded host counts as this site", forwarded.status === 400 && forwardedBody.error === "bad-input");
 const scriptHeaders = await fetch(`http://127.0.0.1:${port}/assets/site.js`);
 check("page script is not cached for an hour", String(scriptHeaders.headers.get("cache-control") || "").includes("no-cache"));
+const crawlerOff = await fetch(`http://127.0.0.1:${port}/api/crawlers`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Accept: "application/json", "Sec-Fetch-Site": "same-origin" },
+  body: JSON.stringify({ url: "https://example.com/", lang: "zh" }),
+});
+const crawlerOffBody = await crawlerOff.json();
+check("crawler tool is disabled", crawlerOff.status === 404 && crawlerOffBody.ok === false && crawlerOffBody.error === "disabled");
 
 async function postCheck(body) {
   const response = await fetch(`http://127.0.0.1:${port}/api/check`, {
@@ -682,14 +689,13 @@ check(
     && !wall.includes("style="),
 );
 check("english wall denies affiliation", en.text.includes("do not turn on web search") && en.text.includes("Doubao") && en.text.includes("Bytespider") && !en.text.includes("Names and marks belong to their owners"));
-const crawlerCard = cardHtml(home.text, "crawlers");
 const promptCard = cardHtml(home.text, "prompts");
-check("crawler card starts the check", crawlerCard.includes('href="#crawlers"') && crawlerCard.includes("立即体验") && crawlerCard.includes("AI爬虫抓取检测") && !crawlerCard.includes("feature-card--planned"));
+check("crawler tool is removed from the page", !home.text.includes("AI爬虫抓取检测") && !home.text.includes('id="crawler-form"') && !home.text.includes('id="crawlers"') && !en.text.includes("AI crawler check") && !en.text.includes('id="crawler-form"') && !llms.text.includes("AI爬虫抓取检测"));
 check("mention card opens monitoring", cardHtml(home.text, "brand").includes('href="#monitor"') && cardHtml(home.text, "brand").includes("AI品牌词查询") && !cardHtml(home.text, "brand").includes("计划中"));
-check("eight tools are linked", ["geo", "brand", "cite", "crawlers", "fakebot", "prompts", "intent", "sentiment"].every((id) => cardHtml(home.text, id).includes("立即体验") && cardHtml(home.text, id).includes("href=")));
+check("eight tools are linked", ["geo", "brand", "cite", "fakebot", "prompts", "intent", "sentiment"].every((id) => cardHtml(home.text, id).includes("立即体验") && cardHtml(home.text, id).includes("href=")));
 const geoForm = home.text.slice(home.text.indexOf('id="geo-form"'), home.text.indexOf('id="cite-form"'));
-const crawlerForm = home.text.slice(home.text.indexOf('id="crawler-form"'), home.text.indexOf('id="bot-form"'));
-check("sampling is closed without keys", home.text.includes("计划中") && !home.text.includes("暂未开放：等待配置接口") && home.text.includes('id="monitor-form"') && geoForm.includes("<fieldset") && geoForm.includes("disabled") && crawlerForm.includes('id="crawler-form"') && !crawlerForm.includes("disabled") && home.text.includes('id="bot-form"'));
+const botForm = home.text.slice(home.text.indexOf('id="bot-form"'), home.text.indexOf('id="prompt-form"'));
+check("sampling is closed without keys", home.text.includes("计划中") && !home.text.includes("暂未开放：等待配置接口") && home.text.includes('id="monitor-form"') && geoForm.includes("<fieldset") && geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled"));
 check("human report uses mail", home.text.includes("申请人工诊断报告") && home.text.includes("mailto:shadow_hh7@163.com") && home.text.includes("来源") && !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("pages do not say the price is unset", !home.text.includes("待定") && !en.text.includes("待定") && !llms.text.includes("待定"));
 check("priced plans use the buy mail", home.text.includes("¥980") && home.text.includes("¥2,480") && home.text.includes("¥4,980") && home.text.includes("申请购买") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && home.text.includes("用邮件客户端打开") && home.text.includes(encodeURIComponent("澄见购买申请：专业版")) && en.text.includes("Copy the email") && en.text.includes("Open in a mail app") && home.text.includes("没有定时监测，提及采样只是当场各问一次") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));

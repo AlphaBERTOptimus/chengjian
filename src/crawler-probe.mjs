@@ -8,6 +8,10 @@ import { fetchPublic } from "./fetch-public.mjs";
 import { parseRobots } from "./robots.mjs";
 import { buildBotMatrix } from "./score.mjs";
 
+export function crawlerToolEnabled(env = process.env) {
+  return String(env.ENABLE_CRAWLER_TOOL || "").trim() === "1";
+}
+
 export const CRAWLER_PROBES = [
   { id: "GPTBot", ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.4; +https://openai.com/gptbot" },
   { id: "OAI-SearchBot", ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot" },

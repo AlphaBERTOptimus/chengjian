@@ -40,8 +40,8 @@ function platformWall(text, lang) {
   </aside>`;
 }
 
-function featureGrid(text) {
-  const cards = (text.features || []).map((item) => {
+function featureGrid(text, crawlerTool) {
+  const cards = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => {
     const cta = item.live
       ? `<a class="feature-cta" href="${escapeText(item.href || "#diagnose")}">${escapeText(text.featureTry)}</a>`
       : `<span class="feature-cta is-disabled" aria-disabled="true">${escapeText(text.featurePlanned)}</span>`;
@@ -83,7 +83,7 @@ function fields(open, inner) {
   return open ? inner : `<fieldset class="tool-planned" disabled>${inner}</fieldset>`;
 }
 
-export function renderPage({ lang, nonce, report = null, error = "", sample = null, providers = [], citationProviders = [] }) {
+export function renderPage({ lang, nonce, report = null, error = "", sample = null, providers = [], citationProviders = [], crawlerTool = false }) {
   const text = copy(lang);
   const site = origin();
   const home = lang === "en" ? "/en/" : "/";
@@ -210,7 +210,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="can-do" class="wrap section">
       <h2>${escapeText(text.featuresTitle)}</h2>
       <p>${escapeText(text.featuresLead)}</p>
-      ${featureGrid(text)}
+      ${featureGrid(text, crawlerTool)}
     </section>
     <section id="monitor" class="wrap section">
       <h2>${escapeText(text.monitorTitle)}</h2>
@@ -275,7 +275,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       </form>
       <div data-tool-out></div>
     </section>
-    <section id="crawlers" class="wrap section">
+    ${crawlerTool ? `<section id="crawlers" class="wrap section">
       <h2>${escapeText(text.tools.crawlerTitle)}</h2>
       <p>${escapeText(text.tools.crawlerLead)}</p>
       <form id="crawler-form" class="check-form" data-tool="crawlers" method="post" action="/api/crawlers" accept-charset="utf-8">
@@ -284,7 +284,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
         <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
       </form>
       <div data-tool-out></div>
-    </section>
+    </section>` : ""}
     <section id="botcheck" class="wrap section">
       <h2>${escapeText(text.tools.botTitle)}</h2>
       <p>${escapeText(text.tools.botLead)}</p>

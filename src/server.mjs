@@ -13,7 +13,7 @@ import { normalizePromptInput, runPrompts } from "./prompts.mjs";
 import { normalizeIntentInput, runIntent } from "./intent.mjs";
 import { classifySentiment } from "./sentiment.mjs";
 import { checkBotText } from "./botid.mjs";
-import { probeCrawlers } from "./crawler-probe.mjs";
+import { crawlerToolEnabled, probeCrawlers } from "./crawler-probe.mjs";
 import { copy } from "./ui/copy.mjs";
 import { renderPage } from "./ui/page.mjs";
 import { sampleModels } from "./sample.mjs";
@@ -150,6 +150,7 @@ function toolMessage(body, lang) {
       budget: en ? "Today's limit is used up." : "今天的次数已用完。",
       "too-large-request": en ? "That submission is too long." : "提交的内容太长。",
       unreachable: en ? "The request did not finish. Nothing was stored." : "这次没有完成。没有保存任何内容。",
+      disabled: en ? "This tool is turned off." : "这个工具已经关掉。",
     };
     return lines[error] || lines.unreachable;
   }
@@ -261,6 +262,7 @@ const server = createServer(async (req, res) => {
         sample,
         providers: publicProviders(process.env),
         citationProviders: publicCitationProviders(process.env),
+        crawlerTool: crawlerToolEnabled(),
       });
       send(res, 200, html, {
         "Content-Type": "text/html; charset=utf-8",
@@ -394,6 +396,11 @@ const server = createServer(async (req, res) => {
       return;
     }
     if (req.method === "POST" && path === "/api/crawlers") {
+      if (!crawlerToolEnabled()) {
+        logEvent("crawlers-disabled");
+        replyNamed(req, res, "crawlers", 404, { ok: false, error: "disabled" });
+        return;
+      }
       await handlePlain(req, res, "crawlers", async (payload) => {
         const slot = takeSlot(clientIp(req));
         if (!slot.ok) return { status: 429, body: { ok: false, error: "rate-limit", retryAfterSeconds: slot.retryAfterSeconds } };
@@ -476,6 +483,7 @@ function respondCheck(req, res, result, lang = "zh") {
     error: result.ok ? "" : (result.error || "unreachable"),
     providers: publicProviders(process.env),
     citationProviders: publicCitationProviders(process.env),
+    crawlerTool: crawlerToolEnabled(),
   });
   send(res, status, html, { ...headers, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": csp(nonce) });
 }

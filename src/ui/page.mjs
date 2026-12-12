@@ -9,7 +9,7 @@ const ICONS = {
   structure: '<path d="M7 9h18M7 16h12M7 23h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   tech: '<rect x="6" y="6" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="18" y="6" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="12" y="18" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/>',
   export: '<path d="M16 6v12M11 13l5 5 5-5M8 26h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
-  rank: '<path d="M8 24V14M16 24V8M24 24v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  geo: '<path d="M6 22h20M10 22V10M16 22V6M22 22v-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   brand: '<rect x="7" y="10" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>',
   cite: '<path d="M13 18l-3 3a4 4 0 0 1-6-6l3-3M19 14l3-3a4 4 0 0 1 6 6l-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   fakebot: '<path d="M16 6l8 3v7c0 5-3.5 8-8 10-4.5-2-8-5-8-10V9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
@@ -37,7 +37,6 @@ function platformWall(text, lang) {
     <p>${escapeText(text.wallCaption)}</p>
     <ul class="platform-grid">${tiles}</ul>
     <p class="platform-gap">${escapeText(text.wallGap)}</p>
-    <p class="platform-legal">${escapeText(text.wallLegal)}</p>
   </aside>`;
 }
 
@@ -67,7 +66,20 @@ function present(report, text) {
   });
 }
 
-export function renderPage({ lang, nonce, report = null, error = "", sample = null, providers = [] }) {
+function providerChecks(providers, lang, name = "providers") {
+  return providers.map((item) => `<label class="check-line"><input type="checkbox" name="${name}" value="${escapeText(item.id)}"> ${escapeText(lang === "en" ? item.name.en : item.name.zh)}</label>`).join("");
+}
+
+function providerSelect(providers, lang) {
+  const options = providers.map((item) => `<option value="${escapeText(item.id)}">${escapeText(lang === "en" ? item.name.en : item.name.zh)}</option>`).join("");
+  return `<label>${escapeText(lang === "en" ? "API" : "接口")}<select name="provider" required>${options}</select></label>`;
+}
+
+function closedTool(text) {
+  return `<p class="reminder" data-component="tool-closed">${escapeText(text.toolClosed)}</p>`;
+}
+
+export function renderPage({ lang, nonce, report = null, error = "", sample = null, providers = [], citationProviders = [] }) {
   const text = copy(lang);
   const site = origin();
   const home = lang === "en" ? "/en/" : "/";
@@ -219,17 +231,91 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
             </label>
             <fieldset class="provider-picks">
               <legend>${escapeText(text.monitor.providers)}</legend>
-              ${providers.map((item) => `<label class="check-line"><input type="checkbox" name="providers" value="${escapeText(item.id)}"> ${escapeText(lang === "en" ? item.name.en : item.name.zh)}</label>`).join("")}
+              ${providerChecks(providers, lang)}
             </fieldset>
+            <h3 id="sentiment">${escapeText(text.features.find((item) => item.id === "sentiment").title)}</h3>
+            <label class="check-line"><input type="checkbox" name="sentiment" value="1"> ${escapeText(text.monitor.sentiment)}</label>
             <button class="btn btn-primary" type="submit">${escapeText(text.monitor.submit)}</button>
             <p class="quota">${escapeText(text.monitor.privacy)}</p>
           </form>`
-        : `<p class="reminder" data-component="monitor-closed">${escapeText(text.monitorClosed)}</p>`}
+        : `<h3 id="sentiment">${escapeText(text.features.find((item) => item.id === "sentiment").title)}</h3><p class="reminder" data-component="monitor-closed">${escapeText(text.monitorClosed)}</p>`}
+    </section>
+    <section id="geo" class="wrap section">
+      <h2>${escapeText(text.tools.geoTitle)}</h2>
+      <p>${escapeText(text.tools.geoLead)}</p>
+      ${providers.length
+        ? `<form id="geo-form" class="check-form" data-tool="geo" method="post" action="/api/geo" accept-charset="utf-8">
+            <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+            <label>${escapeText(text.monitor.brand)}<input name="brand" required maxlength="40"></label>
+            <label>${escapeText(text.monitor.aliases)}<input name="aliases" maxlength="200"></label>
+            <label>${escapeText(text.monitor.competitors)}<input name="competitors" maxlength="160"></label>
+            <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="3" maxlength="400"></textarea></label>
+            <label>${escapeText(text.tools.repeats)}<input name="repeats" type="number" min="1" max="5" value="3" required></label>
+            <fieldset class="provider-picks"><legend>${escapeText(text.monitor.providers)}</legend>${providerChecks(providers, lang)}</fieldset>
+            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
+          </form><div data-tool-out></div>`
+        : closedTool(text)}
+    </section>
+    <section id="citations" class="wrap section">
+      <h2>${escapeText(text.tools.citeTitle)}</h2>
+      <p>${escapeText(text.tools.citeLead)}</p>
+      ${citationProviders.length
+        ? `<form id="cite-form" class="check-form" data-tool="citations" method="post" action="/api/citations" accept-charset="utf-8">
+            <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+            <label>${escapeText(text.monitor.domain)}<input name="domain" required maxlength="200" placeholder="example.com"></label>
+            <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="3" maxlength="400"></textarea></label>
+            <fieldset class="provider-picks"><legend>${escapeText(text.monitor.providers)}</legend>${providerChecks(citationProviders, lang)}</fieldset>
+            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
+          </form><div data-tool-out></div>`
+        : closedTool(text)}
+    </section>
+    <section id="crawlers" class="wrap section">
+      <h2>${escapeText(text.tools.crawlerTitle)}</h2>
+      <p>${escapeText(text.tools.crawlerLead)}</p>
+      <form id="crawler-form" class="check-form" data-tool="crawlers" method="post" action="/api/crawlers" accept-charset="utf-8">
+        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <label>${escapeText(text.form.url)}<input name="url" type="url" required placeholder="https://example.com/" maxlength="2000"></label>
+        <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
+      </form>
+      <div data-tool-out></div>
+    </section>
+    <section id="botcheck" class="wrap section">
+      <h2>${escapeText(text.tools.botTitle)}</h2>
+      <p>${escapeText(text.tools.botLead)}</p>
+      <form id="bot-form" class="check-form" data-tool="bots" method="post" action="/api/bots" accept-charset="utf-8">
+        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <label>${escapeText(lang === "en" ? "IP or log lines" : "IP 或访问日志")}<textarea name="text" required rows="5" maxlength="60000" placeholder="${escapeText(text.tools.botHint)}"></textarea></label>
+        <button class="btn btn-primary" type="submit">${escapeText(text.tools.botSubmit)}</button>
+      </form>
+      <div data-tool-out></div>
+    </section>
+    <section id="prompts" class="wrap section">
+      <h2>${escapeText(text.tools.promptTitle)}</h2>
+      <p>${escapeText(text.tools.promptLead)}</p>
+      ${providers.length
+        ? `<form id="prompt-form" class="check-form" data-tool="prompts" method="post" action="/api/prompts" accept-charset="utf-8">
+            <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+            <label>${escapeText(text.tools.topic)}<input name="topic" required maxlength="80"></label>
+            ${providerSelect(providers, lang)}
+            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
+          </form><div data-tool-out></div>`
+        : closedTool(text)}
+    </section>
+    <section id="intent" class="wrap section">
+      <h2>${escapeText(text.tools.intentTitle)}</h2>
+      <p>${escapeText(text.tools.intentLead)}</p>
+      ${providers.length
+        ? `<form id="intent-form" class="check-form" data-tool="intent" method="post" action="/api/intent" accept-charset="utf-8">
+            <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+            <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="4" maxlength="700"></textarea></label>
+            ${providerSelect(providers, lang)}
+            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
+          </form><div data-tool-out></div>`
+        : closedTool(text)}
     </section>
     <section id="honesty" class="wrap section">
       <h2>${escapeText(text.honestyTitle)}</h2>
       ${text.honesty.map((paragraph) => `<p>${escapeText(paragraph)}</p>`).join("")}
-      <p><a href="${text.googleUrl}" rel="noreferrer noopener">${text.googleUrl}</a></p>
     </section>
     <section id="scope" class="wrap section">
       <h2>${escapeText(text.scopeTitle)}</h2>
@@ -246,7 +332,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     </section>
     <section id="pricing" class="wrap section">
       <h2>${escapeText(text.pricingTitle)}</h2>
-      ${pricingBoard(text.plans)}
+      ${pricingBoard(text.plans.map((plan) => ({ ...plan, buyLabel: text.buyLabel })))}
       <p class="quota">${escapeText(text.pricingNote)}</p>
     </section>
     <section id="faq" class="wrap section">

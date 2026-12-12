@@ -39,28 +39,30 @@ npm test
 - 内网、本机、非 http(s)、非默认端口、带令牌的查询参数会在连接前拒绝。
 - 诊断结果来自这次读到的标题、meta、h1、canonical 语法、JSON-LD 的 JSON 语法、robots、sitemap、llms.txt、静态 HTML 提取文本和 HTML 体积。JavaScript 不执行。
 - 日志只有事件名，不记网址和正文。结果不落盘。速率计数只在内存里保留 IP 和时间。
-- 诚实说明引用的是 Google Search Central 这篇仍可打开的文档：<https://developers.google.com/search/docs/fundamentals/ai-optimization-guide>。其中写明生成式搜索沿用核心搜索系统，没有专门的 schema.org 标记，Google Search 也不使用 LLMs.txt。
-
 占位、尚未接上的：
 
 - `SITE_URL` 默认 `https://example.com`。
-- 「按次」「订阅」价格是「待定」，「解锁完整报告」是「即将开放」，没有结账。
+- 三档价格：按次诊断 ¥980 / 次（海外 $139），专业版 ¥2,480 / 月（海外 $349），终极提升版 ¥4,980 / 次（海外 $699）。没有在线支付，用「申请购买」发邮件。批量网址、历史记录和定期复测仍是计划中。
 - 没有搜索数据，所以不判断排名或流量。
 - 诊断本身不去问 AI。提及采样只在配置了下面的密钥和模型时开放：每个问题向每个勾选的接口问一次，不启用联网搜索，服务器不保存品牌名和问题。没有定时监测。
 
 ## 提及采样的环境变量
 
-只有密钥和模型都填写的接口会出现在页面上。都没填时，页面显示「监测暂未开放」。
+只有密钥和模型都填写的接口会出现在采样表里。都没填时，工具区显示「暂未开放：等待配置接口」，不显示编造结果。
 
-| 接口 | 地址 | 密钥 | 模型 |
-| --- | --- | --- | --- |
-| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `OPENAI_MODEL` |
-| DeepSeek | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` | `DEEPSEEK_MODEL` |
-| Kimi | `https://api.moonshot.cn/v1` | `MOONSHOT_API_KEY` | `MOONSHOT_MODEL` |
-| 豆包 | `https://ark.cn-beijing.volces.com/api/v3` | `ARK_API_KEY` | `ARK_MODEL` |
-| 通义千问 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `DASHSCOPE_API_KEY` | `DASHSCOPE_MODEL` |
+| 接口 | 地址 | 密钥 | 模型 | 用途 |
+| --- | --- | --- | --- | --- |
+| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `OPENAI_MODEL` | 品牌词、出现次数、提示词、意图、情感 |
+| DeepSeek | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` | `DEEPSEEK_MODEL` | 同上，不联网 |
+| Kimi 对话 | `https://api.moonshot.cn/v1` | `MOONSHOT_API_KEY` | `MOONSHOT_MODEL` | 同上，不联网 |
+| Kimi 引用 | `https://api.moonshot.ai/v1/responses` | `MOONSHOT_API_KEY` | `MOONSHOT_MODEL` | 引用页。联网工具 `web_search`，来源字段 `web_search_call.action.sources` |
+| 豆包 | `https://ark.cn-beijing.volces.com/api/v3` | `ARK_API_KEY` | `ARK_MODEL` | 品牌词、出现次数、提示词、意图、情感 |
+| 通义千问 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `DASHSCOPE_API_KEY` | `DASHSCOPE_MODEL` | 同上，不联网 |
+| Perplexity Sonar | `https://api.perplexity.ai` | `PERPLEXITY_API_KEY` | `PERPLEXITY_MODEL` | 引用页。读 `citations` 和 `search_results[].url` |
 
-`MONITOR_DAILY_CALLS` 默认 200，是全站每天的接口调用上限。每个 IP 每 10 分钟最多 2 次采样。Kimi 英文文档也写了 `https://api.moonshot.ai/v1`；这里用的是 `api.moonshot.cn`。
+真假爬虫识别和爬虫抓取检测不需要这些密钥。IP 段来自 OpenAI 的 `gptbot.json`、`searchbot.json`、`chatgpt-user.json`，Google 的 `googlebot.json` 和 `special-crawlers.json`，Bing 的 `bingbot.json`，Perplexity 的 `perplexitybot.json` 和 `perplexity-user.json`。
+
+`MONITOR_DAILY_CALLS` 默认 200，是品牌词、出现次数、引用页、提示词、意图和情感共用的每天调用上限。每个 IP 每 10 分钟最多 2 次。不联网的 Kimi 对话用 `api.moonshot.cn`；引用页用文档里的 `api.moonshot.ai`。
 - `/sample` 里的甲乙灯具是虚构示例，不是客户，复测对照也是编的。
 
 ## 额度

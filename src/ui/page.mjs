@@ -3,23 +3,77 @@ import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
 import { PLATFORM_TILES } from "../platforms.mjs";
 
-const ICONS = {
-  crawlers: '<circle cx="14" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M18 18l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  score: '<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 7a9 9 0 0 1 7 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  structure: '<path d="M7 9h18M7 16h12M7 23h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  tech: '<rect x="6" y="6" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="18" y="6" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="12" y="18" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/>',
-  export: '<path d="M16 6v12M11 13l5 5 5-5M8 26h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
-  geo: '<path d="M6 22h20M10 22V10M16 22V6M22 22v-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  brand: '<rect x="7" y="10" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>',
-  cite: '<path d="M13 18l-3 3a4 4 0 0 1-6-6l3-3M19 14l3-3a4 4 0 0 1 6 6l-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  fakebot: '<path d="M16 6l8 3v7c0 5-3.5 8-8 10-4.5-2-8-5-8-10V9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
-  prompts: '<path d="M8 8h16M8 16h16M8 24h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  intent: '<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/>',
-  sentiment: '<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18c1.4 2 8.6 2 10 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+const ICON_ART = {
+  geo: {
+    bg: ["#e5f6f1", "#c7ebe3"],
+    fg: ["#3d9a86", "#14685a"],
+    mark: (g) => `<rect x="8" y="22" width="5.2" height="8" rx="1.6" fill="#8fd0c2"/><rect x="15.2" y="16" width="5.2" height="14" rx="1.6" fill="url(#${g})"/><rect x="22.4" y="11" width="5.2" height="19" rx="1.6" fill="#14685a"/><path d="M27 9.2h3.2V7l3.6 3.6-3.6 3.6v-2.2H27z" fill="#e0b15a"/>`,
+  },
+  brand: {
+    bg: ["#e7f1fb", "#d3e4f7"],
+    fg: ["#6aa0e4", "#2d62b0"],
+    mark: (g) => `<path d="M8 12.5h15.5a3.5 3.5 0 0 1 3.5 3.5v6.2a3.5 3.5 0 0 1-3.5 3.5H16l-3.6 3.3v-3.3H8a3.5 3.5 0 0 1-3.5-3.5v-6.2a3.5 3.5 0 0 1 3.5-3.5z" fill="url(#${g})"/><path d="M24.5 18.5l7.2-.6.8 6.4-5.2 1.8-2.8-5z" fill="#e0b15a"/><circle cx="28.6" cy="21.2" r="1.15" fill="#fff"/>`,
+  },
+  cite: {
+    bg: ["#f1ecfb", "#e1d7f6"],
+    fg: ["#8d78d4", "#5b4aab"],
+    mark: (g) => `<rect x="9" y="8" width="14" height="18" rx="2.4" fill="#fff"/><rect x="12" y="12" width="8" height="2" rx="1" fill="url(#${g})"/><rect x="12" y="16" width="6" height="2" rx="1" fill="#c4b4ee"/><rect x="18.5" y="20.5" width="12" height="5.2" rx="2.6" transform="rotate(-28 24.5 23)" fill="#2f8f9a"/><rect x="16" y="23" width="10" height="4.4" rx="2.2" transform="rotate(24 21 25)" fill="#173b32"/>`,
+  },
+  fakebot: {
+    bg: ["#e7f6ec", "#d0eadb"],
+    fg: ["#4ea36e", "#1f6b40"],
+    mark: (g) => `<path d="M20 7.5l10.5 4.1v7.2c0 6.2-4.3 9.4-10.5 12.2-6.2-2.8-10.5-6-10.5-12.2v-7.2z" fill="url(#${g})"/><path d="M14.6 20.2l2.5 2.6 1.1-1.1 5.4-6.4 2.2 1.8-7.5 8.6-4.2-3.9z" fill="#f6edd4"/>`,
+  },
+  prompts: {
+    bg: ["#fbf4e6", "#f4e2c2"],
+    fg: ["#f0c56a", "#d0922e"],
+    mark: (g) => `<path d="M20 8.2a6.6 6.6 0 0 1 3.4 12.2c-.7.5-1.1 1.1-1.2 1.8h-4.4c-.1-.7-.5-1.3-1.2-1.8A6.6 6.6 0 0 1 20 8.2z" fill="url(#${g})"/><ellipse cx="17.6" cy="12.4" rx="2" ry="2.6" fill="#fff" opacity="0.55"/><rect x="16.6" y="22.2" width="6.8" height="2.6" rx="1" fill="#c4923a"/><rect x="17.6" y="25.2" width="4.8" height="2.2" rx="1" fill="#8a6230"/>`,
+  },
+  intent: {
+    bg: ["#fbecea", "#f6d6d0"],
+    fg: ["#e08978", "#c45c4a"],
+    mark: (g) => `<circle cx="20" cy="20" r="10" fill="#e7a296"/><circle cx="20" cy="20" r="6.4" fill="#f8ece8"/><circle cx="20" cy="20" r="3.3" fill="url(#${g})"/><circle cx="20" cy="20" r="1.25" fill="#fff"/>`,
+  },
+  sentiment: {
+    bg: ["#fbeaf1", "#f6d5e2"],
+    fg: ["#ee9bb4", "#d26586"],
+    mark: (g) => `<circle cx="18" cy="20" r="9.2" fill="url(#${g})"/><circle cx="14.8" cy="17.4" r="1.25" fill="#fff"/><circle cx="21.2" cy="17.4" r="1.25" fill="#fff"/><path d="M14.2 21.6c1.2 2.5 6.6 2.5 7.8 0  .2.9-1.4 2.6-3.9 2.6s-3.7-1.7-3.9-2.6z" fill="#fff"/><path d="M26.2 12.2c1.6-2.6 5.2-2.2 5.6.6.3 2.2-2.6 4.4-2.8 4.6-.2-.2-3.1-2.4-2.8-5.2z" fill="#e07a96"/>`,
+  },
+  score: {
+    bg: ["#e7f3ef", "#d2e7df"],
+    fg: ["#3d6b5c", "#173b32"],
+    mark: (g) => `<circle cx="20" cy="21" r="10" fill="#b7d4c8"/><path d="M20 21 L11.2 25.2 A10 10 0 0 1 27.2 13.6 Z" fill="url(#${g})"/><circle cx="20" cy="21" r="5" fill="#f7fbf9"/><path d="M20 21l6.2-3.4 1.1 2.1-7.3 1.3z" fill="#c9a45c"/>`,
+  },
+  structure: {
+    bg: ["#e7f3fb", "#d4e7f6"],
+    fg: ["#6eadd8", "#2f6f9e"],
+    mark: (g) => `<rect x="9" y="9" width="22" height="5.2" rx="1.6" fill="url(#${g})"/><rect x="9" y="16.4" width="10" height="13" rx="1.6" fill="#8ec0e4"/><rect x="21" y="16.4" width="10" height="13" rx="1.6" fill="#2f6f9e"/>`,
+  },
+  tech: {
+    bg: ["#f3eef8", "#e5dbf3"],
+    fg: ["#9a7dcc", "#6b4ea3"],
+    mark: (g) => `<circle cx="20" cy="11" r="3.3" fill="url(#${g})"/><circle cx="12" cy="27" r="3.3" fill="#b79adf"/><circle cx="28" cy="27" r="3.3" fill="#c9a45c"/><path d="M18.6 13.6 13.6 23.8h2.2L19.2 16z" fill="#6b4ea3"/><path d="M21.4 13.6 26.4 23.8h-2.2L20.8 16z" fill="#8a6bb8"/>`,
+  },
+  export: {
+    bg: ["#e7f6f4", "#d3eeea"],
+    fg: ["#3aa398", "#1f7a72"],
+    mark: (g) => `<path d="M20 8.2l4.8 5.4h-3v6.2h-3.6v-6.2h-3z" fill="url(#${g})"/><rect x="11" y="24.2" width="14" height="3.6" rx="1.2" fill="#1f7a72"/><path d="M29.5 12.2a5.2 5.2 0 1 1-1.6 3.4l1.8-.2a3.4 3.4 0 1 0 1 2.2h2.1a5.2 5.2 0 0 1-3.3-1.2z" fill="#c9a45c"/><path d="M31.2 10.4l2.4 2.6-3.2.6z" fill="#c9a45c"/>`,
+  },
+  crawlers: {
+    bg: ["#eef3f6", "#dde7ee"],
+    fg: ["#8aa4b8", "#5d7588"],
+    mark: (g) => `<rect x="11" y="13" width="18" height="13" rx="3" fill="url(#${g})"/><circle cx="16.5" cy="19" r="1.6" fill="#fff"/><circle cx="23.5" cy="19" r="1.6" fill="#fff"/><rect x="18.2" y="9" width="3.6" height="4" rx="1.2" fill="#8aa0b2"/>`,
+  },
 };
 
+let iconSeq = 0;
+
 function featureIcon(id) {
-  return `<svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true">${ICONS[id] || ICONS.structure}</svg>`;
+  const art = ICON_ART[id] || ICON_ART.structure;
+  const n = ++iconSeq;
+  const bg = `fi${n}bg`;
+  const fg = `fi${n}fg`;
+  return `<svg class="feature-icon" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${bg}" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${art.bg[0]}"/><stop offset="1" stop-color="${art.bg[1]}"/></linearGradient><linearGradient id="${fg}" x1="8" y1="8" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${art.fg[0]}"/><stop offset="1" stop-color="${art.fg[1]}"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="12" fill="url(#${bg})"/><ellipse cx="15" cy="10" rx="12" ry="7" fill="#fff" opacity="0.42"/>${art.mark(fg)}</svg>`;
 }
 
 function platformWall(text, lang) {

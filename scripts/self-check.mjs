@@ -3,7 +3,9 @@ import { createServer } from "node:http";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { prepareUrl } from "../src/ssrf.mjs";
+import { isPrivateIp, prepareUrl } from "../src/ssrf.mjs";
+import { clientIp, resetSlots, slotCount, takeSlot } from "../src/rate-limit.mjs";
+import { LIMITS } from "../src/limits.mjs";
 import { blockedBots, isAllowed, parseRobots } from "../src/robots.mjs";
 import { buildReport, diagnose, normalizeInput } from "../src/diagnose.mjs";
 import { extractHtml } from "../src/extract.mjs";
@@ -256,10 +258,49 @@ check("blocks loopback", await expectCode("http://127.0.0.1/", "blocked"));
 check("blocks metadata", await expectCode("http://169.254.169.254/", "blocked"));
 check("blocks private", await expectCode("http://10.1.2.3/", "blocked"));
 check("blocks ipv6 loopback", await expectCode("http://[::1]/", "blocked"));
+check(
+  "embedded private ipv6 is private",
+  isPrivateIp("::ffff:7f00:1")
+    && isPrivateIp("::ffff:127.0.0.1")
+    && isPrivateIp("64:ff9b::7f00:1")
+    && isPrivateIp("2002:7f00:1::")
+    && isPrivateIp("::1")
+    && isPrivateIp("2606:4700:4700::1111") === false,
+);
+check("normalized mapped loopback is blocked", await expectCode("http://[::ffff:127.0.0.1]/", "blocked"));
+check("dns answer is checked the same way", await prepareUrl("http://example.com/", async () => [{ address: "::ffff:7f00:1", family: 6 }]).then(() => false).catch((err) => err.code === "blocked"));
+let redirectHops = 0;
+let redirectBlocked = false;
+try {
+  await fetchPublic("http://93.184.216.34/start", {
+    requestOnce: async () => {
+      redirectHops += 1;
+      return { status: 302, headers: {}, location: "http://[::ffff:7f00:1]/", body: "" };
+    },
+  });
+} catch (err) {
+  redirectBlocked = err.code === "blocked";
+}
+check("redirect to mapped loopback is blocked", redirectBlocked && redirectHops === 1);
 check("blocks file scheme", await expectCode("file:///etc/passwd", "bad-url"));
 check("blocks odd port", await expectCode("http://example.com:8080/", "bad-url"));
 check("blocks token query", await expectCode("https://example.com/?token=abc", "bad-url"));
 check("blocks decimal ip", await expectCode("http://2130706433/", "blocked"));
+resetSlots();
+const forgedFirst = { headers: { "x-forwarded-for": "1.2.3.4, 198.51.100.9", "cf-connecting-ip": "203.0.113.50" }, socket: { remoteAddress: "10.0.0.1" } };
+const forgedSecond = { headers: { "x-forwarded-for": "8.8.8.8", "cf-connecting-ip": "203.0.113.50" }, socket: { remoteAddress: "10.0.0.2" } };
+const rightHand = { headers: { "x-forwarded-for": "1.1.1.1, 203.0.113.77" }, socket: { remoteAddress: "10.0.0.3" } };
+const rightHandOther = { headers: { "x-forwarded-for": "9.9.9.9, 203.0.113.77" }, socket: { remoteAddress: "10.0.0.4" } };
+check("forged xff does not pick the client address", clientIp(forgedFirst) === "203.0.113.50" && clientIp(forgedSecond) === "203.0.113.50" && clientIp(rightHand) === "203.0.113.77" && clientIp(rightHandOther) === "203.0.113.77");
+resetSlots();
+const limitNow = Date.parse("2026-12-12T04:00:00Z");
+let limitOk = true;
+for (let i = 0; i < LIMITS.maxChecksPerWindow; i += 1) limitOk = takeSlot(clientIp(forgedFirst), limitNow).ok && limitOk;
+check("forged xff cannot skip the limit", limitOk && takeSlot(clientIp(forgedSecond), limitNow).ok === false);
+resetSlots();
+const staleAt = Date.parse("2020-01-01T00:00:00Z");
+for (let i = 0; i < 5001; i += 1) takeSlot(`stale-${i}`, staleAt);
+check("expired rate-limit keys are swept", takeSlot("fresh-after-sweep", Date.parse("2026-12-12T05:00:00Z")).ok === true && slotCount() === 1);
 
 const hits = [];
 const probe = createServer((req, res) => {
@@ -360,6 +401,10 @@ check("sample recheck exists", (sample.after.recheckRows || []).length >= 2);
 const scoreHtml = html.slice(html.indexOf('data-component="score"'), html.indexOf('data-component="task-progress"'));
 const matrixHtml = html.slice(html.indexOf('data-component="bot-matrix"'), html.indexOf('data-component="finding-board"'));
 check("sample score ring renders", scoreHtml.includes('data-component="score"') && scoreHtml.includes("ring-fill") && !scoreHtml.includes("style="));
+const trustZh = sample.before.score.dimensions.find((item) => item.id === "trust");
+const trustEn = sampleModels("en").before.score.dimensions.find((item) => item.id === "trust");
+const mixedTrust = computeScore({ findings: [{ code: "canonical-missing" }], passes: [], homeStatus: 200 }, "en").dimensions.find((item) => item.id === "trust");
+check("unverified dimension is not a zero fraction", trustZh.points === "待验证" && trustEn.points === "To verify" && !trustEn.points.includes("0/") && mixedTrust.points === "0/4");
 check("sample bot matrix renders", matrixHtml.includes("GPTBot") && matrixHtml.includes("已禁止") && matrixHtml.includes("未禁止") && !matrixHtml.includes("style="));
 check("sample after keeps the previous score", sample.after.score.previous?.total === sample.before.score.total && typeof sample.before.score.total === "number");
 
@@ -652,6 +697,14 @@ const missingPage = await get("/no-such-page");
 const favicon = await get("/favicon.ico");
 const headingText = [en.text.match(/<title>(.*?)<\/title>/)?.[1] || "", ...[...en.text.matchAll(/<h[1-3][^>]*>(.*?)<\/h[1-3]>/gs)].map((item) => item[1].replace(/<[^>]+>/g, ""))];
 check("404 links home", missingPage.status === 404 && missingPage.text.includes('href="/"') && missingPage.text.includes("返回首页"));
+const englishMissing = await get("/en/no-such-page");
+check("english 404 is english", englishMissing.status === 404 && englishMissing.text.includes("This page is not here") && englishMissing.text.includes('href="/en/"') && !englishMissing.text.includes("没有这个页面"));
+const englishSample = await get("/en/sample");
+check("english sample has its own title", englishSample.status === 200 && englishSample.text.includes("<title>Fictional sample report · Chengjian</title>") && englishSample.text.includes("A fictional report for an invented lighting shop"));
+check("home pages name an og image", home.text.includes('property="og:image"') && home.text.includes("/og.png") && en.text.includes('property="og:image"') && en.text.includes("/og.png"));
+const og = await get("/og.png");
+const ogBytes = readFileSync(join(root, "src/ui/og.png"));
+check("og image is a png", og.status === 200 && og.type.includes("png") && ogBytes[0] === 0x89 && ogBytes[1] === 0x50 && ogBytes[2] === 0x4e && ogBytes[3] === 0x47);
 check("favicon is served", favicon.status === 200 && favicon.type.includes("icon") && favicon.text.length > 20);
 const mark = await get("/favicon.svg");
 check("favicon svg is served", mark.status === 200 && mark.type.includes("svg") && mark.text.includes("M16 8A8 8 0 1 1 8.5 18.7"));

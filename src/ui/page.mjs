@@ -114,13 +114,13 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
           <input name="url" type="url" required inputmode="url" autocomplete="url" placeholder="${escapeText(text.form.urlHint)}" maxlength="2000">
         </label>
         <label>${escapeText(text.form.description)}
-          <textarea name="description" required minlength="10" maxlength="600" rows="4" placeholder="${escapeText(text.form.descriptionHint)}"></textarea>
+          <textarea name="description" maxlength="600" rows="4" placeholder="${escapeText(text.form.descriptionHint)}"></textarea>
         </label>
         <label>${escapeText(text.form.audience)}
-          <input name="audience" required minlength="2" maxlength="200" placeholder="${escapeText(text.form.audienceHint)}">
+          <input name="audience" maxlength="200" placeholder="${escapeText(text.form.audienceHint)}">
         </label>
         <label>${escapeText(text.form.questions)}
-          <textarea name="questions" required rows="4" placeholder="${escapeText(text.form.questionsHint)}"></textarea>
+          <textarea name="questions" rows="4" placeholder="${escapeText(text.form.questionsHint)}"></textarea>
         </label>
         <button class="btn btn-primary" type="submit">${escapeText(text.form.submit)}</button>
         <p class="quota">${escapeText(text.quota)}</p>

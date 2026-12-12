@@ -8,5 +8,10 @@
   "scripts": {
     "start": "node src/server.mjs",
     "test": "node scripts/self-check.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "parse5": "^7.3.0",
+    "robots-parser": "^3.1.2"
   }
 }

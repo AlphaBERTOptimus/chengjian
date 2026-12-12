@@ -28,7 +28,10 @@ function card(code, lang, facts, worked) {
 export function sampleModels(lang) {
   const labels = {
     ...LABELS[lang],
-    passes: lang === "en" ? "Checked, no issue found" : "已核对，没有发现问题",
+    passes: lang === "en" ? "Items checked" : "已核对的项目",
+    technical: lang === "en" ? "Basic technical check" : "基础技术检查",
+    content: lang === "en" ? "Content check" : "内容检查",
+    unchecked: lang === "en" ? "Not checked" : "未检查",
     fetched: lang === "en" ? "Pages this sample pretends to have read" : "本示例假装读过的页面",
     lockedHint: lang === "en" ? "Evidence, the edit task, and the draft are in the full report." : "证据、修改任务和草稿在完整报告里。",
   };
@@ -78,7 +81,7 @@ export function sampleModels(lang) {
       }, true),
       card("audience-gap", lang, {
         page,
-        location: lang === "en" ? "Fictional visible text" : "虚构可见文本",
+        location: lang === "en" ? "Fictional static HTML text" : "虚构静态HTML提取文本，未执行JavaScript，也未计算CSS可见性",
         excerpt: FACTS[lang].audience,
       }, true),
       card("robots-blocks", lang, {
@@ -92,6 +95,11 @@ export function sampleModels(lang) {
         location: "/llms.txt",
         excerpt: lang === "en" ? "Fictional 404. Not a real response." : "虚构的 404，不是真实响应。",
       }, true),
+      card("sitemap-unread", lang, {
+        page: "https://example.invalid/sitemap.xml",
+        location: "/sitemap.xml",
+        excerpt: lang === "en" ? "Fictional timeout. The file was not read, so this sample does not call it missing." : "虚构的超时。文件没有读到，所以示例不把它写成缺失。",
+      }, false),
     ],
     locked: [],
   };

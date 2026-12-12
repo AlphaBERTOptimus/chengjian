@@ -16,6 +16,7 @@ const files = {
   "/assets/site.js": ["src/ui/site.js", "text/javascript; charset=utf-8"],
   "/assets/components.mjs": ["src/ui/components.mjs", "text/javascript; charset=utf-8"],
   "/favicon.svg": ["src/ui/favicon.svg", "image/svg+xml"],
+  "/favicon.ico": ["src/ui/favicon.ico", "image/x-icon"],
 };
 
 function logEvent(event) {
@@ -161,12 +162,34 @@ const server = createServer(async (req, res) => {
       respondCheck(req, res, result, normalized.value.lang);
       return;
     }
-    send(res, 404, "Not found", { "Content-Type": "text/plain; charset=utf-8" });
+    send(res, 404, notFoundPage(), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
   } catch {
     logEvent("check-error");
     send(res, 500, "error", { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
   }
 });
+
+function notFoundPage() {
+  return `<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>没有这个页面 · 澄见</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <main class="wrap section">
+    <p class="kicker">澄见</p>
+    <h1>没有这个页面</h1>
+    <p>Page not found.</p>
+    <p><a href="/">返回首页</a></p>
+    <p><a href="/en/">English home</a></p>
+  </main>
+</body>
+</html>`;
+}
 
 function wantsJson(req) {
   const accept = req.headers.accept || "";

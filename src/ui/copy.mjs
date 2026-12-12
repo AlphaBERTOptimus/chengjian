@@ -8,7 +8,10 @@ export function copy(lang) {
   const zh = lang !== "en";
   const labels = {
     ...LABELS[zh ? "zh" : "en"],
-    passes: zh ? "已核对，没有发现问题" : "Checked, no issue found",
+    passes: zh ? "已核对的项目" : "Items checked",
+    technical: zh ? "基础技术检查" : "Basic technical check",
+    content: zh ? "内容检查" : "Content check",
+    unchecked: zh ? "未检查" : "Not checked",
     fetched: zh ? "这次读过的地址" : "Addresses read this time",
     lockedHint: zh ? "证据、修改任务和草稿在完整报告里。" : "Evidence, the edit task, and the draft are in the full report.",
   };
@@ -47,9 +50,9 @@ export function copy(lang) {
       : ["Write the URL and the facts", "Read public pages", "Write the action cards", "You edit the site", "Check again"],
     form: {
       url: zh ? "网址" : "URL",
-      description: zh ? "业务描述" : "Business description",
-      audience: zh ? "目标客户" : "Target customers",
-      questions: zh ? "希望被找到的问题" : "Questions you want to be found for",
+      description: zh ? "业务描述（可选，做内容建议时才填）" : "Business description (optional, only for content suggestions)",
+      audience: zh ? "目标客户（可选）" : "Target customers (optional)",
+      questions: zh ? "重点问题（可选）" : "Questions to emphasize (optional)",
       urlHint: "https://example.com/",
       descriptionHint: zh ? "用你能负责的事实说明你提供什么。不要写做不到的承诺。" : "State what you offer in facts you can stand behind. Do not promise what you cannot do.",
       audienceHint: zh ? "例如：采购办公用品的行政人员" : "Example: people who buy office supplies",
@@ -72,10 +75,10 @@ export function copy(lang) {
         ],
     scopeTitle: zh ? "当前版本做什么" : "What this version does",
     scopeBody: zh
-      ? "只核对公开页面上查得到的项目：title、meta description、h1、canonical、结构化数据是否存在及类型、robots.txt 里主要 AI 爬虫令牌的规则、sitemap、llms.txt、你填写的适用对象和问题是否出现在可见文本里、关于/联系/隐私一类入口、HTML 体积。缺证据时标成待验证，不把猜测写成已证实。"
-      : "It only checks what is on the public pages it could read: title, meta description, h1, canonical, whether structured data exists and which types, robots.txt rules for major AI crawler tokens, sitemap, llms.txt, whether the audience and questions you typed appear in visible text, about/contact/privacy cues, and HTML size. If the evidence is missing, the item stays unverified.",
-    refuseTitle: "当前版本不支持这类任务",
-    refuseGloss: zh ? "" : "This version does not support that task.",
+      ? "只核对这次读到的静态 HTML 和少数配置文件：title、meta description、h1、canonical 是否能解析、JSON-LD 的 JSON 是否能解析、robots.txt 里主要 AI 爬虫令牌对所查路径的规则、sitemap 的 XML、llms.txt、你填写的原文是否出现在静态HTML提取文本里、关于/联系/隐私一类入口、HTML 体积。静态HTML提取文本，未执行JavaScript，也未计算CSS可见性。存在、语法可解析和业务有效分开写。缺证据时标成待验证。"
+      : "It checks the static HTML and a few config files it could read: title, meta description, h1, whether a canonical parses, whether JSON-LD is valid JSON, robots.txt rules for major AI crawler tokens on the submitted path, sitemap XML, llms.txt, whether phrases you typed appear in text extracted from static HTML, about/contact/privacy cues, and HTML size. JavaScript was not run, and CSS visibility was not calculated. Presence, valid syntax, and business validity are reported separately. Missing evidence stays unverified.",
+    refuseTitle: zh ? "当前版本不支持这类任务" : "This version does not support that task",
+    refuseGloss: "",
     refuseItems: zh
       ? ["排名或流量承诺", "监测 AI 回答里有没有提到品牌", "虚假评价或垃圾外链"]
       : ["A promise of rankings or traffic", "Monitoring whether an AI answer mentions the brand", "Fake reviews or spam links"],
@@ -109,16 +112,16 @@ export function copy(lang) {
         price: zh ? "待定" : "Not set",
         featured: false,
         items: zh
-          ? ["完整诊断和全部行动卡", "一次复测", "尚未开放"]
-          : ["Full diagnosis and every action card", "One re-check", "Not open"],
+          ? ["完整诊断和全部行动卡", "一次复测", "计划中"]
+          : ["Full diagnosis and every action card", "One re-check", "Planned"],
       },
       {
         name: zh ? "订阅" : "Subscription",
         price: zh ? "待定" : "Not set",
         featured: false,
         items: zh
-          ? ["定期监测、批量网址、历史记录", "当前版本没有监测，因为没有搜索数据，也没有查询 AI 平台", "尚未开放"]
-          : ["Periodic monitoring, batch URLs, and history", "This version does not monitor: no search data, and no AI products were queried", "Not open"],
+          ? ["定期监测、批量网址、历史记录", "当前版本没有监测，因为没有搜索数据，也没有查询 AI 平台", "计划中"]
+          : ["Periodic monitoring, batch URLs, and history", "This version does not monitor: no search data, and no AI products were queried", "Planned"],
       },
     ],
     faqTitle: zh ? "问答" : "FAQ",
@@ -130,7 +133,7 @@ export function copy(lang) {
           ["会保存我的网址和页面吗？", "不会。抓取只在这一次请求里进行。日志不记录网址和正文。速率限制只在内存里保留 IP 和时间，重启就没有了。"],
           ["虚构示例是客户案例吗？", "不是。甲乙灯具是编来演示报告和复测对照的，没有抓取，也没有真实测量。"],
           ["免费、按次、订阅有什么区别？", "免费包含虚构示例和上面的有限诊断。按次是完整诊断、全部行动计划和一次复测，价格待定，尚未开放。订阅是定期监测、批量和历史，价格待定，尚未开放。支持只处理使用和故障，不包含不限次数的代改。"],
-          ["谁做的这个工具？", "Flora Huang，某国有大行 AI 产品经理，前程序员。工具由独立工作室提供，与曾任职机构无关，也不代表该机构。"],
+          ["谁做的这个工具？", "Flora Huang，某国有大行 AI 产品经理，前程序员。这是个人项目，与所在单位无关。"],
         ].map(([q, a]) => ({ q, a }))
       : [
           ["What does the tool do?", "You submit a public URL, a business description, the target customer, and a few questions you want to be found for. It reads a limited set of public pages and returns edit steps with evidence. You make the edits. A person is not a required step."],
@@ -139,9 +142,9 @@ export function copy(lang) {
           ["Do you store the URL or the page?", "No. A fetch lives only for that request. Logs do not include URLs or page text. The rate limit keeps an IP and timestamps in memory, and that disappears on restart."],
           ["Is the fictional sample a client?", "No. Jia-Yi Lighting (甲乙灯具) is invented to show the report and the before/after view. Nothing was fetched and nothing was measured."],
           ["What is the difference between free, per check, and subscription?", "Free includes the fictional sample and the limited check above. Per check is the full diagnosis, every action card, and one re-check. The price is not set and it is not open. Subscription is periodic monitoring, batch, and history. The price is not set and it is not open. Support covers usage and faults, not unlimited rewriting."],
-          ["Who made this?", "Flora Huang, 某国有大行 AI 产品经理，前程序员. The tool is offered by an independent studio. It is not speaking for any former employer."],
+          ["Who made this?", "Flora Huang, an AI product manager at a large state-owned bank and previously a programmer. This is a personal project and does not speak for that employer."],
         ].map(([q, a]) => ({ q, a })),
-    comingTitle: "即将开放",
+    comingTitle: zh ? "即将开放" : "Coming later",
     comingBody: zh
       ? "解锁完整报告、按次诊断和订阅都还没有开放。这个区域没有付款，也不会收集支付信息。"
       : "Unlocking the full report, per-check diagnosis, and subscription are not open. This section does not take payment and does not collect payment details.",
@@ -151,8 +154,8 @@ export function copy(lang) {
       background: "某国有大行 AI 产品经理，前程序员",
       gloss: zh ? "" : "AI product manager at a large state-owned bank, previously a programmer.",
       independence: zh
-        ? "独立工作室提供的自助工具，与曾任职机构无关，也不代表该机构。"
-        : "A self-serve tool from an independent studio. It does not speak for any former employer.",
+        ? "个人项目，与所在单位无关。"
+        : "A personal project. It does not speak for the employer.",
     },
     resultTitle: zh ? "这次诊断" : "This check",
     resultReminder: zh
@@ -181,8 +184,8 @@ export function copy(lang) {
       redirects: zh ? "重定向次数过多，已停止。" : "Too many redirects. The check stopped.",
       "rate-limit": zh ? "已达到这段时间里的免费次数。请稍后再试。" : "You have used the free runs for this window. Try again later.",
       "bad-input": zh
-        ? `请填写网址、至少 ${LIMITS.descriptionMin} 个字的业务描述、目标客户，以及 1 到 ${LIMITS.maxQuestions} 个问题。`
-        : `Enter a URL, a description of at least ${LIMITS.descriptionMin} characters, the audience, and 1 to ${LIMITS.maxQuestions} questions.`,
+        ? `请填写一个公开网址。业务描述、目标客户和重点问题是可选的第二步；如果填写，描述至少 ${LIMITS.descriptionMin} 个字，问题最多 ${LIMITS.maxQuestions} 个。`
+        : `Enter a public URL. Description, audience, and questions are an optional second step. If you include them, the description needs at least ${LIMITS.descriptionMin} characters and there can be at most ${LIMITS.maxQuestions} questions.`,
       "too-large-request": zh ? "提交的内容太长。" : "The submission is too long.",
       origin: zh ? "请求来源与本页不一致。" : "The request origin does not match this page.",
     },

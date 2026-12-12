@@ -56,12 +56,13 @@ export function sopCard(card, labels, fictional) {
       <span class="pill pill--${esc(card.severity)}">${esc(card.severityLabel)}</span>
       ${card.worked ? `<span class="pill pill--worked">${esc(card.workedLabel)}</span>` : ""}
     </p>
-    <div class="sop-row"><h3>${esc(labels.finding)}</h3><p>${esc(card.title)}</p></div>
-    <div class="sop-row"><h4>${esc(labels.evidence)}</h4>
+    <div class="sop-row"><h3>${esc(labels.finding)}</h3>
+      <p>${esc(card.title)}</p>
       <p class="evidence-page">${esc(labels.page)} ${evidenceHtml(card.evidencePage, fictional)}</p>
       <p class="evidence-loc">${esc(labels.location)} ${esc(card.evidenceLocation)}</p>
       ${card.evidenceExcerpt ? `<pre>${esc(card.evidenceExcerpt)}</pre>` : ""}
     </div>
+    <div class="sop-row"><h4>${esc(labels.why || "为什么")}</h4><p>${esc(card.why || "")}</p></div>
     <div class="sop-row"><h4>${esc(labels.task)}</h4><p>${esc(card.task)}</p></div>
     <div class="sop-row"><h4>${esc(labels.draft)}</h4>${card.draft ? `<pre>${esc(card.draft)}</pre>` : `<p>${esc(card.draftNote)}</p>`}</div>
     <div class="sop-row"><h4>${esc(labels.role)}</h4><p>${esc(card.role)}</p></div>
@@ -87,8 +88,15 @@ export function reportView(model) {
         <ul>${model.recheckRows.map((row) => `<li><span>${esc(row.stateLabel)}</span> ${esc(row.title)}</li>`).join("")}</ul>
       </div>`
     : "";
-  const passes = (model.passes || []).length
-    ? `<section class="passes"><h3>${esc(labels.passes)}</h3><ul>${model.passes.map((item) => `<li>${esc(item.label)}${item.detail ? ` <span>${esc(item.detail)}</span>` : ""}</li>`).join("")}</ul></section>`
+  const passItems = (items) => (items || []).map((item) => `<li>${esc(item.label)}${item.detail ? ` <span>${esc(item.detail)}</span>` : ""}</li>`).join("");
+  const splitPasses = Array.isArray(model.technicalPasses) || Array.isArray(model.contentPasses);
+  const passes = splitPasses
+    ? `${(model.technicalPasses || []).length ? `<section class="passes"><h3>${esc(labels.technical || labels.passes)}</h3><ul>${passItems(model.technicalPasses)}</ul></section>` : ""}${(model.contentPasses || []).length ? `<section class="passes"><h3>${esc(labels.content || labels.passes)}</h3><ul>${passItems(model.contentPasses)}</ul></section>` : ""}`
+    : ((model.passes || []).length
+      ? `<section class="passes"><h3>${esc(labels.passes)}</h3><ul>${passItems(model.passes)}</ul></section>`
+      : "");
+  const unchecked = (model.unchecked || []).length
+    ? `<section class="passes"><h3>${esc(labels.unchecked || "未检查")}</h3><ul>${model.unchecked.map((item) => `<li>${esc(item.title)}${item.detail ? ` <span>${esc(item.detail)}</span>` : ""}</li>`).join("")}</ul></section>`
     : "";
   const findings = (model.findings || []).map((card) => sopCard(card, labels, fictional)).join("");
   const locked = (model.locked || []).map((card) => sopCard({ ...card, locked: true }, labels, fictional)).join("");
@@ -106,6 +114,7 @@ export function reportView(model) {
     ${model.partialNote ? `<p class="reminder">${esc(model.partialNote)}</p>` : ""}
     ${recheck}
     ${passes}
+    ${unchecked}
     <div class="sop-list">${findings}${locked}</div>
     ${fetched}
   </section>`;

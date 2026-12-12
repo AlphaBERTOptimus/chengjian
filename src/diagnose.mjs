@@ -1,0 +1,589 @@
+import { AI_BOTS, LIMITS, USER_AGENT } from "./limits.mjs";
+import { prepareUrl } from "./ssrf.mjs";
+import { fetchPublic } from "./fetch-public.mjs";
+import { blockedBots, isAllowed, parseRobots } from "./robots.mjs";
+import { extractHtml, hasFaqHeading, hasTrustSignal, pickExtraPath, sameOrigin } from "./extract.mjs";
+import { detectScope } from "./scope.mjs";
+import { cardFor, knownCodes, LABELS, lockedTeaser, passLabel } from "./explain.mjs";
+
+const PRIORITY = [
+  "title-missing",
+  "meta-missing",
+  "h1-missing",
+  "http-status",
+  "trust-missing",
+  "audience-gap",
+  "faq-gap",
+  "robots-blocks",
+  "jsonld-invalid",
+  "canonical-invalid",
+  "sitemap-invalid",
+  "html-heavy",
+  "title-long",
+  "meta-long",
+  "h1-multiple",
+  "canonical-missing",
+  "page-blocked",
+  "sitemap-missing",
+  "jsonld-absent",
+  "llms-missing",
+  "encoding-unread",
+  "html-truncated",
+  "robots-unread",
+  "sitemap-unread",
+  "sitemap-offsite",
+  "llms-unread",
+  "audience-unread",
+  "faq-unread",
+];
+
+const DRAFTABLE = new Set([
+  "title-missing",
+  "meta-missing",
+  "h1-missing",
+  "audience-gap",
+  "faq-gap",
+  "trust-missing",
+  "llms-missing",
+  "robots-blocks",
+  "sitemap-missing",
+  "title-long",
+  "meta-long",
+]);
+
+export function normalizeInput(raw) {
+  const lang = raw?.lang === "en" ? "en" : "zh";
+  const url = String(raw?.url || "").trim();
+  const description = String(raw?.description || "").replace(/\u0000/g, "").trim();
+  const audience = String(raw?.audience || "").replace(/\u0000/g, "").trim();
+  const sourceQuestions = Array.isArray(raw?.questions)
+    ? raw.questions
+    : String(raw?.questions || "").split(/\r?\n/);
+  const questions = sourceQuestions
+    .map((item) => String(item || "").replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, LIMITS.maxQuestions);
+  if (!url || url.length > 2000) return { error: "bad-input" };
+  if (description.length < LIMITS.descriptionMin || description.length > LIMITS.descriptionMax) return { error: "bad-input" };
+  if (audience.length < LIMITS.audienceMin || audience.length > LIMITS.audienceMax) return { error: "bad-input" };
+  if (!questions.length || questions.some((item) => item.length > LIMITS.questionMax)) return { error: "bad-input" };
+  return { error: null, value: { url, description, audience, questions, lang } };
+}
+
+function emptyDoc(uncertain, missing = false) {
+  return { groups: [], sitemaps: [], uncertain, missing };
+}
+
+function looksLikeHtml(contentType, body) {
+  const type = String(contentType || "").toLowerCase();
+  if (type.includes("html") || type.includes("xml") || type.includes("text/plain")) return true;
+  if (!type && /<html|<!doctype/i.test(body || "")) return true;
+  return false;
+}
+
+function loc(lang, line) {
+  if (!line) return lang === "en" ? "In the fetched document" : "所读文档内";
+  return lang === "en" ? `Line ${line}` : `第 ${line} 行`;
+}
+
+export async function crawlSite(rawUrl, deps = {}) {
+  const fetch = deps.fetchPublic || fetchPublic;
+  const prepare = deps.prepareUrl || prepareUrl;
+  let homeTarget;
+  try {
+    homeTarget = await prepare(rawUrl);
+  } catch (err) {
+    return { fatal: err.code || "bad-url", pages: [] };
+  }
+
+  const pages = [];
+  let fetches = 0;
+  const started = Date.now();
+  const robotsCache = new Map();
+  let stoppedEarly = false;
+
+  function timeLeft() {
+    return LIMITS.deadlineMs - (Date.now() - started);
+  }
+
+  async function grab(url, { maxBytes, allow }) {
+    if (fetches >= LIMITS.maxPages || timeLeft() < 1200) {
+      stoppedEarly = true;
+      return { skippedBudget: true, status: 0, body: "", bytes: 0, finalUrl: url, headers: {}, truncated: false };
+    }
+    fetches += 1;
+    try {
+      return await fetch(url, {
+        maxBytes,
+        timeoutMs: Math.min(LIMITS.fetchTimeoutMs, timeLeft()),
+        allow,
+      });
+    } catch (err) {
+      return { error: err.code || "unreachable", status: 0, body: "", bytes: 0, finalUrl: url, headers: {}, truncated: false };
+    }
+  }
+
+  async function loadRobots(origin) {
+    if (robotsCache.has(origin)) return robotsCache.get(origin);
+    const url = `${origin}/robots.txt`;
+    const res = await grab(url, {
+      maxBytes: LIMITS.maxRobotsBytes,
+      allow: async (next) => {
+        try {
+          return new URL(next).pathname === "/robots.txt";
+        } catch {
+          return false;
+        }
+      },
+    });
+    pages.push({
+      role: "robots",
+      url: res.finalUrl || url,
+      status: res.status || 0,
+      bytes: res.bytes || 0,
+    });
+    let doc;
+    if (res.skippedBudget || res.error || res.truncated || (res.status && res.status >= 500) || res.blockedByRobots) {
+      doc = emptyDoc(true);
+    } else if (res.status === 404 || res.status === 410) {
+      doc = emptyDoc(false, true);
+    } else if (res.status === 200) {
+      doc = parseRobots(res.body || "");
+      doc.missing = false;
+      doc.uncertain = false;
+    } else if (!res.status) {
+      doc = emptyDoc(true);
+    } else {
+      doc = emptyDoc(true);
+    }
+    doc.url = url;
+    robotsCache.set(origin, doc);
+    return doc;
+  }
+
+  async function allowPage(url) {
+    let parsed;
+    try {
+      parsed = new URL(url);
+    } catch {
+      return false;
+    }
+    const doc = await loadRobots(parsed.origin);
+    if (doc.uncertain) return false;
+    return isAllowed(doc, USER_AGENT, parsed.pathname || "/");
+  }
+
+  const homeRobots = await loadRobots(homeTarget.origin);
+  let home;
+  if (homeRobots.uncertain) {
+    home = { skipped: true, blockedByRobots: false, status: 0, body: "", bytes: 0, finalUrl: homeTarget.href, truncated: false, headers: {} };
+  } else if (!isAllowed(homeRobots, USER_AGENT, homeTarget.pathname || "/")) {
+    home = { blockedByRobots: true, status: 0, body: "", bytes: 0, finalUrl: homeTarget.href, truncated: false, headers: {} };
+  } else {
+    home = await grab(homeTarget.href, { maxBytes: LIMITS.maxHtmlBytes, allow: allowPage });
+    if (home.error && !home.status) {
+      return { fatal: home.error, pages };
+    }
+  }
+  pages.push({
+    role: "home",
+    url: home.finalUrl || homeTarget.href,
+    status: home.status || 0,
+    bytes: home.bytes || 0,
+  });
+
+  let finalUrl = home.finalUrl || homeTarget.href;
+  let finalOrigin = homeTarget.origin;
+  try {
+    finalOrigin = new URL(finalUrl).origin;
+  } catch {
+    finalUrl = homeTarget.href;
+  }
+  const finalRobots = await loadRobots(finalOrigin);
+
+  let sitemap = { skipped: true, status: 0, body: "", url: "", offsite: false };
+  const declared = (finalRobots.sitemaps || []).map((item) => item.value).filter(Boolean);
+  const sameHost = declared.find((value) => {
+    try {
+      return sameOrigin(new URL(value, finalUrl).href, finalUrl);
+    } catch {
+      return false;
+    }
+  });
+  const offsiteOnly = declared.length > 0 && !sameHost;
+  if (!finalRobots.uncertain && !offsiteOnly) {
+    const target = sameHost ? new URL(sameHost, finalUrl).href : `${finalOrigin}/sitemap.xml`;
+    if (isAllowed(finalRobots, USER_AGENT, new URL(target).pathname || "/")) {
+      sitemap = await grab(target, {
+        maxBytes: LIMITS.maxRobotsBytes,
+        allow: async (next) => {
+          try {
+            return sameOrigin(next, target) && isAllowed(finalRobots, USER_AGENT, new URL(next).pathname || "/");
+          } catch {
+            return false;
+          }
+        },
+      });
+      sitemap.url = sitemap.finalUrl || target;
+      pages.push({ role: "sitemap", url: sitemap.url, status: sitemap.status || 0, bytes: sitemap.bytes || 0 });
+    } else {
+      sitemap = { blockedByRobots: true, status: 0, body: "", url: target };
+    }
+  } else if (offsiteOnly) {
+    sitemap = { skipped: true, offsite: true, status: 0, body: "", url: declared[0] };
+  }
+
+  let llms = { skipped: true, status: 0, body: "", url: `${finalOrigin}/llms.txt` };
+  if (!finalRobots.uncertain && !isAllowed(finalRobots, USER_AGENT, "/llms.txt")) {
+    llms = { skipped: false, blockedByRobots: true, status: 0, body: "", url: `${finalOrigin}/llms.txt` };
+  } else if (!finalRobots.uncertain && isAllowed(finalRobots, USER_AGENT, "/llms.txt")) {
+    llms = await grab(`${finalOrigin}/llms.txt`, {
+      maxBytes: LIMITS.maxRobotsBytes,
+      allow: async (next) => {
+        try {
+          return new URL(next).pathname === "/llms.txt";
+        } catch {
+          return false;
+        }
+      },
+    });
+    llms.url = llms.finalUrl || `${finalOrigin}/llms.txt`;
+    pages.push({ role: "llms", url: llms.url, status: llms.status || 0, bytes: llms.bytes || 0 });
+  }
+
+  let extra = null;
+  const htmlReady = home.status === 200 && home.body && !home.truncated && !home.encodingUnsupported && looksLikeHtml(home.contentType, home.body);
+  if (htmlReady && !finalRobots.uncertain) {
+    const extracted = extractHtml(home.body, finalUrl);
+    const extraUrl = pickExtraPath(extracted.links, finalUrl);
+    if (extraUrl && isAllowed(finalRobots, USER_AGENT, new URL(extraUrl).pathname || "/")) {
+      extra = await grab(extraUrl, { maxBytes: LIMITS.maxHtmlBytes, allow: allowPage });
+      extra.url = extra.finalUrl || extraUrl;
+      pages.push({ role: "extra", url: extra.url, status: extra.status || 0, bytes: extra.bytes || 0 });
+    }
+  }
+
+  return {
+    fatal: null,
+    pages,
+    home,
+    finalUrl,
+    robots: finalRobots,
+    sitemap,
+    llms,
+    extra,
+    stoppedEarly,
+  };
+}
+
+function pushFinding(findings, code, facts) {
+  findings.push({ code, facts });
+}
+
+function pushPass(passes, code, detail = "") {
+  passes.push({ code, detail });
+}
+
+export function buildReport(crawl, input) {
+  const lang = input.lang;
+  const findings = [];
+  const passes = [];
+  const home = crawl.home || {};
+  const page = crawl.finalUrl || input.url;
+  const robots = crawl.robots || emptyDoc(true);
+
+  if (robots.uncertain) {
+    pushFinding(findings, "robots-unread", {
+      page: robots.url || page,
+      location: lang === "en" ? "GET /robots.txt" : "请求 /robots.txt",
+      excerpt: lang === "en" ? "The file was not read, so the HTML was not fetched." : "文件没有读成，因此没有抓取正文。",
+    });
+  } else if (home.blockedByRobots) {
+    pushFinding(findings, "page-blocked", {
+      page,
+      location: "robots.txt",
+      excerpt: lang === "en"
+        ? `User-agent: ${USER_AGENT} is not allowed to fetch this path.`
+        : `不允许 User-agent: ${USER_AGENT} 抓取该路径。`,
+    });
+  } else if (robots.missing) {
+    pushPass(passes, "robots-open", lang === "en" ? "No robots.txt file, so it blocks nothing." : "没有 robots.txt，因此没有被该文件禁止。");
+  } else {
+    const blocked = blockedBots(robots, AI_BOTS, "/");
+    if (blocked.length) {
+      pushFinding(findings, "robots-blocks", {
+        page: robots.url || `${new URL(page).origin}/robots.txt`,
+        location: blocked.map((item) => (lang === "en" ? `Line ${item.line}` : `第 ${item.line} 行`)).join(", "),
+        excerpt: blocked.map((item) => item.text).join("\n").slice(0, 500),
+        blocked,
+      });
+    } else {
+      pushPass(passes, "robots-open");
+    }
+  }
+
+  const fullHtml = home.status === 200
+    && !home.blockedByRobots
+    && !home.skipped
+    && home.body
+    && !home.truncated
+    && !home.encodingUnsupported
+    && looksLikeHtml(home.contentType, home.body);
+
+  if (home.encodingUnsupported) {
+    pushFinding(findings, "encoding-unread", {
+      page,
+      location: "Content-Type",
+      excerpt: String(home.contentType || "").slice(0, 120),
+    });
+  }
+
+  if (home.truncated || (home.bytes && home.bytes > LIMITS.maxHtmlBytes)) {
+    pushFinding(findings, "html-truncated", {
+      page,
+      location: lang === "en" ? "Response size" : "响应体积",
+      excerpt: lang === "en" ? `Stopped at ${home.bytes} bytes.` : `在 ${home.bytes} 字节处停止。`,
+    });
+  } else if (fullHtml && home.bytes > LIMITS.htmlHeavyBytes) {
+    pushFinding(findings, "html-heavy", {
+      page,
+      location: lang === "en" ? "HTML byte size" : "HTML 字节数",
+      excerpt: `${home.bytes}`,
+    });
+  } else if (fullHtml) {
+    pushPass(passes, "html-size-ok", `${home.bytes}`);
+  }
+
+  if (home.status && home.status !== 200) {
+    pushFinding(findings, "http-status", {
+      page,
+      location: "HTTP",
+      excerpt: String(home.status),
+    });
+  }
+
+  if (fullHtml) {
+    const extracted = extractHtml(home.body, page);
+    if (!extracted.title) {
+      pushFinding(findings, "title-missing", { page, location: "head > title", excerpt: lang === "en" ? "No title element." : "没有 title 元素。" });
+    } else if (extracted.title.length > 60) {
+      pushFinding(findings, "title-long", {
+        page,
+        location: loc(lang, extracted.titleLine),
+        excerpt: extracted.title.slice(0, 180),
+      });
+    } else {
+      pushPass(passes, "title-ok", extracted.title.slice(0, 120));
+    }
+
+    if (!extracted.meta) {
+      pushFinding(findings, "meta-missing", { page, location: "head > meta[name=description]", excerpt: lang === "en" ? "Not found." : "未找到。" });
+    } else if ((extracted.meta.content || "").length > 170) {
+      pushFinding(findings, "meta-long", {
+        page,
+        location: loc(lang, extracted.meta.line),
+        excerpt: extracted.meta.content.slice(0, 180),
+      });
+    } else if (!extracted.meta.content.trim()) {
+      pushFinding(findings, "meta-missing", { page, location: loc(lang, extracted.meta.line), excerpt: lang === "en" ? "The content attribute is empty." : "content 为空。" });
+    } else {
+      pushPass(passes, "meta-ok");
+    }
+
+    if (extracted.h1s.length === 0) {
+      pushFinding(findings, "h1-missing", { page, location: "h1", excerpt: lang === "en" ? "No h1 element." : "没有 h1。" });
+    } else if (extracted.h1s.length > 1) {
+      pushFinding(findings, "h1-multiple", {
+        page,
+        location: extracted.h1s.map((item) => loc(lang, item.line)).join(", "),
+        excerpt: extracted.h1s.map((item) => item.text).filter(Boolean).slice(0, 4).join(" | ").slice(0, 180),
+      });
+    } else {
+      pushPass(passes, "h1-ok", extracted.h1s[0].text.slice(0, 120));
+    }
+
+    if (!extracted.canonical) {
+      pushFinding(findings, "canonical-missing", { page, location: "head > link[rel=canonical]", excerpt: lang === "en" ? "Not found." : "未找到。" });
+    } else {
+      try {
+        const resolved = new URL(extracted.canonical.href, page);
+        if (resolved.protocol !== "http:" && resolved.protocol !== "https:") throw new Error("bad");
+        pushPass(passes, "canonical-ok", resolved.href);
+      } catch {
+        pushFinding(findings, "canonical-invalid", {
+          page,
+          location: loc(lang, extracted.canonical.line),
+          excerpt: extracted.canonical.href.slice(0, 180),
+        });
+      }
+    }
+
+    if (extracted.jsonldInvalid) {
+      pushFinding(findings, "jsonld-invalid", {
+        page,
+        location: loc(lang, extracted.jsonldInvalid.line),
+        excerpt: extracted.jsonldInvalid.excerpt,
+      });
+    } else if (extracted.jsonldTypes.length) {
+      pushPass(passes, "jsonld-ok", extracted.jsonldTypes.slice(0, 8).join(", "));
+    } else {
+      pushFinding(findings, "jsonld-absent", {
+        page,
+        location: "script[type=application/ld+json]",
+        excerpt: lang === "en" ? "No JSON-LD block." : "没有 JSON-LD。",
+      });
+    }
+
+    let extraText = "";
+    let extraLinks = [];
+    if (crawl.extra && crawl.extra.status === 200 && crawl.extra.body && !crawl.extra.truncated && !crawl.extra.encodingUnsupported) {
+      const extraHtml = extractHtml(crawl.extra.body, crawl.extra.url || page);
+      extraText = extraHtml.text || "";
+      extraLinks = extraHtml.links || [];
+    }
+    const combinedText = `${extracted.text}\n${extraText}`;
+    const thick = extracted.text.trim().length >= 80;
+    if (!thick) {
+      pushFinding(findings, "audience-unread", { page, location: lang === "en" ? "Visible text" : "可见文本", excerpt: lang === "en" ? "Fewer than 80 visible characters." : "可见字符少于 80。" });
+      pushFinding(findings, "faq-unread", { page, location: lang === "en" ? "Visible text" : "可见文本", excerpt: lang === "en" ? "Too little text to check." : "文本太少，无法核对。" });
+    } else {
+      const audience = input.audience.trim();
+      if (audience && combinedText.includes(audience)) pushPass(passes, "audience-ok");
+      else {
+        pushFinding(findings, "audience-gap", {
+          page,
+          location: lang === "en" ? "Visible text, scripts removed" : "可见文本（已去掉 script）",
+          excerpt: audience.slice(0, 180),
+        });
+      }
+      const questions = input.questions.filter((item) => item.length >= 4);
+      const questionHit = questions.some((item) => combinedText.includes(item));
+      if (questionHit || hasFaqHeading(combinedText)) pushPass(passes, "faq-ok");
+      else {
+        pushFinding(findings, "faq-gap", {
+          page,
+          location: lang === "en" ? "Visible text, scripts removed" : "可见文本（已去掉 script）",
+          excerpt: questions.join(" / ").slice(0, 180),
+        });
+      }
+    }
+
+    const trust = hasTrustSignal(combinedText, [...extracted.links, ...extraLinks]);
+    if (trust) pushPass(passes, "trust-ok");
+    else {
+      pushFinding(findings, "trust-missing", {
+        page,
+        location: lang === "en" ? "Links and visible text on the fetched pages" : "已读页面的链接和可见文本",
+        excerpt: lang === "en" ? "No about, contact, privacy, mailto, or tel cue." : "没有关于、联系、隐私、mailto 或 tel。",
+      });
+    }
+  }
+
+  const sitemap = crawl.sitemap || {};
+  if (sitemap.offsite) {
+    pushFinding(findings, "sitemap-offsite", {
+      page: String(sitemap.url || "").slice(0, 300),
+      location: "robots.txt Sitemap",
+      excerpt: lang === "en" ? "Declared on another host. Not fetched." : "声明在其他主机上，没有抓取。",
+    });
+  } else if (sitemap.skippedBudget || crawl.stoppedEarly && !sitemap.status && sitemap.skipped) {
+    // Budget notes cover this. Do not claim the file is missing.
+  } else if (sitemap.error || sitemap.truncated || (sitemap.status >= 500)) {
+    pushFinding(findings, "sitemap-unread", { page: sitemap.url || page, location: "/sitemap.xml", excerpt: String(sitemap.status || sitemap.error || "") });
+  } else if (sitemap.status === 200) {
+    if (/<(urlset|sitemapindex)\b/i.test(sitemap.body || "")) pushPass(passes, "sitemap-ok");
+    else {
+      pushFinding(findings, "sitemap-invalid", {
+        page: sitemap.url || page,
+        location: lang === "en" ? "Response body" : "响应正文",
+        excerpt: String(sitemap.body || "").replace(/\s+/g, " ").slice(0, 120),
+      });
+    }
+  } else if (!sitemap.skipped && !sitemap.blockedByRobots && (sitemap.status === 404 || sitemap.status === 410 || sitemap.status === 0)) {
+    if (!crawl.stoppedEarly) {
+      pushFinding(findings, "sitemap-missing", { page: sitemap.url || `${page}`, location: "/sitemap.xml", excerpt: String(sitemap.status || 404) });
+    }
+  } else if (sitemap.blockedByRobots) {
+    pushFinding(findings, "sitemap-unread", {
+      page: sitemap.url || page,
+      location: "robots.txt",
+      excerpt: lang === "en" ? "The sitemap path is disallowed for this tool." : "该路径不允许本工具抓取。",
+    });
+  }
+
+  const llms = crawl.llms || {};
+  if (llms.status === 200 && String(llms.body || "").trim()) pushPass(passes, "llms-ok");
+  else if (llms.status === 404 || llms.status === 410) {
+    pushFinding(findings, "llms-missing", { page: llms.url || page, location: "/llms.txt", excerpt: String(llms.status) });
+  } else if (llms.error || llms.truncated || (llms.status && llms.status >= 500)) {
+    pushFinding(findings, "llms-unread", { page: llms.url || page, location: "/llms.txt", excerpt: String(llms.status || llms.error || "") });
+  } else if (!llms.skipped && llms.blockedByRobots) {
+    pushFinding(findings, "llms-unread", { page: llms.url || page, location: "robots.txt", excerpt: lang === "en" ? "Disallowed for this tool." : "不允许本工具抓取。" });
+  } else if (!llms.skipped && llms.status && llms.status !== 200) {
+    pushFinding(findings, "llms-missing", { page: llms.url || page, location: "/llms.txt", excerpt: String(llms.status) });
+  }
+
+  const order = new Map(PRIORITY.map((code, index) => [code, index]));
+  findings.sort((a, b) => (order.get(a.code) ?? 99) - (order.get(b.code) ?? 99));
+
+  const selected = findings.slice(0, LIMITS.maxUnlocked);
+  const hidden = findings.slice(LIMITS.maxUnlocked);
+  let workedCode = "";
+  for (const item of selected) {
+    if (!DRAFTABLE.has(item.code)) continue;
+    const preview = cardFor(item.code, lang, item.facts, input, true);
+    if (preview.worked) {
+      workedCode = item.code;
+      break;
+    }
+  }
+
+  const cards = selected.map((item) => cardFor(item.code, lang, item.facts, input, item.code === workedCode));
+  const locked = hidden.map((item) => lockedTeaser(item.code, lang));
+  const passCards = passes.map((item) => ({
+    label: passLabel(item.code, lang),
+    detail: item.detail || "",
+  }));
+
+  const scope = detectScope([input.description, input.audience, ...input.questions].join("\n"), lang);
+  const labels = LABELS[lang];
+
+  return {
+    ok: true,
+    fictional: false,
+    lang,
+    subject: {
+      url: page,
+      description: input.description,
+      audience: input.audience,
+      questions: input.questions,
+    },
+    outOfScope: scope,
+    passes: passCards,
+    findings: cards,
+    locked,
+    fetched: (crawl.pages || []).map((item) => ({
+      role: item.role,
+      url: item.url,
+      status: item.status,
+      bytes: item.bytes,
+    })),
+    partial: Boolean(crawl.stoppedEarly),
+    labels,
+    claimsSearchPerformance: false,
+    claimsAiMonitoring: false,
+  };
+}
+
+export async function diagnose(raw, deps) {
+  const normalized = normalizeInput(raw);
+  if (normalized.error) return { ok: false, error: normalized.error };
+  const crawl = await crawlSite(normalized.value.url, deps);
+  if (crawl.fatal) return { ok: false, error: crawl.fatal };
+  return buildReport(crawl, normalized.value);
+}
+
+export function assertTemplates() {
+  const missing = knownCodes().filter((code) => !cardFor(code, "zh", {}, { description: "x", audience: "y", questions: ["q"], url: "https://example.com/" }, false).title);
+  if (missing.length) throw new Error(`missing templates: ${missing.join(",")}`);
+}

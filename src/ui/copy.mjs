@@ -1,0 +1,191 @@
+import { LIMITS } from "../limits.mjs";
+import { GOOGLE_AI_GUIDE } from "../seo.mjs";
+import { LABELS } from "../explain.mjs";
+
+const minutes = LIMITS.windowMs / 60000;
+
+export function copy(lang) {
+  const zh = lang !== "en";
+  const labels = {
+    ...LABELS[zh ? "zh" : "en"],
+    passes: zh ? "已核对，没有发现问题" : "Checked, no issue found",
+    fetched: zh ? "这次读过的地址" : "Addresses read this time",
+    lockedHint: zh ? "证据、修改任务和草稿在完整报告里。" : "Evidence, the edit task, and the draft are in the full report.",
+  };
+  const quota = zh
+    ? `每次最多读取 ${LIMITS.maxPages} 个公开地址（首页、robots.txt、sitemap、llms.txt，以及一个站内页）。每个 IP 每 ${minutes} 分钟最多 ${LIMITS.maxChecksPerWindow} 次，复测也计入。免费结果最多展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整草稿。服务器不保存网址、正文或报告。`
+    : `Each check reads at most ${LIMITS.maxPages} public addresses (homepage, robots.txt, sitemap, llms.txt, and one internal page). Each IP gets ${LIMITS.maxChecksPerWindow} checks every ${minutes} minutes, and a re-check counts. The free result opens at most ${LIMITS.maxUnlocked} items, with one full draft. The server does not keep the URL, the page text, or the report.`;
+
+  return {
+    lang: zh ? "zh-Hans" : "en",
+    labels,
+    quota,
+    googleUrl: GOOGLE_AI_GUIDE,
+    meta: {
+      title: zh ? "网站诊断与行动计划 · 澄见" : "Site diagnosis and action plan · Chengjian",
+      description: zh
+        ? "输入公开网址和你已有的事实，得到带证据的修改步骤。免费诊断有次数和页数限制。不承诺排名，不监测 AI 回答。按次和订阅价格待定。"
+        : "Enter a public URL and facts you already have. Get edit steps with evidence. The free check is limited. No ranking promise and no AI-mention monitoring. Per-check and subscription prices are not set.",
+    },
+    nav: [
+      { href: "#diagnose", label: zh ? "诊断" : "Check" },
+      { href: "#scope", label: zh ? "范围" : "Scope" },
+      { href: "#pricing", label: zh ? "价格" : "Pricing" },
+      { href: "#faq", label: zh ? "问答" : "FAQ" },
+    ],
+    menu: zh ? "菜单" : "Menu",
+    skip: zh ? "跳到诊断" : "Skip to the check",
+    hero: {
+      eyebrow: zh ? "自助工具 · 不需要先联系人" : "Self-serve · no one to contact first",
+      title: zh ? "网站诊断与行动计划" : "Site diagnosis and action plan",
+      lede: zh
+        ? "写下公开网址、业务描述、目标客户，以及你希望被找到的几个问题。工具只读取有限的公开页面，把查得到的问题写成你可以自己执行的修改步骤。"
+        : "Enter a public URL, what the business does, who it is for, and a few questions you want to be found for. The tool reads a limited set of public pages and turns what it can see into edit steps you can do yourself.",
+    },
+    steps: zh
+      ? ["写下网址和事实", "读取公开页面", "生成行动卡", "你自己改页面", "再测一次"]
+      : ["Write the URL and the facts", "Read public pages", "Write the action cards", "You edit the site", "Check again"],
+    form: {
+      url: zh ? "网址" : "URL",
+      description: zh ? "业务描述" : "Business description",
+      audience: zh ? "目标客户" : "Target customers",
+      questions: zh ? "希望被找到的问题" : "Questions you want to be found for",
+      urlHint: "https://example.com/",
+      descriptionHint: zh ? "用你能负责的事实说明你提供什么。不要写做不到的承诺。" : "State what you offer in facts you can stand behind. Do not promise what you cannot do.",
+      audienceHint: zh ? "例如：采购办公用品的行政人员" : "Example: people who buy office supplies",
+      questionsHint: zh ? "每行一个问题，最多 5 个" : "One question per line, up to 5",
+      submit: zh ? "开始诊断" : "Run the check",
+      sample: zh ? "查看虚构示例" : "View the fictional sample",
+      busy: zh ? "正在读取…" : "Reading…",
+    },
+    honestyTitle: zh ? "这次诊断不能说明什么" : "What this check cannot say",
+    honesty: zh
+      ? [
+          "没有接入搜索数据，所以不判断真实搜索表现、排名或流量。",
+          "当前版本不会向 ChatGPT、豆包、DeepSeek、Kimi、Perplexity 或 Google AI Overviews 提问，因此不监测品牌是否被这些产品提到。",
+          "Google 在《Optimizing your website for generative AI features on Google Search》中说明：生成式搜索功能建立在核心搜索排名和质量系统上；结构化数据不是生成式搜索的必需项，“there's no special schema.org markup you need to add”。同一页写明 Google Search 不使用 LLMs.txt，有或没有都不改变在 Google 搜索中的可见性。这句话只针对 Google Search，不是其他 AI 产品的规则。",
+        ]
+      : [
+          "There is no search-data connection, so this check does not judge real search performance, rankings, or traffic.",
+          "This version does not query ChatGPT, Doubao, DeepSeek, Kimi, Perplexity, or Google AI Overviews, so it does not monitor whether those products mention a brand.",
+          "Google’s guide, Optimizing your website for generative AI features on Google Search, says those features are rooted in core Search ranking and quality systems. Structured data is not required for generative search, and “there's no special schema.org markup you need to add.” The same page says Google Search does not use LLMs.txt, and the file neither helps nor hurts visibility in Google Search. That statement is about Google Search, not a rule for other AI products.",
+        ],
+    scopeTitle: zh ? "当前版本做什么" : "What this version does",
+    scopeBody: zh
+      ? "只核对公开页面上查得到的项目：title、meta description、h1、canonical、结构化数据是否存在及类型、robots.txt 里主要 AI 爬虫令牌的规则、sitemap、llms.txt、你填写的适用对象和问题是否出现在可见文本里、关于/联系/隐私一类入口、HTML 体积。缺证据时标成待验证，不把猜测写成已证实。"
+      : "It only checks what is on the public pages it could read: title, meta description, h1, canonical, whether structured data exists and which types, robots.txt rules for major AI crawler tokens, sitemap, llms.txt, whether the audience and questions you typed appear in visible text, about/contact/privacy cues, and HTML size. If the evidence is missing, the item stays unverified.",
+    refuseTitle: "当前版本不支持这类任务",
+    refuseGloss: zh ? "" : "This version does not support that task.",
+    refuseItems: zh
+      ? ["排名或流量承诺", "监测 AI 回答里有没有提到品牌", "虚假评价或垃圾外链"]
+      : ["A promise of rankings or traffic", "Monitoring whether an AI answer mentions the brand", "Fake reviews or spam links"],
+    checksTitle: zh ? "结果里的三种判断" : "Three kinds of judgment",
+    checkItems: zh
+      ? [
+          ["已验证发现", "页面或文件里能指出位置的事实。"],
+          ["推测性建议", "可以改，但不是失败，也不代表影响排名。"],
+          ["待验证", "这次没有读到足够证据，不能下结论。"],
+        ]
+      : [
+          ["Verified finding", "A fact with a location in a page or file."],
+          ["Inferred suggestion", "Optional. Not a failure, and not a ranking effect."],
+          ["Not yet verified", "This run did not get enough evidence to conclude."],
+        ],
+    pricingTitle: zh ? "价格" : "Pricing",
+    pricingNote: zh
+      ? "支持只覆盖怎么使用和故障。不包含不限次数的代改、代写或代运营。人工不是完成诊断的必经步骤。按次和订阅尚未开放，这里没有付款。"
+      : "Support covers how to use the tool and faults. It does not include unlimited rewriting or ongoing operation. A person is never a required step. Per-check and subscription are not open, and nothing here takes payment.",
+    plans: [
+      {
+        name: zh ? "免费" : "Free",
+        price: zh ? "免费" : "Free",
+        featured: true,
+        items: zh
+          ? ["虚构示例的完整报告和复测对照", `有限诊断：最多 ${LIMITS.maxPages} 个地址，${minutes} 分钟内 ${LIMITS.maxChecksPerWindow} 次`, `展开最多 ${LIMITS.maxUnlocked} 条，其中 1 条完整草稿`, "不保存结果"]
+          : ["The full fictional sample, including a before/after view", `Limited check: ${LIMITS.maxPages} addresses, ${LIMITS.maxChecksPerWindow} runs per ${minutes} minutes`, `Up to ${LIMITS.maxUnlocked} open items, one of them a full draft`, "Nothing is stored"],
+      },
+      {
+        name: zh ? "按次" : "Per check",
+        price: zh ? "待定" : "Not set",
+        featured: false,
+        items: zh
+          ? ["完整诊断和全部行动卡", "一次复测", "尚未开放"]
+          : ["Full diagnosis and every action card", "One re-check", "Not open"],
+      },
+      {
+        name: zh ? "订阅" : "Subscription",
+        price: zh ? "待定" : "Not set",
+        featured: false,
+        items: zh
+          ? ["定期监测、批量网址、历史记录", "当前版本没有监测，因为没有搜索数据，也没有查询 AI 平台", "尚未开放"]
+          : ["Periodic monitoring, batch URLs, and history", "This version does not monitor: no search data, and no AI products were queried", "Not open"],
+      },
+    ],
+    faqTitle: zh ? "问答" : "FAQ",
+    faq: zh
+      ? [
+          ["这个工具做什么？", "你提交一个公开网址，以及业务描述、目标客户和几个希望被找到的问题。工具读取有限的公开页面，给出带证据的修改步骤。改页面的是你。人不是必经步骤。"],
+          ["它不做什么？", "不判断真实搜索表现，因为没有接入搜索数据。不监测 AI 回答里有没有提到你，因为当前版本没有向那些产品提问。也不承诺排名。Google 说明生成式搜索依赖基础的搜索系统和有帮助的内容，不需要专门的 AI 标记。"],
+          ["为什么有的结果被锁住？", `免费结果最多展开 ${LIMITS.maxUnlocked} 条，并且只给 1 条完整草稿。其余只显示问题名称。解锁完整报告尚未开放，按钮不会进入付款。`],
+          ["会保存我的网址和页面吗？", "不会。抓取只在这一次请求里进行。日志不记录网址和正文。速率限制只在内存里保留 IP 和时间，重启就没有了。"],
+          ["虚构示例是客户案例吗？", "不是。甲乙灯具是编来演示报告和复测对照的，没有抓取，也没有真实测量。"],
+          ["免费、按次、订阅有什么区别？", "免费包含虚构示例和上面的有限诊断。按次是完整诊断、全部行动计划和一次复测，价格待定，尚未开放。订阅是定期监测、批量和历史，价格待定，尚未开放。支持只处理使用和故障，不包含不限次数的代改。"],
+          ["谁做的这个工具？", "Flora Huang，某国有大行 AI 产品经理，前程序员。工具由独立工作室提供，与曾任职机构无关，也不代表该机构。"],
+        ].map(([q, a]) => ({ q, a }))
+      : [
+          ["What does the tool do?", "You submit a public URL, a business description, the target customer, and a few questions you want to be found for. It reads a limited set of public pages and returns edit steps with evidence. You make the edits. A person is not a required step."],
+          ["What does it not do?", "It does not judge real search performance, because it is not connected to search data. It does not monitor AI answers, because this version does not query those products. It does not promise rankings. Google says generative search relies on core Search systems and helpful content, and that no special AI markup is required."],
+          ["Why are some results locked?", `The free result opens at most ${LIMITS.maxUnlocked} items and includes one full draft. The rest show only the issue name. Unlocking the full report is not open, and the button does not go to a checkout.`],
+          ["Do you store the URL or the page?", "No. A fetch lives only for that request. Logs do not include URLs or page text. The rate limit keeps an IP and timestamps in memory, and that disappears on restart."],
+          ["Is the fictional sample a client?", "No. Jia-Yi Lighting (甲乙灯具) is invented to show the report and the before/after view. Nothing was fetched and nothing was measured."],
+          ["What is the difference between free, per check, and subscription?", "Free includes the fictional sample and the limited check above. Per check is the full diagnosis, every action card, and one re-check. The price is not set and it is not open. Subscription is periodic monitoring, batch, and history. The price is not set and it is not open. Support covers usage and faults, not unlimited rewriting."],
+          ["Who made this?", "Flora Huang, 某国有大行 AI 产品经理，前程序员. The tool is offered by an independent studio. It is not speaking for any former employer."],
+        ].map(([q, a]) => ({ q, a })),
+    comingTitle: "即将开放",
+    comingBody: zh
+      ? "解锁完整报告、按次诊断和订阅都还没有开放。这个区域没有付款，也不会收集支付信息。"
+      : "Unlocking the full report, per-check diagnosis, and subscription are not open. This section does not take payment and does not collect payment details.",
+    footer: {
+      product: zh ? "网站诊断与行动计划" : "Site diagnosis and action plan",
+      founder: "Flora Huang",
+      background: "某国有大行 AI 产品经理，前程序员",
+      gloss: zh ? "" : "AI product manager at a large state-owned bank, previously a programmer.",
+      independence: zh
+        ? "独立工作室提供的自助工具，与曾任职机构无关，也不代表该机构。"
+        : "A self-serve tool from an independent studio. It does not speak for any former employer.",
+    },
+    resultTitle: zh ? "这次诊断" : "This check",
+    resultReminder: zh
+      ? "下面不是搜索排名，也不是 AI 提及监测。"
+      : "What follows is not a ranking report and not an AI-mention monitor.",
+    partial: zh
+      ? "已达到本次的页数或时间上限，没有继续抓更多地址。未读到的项目不会被写成“缺失”。"
+      : "This run hit the page or time cap and did not fetch more addresses. Unread items are not reported as missing.",
+    sampleLink: zh ? "虚构示例" : "Fictional sample",
+    phaseBefore: zh ? "诊断时" : "First check",
+    phaseAfter: zh ? "复测后" : "After re-check",
+    recheck: zh ? "复测（计入免费次数）" : "Re-check (counts as a free run)",
+    recheckNote: zh
+      ? "对照发生在这台浏览器里。服务器没有保存上一次。"
+      : "The comparison happens in this browser. The server did not keep the previous run.",
+    gone: zh ? "已消失" : "Gone",
+    still: zh ? "仍在" : "Still present",
+    errors: {
+      "bad-url": zh
+        ? "这个网址不能诊断。只接受默认端口上的公开 http(s) 地址，不能是内网、本机，也不能在查询参数里带访问令牌。"
+        : "This URL cannot be checked. Only public http(s) on the default port is accepted. Private hosts, loopback, and query tokens are refused.",
+      blocked: zh ? "这个地址指向内网、本机或被拒绝的主机。没有发起抓取。" : "This address points at a private, loopback, or refused host. Nothing was fetched.",
+      dns: zh ? "没有解析到可用的公网地址。" : "No public address could be resolved.",
+      timeout: zh ? "读取超时。没有保存任何内容。" : "The read timed out. Nothing was stored.",
+      unreachable: zh ? "连接失败。没有保存任何内容。" : "The connection failed. Nothing was stored.",
+      redirects: zh ? "重定向次数过多，已停止。" : "Too many redirects. The check stopped.",
+      "rate-limit": zh ? "已达到这段时间里的免费次数。请稍后再试。" : "You have used the free runs for this window. Try again later.",
+      "bad-input": zh
+        ? `请填写网址、至少 ${LIMITS.descriptionMin} 个字的业务描述、目标客户，以及 1 到 ${LIMITS.maxQuestions} 个问题。`
+        : `Enter a URL, a description of at least ${LIMITS.descriptionMin} characters, the audience, and 1 to ${LIMITS.maxQuestions} questions.`,
+      "too-large-request": zh ? "提交的内容太长。" : "The submission is too long.",
+      origin: zh ? "请求来源与本页不一致。" : "The request origin does not match this page.",
+    },
+    progressReading: zh ? "正在读取公开页面" : "Reading public pages",
+  };
+}

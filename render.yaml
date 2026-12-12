@@ -1,0 +1,15 @@
+# Static-capable Node service. Applying this file on Render creates a service.
+# This repository was not deployed.
+services:
+  - type: web
+    name: chengjian-site-diagnosis
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SITE_URL
+        sync: false

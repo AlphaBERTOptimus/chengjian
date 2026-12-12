@@ -170,6 +170,8 @@ function toolHtml({ lang, title, message, back }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${htmlEscape(title)}</title>
+  <meta name="theme-color" content="#0d1014">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
@@ -493,6 +495,7 @@ function notFoundPage(lang = "zh") {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${en ? "Page not found · Chengjian" : "没有这个页面 · 澄见"}</title>
+  <meta name="theme-color" content="#0d1014">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
 </head>

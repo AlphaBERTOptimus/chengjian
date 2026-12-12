@@ -5,75 +5,84 @@ import { PLATFORM_TILES } from "../platforms.mjs";
 
 const ICON_ART = {
   geo: {
-    bg: ["#e5f6f1", "#c7ebe3"],
-    fg: ["#3d9a86", "#14685a"],
-    mark: (g) => `<rect x="8" y="22" width="5.2" height="8" rx="1.6" fill="#8fd0c2"/><rect x="15.2" y="16" width="5.2" height="14" rx="1.6" fill="url(#${g})"/><rect x="22.4" y="11" width="5.2" height="19" rx="1.6" fill="#14685a"/><path d="M27 9.2h3.2V7l3.6 3.6-3.6 3.6v-2.2H27z" fill="#e0b15a"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<rect x="8" y="22" width="5.2" height="8" rx="1.6" fill="#c8f23d"/><rect x="15.2" y="16" width="5.2" height="14" rx="1.6" fill="url(#${g})"/><rect x="22.4" y="11" width="5.2" height="19" rx="1.6" fill="#c8f23d"/><path d="M27 9.2h3.2V7l3.6 3.6-3.6 3.6v-2.2H27z" fill="#c8f23d"/>`,
   },
   brand: {
-    bg: ["#e7f1fb", "#d3e4f7"],
-    fg: ["#6aa0e4", "#2d62b0"],
-    mark: (g) => `<path d="M8 12.5h15.5a3.5 3.5 0 0 1 3.5 3.5v6.2a3.5 3.5 0 0 1-3.5 3.5H16l-3.6 3.3v-3.3H8a3.5 3.5 0 0 1-3.5-3.5v-6.2a3.5 3.5 0 0 1 3.5-3.5z" fill="url(#${g})"/><path d="M24.5 18.5l7.2-.6.8 6.4-5.2 1.8-2.8-5z" fill="#e0b15a"/><circle cx="28.6" cy="21.2" r="1.15" fill="#fff"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<path d="M8 12.5h15.5a3.5 3.5 0 0 1 3.5 3.5v6.2a3.5 3.5 0 0 1-3.5 3.5H16l-3.6 3.3v-3.3H8a3.5 3.5 0 0 1-3.5-3.5v-6.2a3.5 3.5 0 0 1 3.5-3.5z" fill="url(#${g})"/><path d="M24.5 18.5l7.2-.6.8 6.4-5.2 1.8-2.8-5z" fill="#c8f23d"/><circle cx="28.6" cy="21.2" r="1.15" fill="#fff"/>`,
   },
   cite: {
-    bg: ["#f1ecfb", "#e1d7f6"],
-    fg: ["#8d78d4", "#5b4aab"],
-    mark: (g) => `<rect x="9" y="8" width="14" height="18" rx="2.4" fill="#fff"/><rect x="12" y="12" width="8" height="2" rx="1" fill="url(#${g})"/><rect x="12" y="16" width="6" height="2" rx="1" fill="#c4b4ee"/><rect x="18.5" y="20.5" width="12" height="5.2" rx="2.6" transform="rotate(-28 24.5 23)" fill="#2f8f9a"/><rect x="16" y="23" width="10" height="4.4" rx="2.2" transform="rotate(24 21 25)" fill="#173b32"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<rect x="9" y="8" width="14" height="18" rx="2.4" fill="#fff"/><rect x="12" y="12" width="8" height="2" rx="1" fill="url(#${g})"/><rect x="12" y="16" width="6" height="2" rx="1" fill="#c8f23d"/><rect x="18.5" y="20.5" width="12" height="5.2" rx="2.6" transform="rotate(-28 24.5 23)" fill="#c8f23d"/><rect x="16" y="23" width="10" height="4.4" rx="2.2" transform="rotate(24 21 25)" fill="#c8f23d"/>`,
   },
   fakebot: {
-    bg: ["#e7f6ec", "#d0eadb"],
-    fg: ["#4ea36e", "#1f6b40"],
-    mark: (g) => `<path d="M20 7.5l10.5 4.1v7.2c0 6.2-4.3 9.4-10.5 12.2-6.2-2.8-10.5-6-10.5-12.2v-7.2z" fill="url(#${g})"/><path d="M14.6 20.2l2.5 2.6 1.1-1.1 5.4-6.4 2.2 1.8-7.5 8.6-4.2-3.9z" fill="#f6edd4"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<path d="M20 7.5l10.5 4.1v7.2c0 6.2-4.3 9.4-10.5 12.2-6.2-2.8-10.5-6-10.5-12.2v-7.2z" fill="url(#${g})"/><path d="M14.6 20.2l2.5 2.6 1.1-1.1 5.4-6.4 2.2 1.8-7.5 8.6-4.2-3.9z" fill="#c8f23d"/>`,
   },
   prompts: {
-    bg: ["#fbf4e6", "#f4e2c2"],
-    fg: ["#f0c56a", "#d0922e"],
-    mark: (g) => `<path d="M20 8.2a6.6 6.6 0 0 1 3.4 12.2c-.7.5-1.1 1.1-1.2 1.8h-4.4c-.1-.7-.5-1.3-1.2-1.8A6.6 6.6 0 0 1 20 8.2z" fill="url(#${g})"/><ellipse cx="17.6" cy="12.4" rx="2" ry="2.6" fill="#fff" opacity="0.55"/><rect x="16.6" y="22.2" width="6.8" height="2.6" rx="1" fill="#c4923a"/><rect x="17.6" y="25.2" width="4.8" height="2.2" rx="1" fill="#8a6230"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<path d="M20 8.2a6.6 6.6 0 0 1 3.4 12.2c-.7.5-1.1 1.1-1.2 1.8h-4.4c-.1-.7-.5-1.3-1.2-1.8A6.6 6.6 0 0 1 20 8.2z" fill="url(#${g})"/><ellipse cx="17.6" cy="12.4" rx="2" ry="2.6" fill="#fff" opacity="0.55"/><rect x="16.6" y="22.2" width="6.8" height="2.6" rx="1" fill="#c8f23d"/><rect x="17.6" y="25.2" width="4.8" height="2.2" rx="1" fill="#c8f23d"/>`,
   },
   intent: {
-    bg: ["#fbecea", "#f6d6d0"],
-    fg: ["#e08978", "#c45c4a"],
-    mark: (g) => `<circle cx="20" cy="20" r="10" fill="#e7a296"/><circle cx="20" cy="20" r="6.4" fill="#f8ece8"/><circle cx="20" cy="20" r="3.3" fill="url(#${g})"/><circle cx="20" cy="20" r="1.25" fill="#fff"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<circle cx="20" cy="20" r="10" fill="#c8f23d"/><circle cx="20" cy="20" r="6.4" fill="#c8f23d"/><circle cx="20" cy="20" r="3.3" fill="url(#${g})"/><circle cx="20" cy="20" r="1.25" fill="#fff"/>`,
   },
   sentiment: {
-    bg: ["#f3f6ec", "#dde6cf"],
-    fg: ["#7d9a62", "#3f5c34"],
-    mark: (g) => `<circle cx="18" cy="20" r="9.2" fill="url(#${g})"/><circle cx="14.8" cy="17.4" r="1.25" fill="#fff"/><circle cx="21.2" cy="17.4" r="1.25" fill="#fff"/><path d="M14.2 21.6c1.2 2.5 6.6 2.5 7.8 0  .2.9-1.4 2.6-3.9 2.6s-3.7-1.7-3.9-2.6z" fill="#fff"/><path d="M26.2 12.2c1.6-2.6 5.2-2.2 5.6.6.3 2.2-2.6 4.4-2.8 4.6-.2-.2-3.1-2.4-2.8-5.2z" fill="#c9a45c"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<circle cx="18" cy="20" r="9.2" fill="url(#${g})"/><circle cx="14.8" cy="17.4" r="1.25" fill="#fff"/><circle cx="21.2" cy="17.4" r="1.25" fill="#fff"/><path d="M14.2 21.6c1.2 2.5 6.6 2.5 7.8 0  .2.9-1.4 2.6-3.9 2.6s-3.7-1.7-3.9-2.6z" fill="#fff"/><path d="M26.2 12.2c1.6-2.6 5.2-2.2 5.6.6.3 2.2-2.6 4.4-2.8 4.6-.2-.2-3.1-2.4-2.8-5.2z" fill="#c8f23d"/>`,
   },
   score: {
-    bg: ["#e7f3ef", "#d2e7df"],
-    fg: ["#3d6b5c", "#173b32"],
-    mark: (g) => `<circle cx="20" cy="21" r="10" fill="#b7d4c8"/><path d="M20 21 L11.2 25.2 A10 10 0 0 1 27.2 13.6 Z" fill="url(#${g})"/><circle cx="20" cy="21" r="5" fill="#f7fbf9"/><path d="M20 21l6.2-3.4 1.1 2.1-7.3 1.3z" fill="#c9a45c"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<circle cx="20" cy="21" r="10" fill="#c8f23d"/><path d="M20 21 L11.2 25.2 A10 10 0 0 1 27.2 13.6 Z" fill="url(#${g})"/><circle cx="20" cy="21" r="5" fill="#c8f23d"/><path d="M20 21l6.2-3.4 1.1 2.1-7.3 1.3z" fill="#c8f23d"/>`,
   },
   structure: {
-    bg: ["#e7f3fb", "#d4e7f6"],
-    fg: ["#6eadd8", "#2f6f9e"],
-    mark: (g) => `<rect x="9" y="9" width="22" height="5.2" rx="1.6" fill="url(#${g})"/><rect x="9" y="16.4" width="10" height="13" rx="1.6" fill="#8ec0e4"/><rect x="21" y="16.4" width="10" height="13" rx="1.6" fill="#2f6f9e"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<rect x="9" y="9" width="22" height="5.2" rx="1.6" fill="url(#${g})"/><rect x="9" y="16.4" width="10" height="13" rx="1.6" fill="#c8f23d"/><rect x="21" y="16.4" width="10" height="13" rx="1.6" fill="#c8f23d"/>`,
   },
   tech: {
-    bg: ["#f3eef8", "#e5dbf3"],
-    fg: ["#9a7dcc", "#6b4ea3"],
-    mark: (g) => `<circle cx="20" cy="11" r="3.3" fill="url(#${g})"/><circle cx="12" cy="27" r="3.3" fill="#b79adf"/><circle cx="28" cy="27" r="3.3" fill="#c9a45c"/><path d="M18.6 13.6 13.6 23.8h2.2L19.2 16z" fill="#6b4ea3"/><path d="M21.4 13.6 26.4 23.8h-2.2L20.8 16z" fill="#8a6bb8"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<circle cx="20" cy="11" r="3.3" fill="url(#${g})"/><circle cx="12" cy="27" r="3.3" fill="#c8f23d"/><circle cx="28" cy="27" r="3.3" fill="#c8f23d"/><path d="M18.6 13.6 13.6 23.8h2.2L19.2 16z" fill="#c8f23d"/><path d="M21.4 13.6 26.4 23.8h-2.2L20.8 16z" fill="#c8f23d"/>`,
   },
   export: {
-    bg: ["#e7f6f4", "#d3eeea"],
-    fg: ["#3aa398", "#1f7a72"],
-    mark: (g) => `<path d="M20 8.2l4.8 5.4h-3v6.2h-3.6v-6.2h-3z" fill="url(#${g})"/><rect x="11" y="24.2" width="14" height="3.6" rx="1.2" fill="#1f7a72"/><path d="M29.5 12.2a5.2 5.2 0 1 1-1.6 3.4l1.8-.2a3.4 3.4 0 1 0 1 2.2h2.1a5.2 5.2 0 0 1-3.3-1.2z" fill="#c9a45c"/><path d="M31.2 10.4l2.4 2.6-3.2.6z" fill="#c9a45c"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<path d="M20 8.2l4.8 5.4h-3v6.2h-3.6v-6.2h-3z" fill="url(#${g})"/><rect x="11" y="24.2" width="14" height="3.6" rx="1.2" fill="#c8f23d"/><path d="M29.5 12.2a5.2 5.2 0 1 1-1.6 3.4l1.8-.2a3.4 3.4 0 1 0 1 2.2h2.1a5.2 5.2 0 0 1-3.3-1.2z" fill="#c8f23d"/><path d="M31.2 10.4l2.4 2.6-3.2.6z" fill="#c8f23d"/>`,
   },
   crawlers: {
-    bg: ["#eef3f6", "#dde7ee"],
-    fg: ["#8aa4b8", "#5d7588"],
-    mark: (g) => `<rect x="11" y="13" width="18" height="13" rx="3" fill="url(#${g})"/><circle cx="16.5" cy="19" r="1.6" fill="#fff"/><circle cx="23.5" cy="19" r="1.6" fill="#fff"/><rect x="18.2" y="9" width="3.6" height="4" rx="1.2" fill="#8aa0b2"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<rect x="11" y="13" width="18" height="13" rx="3" fill="url(#${g})"/><circle cx="16.5" cy="19" r="1.6" fill="#fff"/><circle cx="23.5" cy="19" r="1.6" fill="#fff"/><rect x="18.2" y="9" width="3.6" height="4" rx="1.2" fill="#c8f23d"/>`,
   },
 };
 
-let iconSeq = 0;
-
 function featureIcon(id) {
   const art = ICON_ART[id] || ICON_ART.structure;
-  const n = ++iconSeq;
-  const bg = `fi${n}bg`;
-  const fg = `fi${n}fg`;
-  return `<svg class="feature-icon" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${bg}" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${art.bg[0]}"/><stop offset="1" stop-color="${art.bg[1]}"/></linearGradient><linearGradient id="${fg}" x1="8" y1="8" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${art.fg[0]}"/><stop offset="1" stop-color="${art.fg[1]}"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="12" fill="url(#${bg})"/><ellipse cx="15" cy="10" rx="12" ry="7" fill="#fff" opacity="0.42"/>${art.mark(fg)}</svg>`;
+  const glyph = art.mark("lime")
+    .replace(/url\(#lime\)/g, "#c8f23d")
+    .replace(/fill="(?!#fff(?:fff)?")[^"]+"/gi, 'fill="#c8f23d"')
+    .replace(/stroke="(?!#fff(?:fff)?")[^"]+"/gi, 'stroke="#c8f23d"');
+  return `<svg class="feature-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" fill="#0d1014"/>${glyph}</svg>`;
+}
+
+function brandMark(className, size) {
+  return `<svg class="${className}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="#2c333b" stroke-width="7"/><path d="M32 10 A22 22 0 1 1 11.4 39.4" fill="none" stroke="#c8f23d" stroke-width="7" stroke-linecap="round"/><ellipse cx="32" cy="32" rx="10.2" ry="6.6" fill="#ffffff"/><circle cx="32" cy="32" r="3.6" fill="#0d1014"/></svg>`;
+}
+
+function heroHeading(title) {
+  const mark = title.startsWith("看清") ? "看清网站问题" : title.startsWith("See the problem") ? "See the problem" : "";
+  if (!mark) return escapeText(title);
+  return `<span class="hero-mark">${escapeText(mark)}</span>${escapeText(title.slice(mark.length))}`;
 }
 
 function platformWall(text, lang) {
@@ -285,7 +294,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <link rel="alternate" hreflang="en" href="${site}${onSample ? "/en/sample" : "/en/"}">
   <link rel="alternate" hreflang="x-default" href="${site}${onSample ? "/sample" : "/"}">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#173b32">
+  <meta name="theme-color" content="#0d1014">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeText(pageTitle)}">
   <meta property="og:description" content="${escapeText(pageDescription)}">
@@ -304,7 +313,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="${home}">
-        <img class="brand-mark" src="/favicon.svg" width="32" height="32" alt="">
+        ${brandMark("brand-mark", 32)}
         <span class="brand-name">澄见</span>
         <span class="brand-sub">${lang === "en" ? "Check" : "诊断"}</span>
       </a>
@@ -316,10 +325,11 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     </div>
   </header>
   <main id="main">
-    <section class="hero wrap" aria-labelledby="hero-title">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="kicker">${escapeText(text.hero.eyebrow)}</p>
-        <h1 id="hero-title">${escapeText(text.hero.title)}</h1>
+        <h1 id="hero-title">${heroHeading(text.hero.title)}</h1>
         <p class="lede promise">${escapeText(text.hero.promise)}</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#diagnose">${escapeText(text.form.submit)}</a>
@@ -328,6 +338,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <figure class="hero-shot">
         <div class="shot-frame"><img src="/assets/shots/diagnosis-score.png" alt="" width="960" height="540"></div>
       </figure>
+      </div>
     </section>
     <div class="logo-band wrap">
       ${platformWall(text, lang === "en" ? "en" : "zh")}
@@ -729,6 +740,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <meta property="og:description" content="${escapeText(page.description)}">
   <meta property="og:url" content="${site}${here}">
   <meta property="og:image" content="${site}/og.png">
+  <meta name="theme-color" content="#0d1014">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
 </head>
@@ -738,7 +750,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="${home}">
-        <img class="brand-mark" src="/favicon.svg" width="32" height="32" alt="">
+        ${brandMark("brand-mark", 32)}
         <span class="brand-name">澄见</span>
         <span class="brand-sub">${lang === "en" ? "Check" : "诊断"}</span>
       </a>
@@ -800,7 +812,7 @@ function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) {
     <div class="footer-inner">
     <div class="footer-grid">
       <div>
-        <a class="brand footer-brand" href="${home}"><svg class="footer-mark" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><circle cx="16" cy="16" r="8" fill="none" stroke="#f7f4ee" stroke-opacity="0.4" stroke-width="3"/><path d="M16 8A8 8 0 1 1 8.5 18.7" fill="none" stroke="#f7f4ee" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#f7f4ee"/></svg><span class="brand-name">澄见</span></a>
+        <a class="brand footer-brand" href="${home}">${brandMark("footer-mark", 20)}<span class="brand-name">澄见</span></a>
         <p class="ask-label">${zh ? "问问 AI 怎么看澄见" : "Ask AI about us"}</p>
         <div class="ask-row">${ask}</div>
       </div>

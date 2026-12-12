@@ -39,12 +39,10 @@ npm test
 - 内网、本机、非 http(s)、非默认端口、带令牌的查询参数会在连接前拒绝。
 - 诊断结果来自这次读到的标题、meta、h1、canonical 语法、JSON-LD 的 JSON 语法、robots、sitemap、llms.txt、静态 HTML 提取文本和 HTML 体积。JavaScript 不执行。
 - 日志只有事件名，不记网址和正文。结果不落盘。速率计数只在内存里保留 IP 和时间。
-- 诚实说明引用的是 Google Search Central 这篇仍可打开的文档：<https://developers.google.com/search/docs/fundamentals/ai-optimization-guide>。其中写明生成式搜索沿用核心搜索系统，没有专门的 schema.org 标记，Google Search 也不使用 LLMs.txt。
-
 占位、尚未接上的：
 
 - `SITE_URL` 默认 `https://example.com`。
-- 「按次」「订阅」价格是「待定」，「解锁完整报告」是「即将开放」，没有结账。
+- 三档价格已写明：按次诊断 ¥680 / 次（海外 $99），专业版 ¥1,980 / 月（海外 $279），终极提升版 ¥3,980 / 次（海外 $559）。没有在线支付，用「申请购买」发邮件。批量网址、历史记录和定期复测仍是计划中。
 - 没有搜索数据，所以不判断排名或流量。
 - 诊断本身不去问 AI。提及采样只在配置了下面的密钥和模型时开放：每个问题向每个勾选的接口问一次，不启用联网搜索，服务器不保存品牌名和问题。没有定时监测。
 

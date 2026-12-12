@@ -37,7 +37,6 @@ function platformWall(text, lang) {
     <p>${escapeText(text.wallCaption)}</p>
     <ul class="platform-grid">${tiles}</ul>
     <p class="platform-gap">${escapeText(text.wallGap)}</p>
-    <p class="platform-legal">${escapeText(text.wallLegal)}</p>
   </aside>`;
 }
 
@@ -229,7 +228,6 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="honesty" class="wrap section">
       <h2>${escapeText(text.honestyTitle)}</h2>
       ${text.honesty.map((paragraph) => `<p>${escapeText(paragraph)}</p>`).join("")}
-      <p><a href="${text.googleUrl}" rel="noreferrer noopener">${text.googleUrl}</a></p>
     </section>
     <section id="scope" class="wrap section">
       <h2>${escapeText(text.scopeTitle)}</h2>
@@ -246,7 +244,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     </section>
     <section id="pricing" class="wrap section">
       <h2>${escapeText(text.pricingTitle)}</h2>
-      ${pricingBoard(text.plans)}
+      ${pricingBoard(text.plans.map((plan) => ({ ...plan, buyLabel: text.buyLabel })))}
       <p class="quota">${escapeText(text.pricingNote)}</p>
     </section>
     <section id="faq" class="wrap section">

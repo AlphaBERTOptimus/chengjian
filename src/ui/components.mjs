@@ -314,7 +314,9 @@ export function pricingBoard(plans) {
     <article class="price-card${plan.featured ? " price-card--featured" : ""}">
       <h3>${esc(plan.name)}</h3>
       <p class="price">${esc(plan.price)}</p>
+      ${plan.priceNote ? `<p class="price-note">${esc(plan.priceNote)}</p>` : ""}
       <ul>${plan.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+      ${plan.buy ? `<p><a class="btn btn-secondary" href="${esc(plan.buy)}">${esc(plan.buyLabel || "申请购买")}</a></p>` : ""}
     </article>`).join("");
   return `<div class="pricing" data-component="pricing">${cards}</div>`;
 }

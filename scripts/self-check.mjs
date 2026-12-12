@@ -453,7 +453,7 @@ check("no founder bio", !home.text.includes("Flora Huang") && !home.text.include
 check("no contact cta", !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("robots allows gptbot", /User-agent:\s*GPTBot\s+Allow:\s*\//.test(robotsTxt.text));
 check("sitemap urls", sitemap.text.includes("https://example.com/") && sitemap.text.includes("https://example.com/en/"));
-check("llms cites google", llms.text.includes("https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"));
+check("llms states the prices", llms.text.includes("¥680") && llms.text.includes("¥1,980") && llms.text.includes("¥3,980") && !llms.text.includes("待定") && !llms.text.includes("ai-optimization-guide"));
 check("health", health.status === 200 && health.text === "ok");
 const missingPage = await get("/no-such-page");
 const favicon = await get("/favicon.ico");
@@ -490,12 +490,12 @@ check(
     && wall.includes("豆包")
     && wall.includes("Bytespider")
     && wall.includes("没有启用联网搜索")
-    && wall.includes("名称和商标归各自所有者")
     && wall.includes("文心一言没有列入这次的采样接口")
+    && !wall.includes("名称和商标归各自所有者")
     && !/src="https?:/.test(wall)
     && !wall.includes("style="),
 );
-check("english wall denies affiliation", en.text.includes("do not turn on web search") && en.text.includes("Names and marks belong to their owners") && en.text.includes("Doubao") && en.text.includes("Bytespider"));
+check("english wall denies affiliation", en.text.includes("do not turn on web search") && en.text.includes("Doubao") && en.text.includes("Bytespider") && !en.text.includes("Names and marks belong to their owners"));
 const crawlerCard = cardHtml(home.text, "crawlers");
 const rankCard = cardHtml(home.text, "rank");
 const promptCard = cardHtml(home.text, "prompts");
@@ -503,6 +503,8 @@ check("crawler card starts the check", crawlerCard.includes('href="#diagnose"') 
 check("mention card opens monitoring", rankCard.includes('href="#monitor"') && rankCard.includes("提及采样") && !rankCard.includes("计划中"));
 check("sampling is closed without keys", home.text.includes("监测暂未开放") && !home.text.includes('id="monitor-form"'));
 check("human report uses mail", home.text.includes("申请人工诊断报告") && home.text.includes("mailto:shadow_hh7@163.com") && home.text.includes("来源") && !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
+check("pages do not say the price is unset", !home.text.includes("待定") && !en.text.includes("待定") && !llms.text.includes("待定"));
+check("priced plans use the buy mail", home.text.includes("¥680") && home.text.includes("¥1,980") && home.text.includes("¥3,980") && home.text.includes("申请购买") && home.text.includes(encodeURIComponent("澄见购买申请：专业版")) && home.text.includes("没有定时监测，提及采样只是当场各问一次") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup"));
 check("prompt mining stays planned", promptCard.includes("feature-card--planned") && promptCard.includes("不会根据描述生成提问词"));
 check("english planned card has no trial link", cardHtml(en.text, "prompts").includes(">Planned<") && !cardHtml(en.text, "prompts").includes("href="));
 check("server log has no url", !/example\.com|developers\.google/.test(logs));

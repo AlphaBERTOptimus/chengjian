@@ -1,7 +1,5 @@
 import { LIMITS } from "./limits.mjs";
 
-export const GOOGLE_AI_GUIDE = "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide";
-
 export function origin() {
   const raw = process.env.SITE_URL || "https://example.com";
   try {
@@ -57,9 +55,6 @@ export function llmsTxt(site) {
 
 本工具不接入搜索数据，因此不判断真实搜索表现。诊断本身不去问 AI。提及采样只向已配置密钥的接口各问一次，不启用联网搜索，也不等于 App 里的回答。没有定时监测。
 
-Google 说明生成式搜索建立在核心搜索排名和质量系统上；结构化数据不是生成式搜索的必需项，也没有专门的 schema.org 标记。Google Search 不使用 LLMs.txt，有或没有都不改变在 Google 搜索中的可见性。
-来源：${GOOGLE_AI_GUIDE}
-
 ## 页面
 
 - [中文](${site}/): 诊断表单、范围、价格和问答
@@ -72,7 +67,7 @@ Google 说明生成式搜索建立在核心搜索排名和质量系统上；结�
 
 ## 价格
 
-免费已开放（示例 + 有限诊断）。按次与订阅的价格为待定，解锁完整报告即将开放，没有结账。
+免费检查已开放，有次数限制。按次诊断 ¥680 / 次（海外 $99）。专业版 ¥1,980 / 月（海外 $279）。终极提升版 ¥3,980 / 次（海外 $559）。没有在线支付，不承诺排名。
 `;
 }
 
@@ -101,26 +96,30 @@ export function jsonLd({ lang, site, faq, description }) {
         offers: [
           {
             "@type": "Offer",
-            name: lang === "en" ? "Free" : "免费",
-            price: "0",
+            name: lang === "en" ? "Per-check diagnosis" : "按次诊断",
+            price: "680",
             priceCurrency: "CNY",
             description: lang === "en"
-              ? "Fictional sample plus a limited public-page check."
-              : "虚构示例，以及一次有限的公开页面诊断。",
+              ? "¥680 per check, or $99 outside China. Full diagnosis, every action card, one mention sample, and one re-check within 30 days. No ranking promise. No online payment."
+              : "¥680 / 次，海外 $99。完整诊断、全部行动卡、一次提及采样、30 天内一次复测。不承诺排名。没有在线支付。",
           },
           {
             "@type": "Offer",
-            name: lang === "en" ? "Per check" : "按次",
+            name: lang === "en" ? "Professional" : "专业版",
+            price: "1980",
+            priceCurrency: "CNY",
             description: lang === "en"
-              ? "Price not set. Full diagnosis, action cards, and one re-check. Not open."
-              : "价格待定。完整诊断、行动计划和一次复测。尚未开放。",
+              ? "¥1,980 per month, or $279 outside China. 20 white-label reports a month, plus mention sampling. Batch URLs, history, and scheduled re-checks are planned. No scheduled monitoring. No ranking promise."
+              : "¥1,980 / 月，海外 $279。每月 20 份可白标的报告，并含提及采样。批量网址、历史记录和定期复测是计划中。没有定时监测。不承诺排名。",
           },
           {
             "@type": "Offer",
-            name: lang === "en" ? "Subscription" : "订阅",
+            name: lang === "en" ? "Full improvement" : "终极提升版",
+            price: "3980",
+            priceCurrency: "CNY",
             description: lang === "en"
-              ? "Price not set. Scheduled runs, batch, and history. Not open. No scheduled monitoring."
-              : "价格待定。定期任务、批量和历史。尚未开放。没有定时监测。",
+              ? "¥3,980 per engagement, or $559 outside China. Adds five-API mention samples, rewrites for up to 5 pages, two re-checks within 30 days, and a written roadmap. No ranking promise. No online payment."
+              : "¥3,980 / 次，海外 $559。另含五个接口的提及采样、最多 5 页改写稿、30 天内两次复测和一份书面路线图。不承诺排名。没有在线支付。",
           },
         ],
       },

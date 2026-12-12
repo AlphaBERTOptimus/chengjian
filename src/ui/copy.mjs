@@ -1,8 +1,13 @@
 import { LIMITS } from "../limits.mjs";
-import { GOOGLE_AI_GUIDE } from "../seo.mjs";
 import { LABELS } from "../explain.mjs";
 
 const minutes = LIMITS.windowMs / 60000;
+
+function buyHref(tier) {
+  const subject = encodeURIComponent(`澄见购买申请：${tier}`);
+  const body = encodeURIComponent(`档位：${tier}\n网址：\n品牌：\n`);
+  return `mailto:shadow_hh7@163.com?subject=${subject}&body=${body}`;
+}
 
 export function copy(lang) {
   const zh = lang !== "en";
@@ -40,7 +45,6 @@ export function copy(lang) {
     lang: zh ? "zh-Hans" : "en",
     labels,
     quota,
-    googleUrl: GOOGLE_AI_GUIDE,
     meta: {
       title: zh ? "网站诊断与行动计划 · 澄见" : "Site diagnosis and action plan · Chengjian",
       description: zh
@@ -61,9 +65,6 @@ export function copy(lang) {
     wallGap: zh
       ? "Grok、Bing、NAVER、文心一言和 Google 的标志只作识别，这次不核对其爬虫。Google-Extended 不控制 AI Overviews。文心一言没有列入这次的采样接口。"
       : "The marks for Grok, Bing, NAVER, ERNIE, and Google are shown for recognition only. Their crawlers are not checked. Google-Extended does not control AI Overviews. ERNIE is not one of the sampling APIs.",
-    wallLegal: zh
-      ? "名称和商标归各自所有者，与本站无合作关系。"
-      : "Names and marks belong to their owners. This site is not affiliated with them.",
     featuresTitle: zh ? "能做什么" : "What this check can do",
     featuresLead: zh
       ? "对一个公开网址，读页面和几个配置文件，把查得到的项目写成修改步骤，并给出页面就绪度。读不到的标成待验证，不计分。下面带「立即体验」的是这次真能做的；标成「计划中」的需要向 AI 产品提问或读取服务器日志，当前不做，也没有示例结果。"
@@ -179,12 +180,10 @@ export function copy(lang) {
       ? [
           "没有接入搜索数据，所以不判断真实搜索表现、排名或流量。",
           "诊断本身不去问 AI。提及采样是另一张表：只向你勾选的、并且已经配置密钥的接口各问一次，不启用联网搜索，也不等于 App 里的回答。没有密钥时写明暂未开放。",
-          "Google 在《Optimizing your website for generative AI features on Google Search》中说明：生成式搜索功能建立在核心搜索排名和质量系统上；结构化数据不是生成式搜索的必需项，“there's no special schema.org markup you need to add”。同一页写明 Google Search 不使用 LLMs.txt，有或没有都不改变在 Google 搜索中的可见性。这句话只针对 Google Search，不是其他 AI 产品的规则。",
         ]
       : [
           "There is no search-data connection, so this check does not judge real search performance, rankings, or traffic.",
           "The diagnosis itself does not ask an AI. Mention sampling is a separate form: each API you tick, and only if a key is configured, is asked once, with web search left off. That is not the answer in the app. If no key is configured, the page says sampling is not open.",
-          "Google’s guide, Optimizing your website for generative AI features on Google Search, says those features are rooted in core Search ranking and quality systems. Structured data is not required for generative search, and “there's no special schema.org markup you need to add.” The same page says Google Search does not use LLMs.txt, and the file neither helps nor hurts visibility in Google Search. That statement is about Google Search, not a rule for other AI products.",
         ],
     scopeTitle: zh ? "当前版本做什么" : "What this version does",
     scopeBody: zh
@@ -229,34 +228,41 @@ export function copy(lang) {
         ],
     pricingTitle: zh ? "价格" : "Pricing",
     pricingNote: zh
-      ? "支持只覆盖怎么使用和故障。不包含不限次数的代改、代写或代运营。人工不是完成诊断的必经步骤。按次和订阅尚未开放，这里没有付款。"
-      : "Support covers how to use the tool and faults. It does not include unlimited rewriting or ongoing operation. A person is never a required step. Per-check and subscription are not open, and nothing here takes payment.",
+      ? "目前没有在线支付。三档都不承诺排名。自助检查仍然可以直接做，有次数限制。支持只覆盖怎么使用和故障，不包含不限次数的代改。"
+      : "There is no online payment. None of the three plans promises a ranking. The self-serve check is still available, with a usage limit. Support covers use and faults, not unlimited rewriting.",
+    buyLabel: zh ? "申请购买" : "Request to buy",
     plans: [
       {
-        name: zh ? "免费" : "Free",
-        price: zh ? "免费" : "Free",
+        name: zh ? "按次诊断" : "Per-check diagnosis",
+        tier: "按次诊断",
+        price: zh ? "¥680 / 次" : "¥680 per check",
+        priceNote: zh ? "海外 $99" : "$99 outside China",
+        featured: false,
+        items: zh
+          ? ["完整诊断和全部行动卡", "一次提及采样", "30 天内一次复测", "不承诺排名"]
+          : ["The full diagnosis and every action card", "One mention sample", "One re-check within 30 days", "No ranking promise"],
+      },
+      {
+        name: zh ? "专业版" : "Professional",
+        tier: "专业版",
+        price: zh ? "¥1,980 / 月" : "¥1,980 per month",
+        priceNote: zh ? "海外 $279" : "$279 outside China",
         featured: true,
         items: zh
-          ? ["虚构示例的完整报告和复测对照", `有限诊断：最多 ${LIMITS.maxPages} 个地址，${minutes} 分钟内 ${LIMITS.maxChecksPerWindow} 次`, `展开最多 ${LIMITS.maxUnlocked} 条，其中 1 条完整草稿`, "不保存结果"]
-          : ["The full fictional sample, including a before/after view", `Limited check: ${LIMITS.maxPages} addresses, ${LIMITS.maxChecksPerWindow} runs per ${minutes} minutes`, `Up to ${LIMITS.maxUnlocked} open items, one of them a full draft`, "Nothing is stored"],
+          ? ["面向代运营、建站公司和顾问", "给自己的客户生成带分值的诊断报告", "每月 20 份报告，可换成自己的品牌（白标）", "含提及采样", "没有定时监测，提及采样只是当场各问一次", "批量网址：计划中", "历史记录：计划中", "定期复测：计划中", "不承诺排名"]
+          : ["For agencies, site builders, and consultants", "Scored diagnosis reports for your own clients", "20 reports a month, with your own brand (white label)", "Includes mention sampling", "No scheduled monitoring. A mention sample asks once, on the spot", "Batch URLs: planned", "History: planned", "Scheduled re-checks: planned", "No ranking promise"],
       },
       {
-        name: zh ? "按次" : "Per check",
-        price: zh ? "待定" : "Not set",
+        name: zh ? "终极提升版" : "Full improvement",
+        tier: "终极提升版",
+        price: zh ? "¥3,980 / 次" : "¥3,980 per engagement",
+        priceNote: zh ? "海外 $559" : "$559 outside China",
         featured: false,
         items: zh
-          ? ["完整诊断和全部行动卡", "一次复测", "计划中"]
-          : ["Full diagnosis and every action card", "One re-check", "Planned"],
+          ? ["包含按次诊断的全部内容", "五个 AI 接口的提及采样", "针对重点页面的改写稿（最多 5 页）", "30 天内两次复测", "一份书面的提升路线图", "不承诺排名"]
+          : ["Everything in the per-check diagnosis", "Mention samples across five AI APIs", "Rewrites for priority pages (up to 5)", "Two re-checks within 30 days", "A written improvement roadmap", "No ranking promise"],
       },
-      {
-        name: zh ? "订阅" : "Subscription",
-        price: zh ? "待定" : "Not set",
-        featured: false,
-        items: zh
-          ? ["定期任务、批量网址、历史记录仍未开放", "没有定时监测。提及采样只是当场各问一次", "计划中"]
-          : ["Scheduled runs, batch URLs, and history are not open", "There is no scheduled monitoring. A mention sample asks once, on the spot", "Planned"],
-      },
-    ],
+    ].map((plan) => ({ ...plan, buy: buyHref(plan.tier) })),
     faqTitle: zh ? "问答" : "FAQ",
     faq: zh
       ? [
@@ -265,7 +271,7 @@ export function copy(lang) {
           ["为什么有的结果被锁住？", `免费结果最多展开 ${LIMITS.maxUnlocked} 条，并且只给 1 条完整草稿。其余只显示问题名称。解锁完整报告尚未开放，按钮不会进入付款。`],
           ["会保存我的网址和页面吗？", "诊断不保存网址和正文。提及采样会把品牌名和问题发给你勾选的接口，服务器不保存。日志不记录这些内容。速率限制只在内存里保留 IP 和时间，重启就没有了。"],
           ["虚构示例是客户案例吗？", "不是。甲乙灯具是编来演示报告和复测对照的，没有抓取，也没有真实测量。"],
-          ["免费、按次、订阅有什么区别？", "免费包含虚构示例、有限诊断，以及在配置了接口时的一次提及采样。按次是完整诊断、全部行动计划和一次复测，价格待定，尚未开放。订阅仍是定期任务、批量和历史，价格待定，尚未开放，也不包含定时监测。支持只处理使用和故障，不包含不限次数的代改。"],
+          ["免费、按次、订阅有什么区别？", "免费检查仍可直接用，有次数限制。按次诊断 ¥680 / 次（海外 $99），含完整诊断、全部行动卡、一次提及采样和 30 天内一次复测。专业版 ¥1,980 / 月（海外 $279），每月 20 份可换成自己品牌的报告，并含提及采样；批量网址、历史记录和定期复测是计划中。终极提升版 ¥3,980 / 次（海外 $559），另含五个接口的提及采样、最多 5 页改写稿、30 天内两次复测和一份书面路线图。三档都不承诺排名。没有在线支付，用「申请购买」发邮件。没有定时监测。"],
         ].map(([q, a]) => ({ q, a }))
       : [
           ["What does the tool do?", "You give a public URL. It reads those public pages and tells you whether the title, summary, and main heading are clear, and whether the page can be read. You make the edits."],
@@ -273,12 +279,12 @@ export function copy(lang) {
           ["Why are some results locked?", `The free result opens at most ${LIMITS.maxUnlocked} items and includes one full draft. The rest show only the issue name. Unlocking the full report is not open, and the button does not go to a checkout.`],
           ["Do you store the URL or the page?", "The diagnosis does not store the URL or the page text. A mention sample sends the brand name and questions to the APIs you tick, and the server does not store them. Logs leave that text out. The rate limit keeps an IP and timestamps in memory, and that disappears on restart."],
           ["Is the fictional sample a client?", "No. Jia-Yi Lighting (甲乙灯具) is invented to show the report and the before/after view. Nothing was fetched and nothing was measured."],
-          ["What is the difference between free, per check, and subscription?", "Free includes the fictional sample, the limited check, and one mention sample when an API is configured. Per check is the full diagnosis, every action card, and one re-check. The price is not set and it is not open. Subscription is still scheduled runs, batch, and history. The price is not set, it is not open, and it does not add scheduled monitoring. Support covers usage and faults, not unlimited rewriting."],
+          ["What is the difference between free, per check, and subscription?", "The free check is still available, with a usage limit. Per-check diagnosis is ¥680 ($99), with the full diagnosis, every action card, one mention sample, and one re-check within 30 days. Professional is ¥1,980 a month ($279): 20 white-label reports a month, plus mention sampling. Batch URLs, history, and scheduled re-checks are planned. Full improvement is ¥3,980 ($559), and adds mention samples on five AI APIs, rewrites for up to 5 pages, two re-checks within 30 days, and a written roadmap. None of the three promises a ranking. There is no online payment; use Request to buy. There is no scheduled monitoring."],
         ].map(([q, a]) => ({ q, a })),
     comingTitle: zh ? "即将开放" : "Coming later",
     comingBody: zh
-      ? "解锁完整报告、按次诊断和订阅都还没有开放。这个区域没有付款，也不会收集支付信息。订阅不含定时监测。"
-      : "Unlocking the full report, per-check diagnosis, and subscription are not open. This section does not take payment and does not collect payment details. Subscription does not add scheduled monitoring.",
+      ? "在线支付还没有接通。购买请用价格区的「申请购买」发邮件。批量网址、历史记录和定期复测仍是计划中。这里不收款，也不收集支付信息。没有定时监测。"
+      : "Online payment is not connected. To buy, use Request to buy in the pricing section. Batch URLs, history, and scheduled re-checks are still planned. This section does not take payment and does not collect payment details. There is no scheduled monitoring.",
     monitorTitle: zh ? "提及采样" : "Mention sample",
     monitorLead: zh
       ? "每个问题向每个勾选的接口问一次。看回答原文里有没有你写的品牌、别名、竞品和域名。不是排名，也没有联网搜索。"

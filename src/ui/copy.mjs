@@ -168,7 +168,7 @@ export function copy(lang) {
       audience: zh ? "卖给谁（选填）" : "Who buys it (optional)",
       questions: zh ? "买家常问什么（选填）" : "What buyers ask (optional)",
       urlHint: "https://example.com/",
-      descriptionHint: zh ? "用你能负责的事实写，例如：做 LED 工矿灯，供北美仓库。" : "Facts you can stand behind. Example: LED high-bay lights for North American warehouses.",
+      descriptionHint: zh ? "用你能负责的事实写，例如：在广州做鲍鱼煲仔饭，可以堂食和外卖。" : "Facts you can stand behind. Example: abalone claypot rice in Guangzhou, for dine-in and takeaway.",
       audienceHint: zh ? "例如：海外工程采购" : "Example: overseas project buyers",
       questionsHint: zh ? "每行一个问题，最多 5 个" : "One question per line, up to 5",
       submit: zh ? "开始免费检测" : "Start the free check",
@@ -277,7 +277,7 @@ export function copy(lang) {
           ["它不做什么？", "不告诉你现在排第几。每次都是当场问，不会按月自动再查。"],
           ["为什么有的结果被锁住？", `免费结果先展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整改法。其余只显示问题名称。完整报告还不能在线解锁，也不会跳到付款。`],
           ["会保存我的网址和页面吗？", "不保存网址、页面和报告。问 AI 时，品牌名和问题会发给你选的那一家，我们这边不留底。"],
-          ["示例是客户案例吗？", "不是。甲乙灯具是编出来演示报告的，不是真实客户。"],
+          ["示例是客户案例吗？", "不是。晨曦鲍鱼饭是编出来演示报告的，不是真实客户。"],
           ["免费、按次、包月有什么区别？", "免费检测可以直接用。按次诊断 ¥980 / 次（海外 $139），含完整诊断、8 项工具各一轮和 30 天内再测一次。专业版 ¥2,480 / 月（海外 $349），每月 20 份报告、300 个问题。终极提升版 ¥4,980 / 次（海外 $699），每个问题多问几次，另有最多 5 页改写、30 天内再测两次和一份书面修改路线。没有在线付款，用「申请购买」发邮件。"],
         ].map(([q, a]) => ({ q, a }))
       : [
@@ -285,13 +285,9 @@ export function copy(lang) {
           ["What does it not do?", "It does not say what rank you have. Each question is asked on the spot. Nothing runs again by itself next month."],
           ["Why are some results locked?", `The free result opens ${LIMITS.maxUnlocked} items first, and one of them includes the full edit. The rest show only the issue name. The full report cannot be unlocked online, and nothing goes to a checkout.`],
           ["Do you store the URL or the page?", "No. The URL, the page, and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and we do not keep a copy."],
-          ["Is the sample a real client?", "No. Jia-Yi Lighting is invented to show a report. It is not a real customer."],
+          ["Is the sample a real client?", "No. Chenxi Abalone Rice is invented to show a report. It is not a real customer."],
           ["What is the difference between free, per check, and monthly?", "The free check is ready to use. Per-check diagnosis is ¥980 ($139): the full diagnosis, one round of the 8 tools, and one more check within 30 days. Professional is ¥2,480 a month ($349): 20 reports and 300 questions. Full improvement is ¥4,980 ($699): each question asked several times, rewrites for up to 5 pages, two more checks within 30 days, and a written plan. There is no online payment. Use Request to buy."],
         ].map(([q, a]) => ({ q, a })),
-    comingTitle: zh ? "即将开放" : "Coming later",
-    comingBody: zh
-      ? "现在不能在线付款。想买，用价格旁边的「申请购买」发邮件。这里不收款。"
-      : "There is no online payment. To buy, use Request to buy next to the price. Nothing here takes payment.",
     monitorTitle: zh ? "AI品牌词查询" : "Brand-term check",
     monitorLead: zh
       ? "用买家会问的话问一次，看回答里有没有你的品牌，有没有提到竞品。勾上情感，还会告诉你那句话是在夸还是在批。"
@@ -307,10 +303,6 @@ export function copy(lang) {
       hint: zh ? "现在不能在线付款。把档位、网址和品牌发到这个邮箱即可。" : "There is no online payment. Send the plan, the URL, and the brand to this address.",
     },
     monitorLimit: zh ? "这段时间里的查询次数已用完。请稍后再试。" : "You have used the checks for this window. Try again later.",
-    contactTitle: zh ? "申请人工诊断报告" : "Request a human-written diagnosis",
-    contactBody: zh
-      ? "自己查不用等人。想要一份人整理的诊断报告，用邮件写下品牌、网址和想查的问题。这里不收款。"
-      : "You can check it yourself right away. For a report written by a person, email the brand, the URL, and the questions. Nothing here takes payment.",
     contactMail: `mailto:shadow_hh7@163.com?subject=${encodeURIComponent("澄见诊断申请")}&body=${encodeURIComponent("来源：网站\n品牌：\n网址：\n想查的问题：\n")}`,
     monitor: {
       brand: zh ? "品牌" : "Brand",
@@ -324,8 +316,8 @@ export function copy(lang) {
       providers: zh ? "问哪些 AI（最多 3 个）" : "Which AIs (up to 3)",
       submit: zh ? "开始查询" : "Ask now",
       privacy: zh
-        ? "品牌名和问题会发给你选的 AI。我们不保存。每位访客每 10 分钟最多查 2 次。"
-        : "The brand and the questions go to the AIs you pick. We do not keep them. Each visitor gets 2 checks every 10 minutes.",
+        ? "品牌名和问题会发给你选的 AI。我们不保存。每个工具 10 分钟里可以查 3 次。"
+        : "The brand and the questions go to the AIs you pick. We do not keep them. Each tool can be used 3 times in 10 minutes.",
       missing: zh ? "未取得回答" : "No answer received",
       mentioned: zh ? "提到" : "Mentioned",
       notMentioned: zh ? "未提到" : "Not mentioned",
@@ -385,39 +377,39 @@ export function copy(lang) {
     footer: {
       product: zh ? "网站诊断与行动计划" : "Site diagnosis and action plan",
       privacy: zh
-        ? "不保存网址和报告。问 AI 时，品牌名和问题会发给你选的 AI，服务器不保存这些内容。这里不收款。"
-        : "The URL and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and the server does not store them. Nothing here takes payment.",
+        ? "不保存网址和报告。问 AI 时，品牌名和问题会发给你选的 AI，服务器不保存这些内容。"
+        : "The URL and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and the server does not store them.",
     },
     resultTitle: zh ? "本次检查完成" : "This check is complete",
     resultReminder: zh
       ? "下面是这一页该怎么改，不是你现在排第几。"
       : "Below is what to change on this page. It does not say what rank you have.",
     partial: zh
-      ? "已达到本次的页数或时间上限，没有继续抓更多地址。未读到的项目不会被写成“缺失”。"
-      : "This run hit the page or time cap and did not fetch more addresses. Unread items are not reported as missing.",
+      ? "这次只看了前面几页。没看到的，不会当成没有。"
+      : "This check only read the first few pages. What it did not see is not treated as missing.",
     sampleLink: zh ? "虚构示例" : "Fictional sample",
     phaseBefore: zh ? "诊断时" : "First check",
     phaseAfter: zh ? "复测后" : "After re-check",
     recheck: zh ? "复测（计入免费次数）" : "Re-check (counts as a free run)",
     recheckNote: zh
-      ? "对照发生在这台浏览器里。服务器没有保存上一次。"
-      : "The comparison happens in this browser. The server did not keep the previous run.",
+      ? "改完以后，可以再测一次同一个网址，对比前后变化。"
+      : "After you edit, check the same address again and compare what changed.",
     gone: zh ? "已消失" : "Gone",
     still: zh ? "仍在" : "Still present",
     print: zh ? "打印或存为 PDF" : "Print or save as PDF",
-    downloadJson: zh ? "下载报告（JSON）" : "Download report (JSON)",
+    downloadJson: zh ? "下载这份报告" : "Download this report",
     importCompare: zh ? "导入上次报告对比" : "Import a previous report to compare",
     importBad: zh ? "这不是澄见导出的报告文件。" : "This is not a Chengjian report file.",
     compareTitle: zh ? "与上次报告对比" : "Compared with the previous report",
     errors: {
       "bad-url": zh
-        ? "这个网址不能诊断。只接受默认端口上的公开 http(s) 地址，不能是内网、本机，也不能在查询参数里带访问令牌。"
-        : "This URL cannot be checked. Only public http(s) on the default port is accepted. Private hosts, loopback, and query tokens are refused.",
-      blocked: zh ? "这个地址指向内网、本机或被拒绝的主机。没有发起抓取。" : "This address points at a private, loopback, or refused host. Nothing was fetched.",
-      dns: zh ? "没有解析到可用的公网地址。" : "No public address could be resolved.",
-      timeout: zh ? "读取超时。没有保存任何内容。" : "The read timed out. Nothing was stored.",
-      unreachable: zh ? "连接失败。没有保存任何内容。" : "The connection failed. Nothing was stored.",
-      redirects: zh ? "重定向次数过多，已停止。" : "Too many redirects. The check stopped.",
+        ? "这个网址暂时不能检查，请换一个公开的网址再试。"
+        : "This address cannot be checked. Try another public page.",
+      blocked: zh ? "这个网址打不开。请换一个公开网页再试。" : "This page does not open. Try another public page.",
+      dns: zh ? "这个网址暂时打不开，请检查后再试。" : "This page does not open right now. Check it and try again.",
+      timeout: zh ? "这个网址暂时打不开，请检查后再试。" : "This page does not open right now. Check it and try again.",
+      unreachable: zh ? "这个网址暂时打不开，请检查后再试。" : "This page does not open right now. Check it and try again.",
+      redirects: zh ? "这个网址转了太多次，请换一个再试。" : "This address jumps too many times. Try another one.",
       "rate-limit": zh ? "已达到这段时间里的免费次数。请稍后再试。" : "You have used the free runs for this window. Try again later.",
       retry: zh ? "这次没有问到。请再试一次。" : "This question did not get an answer. Please try again.",
       budget: zh ? "今天的查询次数已用完。" : "Today's checks are used up.",
@@ -428,7 +420,7 @@ export function copy(lang) {
         ? `请填写一个公开网址。业务描述、目标客户和重点问题是可选的第二步；如果填写，描述至少 ${LIMITS.descriptionMin} 个字，问题最多 ${LIMITS.maxQuestions} 个。`
         : `Enter a public URL. Description, audience, and questions are an optional second step. If you include them, the description needs at least ${LIMITS.descriptionMin} characters and there can be at most ${LIMITS.maxQuestions} questions.`,
       "too-large-request": zh ? "提交的内容太长。" : "The submission is too long.",
-      origin: zh ? "请求来源与本页不一致。" : "The request origin does not match this page.",
+      origin: zh ? "请回到本页再提交一次。" : "Go back to this page and submit again.",
     },
     progressReading: zh ? "正在读取公开页面" : "Reading public pages",
   };

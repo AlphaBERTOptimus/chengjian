@@ -5,75 +5,88 @@ import { PLATFORM_TILES } from "../platforms.mjs";
 
 const ICON_ART = {
   geo: {
-    bg: ["#e5f6f1", "#c7ebe3"],
-    fg: ["#3d9a86", "#14685a"],
-    mark: (g) => `<rect x="8" y="22" width="5.2" height="8" rx="1.6" fill="#8fd0c2"/><rect x="15.2" y="16" width="5.2" height="14" rx="1.6" fill="url(#${g})"/><rect x="22.4" y="11" width="5.2" height="19" rx="1.6" fill="#14685a"/><path d="M27 9.2h3.2V7l3.6 3.6-3.6 3.6v-2.2H27z" fill="#e0b15a"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<rect x="8" y="22" width="5.2" height="8" rx="1.6" fill="#c8f23d"/><rect x="15.2" y="16" width="5.2" height="14" rx="1.6" fill="url(#${g})"/><rect x="22.4" y="11" width="5.2" height="19" rx="1.6" fill="#c8f23d"/><path d="M27 9.2h3.2V7l3.6 3.6-3.6 3.6v-2.2H27z" fill="#c8f23d"/>`,
   },
   brand: {
-    bg: ["#e7f1fb", "#d3e4f7"],
-    fg: ["#6aa0e4", "#2d62b0"],
-    mark: (g) => `<path d="M8 12.5h15.5a3.5 3.5 0 0 1 3.5 3.5v6.2a3.5 3.5 0 0 1-3.5 3.5H16l-3.6 3.3v-3.3H8a3.5 3.5 0 0 1-3.5-3.5v-6.2a3.5 3.5 0 0 1 3.5-3.5z" fill="url(#${g})"/><path d="M24.5 18.5l7.2-.6.8 6.4-5.2 1.8-2.8-5z" fill="#e0b15a"/><circle cx="28.6" cy="21.2" r="1.15" fill="#fff"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<path d="M8 12.5h15.5a3.5 3.5 0 0 1 3.5 3.5v6.2a3.5 3.5 0 0 1-3.5 3.5H16l-3.6 3.3v-3.3H8a3.5 3.5 0 0 1-3.5-3.5v-6.2a3.5 3.5 0 0 1 3.5-3.5z" fill="url(#${g})"/><path d="M24.5 18.5l7.2-.6.8 6.4-5.2 1.8-2.8-5z" fill="#c8f23d"/><circle cx="28.6" cy="21.2" r="1.15" fill="#fff"/>`,
   },
   cite: {
-    bg: ["#f1ecfb", "#e1d7f6"],
-    fg: ["#8d78d4", "#5b4aab"],
-    mark: (g) => `<rect x="9" y="8" width="14" height="18" rx="2.4" fill="#fff"/><rect x="12" y="12" width="8" height="2" rx="1" fill="url(#${g})"/><rect x="12" y="16" width="6" height="2" rx="1" fill="#c4b4ee"/><rect x="18.5" y="20.5" width="12" height="5.2" rx="2.6" transform="rotate(-28 24.5 23)" fill="#2f8f9a"/><rect x="16" y="23" width="10" height="4.4" rx="2.2" transform="rotate(24 21 25)" fill="#173b32"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<rect x="9" y="8" width="14" height="18" rx="2.4" fill="#fff"/><rect x="12" y="12" width="8" height="2" rx="1" fill="url(#${g})"/><rect x="12" y="16" width="6" height="2" rx="1" fill="#c8f23d"/><rect x="18.5" y="20.5" width="12" height="5.2" rx="2.6" transform="rotate(-28 24.5 23)" fill="#c8f23d"/><rect x="16" y="23" width="10" height="4.4" rx="2.2" transform="rotate(24 21 25)" fill="#c8f23d"/>`,
   },
   fakebot: {
-    bg: ["#e7f6ec", "#d0eadb"],
-    fg: ["#4ea36e", "#1f6b40"],
-    mark: (g) => `<path d="M20 7.5l10.5 4.1v7.2c0 6.2-4.3 9.4-10.5 12.2-6.2-2.8-10.5-6-10.5-12.2v-7.2z" fill="url(#${g})"/><path d="M14.6 20.2l2.5 2.6 1.1-1.1 5.4-6.4 2.2 1.8-7.5 8.6-4.2-3.9z" fill="#f6edd4"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<path d="M20 7.5l10.5 4.1v7.2c0 6.2-4.3 9.4-10.5 12.2-6.2-2.8-10.5-6-10.5-12.2v-7.2z" fill="url(#${g})"/><path d="M14.6 20.2l2.5 2.6 1.1-1.1 5.4-6.4 2.2 1.8-7.5 8.6-4.2-3.9z" fill="#c8f23d"/>`,
   },
   prompts: {
-    bg: ["#fbf4e6", "#f4e2c2"],
-    fg: ["#f0c56a", "#d0922e"],
-    mark: (g) => `<path d="M20 8.2a6.6 6.6 0 0 1 3.4 12.2c-.7.5-1.1 1.1-1.2 1.8h-4.4c-.1-.7-.5-1.3-1.2-1.8A6.6 6.6 0 0 1 20 8.2z" fill="url(#${g})"/><ellipse cx="17.6" cy="12.4" rx="2" ry="2.6" fill="#fff" opacity="0.55"/><rect x="16.6" y="22.2" width="6.8" height="2.6" rx="1" fill="#c4923a"/><rect x="17.6" y="25.2" width="4.8" height="2.2" rx="1" fill="#8a6230"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<path d="M20 8.2a6.6 6.6 0 0 1 3.4 12.2c-.7.5-1.1 1.1-1.2 1.8h-4.4c-.1-.7-.5-1.3-1.2-1.8A6.6 6.6 0 0 1 20 8.2z" fill="url(#${g})"/><ellipse cx="17.6" cy="12.4" rx="2" ry="2.6" fill="#fff" opacity="0.55"/><rect x="16.6" y="22.2" width="6.8" height="2.6" rx="1" fill="#c8f23d"/><rect x="17.6" y="25.2" width="4.8" height="2.2" rx="1" fill="#c8f23d"/>`,
   },
   intent: {
-    bg: ["#fbecea", "#f6d6d0"],
-    fg: ["#e08978", "#c45c4a"],
-    mark: (g) => `<circle cx="20" cy="20" r="10" fill="#e7a296"/><circle cx="20" cy="20" r="6.4" fill="#f8ece8"/><circle cx="20" cy="20" r="3.3" fill="url(#${g})"/><circle cx="20" cy="20" r="1.25" fill="#fff"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<circle cx="20" cy="20" r="10" fill="#c8f23d"/><circle cx="20" cy="20" r="6.4" fill="#c8f23d"/><circle cx="20" cy="20" r="3.3" fill="url(#${g})"/><circle cx="20" cy="20" r="1.25" fill="#fff"/>`,
   },
   sentiment: {
-    bg: ["#fbeaf1", "#f6d5e2"],
-    fg: ["#ee9bb4", "#d26586"],
-    mark: (g) => `<circle cx="18" cy="20" r="9.2" fill="url(#${g})"/><circle cx="14.8" cy="17.4" r="1.25" fill="#fff"/><circle cx="21.2" cy="17.4" r="1.25" fill="#fff"/><path d="M14.2 21.6c1.2 2.5 6.6 2.5 7.8 0  .2.9-1.4 2.6-3.9 2.6s-3.7-1.7-3.9-2.6z" fill="#fff"/><path d="M26.2 12.2c1.6-2.6 5.2-2.2 5.6.6.3 2.2-2.6 4.4-2.8 4.6-.2-.2-3.1-2.4-2.8-5.2z" fill="#e07a96"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<circle cx="18" cy="20" r="9.2" fill="url(#${g})"/><circle cx="14.8" cy="17.4" r="1.25" fill="#fff"/><circle cx="21.2" cy="17.4" r="1.25" fill="#fff"/><path d="M14.2 21.6c1.2 2.5 6.6 2.5 7.8 0  .2.9-1.4 2.6-3.9 2.6s-3.7-1.7-3.9-2.6z" fill="#fff"/><path d="M26.2 12.2c1.6-2.6 5.2-2.2 5.6.6.3 2.2-2.6 4.4-2.8 4.6-.2-.2-3.1-2.4-2.8-5.2z" fill="#c8f23d"/>`,
   },
   score: {
-    bg: ["#e7f3ef", "#d2e7df"],
-    fg: ["#3d6b5c", "#173b32"],
-    mark: (g) => `<circle cx="20" cy="21" r="10" fill="#b7d4c8"/><path d="M20 21 L11.2 25.2 A10 10 0 0 1 27.2 13.6 Z" fill="url(#${g})"/><circle cx="20" cy="21" r="5" fill="#f7fbf9"/><path d="M20 21l6.2-3.4 1.1 2.1-7.3 1.3z" fill="#c9a45c"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<circle cx="20" cy="21" r="10" fill="#c8f23d"/><path d="M20 21 L11.2 25.2 A10 10 0 0 1 27.2 13.6 Z" fill="url(#${g})"/><circle cx="20" cy="21" r="5" fill="#c8f23d"/><path d="M20 21l6.2-3.4 1.1 2.1-7.3 1.3z" fill="#c8f23d"/>`,
   },
   structure: {
-    bg: ["#e7f3fb", "#d4e7f6"],
-    fg: ["#6eadd8", "#2f6f9e"],
-    mark: (g) => `<rect x="9" y="9" width="22" height="5.2" rx="1.6" fill="url(#${g})"/><rect x="9" y="16.4" width="10" height="13" rx="1.6" fill="#8ec0e4"/><rect x="21" y="16.4" width="10" height="13" rx="1.6" fill="#2f6f9e"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<rect x="9" y="9" width="22" height="5.2" rx="1.6" fill="url(#${g})"/><rect x="9" y="16.4" width="10" height="13" rx="1.6" fill="#c8f23d"/><rect x="21" y="16.4" width="10" height="13" rx="1.6" fill="#c8f23d"/>`,
   },
   tech: {
-    bg: ["#f3eef8", "#e5dbf3"],
-    fg: ["#9a7dcc", "#6b4ea3"],
-    mark: (g) => `<circle cx="20" cy="11" r="3.3" fill="url(#${g})"/><circle cx="12" cy="27" r="3.3" fill="#b79adf"/><circle cx="28" cy="27" r="3.3" fill="#c9a45c"/><path d="M18.6 13.6 13.6 23.8h2.2L19.2 16z" fill="#6b4ea3"/><path d="M21.4 13.6 26.4 23.8h-2.2L20.8 16z" fill="#8a6bb8"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<circle cx="20" cy="11" r="3.3" fill="url(#${g})"/><circle cx="12" cy="27" r="3.3" fill="#c8f23d"/><circle cx="28" cy="27" r="3.3" fill="#c8f23d"/><path d="M18.6 13.6 13.6 23.8h2.2L19.2 16z" fill="#c8f23d"/><path d="M21.4 13.6 26.4 23.8h-2.2L20.8 16z" fill="#c8f23d"/>`,
   },
   export: {
-    bg: ["#e7f6f4", "#d3eeea"],
-    fg: ["#3aa398", "#1f7a72"],
-    mark: (g) => `<path d="M20 8.2l4.8 5.4h-3v6.2h-3.6v-6.2h-3z" fill="url(#${g})"/><rect x="11" y="24.2" width="14" height="3.6" rx="1.2" fill="#1f7a72"/><path d="M29.5 12.2a5.2 5.2 0 1 1-1.6 3.4l1.8-.2a3.4 3.4 0 1 0 1 2.2h2.1a5.2 5.2 0 0 1-3.3-1.2z" fill="#c9a45c"/><path d="M31.2 10.4l2.4 2.6-3.2.6z" fill="#c9a45c"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<path d="M20 8.2l4.8 5.4h-3v6.2h-3.6v-6.2h-3z" fill="url(#${g})"/><rect x="11" y="24.2" width="14" height="3.6" rx="1.2" fill="#c8f23d"/><path d="M29.5 12.2a5.2 5.2 0 1 1-1.6 3.4l1.8-.2a3.4 3.4 0 1 0 1 2.2h2.1a5.2 5.2 0 0 1-3.3-1.2z" fill="#c8f23d"/><path d="M31.2 10.4l2.4 2.6-3.2.6z" fill="#c8f23d"/>`,
   },
   crawlers: {
-    bg: ["#eef3f6", "#dde7ee"],
-    fg: ["#8aa4b8", "#5d7588"],
-    mark: (g) => `<rect x="11" y="13" width="18" height="13" rx="3" fill="url(#${g})"/><circle cx="16.5" cy="19" r="1.6" fill="#fff"/><circle cx="23.5" cy="19" r="1.6" fill="#fff"/><rect x="18.2" y="9" width="3.6" height="4" rx="1.2" fill="#8aa0b2"/>`,
+    bg: ["#c8f23d", "#c8f23d"],
+    fg: ["#c8f23d", "#c8f23d"],
+    mark: (g) => `<rect x="11" y="13" width="18" height="13" rx="3" fill="url(#${g})"/><circle cx="16.5" cy="19" r="1.6" fill="#fff"/><circle cx="23.5" cy="19" r="1.6" fill="#fff"/><rect x="18.2" y="9" width="3.6" height="4" rx="1.2" fill="#c8f23d"/>`,
   },
 };
 
-let iconSeq = 0;
-
 function featureIcon(id) {
   const art = ICON_ART[id] || ICON_ART.structure;
-  const n = ++iconSeq;
-  const bg = `fi${n}bg`;
-  const fg = `fi${n}fg`;
-  return `<svg class="feature-icon" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${bg}" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${art.bg[0]}"/><stop offset="1" stop-color="${art.bg[1]}"/></linearGradient><linearGradient id="${fg}" x1="8" y1="8" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${art.fg[0]}"/><stop offset="1" stop-color="${art.fg[1]}"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="12" fill="url(#${bg})"/><ellipse cx="15" cy="10" rx="12" ry="7" fill="#fff" opacity="0.42"/>${art.mark(fg)}</svg>`;
+  const glyph = art.mark("lime")
+    .replace(/url\(#lime\)/g, "#c8f23d")
+    .replace(/fill="(?!#fff(?:fff)?")[^"]+"/gi, 'fill="#c8f23d"')
+    .replace(/stroke="(?!#fff(?:fff)?")[^"]+"/gi, 'stroke="#c8f23d"');
+  return `<svg class="feature-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" fill="#0d1014"/>${glyph}</svg>`;
+}
+
+const MARK_PATH = "M337.2 15.8c-126.7 8.1-240.7 85.6-292.2 198.9c-37.9 83.5-39 181.5-2.7 265c66.7 153.7 244.5 234.8 409.9 187c24-6.9 60.6-22.7 80.1-34.5c4-2.5 7.5-4.5 7.7-4.5c0.2 0 40.3 39.8 89 88.5c48.7 48.6 90.5 89.5 92.9 90.9c24.2 14.2 56.7-1.7 64.3-31.6c3.5-13.7-0.4-24.8-13.1-37.3c-40.8-40.2-156.3-152-164.5-159.2l-3.4-3.1l6.8-7.3c38.5-41.5 67-97.7 78.6-154.9c4.7-23.2 3.8-30.8-4.9-38.1c-7-6.1-3.9-5.9-101.2-5.9c-99.3 0-93.6-0.3-100.1 6.6c-5.3 5.7-5.8 8.4-5.8 32.9c0 24.1 0.5 27.2 5.3 32.4c5.6 6.1 5.4 6.1 61 6.1c27.9 0 50.7 0.3 50.7 0.8c0 0.4-2.6 5.9-5.8 12.2c-42.8 84.5-135.1 140.2-232.2 140.3c-132.3 0-241.1-92.6-258.6-220.3c-2.6-18.4-2.3-49.2 0.5-67.5c8.6-56.4 31.7-102.1 72.1-142.6c64.8-64.9 159.6-91.8 247.8-70.3c50.1 12.2 91.8 35.7 128.2 72.3c28.2 28.3 47.8 58.4 60.5 92.6c4.7 12.8 5.8 14.7 9.5 17.9c5.8 4.8 9.7 5.3 20.8 2.3c46.7-12.8 46.6-12.7 50.1-20c3-6.3 2.6-10.3-2.3-24c-51.9-143.1-194.8-235.4-349-225.6zM337.1 174.2c-52.6 8.2-89.6 42.9-97.6 91.5c-2.2 12.9 0.3 15.2 19.8 17.5c7 0.9 17.2 2.3 22.5 3c20.2 3 21.5 2.4 25.3-12.9c2.9-11.9 6.4-18.4 13.5-25.6c23.4-23.7 66.6-18.4 79.8 9.8c2.4 5.1 2.7 6.9 2.7 16.3c0 18.6-5.5 26.6-35.6 51.7c-33.4 27.8-41.6 41-44.1 70.9c-1.2 14.9-0.4 20.4 3.5 22.5c1.6 0.9 9.4 1.1 28.7 0.9c32.2-0.3 30.6 0.4 32-13.7c1.9-19.8 7.9-27.9 38.5-51.9c37.4-29.4 49.9-50.6 49.9-84c-0.1-50.6-35.7-87.4-92.9-96c-11.9-1.8-34.8-1.8-46 0zM342.1 448.5c-36.4 12.6-39.3 59.1-4.7 75.5c9.9 4.7 25.4 4.8 35.2 0.1c34.1-16.2 31.8-63.3-3.8-75.5c-7.1-2.5-19.8-2.5-26.7-0.1z";
+
+function brandMark(className, height, fill = "#d7eb32") {
+  return `<svg class="${className}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 796 827" height="${height}" aria-hidden="true"><path fill="${fill}" d="${MARK_PATH}"/></svg>`;
+}
+
+const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">`;
+
+function heroHeading(title) {
+  const mark = title.startsWith("看清") ? "看清网站问题" : title.startsWith("See the problem") ? "See the problem" : "";
+  if (!mark) return escapeText(title);
+  return `<span class="hero-mark">${escapeText(mark)}</span>${escapeText(title.slice(mark.length))}`;
 }
 
 function platformWall(text, lang) {
@@ -99,10 +112,10 @@ function demoRows(rows) {
 function demoCard(lang, id) {
   const zh = lang !== "en";
   const tag = zh ? "示例" : "Sample";
-  const brand = zh ? "甲乙灯具" : "Jia-Yi Lighting";
+  const brand = zh ? "晨曦鲍鱼饭" : "Chenxi Abalone Rice";
   let body = "";
   if (id === "geo") {
-    body = `<p class="demo-kicker">${escapeText(zh ? "买家问：LED 工矿灯哪家工厂靠谱" : "Buyer asks: which factory makes reliable LED high-bay lights")}</p>${demoRows([
+    body = `<p class="demo-kicker">${escapeText(zh ? "客人问：广州哪家鲍鱼饭好吃" : "A guest asks: where to eat good abalone rice in Guangzhou")}</p>${demoRows([
       ["ChatGPT", zh ? "出现 4/5 · 第 1 个提到" : "Shown 4/5 · mentioned 1st", "m80"],
       ["DeepSeek", zh ? "出现 3/5 · 第 2 个提到" : "Shown 3/5 · mentioned 2nd", "m60"],
       [zh ? "豆包" : "Doubao", zh ? "出现 2/5 · 第 3 个提到" : "Shown 2/5 · mentioned 3rd", "m40"],
@@ -117,9 +130,9 @@ function demoCard(lang, id) {
     ])}`;
   } else if (id === "cite") {
     body = `<p class="demo-kicker">${escapeText(zh ? "回答里引用的网页" : "Pages cited in the answer")}</p>${demoRows([
-      ["jiayi-lighting.example/high-bay", zh ? "你的网站" : "Your site"],
-      ["north-trade.example/led-guide", zh ? "别人的网站" : "Someone else's site"],
-      ["warehouse-weekly.example/buyers", zh ? "别人的网站" : "Someone else's site"],
+      ["chenxi-abalone.example/menu", zh ? "你的网站" : "Your site"],
+      ["guangzhou-eats.example/abalone-rice", zh ? "别人的网站" : "Someone else's site"],
+      ["haiwan-abalone.example", zh ? "别人的网站" : "Someone else's site"],
     ])}`;
   } else if (id === "fakebot") {
     body = demoRows([
@@ -128,15 +141,15 @@ function demoCard(lang, id) {
     ]);
   } else if (id === "prompts") {
     const questions = zh
-      ? ["工矿灯工厂怎么验厂", "LED 高棚灯交货期一般多久", "北美仓库要不要 UL", "甲乙灯具和乙丙灯具差在哪", "工矿灯坏一盏怎么换"]
-      : ["How do buyers audit a high-bay factory", "How long does an LED high-bay order take", "Does a North American warehouse need UL", "Jia-Yi versus Yi-Bing lights", "How to replace one failed high-bay"];
+      ? ["广州哪家鲍鱼饭好吃", "鲍鱼饭外卖推荐", "鲍鱼饭一份多少钱", "晨曦鲍鱼饭和海湾鲍鱼饭差在哪", "鲍鱼煲仔饭可以加热吗"]
+      : ["Where is good abalone rice in Guangzhou", "Abalone rice for takeaway", "How much is one serving", "Chenxi versus Haiwan abalone rice", "Can the claypot rice be reheated"];
     body = `<ol class="demo-questions">${questions.map((item) => `<li>${escapeText(item)}</li>`).join("")}</ol>`;
   } else if (id === "intent") {
     body = demoRows(zh
-      ? [["工矿灯多少钱一台", "想下单"], ["甲乙和乙丙哪家更亮", "在比较"], ["甲乙灯具官网", "找官网"]]
-      : [["How much is one high-bay", "Ready to buy"], ["Jia-Yi or Yi-Bing, which is brighter", "Comparing"], ["Jia-Yi Lighting site", "Looking for the site"]]);
+      ? [["鲍鱼饭一份多少钱", "想下单"], ["晨曦和海湾哪家更好吃", "在比较"], ["晨曦鲍鱼饭官网", "找官网"]]
+      : [["How much is one serving", "Ready to order"], ["Chenxi or Haiwan, which tastes better", "Comparing"], ["Chenxi Abalone Rice site", "Looking for the site"]]);
   } else if (id === "sentiment") {
-    body = `<p class="demo-kicker">${escapeText(brand)}</p><div class="mix" aria-hidden="true"><span class="pos"></span><span class="mid"></span><span class="neg"></span></div><p class="demo-mix-label">${escapeText(zh ? "夸奖 62% · 平平带过 28% · 批评 10%" : "Praise 62% · passing note 28% · criticism 10%")}</p><p class="demo-quote">${escapeText(zh ? "「交货准时，色温稳定。」夸奖" : "“Delivered on time, color stayed steady.” Praise")}</p>`;
+    body = `<p class="demo-kicker">${escapeText(brand)}</p><div class="mix" aria-hidden="true"><span class="pos"></span><span class="mid"></span><span class="neg"></span></div><p class="demo-mix-label">${escapeText(zh ? "夸奖 62% · 平平带过 28% · 批评 10%" : "Praise 62% · passing note 28% · criticism 10%")}</p><p class="demo-quote">${escapeText(zh ? "「鲍鱼很入味，就是等位久。」夸奖" : "“The abalone is flavorful, but the wait is long.” Praise")}</p>`;
   } else if (id === "score") {
     body = `<div class="demo-score"><div class="demo-ring"><span>72</span></div><div><p class="demo-kicker">${escapeText(zh ? "先改简介，再补买家常问的那几个问题" : "Rewrite the summary first, then add the questions buyers ask")}</p>${demoRows([[zh ? "标题" : "Title", "80", "m80"], [zh ? "简介" : "Summary", "45", "m45 gold"], [zh ? "能不能被读到" : "Can it be read", "90", "m90"]])}</div></div>`;
   } else if (id === "structure") {
@@ -261,12 +274,12 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     : "";
 
   const pageTitle = onSample
-    ? (lang === "en" ? "Fictional sample report · Chengjian" : "虚构示例报告 · 澄见")
+    ? (lang === "en" ? "Sample report · Chengjian" : "示例报告 · 澄见")
     : text.meta.title;
   const pageDescription = onSample
     ? (lang === "en"
-      ? "A fictional report for an invented lighting shop. Nothing was fetched and nothing was measured."
-      : "一份编出来的灯具店报告。没有抓取，也没有测量。")
+      ? "A sample page diagnosis for Chenxi Abalone Rice."
+      : "一份示例：晨曦鲍鱼饭的网页该怎么改。")
     : text.meta.description;
   const ogImage = onSample ? "" : `<meta property="og:image" content="${site}/og.png">
   <meta property="og:image:width" content="1200">
@@ -285,7 +298,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <link rel="alternate" hreflang="en" href="${site}${onSample ? "/en/sample" : "/en/"}">
   <link rel="alternate" hreflang="x-default" href="${site}${onSample ? "/sample" : "/"}">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#173b32">
+  <meta name="theme-color" content="#0d1014">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeText(pageTitle)}">
   <meta property="og:description" content="${escapeText(pageDescription)}">
@@ -293,7 +306,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   ${ogImage}
   <meta property="og:locale" content="${lang === "en" ? "en_US" : "zh_CN"}">
   <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  ${ICON_LINKS}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
   <link rel="stylesheet" href="/assets/site.css">
   <script type="application/ld+json" nonce="${escapeText(nonce)}">${ld}</script>
@@ -304,7 +317,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="${home}">
-        <img class="brand-mark" src="/favicon.svg" width="32" height="32" alt="">
+        ${brandMark("brand-mark", 28)}
         <span class="brand-name">澄见</span>
         <span class="brand-sub">${lang === "en" ? "Check" : "诊断"}</span>
       </a>
@@ -316,19 +329,20 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     </div>
   </header>
   <main id="main">
-    <section class="hero wrap" aria-labelledby="hero-title">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="kicker">${escapeText(text.hero.eyebrow)}</p>
-        <h1 id="hero-title">${escapeText(text.hero.title)}</h1>
+        <h1 id="hero-title">${heroHeading(text.hero.title)}</h1>
         <p class="lede promise">${escapeText(text.hero.promise)}</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#diagnose">${escapeText(text.form.submit)}</a>
-          <a class="btn btn-secondary" href="${link("#contact")}">${escapeText(text.contactTitle)}</a>
         </div>
       </div>
       <figure class="hero-shot">
         <div class="shot-frame"><img src="/assets/shots/diagnosis-score.png" alt="" width="960" height="540"></div>
       </figure>
+      </div>
     </section>
     <div class="logo-band wrap">
       ${platformWall(text, lang === "en" ? "en" : "zh")}
@@ -504,15 +518,6 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <h2>${escapeText(text.honestyTitle)}</h2>
       ${text.honesty.map((paragraph) => `<p>${escapeText(paragraph)}</p>`).join("")}
     </section>
-    <section id="coming-soon" class="wrap section">
-      <h2>${escapeText(text.comingTitle)}</h2>
-      <p>${escapeText(text.comingBody)}</p>
-    </section>
-    <section id="contact" class="wrap section">
-      <h2>${escapeText(text.contactTitle)}</h2>
-      <p>${escapeText(text.contactBody)}</p>
-      ${contactPanel(text)}
-    </section>
   </main>
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
   <script type="application/json" id="ui-strings">${JSON.stringify(ui).replace(/</g, "\\u003c")}</script>
@@ -572,7 +577,7 @@ const DOCS = {
       blocks: [
         { p: "澄见帮外贸公司看一件事：买家向 AI 提问时，会不会提到你的品牌，以及你的网页该改哪一句。" },
         { h: "给谁用", p: "适合自己做外贸、或帮工厂做外贸的中小公司。中文买家和海外买家常用的 AI，都在这次能问到的范围里。" },
-        { h: "你会拿到什么", p: "先做一次免费检测，看到该改的地方。改完网页，可以再测一次，看那些地方变了没有。想要一份人来整理的报告，用页面上的邮箱发信。这里不收款。" },
+        { h: "你会拿到什么", p: "先做一次免费检测，看到该改的地方。改完网页，可以再测一次，看那些地方变了没有。" },
       ],
     },
     en: {
@@ -581,23 +586,23 @@ const DOCS = {
       blocks: [
         { p: "Chengjian shows a foreign-trade company one thing: when a buyer asks an AI, does your brand come up, and which sentence on your page should change." },
         { h: "Who it is for", p: "It is for smaller companies that export, and for people who export for a factory. The AIs Chinese buyers and overseas buyers use are both in reach." },
-        { h: "What you get", p: "Start with a free check and see what to change. After you edit the page, check once more and see what moved. For a report written by a person, use the email on this page. Nothing here takes payment." },
+        { h: "What you get", p: "Start with a free check and see what to change. After you edit the page, check once more and see what moved." },
       ],
     },
   },
   contact: {
     zh: {
       title: "联系我们",
-      description: "发邮件写下品牌、网址和想查的问题。这里不收款。",
+      description: "发邮件写下品牌、网址和想查的问题。",
       blocks: [
-        { p: "自己查不用等人。想要一份人整理的诊断报告，或想问怎么用，把品牌、网址和问题发到下面的邮箱。" },
+        { p: "想问怎么用，把品牌、网址和问题发到下面的邮箱。" },
       ],
     },
     en: {
       title: "Contact",
-      description: "Email the brand, the URL, and the questions. Nothing here takes payment.",
+      description: "Email the brand, the URL, and the questions.",
       blocks: [
-        { p: "You can check a page yourself right away. For a report written by a person, or a question about how to use this, email the brand, the URL, and the questions." },
+        { p: "To ask how to use this, email the brand, the URL, and the questions." },
       ],
     },
   },
@@ -739,7 +744,8 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <meta property="og:description" content="${escapeText(page.description)}">
   <meta property="og:url" content="${site}${here}">
   <meta property="og:image" content="${site}/og.png">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0d1014">
+  ${ICON_LINKS}
   <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
@@ -748,7 +754,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="${home}">
-        <img class="brand-mark" src="/favicon.svg" width="32" height="32" alt="">
+        ${brandMark("brand-mark", 28)}
         <span class="brand-name">澄见</span>
         <span class="brand-sub">${lang === "en" ? "Check" : "诊断"}</span>
       </a>
@@ -790,13 +796,12 @@ function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) {
     ? `澄见（${site}）是做什么的？适合想知道自己品牌在 AI 搜索里表现的外贸公司吗？`
     : `What does Chengjian (${site}) do? Is it a fit for a foreign-trade company that wants to know how its brand shows up in AI search?`;
   const q = encodeURIComponent(prompt);
-  const ask = ASK_AIS.map((item) => `<a href="${escapeText(item.href(q))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeText(item.name)}"><img src="/assets/logos/${item.file}" alt="" width="16" height="16"></a>`).join("");
+  const ask = ASK_AIS.map((item) => `<a href="${escapeText(item.href(q))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeText(item.name)}"><img src="/assets/logos/${item.file}" alt="" width="22" height="22"></a>`).join("");
   const tools = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => `<li><a href="${home}${escapeText(item.href || "#diagnose")}">${escapeText(item.title)}</a></li>`).join("");
   const company = [
     [zh ? "关于澄见" : "About", `${home === "/en/" ? "/en/about" : "/about"}`],
     [zh ? "联系我们" : "Contact", `${home === "/en/" ? "/en/contact" : "/contact"}`],
     [zh ? "价格" : "Pricing", `${home}#pricing`],
-    [text.contactTitle, `${home === "/en/" ? "/en/contact" : "/contact"}`],
     [zh ? "示例报告" : "Sample report", sampleHref],
   ];
   const resources = [
@@ -808,9 +813,10 @@ function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) {
   ];
   const list = (items) => `<ul class="footer-links">${items.map(([label, href]) => `<li><a href="${escapeText(href)}">${escapeText(label)}</a></li>`).join("")}</ul>`;
   return `<footer class="site-footer">
-    <div class="wrap footer-grid">
+    <div class="footer-inner">
+    <div class="footer-grid">
       <div>
-        <a class="brand footer-brand" href="${home}"><svg class="footer-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-opacity="0.4" stroke-width="3"/><path d="M16 8A8 8 0 1 1 8.5 18.7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#fff"/></svg><span class="brand-name">澄见</span></a>
+        <a class="brand footer-brand" href="${home}">${brandMark("footer-mark", 32)}<span class="brand-name">澄见</span></a>
         <p class="ask-label">${zh ? "问问 AI 怎么看澄见" : "Ask AI about us"}</p>
         <div class="ask-row">${ask}</div>
       </div>
@@ -830,8 +836,9 @@ function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) {
         ${list(resources)}
       </div>
     </div>
-    <div class="wrap footer-base">
+    <div class="footer-base">
       <p>© 2026 澄见 · <a href="mailto:shadow_hh7@163.com">shadow_hh7@163.com</a> · <a href="${escapeText(otherHere(here, lang))}">${zh ? "English" : "中文"}</a></p>
+    </div>
     </div>
   </footer>`;
 }

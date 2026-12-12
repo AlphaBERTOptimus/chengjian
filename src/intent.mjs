@@ -3,7 +3,7 @@
  * attached only after the model's JSON intent validates. Nothing is stored.
  */
 
-import { postChatCompletion, sourceNote } from "./monitor.mjs";
+import { postChatCompletion, sourceNote, TOOL_BUDGET_MS } from "./monitor.mjs";
 import { parseModelJson } from "./json-model.mjs";
 
 export const INTENTS = ["information", "comparison", "transaction", "navigation", "local"];
@@ -88,8 +88,10 @@ export async function runIntent({ input, provider, fetchImpl = fetch }) {
     ],
     fetchImpl,
     maxTokens: 800,
+    timeoutMs: 18_000,
+    deadline: Date.now() + TOOL_BUDGET_MS,
   });
-  if (!result.ok) throw new Error("upstream");
+  if (!result.ok) return { ok: false, error: "retry" };
   return {
     ok: true,
     lang,

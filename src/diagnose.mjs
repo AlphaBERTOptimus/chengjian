@@ -354,7 +354,7 @@ export function buildReport(crawl, input) {
         : `不允许 User-agent: ${USER_AGENT} 抓取该路径。`,
     });
   } else if (robots.missing) {
-    pushPass(passes, "robots-open", lang === "en" ? "No robots.txt file, so it blocks nothing." : "没有 robots.txt，因此没有被该文件禁止。");
+    pushPass(passes, "robots-open");
   } else {
     let checkedPath = "/";
     try {
@@ -406,7 +406,7 @@ export function buildReport(crawl, input) {
       excerpt: `${home.bytes}`,
     });
   } else if (fullHtml) {
-    pushPass(passes, "html-size-ok", `${home.bytes}`);
+    pushPass(passes, "html-size-ok");
   }
 
   if (home.status && home.status !== 200) {

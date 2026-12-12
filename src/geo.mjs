@@ -3,7 +3,7 @@
  * This is not a search-engine ranking. Nothing is stored.
  */
 
-import { postChatCompletion, sourceNote } from "./monitor.mjs";
+import { postChatCompletion, sourceNote, TOOL_BUDGET_MS } from "./monitor.mjs";
 
 export const GEO_NOTE = {
   zh: "这是出现次数，以及平均第几个被提到。同一个问题会多问几次，因为回答每次都可能不同。这不是搜索引擎排名。",
@@ -78,10 +78,13 @@ export async function runGeo({ input, providers, fetchImpl = fetch }) {
       for (let sample = 0; sample < input.repeats; sample += 1) jobs.push({ provider, question, sample });
     }
   }
+  const deadline = Date.now() + TOOL_BUDGET_MS;
   const settled = await settleLimited(jobs, 2, (job) => postChatCompletion({
     provider: job.provider,
     messages: [{ role: "user", content: job.question }],
     fetchImpl,
+    timeoutMs: 12_000,
+    deadline,
   }));
   const lang = input.lang === "en" ? "en" : "zh";
   let cursor = 0;

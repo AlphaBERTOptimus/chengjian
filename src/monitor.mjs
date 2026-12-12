@@ -29,12 +29,14 @@ export const CATALOG = [
   { id: "qwen", name: { zh: "通义千问", en: "Qwen" }, baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", keyEnv: "DASHSCOPE_API_KEY", modelEnv: "DASHSCOPE_MODEL" },
 ];
 
-const ipRuns = new Map();
+const toolRuns = new Map();
+const hourRuns = new Map();
 let dayKey = "";
 let dayCount = 0;
 
 export function resetMonitorLimits() {
-  ipRuns.clear();
+  toolRuns.clear();
+  hourRuns.clear();
   dayKey = "";
   dayCount = 0;
 }
@@ -110,22 +112,28 @@ export function analyze(answer, { brand, aliases = [], competitors = [], domain 
   };
 }
 
-export function reserveMonitor({ ip, calls, now = Date.now(), dailyCap = 200 }) {
+export function reserveMonitor({ ip, tool = "ai", calls, now = Date.now(), dailyCap = 200 }) {
   const key = String(ip || "unknown").slice(0, 80);
-  const windowMs = 10 * 60 * 1000;
-  const stamps = (ipRuns.get(key) || []).filter((stamp) => now - stamp < windowMs);
+  const toolKey = `${key}|${String(tool || "ai").slice(0, 40)}`;
+  const tenMin = 10 * 60 * 1000;
+  const hour = 60 * 60 * 1000;
+  const toolStamps = (toolRuns.get(toolKey) || []).filter((stamp) => now - stamp < tenMin);
+  const hourStamps = (hourRuns.get(key) || []).filter((stamp) => now - stamp < hour);
   const today = new Date(now).toISOString().slice(0, 10);
   if (today !== dayKey) {
     dayKey = today;
     dayCount = 0;
   }
-  if (stamps.length >= 2) {
-    ipRuns.set(key, stamps);
+  if (toolStamps.length >= 3 || hourStamps.length >= 12) {
+    toolRuns.set(toolKey, toolStamps);
+    hourRuns.set(key, hourStamps);
     return { ok: false, error: "rate-limit" };
   }
   if (dayCount + calls > dailyCap) return { ok: false, error: "budget" };
-  stamps.push(now);
-  ipRuns.set(key, stamps);
+  toolStamps.push(now);
+  hourStamps.push(now);
+  toolRuns.set(toolKey, toolStamps);
+  hourRuns.set(key, hourStamps);
   dayCount += calls;
   return { ok: true };
 }
@@ -148,7 +156,7 @@ function requestBody(provider, base, tokenField, maxTokens) {
   return body;
 }
 
-async function postChat(url, key, body, fetchImpl) {
+async function postChat(url, key, body, fetchImpl, timeoutMs) {
   const response = await fetchImpl(url, {
     method: "POST",
     headers: {
@@ -157,7 +165,7 @@ async function postChat(url, key, body, fetchImpl) {
       Accept: "application/json",
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(CHAT_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const text = await response.text();
   return { ok: response.ok, status: response.status, text };
@@ -179,22 +187,27 @@ function readChoice(response) {
   };
 }
 
-export async function postChatCompletion({ provider, messages, fetchImpl = fetch, maxTokens = CHAT_MAX_TOKENS }) {
+export const TOOL_BUDGET_MS = 36_000;
+
+export async function postChatCompletion({ provider, messages, fetchImpl = fetch, maxTokens = CHAT_MAX_TOKENS, timeoutMs = CHAT_TIMEOUT_MS, deadline = 0 }) {
   const url = `${provider.baseUrl.replace(/\/$/, "")}/chat/completions`;
   const base = { model: provider.model, messages };
-  const firstLimit = Math.max(CHAT_MAX_TOKENS, Number(maxTokens) || 0);
+  const firstLimit = Math.max(1, Number(maxTokens) || CHAT_MAX_TOKENS);
+  const left = () => (deadline ? Math.max(0, deadline - Date.now()) : timeoutMs);
   const attempt = async (limit) => {
+    const budget = Math.min(timeoutMs, left());
+    if (budget < 1000) return { ok: false, status: 0, content: "", finishReason: "deadline", json: {} };
     let tokenField = "max_tokens";
-    let response = await postChat(url, provider.key, requestBody(provider, base, tokenField, limit), fetchImpl);
+    let response = await postChat(url, provider.key, requestBody(provider, base, tokenField, limit), fetchImpl, budget);
     if (response.status === 400 && /max_completion_tokens/i.test(response.text || "")) {
       tokenField = "max_completion_tokens";
-      response = await postChat(url, provider.key, requestBody(provider, base, tokenField, limit), fetchImpl);
+      response = await postChat(url, provider.key, requestBody(provider, base, tokenField, limit), fetchImpl, budget);
     }
     const read = readChoice(response);
     return { ...read, status: response.status, ok: response.ok && Boolean(read.content.trim()) };
   };
   let result = await attempt(firstLimit);
-  if (result.status === 200 && !result.content.trim() && result.finishReason === "length") {
+  if (result.status === 200 && !result.content.trim() && result.finishReason === "length" && left() > 8000) {
     logChatFail(result.status, result.finishReason);
     result = await attempt(Math.max(CHAT_RETRY_MAX_TOKENS, firstLimit + 1));
   }
@@ -208,13 +221,15 @@ export async function postChatCompletion({ provider, messages, fetchImpl = fetch
   };
 }
 
-async function askOnce(provider, question, fetchImpl) {
+async function askOnce(provider, question, fetchImpl, deadline) {
   const result = await postChatCompletion({
     provider,
     messages: [{ role: "user", content: question }],
     fetchImpl,
+    timeoutMs: 16_000,
+    deadline,
   });
-  if (!result.ok) throw new Error("upstream");
+  if (!result.ok) return "";
   return result.content;
 }
 
@@ -224,14 +239,15 @@ export async function runMonitor({ input, providers, fetchImpl = fetch }) {
   for (const provider of selected) {
     for (const question of input.questions) jobs.push({ provider, question });
   }
-  const settled = await Promise.allSettled(jobs.map((job) => askOnce(job.provider, job.question, fetchImpl)));
+  const deadline = Date.now() + TOOL_BUDGET_MS;
+  const settled = await Promise.allSettled(jobs.map((job) => askOnce(job.provider, job.question, fetchImpl, deadline)));
   const lang = input.lang === "en" ? "en" : "zh";
   let cursor = 0;
   const rows = selected.map((provider) => {
     const questions = input.questions.map((question) => {
       const result = settled[cursor];
       cursor += 1;
-      if (!result || result.status !== "fulfilled") {
+      if (!result || result.status !== "fulfilled" || !result.value) {
         return { question, ok: false, mentioned: false, excerpt: "", competitors: [], cited: false, preview: "" };
       }
       const read = analyze(result.value, input);

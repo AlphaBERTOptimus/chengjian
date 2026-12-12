@@ -6,6 +6,7 @@ import { extractHtml, hasFaqHeading, hasTrustSignal, pickExtraPath, sameOrigin, 
 import { detectScope } from "./scope.mjs";
 import { cardFor, knownCodes, LABELS, lockedTeaser, passGroup, passLabel } from "./explain.mjs";
 import { inspectSitemapXml } from "./sitemap.mjs";
+import { buildBotMatrix, computeScore } from "./score.mjs";
 
 const PRIORITY = [
   "title-missing",
@@ -607,6 +608,8 @@ export function buildReport(crawl, input) {
 
   const order = new Map(PRIORITY.map((code, index) => [code, index]));
   findings.sort((a, b) => (order.get(a.code) ?? 99) - (order.get(b.code) ?? 99));
+  const score = computeScore({ findings, passes, homeStatus: home.status || 0 }, lang);
+  const botMatrix = buildBotMatrix(robots, lang);
 
   const selected = findings.slice(0, LIMITS.maxUnlocked);
   const hidden = findings.slice(LIMITS.maxUnlocked);
@@ -686,6 +689,8 @@ export function buildReport(crawl, input) {
     })),
     partial: Boolean(crawl.stoppedEarly),
     labels,
+    score,
+    botMatrix,
     claimsSearchPerformance: false,
     claimsAiMonitoring: false,
   };

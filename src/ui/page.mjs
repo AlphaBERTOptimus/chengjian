@@ -1,6 +1,60 @@
 import { copy } from "./copy.mjs";
 import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
+import { PLATFORM_TILES } from "../platforms.mjs";
+
+const ICONS = {
+  crawlers: '<circle cx="14" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M18 18l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  score: '<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 7a9 9 0 0 1 7 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  structure: '<path d="M7 9h18M7 16h12M7 23h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  tech: '<rect x="6" y="6" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="18" y="6" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="12" y="18" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  export: '<path d="M16 6v12M11 13l5 5 5-5M8 26h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  rank: '<path d="M8 24V14M16 24V8M24 24v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  brand: '<rect x="7" y="10" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  cite: '<path d="M13 18l-3 3a4 4 0 0 1-6-6l3-3M19 14l3-3a4 4 0 0 1 6 6l-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  fakebot: '<path d="M16 6l8 3v7c0 5-3.5 8-8 10-4.5-2-8-5-8-10V9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  prompts: '<path d="M8 8h16M8 16h16M8 24h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  intent: '<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/>',
+  sentiment: '<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18c1.4 2 8.6 2 10 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+};
+
+function featureIcon(id) {
+  return `<svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true">${ICONS[id] || ICONS.structure}</svg>`;
+}
+
+function platformWall(text, lang) {
+  const tiles = PLATFORM_TILES.map((tile) => {
+    const name = tile.name[lang] || tile.name.en;
+    const label = tile.wordmark ? "" : `<span class="platform-name">${escapeText(name)}</span>`;
+    return `
+    <li class="platform-tile${tile.wordmark ? " platform-tile--wordmark" : ""}">
+      <img class="platform-logo" src="/assets/logos/${tile.file}" alt="${escapeText(tile.wordmark ? name : "")}" width="28" height="28">
+      ${label}
+    </li>`;
+  }).join("");
+  return `<aside class="platform-wall" data-component="platform-wall">
+    <h2>${escapeText(text.wallTitle)}</h2>
+    <p>${escapeText(text.wallCaption)}</p>
+    <ul class="platform-grid">${tiles}</ul>
+    <p class="platform-gap">${escapeText(text.wallGap)}</p>
+    <p class="platform-legal">${escapeText(text.wallLegal)}</p>
+  </aside>`;
+}
+
+function featureGrid(text) {
+  const cards = (text.features || []).map((item) => {
+    const cta = item.live
+      ? `<a class="feature-cta" href="#diagnose">${escapeText(text.featureTry)}</a>`
+      : `<span class="feature-cta is-disabled" aria-disabled="true">${escapeText(text.featurePlanned)}</span>`;
+    return `<li class="feature-card${item.live ? "" : " feature-card--planned"}" data-feature="${escapeText(item.id)}">
+      ${featureIcon(item.id)}
+      <h3>${escapeText(item.title)}</h3>
+      <p>${escapeText(item.detail)}</p>
+      ${cta}
+    </li>`;
+  }).join("");
+  return `<ul class="feature-grid" data-component="feature-grid">${cards}</ul>`;
+}
 
 function present(report, text) {
   if (!report) return "";
@@ -35,6 +89,11 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     recheckNote: text.recheckNote,
     gone: text.gone,
     still: text.still,
+    print: text.print,
+    downloadJson: text.downloadJson,
+    importCompare: text.importCompare,
+    importBad: text.importBad,
+    compareTitle: text.compareTitle,
     labels: text.labels,
   };
   const ld = jsonLd({
@@ -85,7 +144,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="${home}">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <img class="brand-mark" src="/favicon.svg" width="32" height="32" alt="">
         <span class="brand-name">澄见</span>
         <span class="brand-sub">${lang === "en" ? "Check" : "诊断"}</span>
       </a>
@@ -124,9 +183,15 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
         <p class="hero-links"><a href="${sampleHref}">${escapeText(text.form.sample)}</a></p>
         ${errorHtml}
       </form>
+      ${platformWall(text, lang === "en" ? "en" : "zh")}
     </section>
     <div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : ""}</div>
     ${sampleHtml ? `<section id="sample" class="wrap section">${sampleHtml}</section>` : ""}
+    <section id="can-do" class="wrap section">
+      <h2>${escapeText(text.featuresTitle)}</h2>
+      <p>${escapeText(text.featuresLead)}</p>
+      ${featureGrid(text)}
+    </section>
     <section id="honesty" class="wrap section">
       <h2>${escapeText(text.honestyTitle)}</h2>
       ${text.honesty.map((paragraph) => `<p>${escapeText(paragraph)}</p>`).join("")}

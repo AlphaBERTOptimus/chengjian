@@ -1,4 +1,5 @@
 import { cardFor, LABELS, passLabel } from "./explain.mjs";
+import { buildBotMatrix, computeScore } from "./score.mjs";
 
 const FACTS = {
   zh: {
@@ -78,6 +79,7 @@ export function sampleModels(lang) {
       { role: "home", url: page, status: 200, bytes: 4200 },
       { role: "robots", url: "https://example.invalid/robots.txt", status: 200, bytes: 80 },
     ],
+    botMatrix: buildBotMatrix("User-agent: GPTBot\nDisallow: /\n", lang),
     coverage: {
       pages: [{ role: lang === "en" ? "Page checked" : "所查页面", url: page, status: 200 }],
       files: [{ role: "robots.txt", url: "https://example.invalid/robots.txt", status: 200 }],
@@ -94,9 +96,9 @@ export function sampleModels(lang) {
     kicker: lang === "en" ? "Sample, first check" : "示例 · 诊断时",
     title: lang === "en" ? "This check is complete" : "本次检查完成",
     passes: [
-      { label: passLabel("title-ok", lang), detail: lang === "en" ? "Fictional title: Jia-Yi Lighting" : "虚构 title：甲乙灯具" },
-      { label: passLabel("h1-ok", lang), detail: lang === "en" ? "Fictional h1: Office lamps" : "虚构 h1：办公台灯" },
-      { label: passLabel("html-size-ok", lang), detail: "4200" },
+      { code: "title-ok", label: passLabel("title-ok", lang), detail: lang === "en" ? "Fictional title: Jia-Yi Lighting" : "虚构 title：甲乙灯具" },
+      { code: "h1-ok", label: passLabel("h1-ok", lang), detail: lang === "en" ? "Fictional h1: Office lamps" : "虚构 h1：办公台灯" },
+      { code: "html-size-ok", label: passLabel("html-size-ok", lang), detail: "4200" },
     ],
     findings: [
       card("meta-missing", lang, {
@@ -145,12 +147,16 @@ export function sampleModels(lang) {
     ],
     passes: [
       ...before.passes,
-      { label: passLabel("meta-ok", lang), detail: lang === "en" ? "Fictional: the description is now the sentence you supplied." : "虚构：描述已换成你提供的那句。" },
-      { label: passLabel("llms-ok", lang), detail: lang === "en" ? "Fictional file, using only the supplied facts." : "虚构文件，只用了已提供的事实。" },
+      { code: "meta-ok", label: passLabel("meta-ok", lang), detail: lang === "en" ? "Fictional: the description is now the sentence you supplied." : "虚构：描述已换成你提供的那句。" },
+      { code: "llms-ok", label: passLabel("llms-ok", lang), detail: lang === "en" ? "Fictional file, using only the supplied facts." : "虚构文件，只用了已提供的事实。" },
     ],
     findings: [before.findings[1], before.findings[2]],
     locked: [],
   };
+
+  before.score = computeScore({ findings: before.findings, passes: before.passes, homeStatus: 200 }, lang);
+  after.score = computeScore({ findings: after.findings, passes: after.passes, homeStatus: 200 }, lang);
+  after.score.previous = { total: before.score.total };
 
   return { before, after, input: inputFor(lang) };
 }

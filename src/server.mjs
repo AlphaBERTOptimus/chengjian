@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
@@ -99,6 +99,17 @@ const server = createServer(async (req, res) => {
   try {
     if (req.method === "GET" && path === "/health") {
       send(res, 200, "ok", { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+      return;
+    }
+    if (req.method === "GET" && path.startsWith("/assets/logos/")) {
+      const name = path.slice("/assets/logos/".length);
+      const ext = name.endsWith(".svg") ? "image/svg+xml" : name.endsWith(".png") ? "image/png" : "";
+      const file = join(root, "src/ui/logos", name);
+      if (!ext || !/^[\w.-]+$/.test(name) || !existsSync(file)) {
+        send(res, 404, notFoundPage(), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+        return;
+      }
+      send(res, 200, readFileSync(file), { "Content-Type": ext, "Cache-Control": "public, max-age=3600" });
       return;
     }
     if (req.method === "GET" && files[path]) {

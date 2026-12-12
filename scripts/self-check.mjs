@@ -13,7 +13,9 @@ import { detectScope } from "../src/scope.mjs";
 import { fetchPublic } from "../src/fetch-public.mjs";
 import { sampleModels } from "../src/sample.mjs";
 import { reportView } from "../src/ui/components.mjs";
+import { buildBotMatrix, computeScore } from "../src/score.mjs";
 import { AI_BOTS } from "../src/limits.mjs";
+import { PLATFORM_TILES, platformTilesMatchBots } from "../src/platforms.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const failures = [];
@@ -35,6 +37,29 @@ async function expectCode(url, code) {
 const robots = parseRobots("User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n");
 check("robots blocks GPTBot", blockedBots(robots, ["GPTBot"], "/").length === 1);
 check("robots allows ClaudeBot via star", isAllowed(robots, "ClaudeBot", "/"));
+
+const passAll = ["robots-open", "sitemap-ok", "title-ok", "meta-ok", "h1-ok", "audience-ok", "faq-ok", "jsonld-ok", "trust-ok", "canonical-ok", "html-size-ok"].map((code) => ({ code }));
+const perfect = computeScore({ findings: [], passes: passAll, homeStatus: 200 }, "zh");
+check("all-pass score is 100", perfect.total === 100 && perfect.coverage === 100 && perfect.lowCoverage === false);
+const weighed = computeScore({
+  findings: [{ code: "meta-missing" }],
+  passes: [{ code: "title-ok" }],
+  homeStatus: 200,
+}, "zh");
+check("meta miss with title and http is 68", weighed.total === 68 && weighed.coverage === 25);
+const unreadScore = computeScore({
+  findings: [{ code: "robots-unread" }, { code: "sitemap-unread" }, { code: "llms-missing" }],
+  passes: [],
+  homeStatus: 0,
+}, "zh");
+check("unreadable evidence is not scored", unreadScore.total === null && unreadScore.lowCoverage === true);
+const rootMatrix = buildBotMatrix("User-agent: GPTBot\nDisallow: /\n", "zh");
+const gptBot = rootMatrix.bots.find((item) => item.name === "GPTBot");
+const claudeBot = rootMatrix.bots.find((item) => item.name === "ClaudeBot");
+check("root robots blocks GPTBot and allows ClaudeBot", gptBot?.state === "blocked" && claudeBot?.state === "allowed");
+check("bot matrix stays on the known list", rootMatrix.bots.length === AI_BOTS.length && rootMatrix.bots.every((item, index) => item.name === AI_BOTS[index]));
+check("platform tiles cover AI_BOTS exactly", platformTilesMatchBots());
+check("doubao tile is only Bytespider", PLATFORM_TILES.some((tile) => tile.name.zh === "豆包" && tile.tokens.length === 1 && tile.tokens[0] === "Bytespider"));
 
 check("blocks loopback", await expectCode("http://127.0.0.1/", "blocked"));
 check("blocks metadata", await expectCode("http://169.254.169.254/", "blocked"));
@@ -126,6 +151,7 @@ check("draft uses supplied facts", report.findings.some((item) => item.draft.inc
 check("draft does not invent a phone", !JSON.stringify(report).includes("400-800"));
 check("no raw html echo", !JSON.stringify(report).includes("<html"));
 check("no search claim", report.claimsSearchPerformance === false && report.claimsAiMonitoring === false);
+check("fixture report has a numeric score", typeof report.score?.total === "number" && report.score.total >= 0 && report.score.total <= 100 && report.botMatrix?.bots?.length === AI_BOTS.length);
 
 const innocent = detectScope("我们不保证排名，只销售台灯。", "zh");
 check("does not flag a disclaimer", innocent.length === 0);
@@ -139,6 +165,11 @@ check("sample includes an unverified item", html.includes("待验证"));
 check("sample leads with scope", html.includes("本次检查完成") && html.includes("优先处理") && html.includes('data-component="finding-board"') && html.includes("没有取得") && html.includes("取得的内容页"));
 check("sample has sop card", html.includes('data-component="sop-card"'));
 check("sample recheck exists", (sample.after.recheckRows || []).length >= 2);
+const scoreHtml = html.slice(html.indexOf('data-component="score"'), html.indexOf('data-component="task-progress"'));
+const matrixHtml = html.slice(html.indexOf('data-component="bot-matrix"'), html.indexOf('data-component="finding-board"'));
+check("sample score ring renders", scoreHtml.includes('data-component="score"') && scoreHtml.includes("ring-fill") && !scoreHtml.includes("style="));
+check("sample bot matrix renders", matrixHtml.includes("GPTBot") && matrixHtml.includes("已禁止") && matrixHtml.includes("未禁止") && !matrixHtml.includes("style="));
+check("sample after keeps the previous score", sample.after.score.previous?.total === sample.before.score.total && typeof sample.before.score.total === "number");
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -191,6 +222,8 @@ const shellH1 = shellCards.find((item) => item.code === "h1-missing");
 const shellTrust = shellCards.find((item) => item.code === "trust-missing");
 check("js shell does not verify a missing h1", shellH1?.severity === "unverified" && (shellH1.why || "").includes("本次未执行脚本"));
 check("js shell does not verify a missing trust cue", shellTrust?.severity === "unverified");
+const shellH1Score = shellReport.score.dimensions.flatMap((dim) => dim.checks).find((item) => item.id === "h1");
+check("js shell h1 is left out of the score", shellH1Score?.state === "unknown");
 
 const mergedRobots = parseRobots("User-agent: GPTBot\nDisallow: /secret\n\nUser-agent: GPTBot\n\nDisallow: /hidden\n", "https://example.com");
 check("robots merges equal groups across blank lines", !isAllowed(mergedRobots, "GPTBot", "/secret") && !isAllowed(mergedRobots, "GPTBot", "/hidden") && isAllowed(mergedRobots, "GPTBot", "/public"));
@@ -380,9 +413,49 @@ const favicon = await get("/favicon.ico");
 const headingText = [en.text.match(/<title>(.*?)<\/title>/)?.[1] || "", ...[...en.text.matchAll(/<h[1-3][^>]*>(.*?)<\/h[1-3]>/gs)].map((item) => item[1].replace(/<[^>]+>/g, ""))];
 check("404 links home", missingPage.status === 404 && missingPage.text.includes('href="/"') && missingPage.text.includes("返回首页"));
 check("favicon is served", favicon.status === 200 && favicon.type.includes("icon") && favicon.text.length > 20);
+const mark = await get("/favicon.svg");
+check("favicon svg is served", mark.status === 200 && mark.type.includes("svg") && mark.text.includes("M16 8A8 8 0 1 1 8.5 18.7"));
+check("header uses the svg mark", home.text.includes('class="brand-mark" src="/favicon.svg"'));
+const logo = await get("/assets/logos/openai.svg");
+check("brand logo is served locally", logo.status === 200 && logo.type.includes("svg") && logo.text.includes("<svg"));
+check("scope mentions the readiness score", home.text.includes("不是排名预测") && en.text.includes("not a ranking prediction"));
 check("english headings are not chinese", headingText.every((item) => !/[\u4e00-\u9fff]/.test(item)));
 check("footer keeps links and privacy", home.text.includes("中文首页") && home.text.includes("不保存你提交的网址") && home.text.includes("网站地图"));
 check("scope is plain language", home.text.includes("网页标题和简介写清楚没有") && home.text.includes("网站地图是否完整") && !home.text.includes("JSON-LD 的 JSON"));
+const canAt = home.text.indexOf('id="can-do"');
+const limitAt = home.text.indexOf('id="honesty"');
+check("can-do section before limits", canAt > 0 && limitAt > canAt && home.text.includes("能做什么") && home.text.includes("这次诊断不能说明什么"));
+check("english can-do before limits", en.text.indexOf('id="can-do"') > 0 && en.text.indexOf('id="can-do"') < en.text.indexOf('id="honesty"') && en.text.includes("What this check can do") && en.text.includes("What this check cannot say"));
+function cardHtml(html, id) {
+  const marker = `data-feature="${id}"`;
+  const at = html.indexOf(marker);
+  const open = html.lastIndexOf("<li", at);
+  const close = html.indexOf("</li>", at);
+  return at > 0 ? html.slice(open, close) : "";
+}
+const wallStart = home.text.indexOf('data-component="platform-wall"');
+const wall = home.text.slice(wallStart, home.text.indexOf('id="result"'));
+check(
+  "hero crawler wall uses local logos",
+  wallStart > 0
+    && wall.includes('src="/assets/logos/openai.svg"')
+    && wall.includes('src="/assets/logos/doubao.png"')
+    && wall.includes("豆包")
+    && wall.includes("Bytespider")
+    && wall.includes("不是向这些产品提问")
+    && wall.includes("名称和商标归各自所有者")
+    && wall.includes("Kimi、DeepSeek、文心一言、通义千问")
+    && !/src="https?:/.test(wall)
+    && !wall.includes("style="),
+);
+check("english wall denies affiliation", en.text.includes("does not query these products") && en.text.includes("Names and marks belong to their owners") && en.text.includes("Doubao") && en.text.includes("Bytespider"));
+const crawlerCard = cardHtml(home.text, "crawlers");
+const rankCard = cardHtml(home.text, "rank");
+const promptCard = cardHtml(home.text, "prompts");
+check("crawler card starts the check", crawlerCard.includes('href="#diagnose"') && crawlerCard.includes("立即体验") && !crawlerCard.includes("feature-card--planned"));
+check("rank card stays planned", rankCard.includes("feature-card--planned") && rankCard.includes("计划中") && !rankCard.includes("立即体验") && !rankCard.includes("href="));
+check("prompt mining stays planned", promptCard.includes("feature-card--planned") && promptCard.includes("不会根据描述生成提问词"));
+check("english planned card has no trial link", cardHtml(en.text, "rank").includes(">Planned<") && !cardHtml(en.text, "rank").includes("href="));
 check("server log has no url", !/example\.com|developers\.google/.test(logs));
 
 const input = {
@@ -402,6 +475,7 @@ for (const target of ["https://example.com/", "https://developers.google.com/sea
   check(`live ${target} cap`, (live.json.findings || []).length <= 3);
   check(`live ${target} no html leak`, !JSON.stringify(live.json).includes("<html"));
   check(`live ${target} no ai monitoring claim`, live.json.claimsAiMonitoring === false);
+  check(`live ${target} score`, typeof live.json.score?.total === "number" && live.json.score.total >= 0 && live.json.score.total <= 100);
 }
 
 const bare = await postCheck({ url: "https://example.com/", lang: "zh" });

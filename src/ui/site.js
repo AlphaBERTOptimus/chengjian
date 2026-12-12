@@ -45,7 +45,99 @@ function liveProgress(mode) {
   });
 }
 
-function paint(report, rows) {
+function attachPrevious(report, previousTotal) {
+  if (!report?.score || typeof previousTotal !== "number" || typeof report.score.total !== "number") return report;
+  return { ...report, score: { ...report.score, previous: { total: previousTotal } } };
+}
+
+function toolButton(label) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-secondary";
+  button.textContent = label;
+  return button;
+}
+
+function downloadReport() {
+  if (!lastReport) return;
+  const payload = {
+    format: "chengjian-report/1",
+    savedAt: new Date().toISOString(),
+    report: lastReport,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "chengjian-report.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function applyImport(previous) {
+  if (!lastReport || !previous || typeof previous !== "object") return;
+  const prevItems = [...(previous.findings || []), ...(previous.locked || [])].filter((item) => item && item.code);
+  const nextCodes = new Set([...(lastReport.findings || []), ...(lastReport.locked || [])].map((item) => item.code));
+  const rows = prevItems.map((item) => ({
+    title: item.title || item.code,
+    stateLabel: nextCodes.has(item.code) ? ui.still : ui.gone,
+  }));
+  const shown = attachPrevious(lastReport, previous.score?.total);
+  lastReport = shown;
+  paint(shown, rows, { recheckTitle: ui.compareTitle || ui.recheck });
+}
+
+function appendTools() {
+  const tools = document.createElement("div");
+  tools.className = "report-tools";
+  const printBtn = toolButton(ui.print);
+  printBtn.addEventListener("click", () => window.print());
+  const downloadBtn = toolButton(ui.downloadJson);
+  downloadBtn.addEventListener("click", downloadReport);
+  const importBtn = toolButton(ui.importCompare);
+  const file = document.createElement("input");
+  file.type = "file";
+  file.accept = "application/json,.json";
+  file.hidden = true;
+  const error = document.createElement("p");
+  error.className = "form-error";
+  error.hidden = true;
+  error.setAttribute("role", "alert");
+  const showBad = () => {
+    error.hidden = false;
+    error.textContent = ui.importBad;
+  };
+  importBtn.addEventListener("click", () => file.click());
+  file.addEventListener("change", async () => {
+    const picked = file.files && file.files[0];
+    file.value = "";
+    if (!picked || picked.size > 500 * 1024 || !lastReport) {
+      showBad();
+      return;
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(await picked.text());
+    } catch {
+      showBad();
+      return;
+    }
+    if (!parsed || parsed.format !== "chengjian-report/1" || !parsed.report || typeof parsed.report !== "object" || Array.isArray(parsed.report)) {
+      showBad();
+      return;
+    }
+    error.hidden = true;
+    applyImport(parsed.report);
+  });
+  tools.append(printBtn, downloadBtn, importBtn, file, error);
+  const reportEl = result.querySelector("[data-component=report]");
+  if (reportEl) reportEl.insertAdjacentElement("afterend", tools);
+  else result.prepend(tools);
+}
+
+function paint(report, rows, options = {}) {
   const model = {
     ...report,
     title: report.title || ui.resultTitle,
@@ -53,7 +145,7 @@ function paint(report, rows) {
     partialNote: report.partial ? ui.partial : "",
     labels: { ...ui.labels, ...(report.labels || {}) },
     progress: liveProgress(rows.length ? "recheck" : "ready"),
-    recheckTitle: ui.recheck,
+    recheckTitle: options.recheckTitle || ui.recheck,
     recheckNote: rows.length ? ui.recheckNote : "",
     recheckRows: rows,
   };
@@ -61,6 +153,7 @@ function paint(report, rows) {
   document.getElementById("recheck")?.addEventListener("click", () => {
     if (lastInput) run(lastInput, true);
   });
+  appendTools();
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   enhance(result);
   result.scrollIntoView({ behavior: motion ? "auto" : "smooth", block: "start" });
@@ -90,16 +183,18 @@ async function run(input, isRecheck) {
       return;
     }
     let rows = [];
+    let shown = data;
     if (isRecheck && lastReport) {
       const nextCodes = new Set([...(data.findings || []), ...(data.locked || [])].map((item) => item.code));
       rows = [...(lastReport.findings || []), ...(lastReport.locked || [])].map((item) => ({
         title: item.title,
         stateLabel: nextCodes.has(item.code) ? ui.still : ui.gone,
       }));
+      shown = attachPrevious(data, lastReport.score?.total);
     }
-    lastReport = data;
+    lastReport = shown;
     lastInput = input;
-    paint(data, rows);
+    paint(shown, rows);
   } catch {
     const alert = document.createElement("p");
     alert.className = "form-error";

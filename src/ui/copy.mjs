@@ -49,9 +49,100 @@ export function copy(lang) {
     },
     nav: [
       { href: "#diagnose", label: zh ? "诊断" : "Check" },
+      { href: "#can-do", label: zh ? "能做什么" : "What it does" },
       { href: "#scope", label: zh ? "范围" : "Scope" },
       { href: "#pricing", label: zh ? "价格" : "Pricing" },
       { href: "#faq", label: zh ? "问答" : "FAQ" },
+    ],
+    wallTitle: zh ? "这些产品的标志" : "These product marks",
+    wallCaption: zh
+      ? "带令牌的产品，本次只核对 robots.txt 对根路径 / 的规则：OpenAI、Claude、Perplexity、Gemini（Google-Extended）、豆包（Bytespider）、Meta、Apple、Amazon、Cohere、Common Crawl。不是向这些产品提问，也不代表它们会引用你。"
+      : "For the products with a crawler token, this check only reads the robots.txt rule for /: OpenAI, Claude, Perplexity, Gemini (Google-Extended), Doubao (Bytespider), Meta, Apple, Amazon, Cohere, and Common Crawl. It does not query these products, and it does not mean they cite you.",
+    wallGap: zh
+      ? "Kimi、DeepSeek、文心一言、通义千问、Grok、Bing、NAVER 和 Google 的标志只作识别。这次不核对其爬虫，也不向它们提问。Google-Extended 不控制 AI Overviews。"
+      : "The marks for Kimi, DeepSeek, ERNIE, Qwen, Grok, Bing, NAVER, and Google are shown for recognition only. Their crawlers are not checked, and they are not queried. Google-Extended does not control AI Overviews.",
+    wallLegal: zh
+      ? "名称和商标归各自所有者，与本站无合作关系。"
+      : "Names and marks belong to their owners. This site is not affiliated with them.",
+    featuresTitle: zh ? "能做什么" : "What this check can do",
+    featuresLead: zh
+      ? "对一个公开网址，读页面和几个配置文件，把查得到的项目写成修改步骤，并给出页面就绪度。读不到的标成待验证，不计分。下面带「立即体验」的是这次真能做的；标成「计划中」的需要向 AI 产品提问或读取服务器日志，当前不做，也没有示例结果。"
+      : "For one public URL, it reads the page and a few config files, writes edit steps for what it could see, and gives a page-readiness score. Unread items stay unverified and are left out of the score. Cards marked Try it are what this version does. Cards marked Planned would need queries to AI products or server logs. Those are not run, and there are no sample results.",
+    featureTry: zh ? "立即体验 →" : "Try it →",
+    featurePlanned: zh ? "计划中" : "Planned",
+    features: [
+      {
+        id: "crawlers",
+        live: true,
+        title: zh ? "AI爬虫抓取检测" : "AI crawler rule check",
+        detail: zh ? "看 robots.txt 对根路径 / 有没有禁止这些爬虫令牌。" : "Reads whether robots.txt blocks these crawler tokens on /.",
+      },
+      {
+        id: "score",
+        live: true,
+        title: zh ? "页面就绪度评分" : "Page-readiness score",
+        detail: zh ? "已验证的检查折成 0–100，读不到的不计分。" : "Verified checks become 0–100. Unread items are left out.",
+      },
+      {
+        id: "structure",
+        live: true,
+        title: zh ? "页面结构检查" : "Page structure check",
+        detail: zh ? "看标题、简介、主标题、问答原文和结构化数据是否写在静态 HTML 里。" : "Checks title, summary, heading, question text, and structured data in the static HTML.",
+      },
+      {
+        id: "tech",
+        live: true,
+        title: zh ? "网站地图与正本网址" : "Site map and canonical URL",
+        detail: zh ? "看 sitemap 能不能读，canonical 是否写成一个网址。" : "Checks that the site map can be read and the canonical is written as a URL.",
+      },
+      {
+        id: "export",
+        live: true,
+        title: zh ? "报告导出与复测对比" : "Export and compare",
+        detail: zh ? "在这台浏览器里打印、下载 JSON，或对照上次报告。" : "Print, download JSON, or compare with a previous report in this browser.",
+      },
+      {
+        id: "rank",
+        live: false,
+        title: zh ? "GEO排名查询" : "GEO rank lookup",
+        detail: zh ? "需要向 AI 产品提问并统计出现次数。当前不做。" : "Would require asking AI products and counting mentions. Not done.",
+      },
+      {
+        id: "brand",
+        live: false,
+        title: zh ? "AI品牌词查询" : "AI brand-term lookup",
+        detail: zh ? "需要查询各平台上的提及。当前不做。" : "Would require looking up mentions on each platform. Not done.",
+      },
+      {
+        id: "cite",
+        live: false,
+        title: zh ? "AI引用来源查询" : "AI citation lookup",
+        detail: zh ? "需要读取 AI 回答里的引用。当前不做。" : "Would require reading citations inside AI answers. Not done.",
+      },
+      {
+        id: "fakebot",
+        live: false,
+        title: zh ? "真假爬虫识别" : "Real-or-fake crawler check",
+        detail: zh ? "需要服务器访问日志。当前只读 robots.txt。" : "Would require server access logs. This check only reads robots.txt.",
+      },
+      {
+        id: "prompts",
+        live: false,
+        title: zh ? "提示词挖掘" : "Prompt mining",
+        detail: zh ? "不会根据描述生成提问词。当前不做。" : "Does not invent questions from a description. Not done.",
+      },
+      {
+        id: "intent",
+        live: false,
+        title: zh ? "提问意图分析" : "Question-intent analysis",
+        detail: zh ? "不做语义意图归类。当前不做。" : "Does not classify the intent behind a question. Not done.",
+      },
+      {
+        id: "sentiment",
+        live: false,
+        title: zh ? "品牌情感分析" : "Brand-sentiment analysis",
+        detail: zh ? "不分析 AI 回答里的情绪。当前不做。" : "Does not score emotion in AI answers. Not done.",
+      },
     ],
     menu: zh ? "菜单" : "Menu",
     skip: zh ? "跳到诊断" : "Skip to the check",
@@ -95,8 +186,8 @@ export function copy(lang) {
         ],
     scopeTitle: zh ? "当前版本做什么" : "What this version does",
     scopeBody: zh
-      ? "只看公开网页上已经写出来的内容。不登录后台，也不运行网页里的程序。"
-      : "It only looks at what is already written on the public page. It does not log in, and it does not run the page's programs.",
+      ? "只看公开网页上已经写出来的内容。不登录后台，也不运行网页里的程序。并把这些检查项折算成 0–100 的页面就绪度分数，读不到的项目不计分。分数不是排名预测。"
+      : "It only looks at what is already written on the public page. It does not log in, and it does not run the page's programs. The checks are also rolled into a 0–100 page-readiness score. Items that could not be read are left out of the score. It is not a ranking prediction.",
     scopeItems: zh
       ? [
           "网页标题和简介写清楚没有",
@@ -208,6 +299,11 @@ export function copy(lang) {
       : "The comparison happens in this browser. The server did not keep the previous run.",
     gone: zh ? "已消失" : "Gone",
     still: zh ? "仍在" : "Still present",
+    print: zh ? "打印或存为 PDF" : "Print or save as PDF",
+    downloadJson: zh ? "下载报告（JSON）" : "Download report (JSON)",
+    importCompare: zh ? "导入上次报告对比" : "Import a previous report to compare",
+    importBad: zh ? "这不是澄见导出的报告文件。" : "This is not a Chengjian report file.",
+    compareTitle: zh ? "与上次报告对比" : "Compared with the previous report",
     errors: {
       "bad-url": zh
         ? "这个网址不能诊断。只接受默认端口上的公开 http(s) 地址，不能是内网、本机，也不能在查询参数里带访问令牌。"

@@ -1,0 +1,24 @@
+Logo files are stored locally so the page does not hotlink them.
+Names and marks belong to their owners. This site is not affiliated with them.
+Colors on monochrome traces are the brand hex recorded by the source, not a new palette.
+
+openai.svg — simple-icons (CC0), OpenAI blossom, fill #000000. https://github.com/simple-icons/simple-icons
+claude.svg — simple-icons (CC0), fill #D97757. https://github.com/simple-icons/simple-icons
+perplexity.svg — simple-icons (CC0), fill #1FB8CD. https://github.com/simple-icons/simple-icons
+gemini.svg — Wikimedia Commons File:Google_Gemini_icon_2025.svg, the colored Gemini mark. https://commons.wikimedia.org/wiki/File:Google_Gemini_icon_2025.svg
+google.svg — Wikimedia Commons File:Google "G" Logo.svg, the four-color G. https://commons.wikimedia.org/wiki/File:Google_%22G%22_Logo.svg
+meta.svg — simple-icons slug metaai (CC0), fill #9844FF. https://github.com/simple-icons/simple-icons
+apple.svg — simple-icons (CC0), fill #000000. https://github.com/simple-icons/simple-icons
+amazon.svg — simple-icons (CC0), the Amazon wordmark path, fill #FF9900. https://github.com/simple-icons/simple-icons
+cohere.svg — Cohere's own site, https://www.cohere.com/logo.svg (already colored).
+commoncrawl.svg — Wikimedia Commons File:Common Crawl logo.svg. Class fills were written as fill attributes (#110033 and #152A47) so the file has no style element. Colors unchanged. https://commons.wikimedia.org/wiki/File:Common_Crawl_logo.svg
+doubao.png — ByteDance Doubao site icon, https://www.doubao.com/ (doubao_avatar_red_v2.png).
+kimi.svg — simple-icons (CC0), fill #000000. https://github.com/simple-icons/simple-icons
+deepseek.svg — simple-icons (CC0), fill #5786FE. https://github.com/simple-icons/simple-icons
+wenxin.svg — simple-icons slug baidu (CC0), the Baidu mark, fill #2932E1. Shown for 文心一言 / Baidu. https://github.com/simple-icons/simple-icons
+qwen.svg — simple-icons (CC0), fill #6950EF. Shown for 通义千问. https://github.com/simple-icons/simple-icons
+grok.svg — Wikimedia Commons File:Grok-2025-logo.svg, from grok.com. https://commons.wikimedia.org/wiki/File:Grok-2025-logo.svg
+bing.svg — simple-icons (CC0), monochrome Bing ribbon, fill #00809D. https://github.com/simple-icons/simple-icons
+naver.svg — simple-icons (CC0), fill #03C75A. https://github.com/simple-icons/simple-icons
+
+AI Overviews has no separate file here. Google-Extended does not control AI Overviews, so that name is not given its own mark.

@@ -75,8 +75,12 @@ function providerSelect(providers, lang) {
   return `<label>${escapeText(lang === "en" ? "API" : "接口")}<select name="provider" required>${options}</select></label>`;
 }
 
-function closedTool(text) {
-  return `<p class="reminder" data-component="tool-closed">${escapeText(text.toolClosed)}</p>`;
+function closedNote(open, text) {
+  return open ? "" : `<p class="reminder" data-component="tool-closed">${escapeText(text.toolClosed)}</p>`;
+}
+
+function fields(open, inner) {
+  return open ? inner : `<fieldset class="tool-planned" disabled>${inner}</fieldset>`;
 }
 
 export function renderPage({ lang, nonce, report = null, error = "", sample = null, providers = [], citationProviders = [] }) {
@@ -211,8 +215,10 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="monitor" class="wrap section">
       <h2>${escapeText(text.monitorTitle)}</h2>
       <p>${escapeText(text.monitorLead)}</p>
-      ${providers.length
-        ? `<form id="monitor-form" class="check-form" method="post" action="/api/monitor" accept-charset="utf-8">
+      <h3 id="sentiment">${escapeText(text.features.find((item) => item.id === "sentiment").title)}</h3>
+      ${closedNote(providers.length, text)}
+      <form id="monitor-form" class="check-form" method="post" action="/api/monitor" accept-charset="utf-8">
+        ${fields(providers.length, `
             <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
             <label>${escapeText(text.monitor.brand)}
               <input name="brand" required maxlength="40" autocomplete="organization">
@@ -233,18 +239,17 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
               <legend>${escapeText(text.monitor.providers)}</legend>
               ${providerChecks(providers, lang)}
             </fieldset>
-            <h3 id="sentiment">${escapeText(text.features.find((item) => item.id === "sentiment").title)}</h3>
             <label class="check-line"><input type="checkbox" name="sentiment" value="1"> ${escapeText(text.monitor.sentiment)}</label>
             <button class="btn btn-primary" type="submit">${escapeText(text.monitor.submit)}</button>
-            <p class="quota">${escapeText(text.monitor.privacy)}</p>
-          </form>`
-        : `<h3 id="sentiment">${escapeText(text.features.find((item) => item.id === "sentiment").title)}</h3><p class="reminder" data-component="monitor-closed">${escapeText(text.monitorClosed)}</p>`}
+            <p class="quota">${escapeText(text.monitor.privacy)}</p>`)}
+      </form>
     </section>
     <section id="geo" class="wrap section">
       <h2>${escapeText(text.tools.geoTitle)}</h2>
       <p>${escapeText(text.tools.geoLead)}</p>
-      ${providers.length
-        ? `<form id="geo-form" class="check-form" data-tool="geo" method="post" action="/api/geo" accept-charset="utf-8">
+      ${closedNote(providers.length, text)}
+      <form id="geo-form" class="check-form" data-tool="geo" method="post" action="/api/geo" accept-charset="utf-8">
+        ${fields(providers.length, `
             <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
             <label>${escapeText(text.monitor.brand)}<input name="brand" required maxlength="40"></label>
             <label>${escapeText(text.monitor.aliases)}<input name="aliases" maxlength="200"></label>
@@ -252,22 +257,23 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
             <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="3" maxlength="400"></textarea></label>
             <label>${escapeText(text.tools.repeats)}<input name="repeats" type="number" min="1" max="5" value="3" required></label>
             <fieldset class="provider-picks"><legend>${escapeText(text.monitor.providers)}</legend>${providerChecks(providers, lang)}</fieldset>
-            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
-          </form><div data-tool-out></div>`
-        : closedTool(text)}
+            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>`)}
+      </form>
+      <div data-tool-out></div>
     </section>
     <section id="citations" class="wrap section">
       <h2>${escapeText(text.tools.citeTitle)}</h2>
       <p>${escapeText(text.tools.citeLead)}</p>
-      ${citationProviders.length
-        ? `<form id="cite-form" class="check-form" data-tool="citations" method="post" action="/api/citations" accept-charset="utf-8">
+      ${closedNote(citationProviders.length, text)}
+      <form id="cite-form" class="check-form" data-tool="citations" method="post" action="/api/citations" accept-charset="utf-8">
+        ${fields(citationProviders.length, `
             <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
             <label>${escapeText(text.monitor.domain)}<input name="domain" required maxlength="200" placeholder="example.com"></label>
             <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="3" maxlength="400"></textarea></label>
             <fieldset class="provider-picks"><legend>${escapeText(text.monitor.providers)}</legend>${providerChecks(citationProviders, lang)}</fieldset>
-            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
-          </form><div data-tool-out></div>`
-        : closedTool(text)}
+            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>`)}
+      </form>
+      <div data-tool-out></div>
     </section>
     <section id="crawlers" class="wrap section">
       <h2>${escapeText(text.tools.crawlerTitle)}</h2>
@@ -292,26 +298,28 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="prompts" class="wrap section">
       <h2>${escapeText(text.tools.promptTitle)}</h2>
       <p>${escapeText(text.tools.promptLead)}</p>
-      ${providers.length
-        ? `<form id="prompt-form" class="check-form" data-tool="prompts" method="post" action="/api/prompts" accept-charset="utf-8">
+      ${closedNote(providers.length, text)}
+      <form id="prompt-form" class="check-form" data-tool="prompts" method="post" action="/api/prompts" accept-charset="utf-8">
+        ${fields(providers.length, `
             <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
             <label>${escapeText(text.tools.topic)}<input name="topic" required maxlength="80"></label>
             ${providerSelect(providers, lang)}
-            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
-          </form><div data-tool-out></div>`
-        : closedTool(text)}
+            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>`)}
+      </form>
+      <div data-tool-out></div>
     </section>
     <section id="intent" class="wrap section">
       <h2>${escapeText(text.tools.intentTitle)}</h2>
       <p>${escapeText(text.tools.intentLead)}</p>
-      ${providers.length
-        ? `<form id="intent-form" class="check-form" data-tool="intent" method="post" action="/api/intent" accept-charset="utf-8">
+      ${closedNote(providers.length, text)}
+      <form id="intent-form" class="check-form" data-tool="intent" method="post" action="/api/intent" accept-charset="utf-8">
+        ${fields(providers.length, `
             <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
             <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="4" maxlength="700"></textarea></label>
             ${providerSelect(providers, lang)}
-            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
-          </form><div data-tool-out></div>`
-        : closedTool(text)}
+            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>`)}
+      </form>
+      <div data-tool-out></div>
     </section>
     <section id="honesty" class="wrap section">
       <h2>${escapeText(text.honestyTitle)}</h2>
@@ -332,7 +340,16 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     </section>
     <section id="pricing" class="wrap section">
       <h2>${escapeText(text.pricingTitle)}</h2>
-      ${pricingBoard(text.plans.map((plan) => ({ ...plan, buyLabel: text.buyLabel })))}
+      ${pricingBoard(text.plans.map((plan) => ({
+        ...plan,
+        buyLabel: text.buyLabel,
+        buyHint: text.buy.hint,
+        emailLabel: text.buy.emailLabel,
+        copyEmail: text.buy.copyEmail,
+        copyBody: text.buy.copyBody,
+        openMail: text.buy.openMail,
+        copied: text.buy.copied,
+      })))}
       <p class="quota">${escapeText(text.pricingNote)}</p>
     </section>
     <section id="faq" class="wrap section">
@@ -367,7 +384,30 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     </div>
   </footer>
   <script type="application/json" id="ui-strings">${JSON.stringify(ui).replace(/</g, "\\u003c")}</script>
-  <script type="module" src="/assets/site.js"></script>
+  <script nonce="${escapeText(nonce)}">
+    document.addEventListener("submit", function (event) {
+      var form = event.target;
+      if (!form || !form.getAttribute) return;
+      var id = form.id || "";
+      if (id !== "diagnose" && id !== "monitor-form" && !form.hasAttribute("data-tool")) return;
+      event.preventDefault();
+      window.setTimeout(function () {
+        if (form.getAttribute("data-handled") === "1") return;
+        var slot = form.parentNode && form.parentNode.querySelector("[data-tool-out]");
+        if (!slot) slot = document.getElementById("result");
+        if (!slot || slot.querySelector("[data-fallback]")) return;
+        var note = document.createElement("p");
+        note.className = "form-error";
+        note.setAttribute("data-fallback", "1");
+        note.setAttribute("role", "alert");
+        note.textContent = document.documentElement.lang === "en"
+          ? "The page script did not finish this submit. Refresh and try again."
+          : "页面脚本没有完成这次提交。请刷新后再试。";
+        slot.appendChild(note);
+      }, 0);
+    }, true);
+  </script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js"></script>
 </body>
 </html>`;
 }

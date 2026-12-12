@@ -684,7 +684,7 @@ const llms = await get("/llms.txt");
 const health = await get("/health");
 check("home 200", home.status === 200 && home.text.includes("网站诊断与行动计划"));
 check("submit is blocked before the module runs", home.text.includes('addEventListener("submit"') && home.text.includes('type="module"') && home.text.includes("nonce="));
-check("home asks for a url first", home.text.includes("看清网站问题，把修改落到页面。") && home.text.includes("开始基础检查") && home.text.includes("公开页面检查不承诺排名"));
+check("home asks for a url first", home.text.includes("看清网站问题，把修改落到页面。") && home.text.includes("开始免费检测") && home.text.includes("公开页面检查不承诺排名") && home.text.includes("申请人工诊断报告"));
 check("english page", en.status === 200 && en.text.includes("Site diagnosis and action plan"));
 check("json-ld types", home.text.includes("Organization") && home.text.includes("FAQPage") && home.text.includes("WebApplication"));
 check("no founder bio", !home.text.includes("Flora Huang") && !home.text.includes("谁做的这个工具") && !home.text.includes("个人项目") && !en.text.includes("Flora Huang") && !en.text.includes("Who made this"));

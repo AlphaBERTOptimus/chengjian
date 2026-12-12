@@ -177,7 +177,7 @@ export function copy(lang) {
       descriptionHint: zh ? "用你能负责的事实说明你提供什么。不要写做不到的承诺。" : "State what you offer in facts you can stand behind. Do not promise what you cannot do.",
       audienceHint: zh ? "例如：采购办公用品的行政人员" : "Example: people who buy office supplies",
       questionsHint: zh ? "每行一个问题，最多 5 个" : "One question per line, up to 5",
-      submit: zh ? "开始基础检查" : "Start the basic check",
+      submit: zh ? "开始免费检测" : "Start the free check",
       sample: zh ? "查看虚构示例" : "View the fictional sample",
       busy: zh ? "正在读取…" : "Reading…",
     },

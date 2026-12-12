@@ -40,6 +40,45 @@ function platformWall(text, lang) {
   </aside>`;
 }
 
+const SHOWCASES = {
+  score: { file: "diagnosis-score.png", sample: false },
+  structure: { file: "diagnosis.png", sample: false },
+  tech: { file: "diagnosis-matrix.png", sample: false },
+  export: { file: "diagnosis.png", sample: false },
+  geo: { file: "sample-score.png", sample: true },
+  brand: { file: "sample-report.png", sample: true },
+  cite: { file: "sample-report.png", sample: true },
+  fakebot: { file: "bot-check.png", sample: false },
+  prompts: { file: "sample-report.png", sample: true },
+  intent: { file: "sample-score.png", sample: true },
+  sentiment: { file: "sample-report.png", sample: true },
+};
+
+function featureShowcases(text, lang, crawlerTool, providers, citationProviders) {
+  const needsKey = new Set(["geo", "brand", "prompts", "intent", "sentiment"]);
+  const rows = (text.features || []).filter((item) => (crawlerTool || item.id !== "crawlers") && SHOWCASES[item.id]).map((item) => {
+    const shot = SHOWCASES[item.id];
+    const planned = item.id === "cite" ? citationProviders.length === 0 : needsKey.has(item.id) && providers.length === 0;
+    const caption = shot.sample
+      ? (lang === "en" ? "Sample. An invented report. Nothing was fetched." : "示例。虚构报告，没有抓取。")
+      : (lang === "en" ? "A result from this build, not a client." : "这次构建里跑出来的结果，不是客户。");
+    return `<article class="feature-row reveal">
+      <div class="feature-row__copy">
+        ${featureIcon(item.id)}
+        <h2>${escapeText(item.title)}</h2>
+        <p>${escapeText(item.detail)}</p>
+        ${planned ? `<p class="reminder">${escapeText(text.toolClosed)}</p>` : ""}
+        <p><a class="feature-cta" href="${escapeText(item.href || "#diagnose")}">${escapeText(planned ? text.toolClosed : text.featureTry)}</a></p>
+      </div>
+      <figure class="hero-shot">
+        <div class="shot-frame"><img src="/assets/shots/${shot.file}" alt="" width="960" height="540"></div>
+        <figcaption class="shot-caption">${escapeText(caption)}</figcaption>
+      </figure>
+    </article>`;
+  }).join("");
+  return `<div class="showcases" data-component="showcases">${rows}</div>`;
+}
+
 function featureGrid(text, crawlerTool) {
   const cards = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => {
     const cta = item.live
@@ -159,7 +198,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <link rel="alternate" hreflang="en" href="${site}${onSample ? "/en/sample" : "/en/"}">
   <link rel="alternate" hreflang="x-default" href="${site}${onSample ? "/sample" : "/"}">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#17352c">
+  <meta name="theme-color" content="#173b32">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeText(pageTitle)}">
   <meta property="og:description" content="${escapeText(pageDescription)}">
@@ -191,40 +230,59 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   </header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="hero-title">
-      <form id="diagnose" class="check-form check-form--lead" method="post" action="/api/check" accept-charset="utf-8">
+      <div class="hero-copy">
         <p class="kicker">${escapeText(text.hero.eyebrow)}</p>
         <h1 id="hero-title">${escapeText(text.hero.title)}</h1>
-        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
-        <label>${escapeText(text.form.url)}
-          <input name="url" type="url" required inputmode="url" autocomplete="url" placeholder="${escapeText(text.form.urlHint)}" maxlength="2000">
-        </label>
-        <button class="btn btn-primary" type="submit">${escapeText(text.form.submit)}</button>
         <p class="lede promise">${escapeText(text.hero.promise)}</p>
-        <details class="content-step">
-          <summary>${lang === "en" ? "Content suggestions (optional)" : "内容建议（可选）"}</summary>
-          <label>${escapeText(text.form.description)}
-            <textarea name="description" maxlength="600" rows="4" placeholder="${escapeText(text.form.descriptionHint)}"></textarea>
-          </label>
-          <label>${escapeText(text.form.audience)}
-            <input name="audience" maxlength="200" placeholder="${escapeText(text.form.audienceHint)}">
-          </label>
-          <label>${escapeText(text.form.questions)}
-            <textarea name="questions" rows="4" placeholder="${escapeText(text.form.questionsHint)}"></textarea>
-          </label>
-          <p>${escapeText(text.hero.lede)}</p>
-        </details>
-        <p class="quota">${escapeText(text.quota)}</p>
-        <p class="hero-links"><a href="${sampleHref}">${escapeText(text.form.sample)}</a></p>
-        ${errorHtml}
-      </form>
-      ${platformWall(text, lang === "en" ? "en" : "zh")}
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#diagnose">${escapeText(text.form.submit)}</a>
+          <a class="btn btn-secondary" href="${link("#contact")}">${escapeText(text.contactTitle)}</a>
+        </div>
+      </div>
+      <figure class="hero-shot">
+        <div class="shot-frame"><img src="/assets/shots/diagnosis-score.png" alt="" width="960" height="540"></div>
+        <figcaption class="shot-caption">${escapeText(lang === "en" ? "A result from this build, not a client." : "这次构建里跑出来的结果，不是客户。")}</figcaption>
+      </figure>
     </section>
+    <div class="logo-band wrap">
+      ${platformWall(text, lang === "en" ? "en" : "zh")}
+    </div>
+    <form id="diagnose" class="check-form check-form--lead wrap" method="post" action="/api/check" accept-charset="utf-8">
+      <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+      <label>${escapeText(text.form.url)}
+        <input name="url" type="url" required inputmode="url" autocomplete="url" placeholder="${escapeText(text.form.urlHint)}" maxlength="2000">
+      </label>
+      <button class="btn btn-primary" type="submit">${escapeText(text.form.submit)}</button>
+      <details class="content-step">
+        <summary>${lang === "en" ? "Content suggestions (optional)" : "内容建议（可选）"}</summary>
+        <label>${escapeText(text.form.description)}
+          <textarea name="description" maxlength="600" rows="4" placeholder="${escapeText(text.form.descriptionHint)}"></textarea>
+        </label>
+        <label>${escapeText(text.form.audience)}
+          <input name="audience" maxlength="200" placeholder="${escapeText(text.form.audienceHint)}">
+        </label>
+        <label>${escapeText(text.form.questions)}
+          <textarea name="questions" rows="4" placeholder="${escapeText(text.form.questionsHint)}"></textarea>
+        </label>
+        <p>${escapeText(text.hero.lede)}</p>
+      </details>
+      <p class="quota">${escapeText(text.quota)}</p>
+      <p class="hero-links"><a href="${sampleHref}">${escapeText(text.form.sample)}</a></p>
+      ${errorHtml}
+    </form>
     <div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : ""}</div>
     ${sampleHtml ? `<section id="sample" class="wrap section">${sampleHtml}</section>` : ""}
-    <section id="can-do" class="wrap section">
-      <h2>${escapeText(text.featuresTitle)}</h2>
-      <p>${escapeText(text.featuresLead)}</p>
-      ${featureGrid(text, crawlerTool)}
+    <section id="can-do" class="section">
+      <div class="wrap">
+        <h2>${escapeText(text.featuresTitle)}</h2>
+        <p>${escapeText(text.featuresLead)}</p>
+      </div>
+      <div class="wrap showcases band">
+        ${featureShowcases(text, lang, crawlerTool, providers, citationProviders)}
+      </div>
+      <div class="wrap">
+        ${featureGrid(text, crawlerTool)}
+      </div>
     </section>
     <section id="monitor" class="wrap section">
       <h2>${escapeText(text.monitorTitle)}</h2>
@@ -335,10 +393,6 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       </form>
       <div data-tool-out></div>
     </section>
-    <section id="honesty" class="wrap section">
-      <h2>${escapeText(text.honestyTitle)}</h2>
-      ${text.honesty.map((paragraph) => `<p>${escapeText(paragraph)}</p>`).join("")}
-    </section>
     <section id="scope" class="wrap section">
       <h2>${escapeText(text.scopeTitle)}</h2>
       <p>${escapeText(text.scopeBody)}</p>
@@ -369,6 +423,10 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="faq" class="wrap section">
       <h2>${escapeText(text.faqTitle)}</h2>
       ${text.faq.map((item) => `<details><summary>${escapeText(item.q)}</summary><p>${escapeText(item.a)}</p></details>`).join("")}
+    </section>
+    <section id="honesty" class="wrap section">
+      <h2>${escapeText(text.honestyTitle)}</h2>
+      ${text.honesty.map((paragraph) => `<p>${escapeText(paragraph)}</p>`).join("")}
     </section>
     <section id="coming-soon" class="wrap section">
       <h2>${escapeText(text.comingTitle)}</h2>

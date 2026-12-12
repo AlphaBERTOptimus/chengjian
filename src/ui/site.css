@@ -64,9 +64,9 @@ p { margin: 0.6rem 0; }
 .site-header a:hover { color: var(--lime); text-decoration: none; }
 .site-header :focus-visible { outline-color: var(--lime); }
 .header-inner { display: flex; align-items: center; gap: 1rem; min-height: 4.2rem; }
-.brand { display: flex; align-items: baseline; gap: 0.55rem; text-decoration: none; color: #fff; }
-.brand-mark { width: 2rem; height: 2rem; background: none; align-self: center; display: block; }
-.brand-name { font-family: var(--serif); font-size: 1.35rem; color: #fff; }
+.brand { display: flex; align-items: center; gap: 0.55rem; text-decoration: none; color: #fff; }
+.brand-mark { height: 28px; width: auto; background: none; align-self: center; display: block; }
+.brand-name { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: #fff; }
 .brand-sub { color: var(--hero-muted); font-size: 0.92rem; }
 .nav { display: flex; gap: 1rem; margin-left: auto; align-items: center; }
 .nav a, .lang { text-decoration: none; font-size: 0.95rem; }
@@ -193,8 +193,8 @@ summary { cursor: pointer; font-weight: 650; }
 .site-footer .footer-links a:hover { color: var(--lime); }
 .footer-brand { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 22px; text-decoration: none; }
 .footer-brand:hover { text-decoration: none; }
-.footer-mark { width: 20px; height: 20px; display: block; flex: none; }
-.footer-brand .brand-name { color: #fff; font-family: var(--sans); font-size: 20px; font-weight: 650; line-height: 1; }
+.footer-mark { height: 32px; width: auto; display: block; flex: none; }
+.footer-brand .brand-name { color: #fff; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1; }
 .ask-label { margin: 0 0 12px; color: rgba(255, 255, 255, 0.85); font-size: 15px; line-height: 1.4; }
 .ask-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .ask-row a { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: #fff; }
@@ -275,7 +275,7 @@ label.check-line { display: flex; flex-direction: row; align-items: center; widt
 .shot-frame { overflow: hidden; padding: 0.6rem; background: #fff; }
 .shot-frame img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .shot-caption { color: var(--muted); font-size: 0.88rem; margin: 0.55rem 0.2rem 0; }
-.logo-band { padding: 0.2rem 0 0.6rem; }
+.logo-band { padding: 40px 0 0.6rem; }
 .showcases { display: grid; gap: 0; }
 .feature-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem 2rem; align-items: center; padding: 1.15rem 0; }
 .demo-card, .demo-card p { color: var(--ink); }

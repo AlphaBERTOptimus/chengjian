@@ -75,9 +75,13 @@ function featureIcon(id) {
   return `<svg class="feature-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" fill="#0d1014"/>${glyph}</svg>`;
 }
 
-function brandMark(className, size) {
-  return `<svg class="${className}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="#2c333b" stroke-width="7"/><path d="M32 10 A22 22 0 1 1 11.4 39.4" fill="none" stroke="#c8f23d" stroke-width="7" stroke-linecap="round"/><ellipse cx="32" cy="32" rx="10.2" ry="6.6" fill="#ffffff"/><circle cx="32" cy="32" r="3.6" fill="#0d1014"/></svg>`;
+const MARK_PATH = "M337.2 15.8c-126.7 8.1-240.7 85.6-292.2 198.9c-37.9 83.5-39 181.5-2.7 265c66.7 153.7 244.5 234.8 409.9 187c24-6.9 60.6-22.7 80.1-34.5c4-2.5 7.5-4.5 7.7-4.5c0.2 0 40.3 39.8 89 88.5c48.7 48.6 90.5 89.5 92.9 90.9c24.2 14.2 56.7-1.7 64.3-31.6c3.5-13.7-0.4-24.8-13.1-37.3c-40.8-40.2-156.3-152-164.5-159.2l-3.4-3.1l6.8-7.3c38.5-41.5 67-97.7 78.6-154.9c4.7-23.2 3.8-30.8-4.9-38.1c-7-6.1-3.9-5.9-101.2-5.9c-99.3 0-93.6-0.3-100.1 6.6c-5.3 5.7-5.8 8.4-5.8 32.9c0 24.1 0.5 27.2 5.3 32.4c5.6 6.1 5.4 6.1 61 6.1c27.9 0 50.7 0.3 50.7 0.8c0 0.4-2.6 5.9-5.8 12.2c-42.8 84.5-135.1 140.2-232.2 140.3c-132.3 0-241.1-92.6-258.6-220.3c-2.6-18.4-2.3-49.2 0.5-67.5c8.6-56.4 31.7-102.1 72.1-142.6c64.8-64.9 159.6-91.8 247.8-70.3c50.1 12.2 91.8 35.7 128.2 72.3c28.2 28.3 47.8 58.4 60.5 92.6c4.7 12.8 5.8 14.7 9.5 17.9c5.8 4.8 9.7 5.3 20.8 2.3c46.7-12.8 46.6-12.7 50.1-20c3-6.3 2.6-10.3-2.3-24c-51.9-143.1-194.8-235.4-349-225.6zM337.1 174.2c-52.6 8.2-89.6 42.9-97.6 91.5c-2.2 12.9 0.3 15.2 19.8 17.5c7 0.9 17.2 2.3 22.5 3c20.2 3 21.5 2.4 25.3-12.9c2.9-11.9 6.4-18.4 13.5-25.6c23.4-23.7 66.6-18.4 79.8 9.8c2.4 5.1 2.7 6.9 2.7 16.3c0 18.6-5.5 26.6-35.6 51.7c-33.4 27.8-41.6 41-44.1 70.9c-1.2 14.9-0.4 20.4 3.5 22.5c1.6 0.9 9.4 1.1 28.7 0.9c32.2-0.3 30.6 0.4 32-13.7c1.9-19.8 7.9-27.9 38.5-51.9c37.4-29.4 49.9-50.6 49.9-84c-0.1-50.6-35.7-87.4-92.9-96c-11.9-1.8-34.8-1.8-46 0zM342.1 448.5c-36.4 12.6-39.3 59.1-4.7 75.5c9.9 4.7 25.4 4.8 35.2 0.1c34.1-16.2 31.8-63.3-3.8-75.5c-7.1-2.5-19.8-2.5-26.7-0.1z";
+
+function brandMark(className, height, fill = "#d7eb32") {
+  return `<svg class="${className}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 796 827" height="${height}" aria-hidden="true"><path fill="${fill}" d="${MARK_PATH}"/></svg>`;
 }
+
+const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">`;
 
 function heroHeading(title) {
   const mark = title.startsWith("看清") ? "看清网站问题" : title.startsWith("See the problem") ? "See the problem" : "";
@@ -302,7 +306,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   ${ogImage}
   <meta property="og:locale" content="${lang === "en" ? "en_US" : "zh_CN"}">
   <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  ${ICON_LINKS}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
   <link rel="stylesheet" href="/assets/site.css">
   <script type="application/ld+json" nonce="${escapeText(nonce)}">${ld}</script>
@@ -313,7 +317,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="${home}">
-        ${brandMark("brand-mark", 32)}
+        ${brandMark("brand-mark", 28)}
         <span class="brand-name">澄见</span>
         <span class="brand-sub">${lang === "en" ? "Check" : "诊断"}</span>
       </a>
@@ -741,7 +745,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <meta property="og:url" content="${site}${here}">
   <meta property="og:image" content="${site}/og.png">
   <meta name="theme-color" content="#0d1014">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  ${ICON_LINKS}
   <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
@@ -750,7 +754,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="${home}">
-        ${brandMark("brand-mark", 32)}
+        ${brandMark("brand-mark", 28)}
         <span class="brand-name">澄见</span>
         <span class="brand-sub">${lang === "en" ? "Check" : "诊断"}</span>
       </a>
@@ -812,7 +816,7 @@ function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) {
     <div class="footer-inner">
     <div class="footer-grid">
       <div>
-        <a class="brand footer-brand" href="${home}">${brandMark("footer-mark", 20)}<span class="brand-name">澄见</span></a>
+        <a class="brand footer-brand" href="${home}">${brandMark("footer-mark", 32)}<span class="brand-name">澄见</span></a>
         <p class="ask-label">${zh ? "问问 AI 怎么看澄见" : "Ask AI about us"}</p>
         <div class="ask-row">${ask}</div>
       </div>

@@ -26,6 +26,7 @@ const files = {
   "/assets/components.mjs": ["src/ui/components.mjs", "text/javascript; charset=utf-8"],
   "/favicon.svg": ["src/ui/favicon.svg", "image/svg+xml"],
   "/favicon.ico": ["src/ui/favicon.ico", "image/x-icon"],
+  "/apple-touch-icon.png": ["src/ui/apple-touch-icon.png", "image/png"],
   "/og.png": ["src/ui/og.png", "image/png"],
 };
 
@@ -171,7 +172,9 @@ function toolHtml({ lang, title, message, back }) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${htmlEscape(title)}</title>
   <meta name="theme-color" content="#0d1014">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
@@ -496,7 +499,9 @@ function notFoundPage(lang = "zh") {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${en ? "Page not found · Chengjian" : "没有这个页面 · 澄见"}</title>
   <meta name="theme-color" content="#0d1014">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>

@@ -46,7 +46,21 @@ npm test
 - `SITE_URL` 默认 `https://example.com`。
 - 「按次」「订阅」价格是「待定」，「解锁完整报告」是「即将开放」，没有结账。
 - 没有搜索数据，所以不判断排名或流量。
-- 没有向 ChatGPT、豆包、DeepSeek、Kimi、Perplexity 或 Google AI Overviews 提问，所以不做 AI 提及监测。
+- 诊断本身不去问 AI。提及采样只在配置了下面的密钥和模型时开放：每个问题向每个勾选的接口问一次，不启用联网搜索，服务器不保存品牌名和问题。没有定时监测。
+
+## 提及采样的环境变量
+
+只有密钥和模型都填写的接口会出现在页面上。都没填时，页面显示「监测暂未开放」。
+
+| 接口 | 地址 | 密钥 | 模型 |
+| --- | --- | --- | --- |
+| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `OPENAI_MODEL` |
+| DeepSeek | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` | `DEEPSEEK_MODEL` |
+| Kimi | `https://api.moonshot.cn/v1` | `MOONSHOT_API_KEY` | `MOONSHOT_MODEL` |
+| 豆包 | `https://ark.cn-beijing.volces.com/api/v3` | `ARK_API_KEY` | `ARK_MODEL` |
+| 通义千问 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `DASHSCOPE_API_KEY` | `DASHSCOPE_MODEL` |
+
+`MONITOR_DAILY_CALLS` 默认 200，是全站每天的接口调用上限。每个 IP 每 10 分钟最多 2 次采样。Kimi 英文文档也写了 `https://api.moonshot.ai/v1`；这里用的是 `api.moonshot.cn`。
 - `/sample` 里的甲乙灯具是虚构示例，不是客户，复测对照也是编的。
 
 ## 额度

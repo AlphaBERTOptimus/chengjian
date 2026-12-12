@@ -44,8 +44,8 @@ export function copy(lang) {
     meta: {
       title: zh ? "网站诊断与行动计划 · 澄见" : "Site diagnosis and action plan · Chengjian",
       description: zh
-        ? "输入公开网址和你已有的事实，得到带证据的修改步骤。免费诊断有次数和页数限制。不承诺排名，不监测 AI 回答。按次和订阅价格待定。"
-        : "Enter a public URL and facts you already have. Get edit steps with evidence. The free check is limited. No ranking promise and no AI-mention monitoring. Per-check and subscription prices are not set.",
+        ? "输入公开网址和你已有的事实，得到带证据的修改步骤。免费诊断有次数和页数限制。不承诺排名。配置了接口时，可以按你写的问题做一次提及采样。"
+        : "Enter a public URL and facts you already have. Get edit steps with evidence. The free check is limited. No ranking promise. When an API is configured, one mention sample can be run from questions you write.",
     },
     nav: [
       { href: "#diagnose", label: zh ? "诊断" : "Check" },
@@ -56,11 +56,11 @@ export function copy(lang) {
     ],
     wallTitle: zh ? "这些产品的标志" : "These product marks",
     wallCaption: zh
-      ? "带令牌的产品，本次只核对 robots.txt 对根路径 / 的规则：OpenAI、Claude、Perplexity、Gemini（Google-Extended）、豆包（Bytespider）、Meta、Apple、Amazon、Cohere、Common Crawl。不是向这些产品提问，也不代表它们会引用你。"
-      : "For the products with a crawler token, this check only reads the robots.txt rule for /: OpenAI, Claude, Perplexity, Gemini (Google-Extended), Doubao (Bytespider), Meta, Apple, Amazon, Cohere, and Common Crawl. It does not query these products, and it does not mean they cite you.",
+      ? "带令牌的产品，诊断只核对 robots.txt 对根路径 / 的规则：OpenAI、Claude、Perplexity、Gemini（Google-Extended）、豆包（Bytespider）、Meta、Apple、Amazon、Cohere、Common Crawl。这不是排名，也不代表它们会引用你。OpenAI、DeepSeek、Kimi、豆包、通义在配置了密钥时，可以按你写的问题各采样一次 API 回答，请求里没有启用联网搜索。"
+      : "For products with a crawler token, the diagnosis only reads the robots.txt rule for /: OpenAI, Claude, Perplexity, Gemini (Google-Extended), Doubao (Bytespider), Meta, Apple, Amazon, Cohere, and Common Crawl. That is not a ranking, and it does not mean they cite you. When a key is configured, OpenAI, DeepSeek, Kimi, Doubao, and Qwen can each be asked once per question you write. Those requests do not turn on web search.",
     wallGap: zh
-      ? "Kimi、DeepSeek、文心一言、通义千问、Grok、Bing、NAVER 和 Google 的标志只作识别。这次不核对其爬虫，也不向它们提问。Google-Extended 不控制 AI Overviews。"
-      : "The marks for Kimi, DeepSeek, ERNIE, Qwen, Grok, Bing, NAVER, and Google are shown for recognition only. Their crawlers are not checked, and they are not queried. Google-Extended does not control AI Overviews.",
+      ? "Grok、Bing、NAVER、文心一言和 Google 的标志只作识别，这次不核对其爬虫。Google-Extended 不控制 AI Overviews。文心一言没有列入这次的采样接口。"
+      : "The marks for Grok, Bing, NAVER, ERNIE, and Google are shown for recognition only. Their crawlers are not checked. Google-Extended does not control AI Overviews. ERNIE is not one of the sampling APIs.",
     wallLegal: zh
       ? "名称和商标归各自所有者，与本站无合作关系。"
       : "Names and marks belong to their owners. This site is not affiliated with them.",
@@ -103,15 +103,17 @@ export function copy(lang) {
       },
       {
         id: "rank",
-        live: false,
-        title: zh ? "GEO排名查询" : "GEO rank lookup",
-        detail: zh ? "需要向 AI 产品提问并统计出现次数。当前不做。" : "Would require asking AI products and counting mentions. Not done.",
+        live: true,
+        href: "#monitor",
+        title: zh ? "提及采样" : "Mention sample",
+        detail: zh ? "按你写的问题，向勾选的接口各问一次，看回答里有没有品牌原文。不是排名。" : "Asks each selected API once per question you wrote, and looks for the brand text. Not a ranking.",
       },
       {
         id: "brand",
-        live: false,
-        title: zh ? "AI品牌词查询" : "AI brand-term lookup",
-        detail: zh ? "需要查询各平台上的提及。当前不做。" : "Would require looking up mentions on each platform. Not done.",
+        live: true,
+        href: "#monitor",
+        title: zh ? "品牌词查询" : "Brand-term sample",
+        detail: zh ? "用你填的品牌和别名做原文核对。不是各平台的提及率排名。" : "Checks the brand and aliases you typed as literal text. Not a mention-rate ranking.",
       },
       {
         id: "cite",
@@ -153,8 +155,8 @@ export function copy(lang) {
         ? "先做基础技术检查。业务描述、目标客户和重点问题留到你想要内容建议时再填。"
         : "Start with the basic technical check. Add a description, audience, and questions only when you want content suggestions.",
       promise: zh
-        ? "只检查公开页面，不查询AI回答，不承诺排名。"
-        : "Only public pages are checked. AI answers are not queried. Rankings are not promised.",
+        ? "公开页面检查不承诺排名。提及采样是另一次提问，只在配置了接口时开放。"
+        : "The public-page check does not promise rankings. Mention sampling is a separate ask, and only when an API is configured.",
     },
     steps: zh
       ? ["写下网址和事实", "读取公开页面", "生成行动卡", "你自己改页面", "再测一次"]
@@ -176,12 +178,12 @@ export function copy(lang) {
     honesty: zh
       ? [
           "没有接入搜索数据，所以不判断真实搜索表现、排名或流量。",
-          "当前版本不会向 ChatGPT、豆包、DeepSeek、Kimi、Perplexity 或 Google AI Overviews 提问，因此不监测品牌是否被这些产品提到。",
+          "诊断本身不去问 AI。提及采样是另一张表：只向你勾选的、并且已经配置密钥的接口各问一次，不启用联网搜索，也不等于 App 里的回答。没有密钥时写明暂未开放。",
           "Google 在《Optimizing your website for generative AI features on Google Search》中说明：生成式搜索功能建立在核心搜索排名和质量系统上；结构化数据不是生成式搜索的必需项，“there's no special schema.org markup you need to add”。同一页写明 Google Search 不使用 LLMs.txt，有或没有都不改变在 Google 搜索中的可见性。这句话只针对 Google Search，不是其他 AI 产品的规则。",
         ]
       : [
           "There is no search-data connection, so this check does not judge real search performance, rankings, or traffic.",
-          "This version does not query ChatGPT, Doubao, DeepSeek, Kimi, Perplexity, or Google AI Overviews, so it does not monitor whether those products mention a brand.",
+          "The diagnosis itself does not ask an AI. Mention sampling is a separate form: each API you tick, and only if a key is configured, is asked once, with web search left off. That is not the answer in the app. If no key is configured, the page says sampling is not open.",
           "Google’s guide, Optimizing your website for generative AI features on Google Search, says those features are rooted in core Search ranking and quality systems. Structured data is not required for generative search, and “there's no special schema.org markup you need to add.” The same page says Google Search does not use LLMs.txt, and the file neither helps nor hurts visibility in Google Search. That statement is about Google Search, not a rule for other AI products.",
         ],
     scopeTitle: zh ? "当前版本做什么" : "What this version does",
@@ -211,8 +213,8 @@ export function copy(lang) {
     refuseTitle: zh ? "当前版本不支持这类任务" : "This version does not support that task",
     refuseGloss: "",
     refuseItems: zh
-      ? ["排名或流量承诺", "监测 AI 回答里有没有提到品牌", "虚假评价或垃圾外链"]
-      : ["A promise of rankings or traffic", "Monitoring whether an AI answer mentions the brand", "Fake reviews or spam links"],
+      ? ["排名或流量承诺", "虚假评价或垃圾外链"]
+      : ["A promise of rankings or traffic", "Fake reviews or spam links"],
     checksTitle: zh ? "结果里的三种判断" : "Three kinds of judgment",
     checkItems: zh
       ? [
@@ -251,42 +253,84 @@ export function copy(lang) {
         price: zh ? "待定" : "Not set",
         featured: false,
         items: zh
-          ? ["定期监测、批量网址、历史记录", "当前版本没有监测，因为没有搜索数据，也没有查询 AI 平台", "计划中"]
-          : ["Periodic monitoring, batch URLs, and history", "This version does not monitor: no search data, and no AI products were queried", "Planned"],
+          ? ["定期任务、批量网址、历史记录仍未开放", "没有定时监测。提及采样只是当场各问一次", "计划中"]
+          : ["Scheduled runs, batch URLs, and history are not open", "There is no scheduled monitoring. A mention sample asks once, on the spot", "Planned"],
       },
     ],
     faqTitle: zh ? "问答" : "FAQ",
     faq: zh
       ? [
           ["这个工具做什么？", "你给一个公开网址。工具去看那几页公开内容，告诉你标题、简介、大标题和能不能被读到，并写成你可以自己改的步骤。改页面的是你。"],
-          ["它不做什么？", "不判断你现在排第几，也不去问 AI 有没有提到你。不承诺排名。"],
+          ["它不做什么？", "不判断你现在排第几，也不承诺排名。提及采样不是排名，也没有定时任务。"],
           ["为什么有的结果被锁住？", `免费结果最多展开 ${LIMITS.maxUnlocked} 条，并且只给 1 条完整草稿。其余只显示问题名称。解锁完整报告尚未开放，按钮不会进入付款。`],
-          ["会保存我的网址和页面吗？", "不会。抓取只在这一次请求里进行。日志不记录网址和正文。速率限制只在内存里保留 IP 和时间，重启就没有了。"],
+          ["会保存我的网址和页面吗？", "诊断不保存网址和正文。提及采样会把品牌名和问题发给你勾选的接口，服务器不保存。日志不记录这些内容。速率限制只在内存里保留 IP 和时间，重启就没有了。"],
           ["虚构示例是客户案例吗？", "不是。甲乙灯具是编来演示报告和复测对照的，没有抓取，也没有真实测量。"],
-          ["免费、按次、订阅有什么区别？", "免费包含虚构示例和上面的有限诊断。按次是完整诊断、全部行动计划和一次复测，价格待定，尚未开放。订阅是定期监测、批量和历史，价格待定，尚未开放。支持只处理使用和故障，不包含不限次数的代改。"],
+          ["免费、按次、订阅有什么区别？", "免费包含虚构示例、有限诊断，以及在配置了接口时的一次提及采样。按次是完整诊断、全部行动计划和一次复测，价格待定，尚未开放。订阅仍是定期任务、批量和历史，价格待定，尚未开放，也不包含定时监测。支持只处理使用和故障，不包含不限次数的代改。"],
         ].map(([q, a]) => ({ q, a }))
       : [
           ["What does the tool do?", "You give a public URL. It reads those public pages and tells you whether the title, summary, and main heading are clear, and whether the page can be read. You make the edits."],
-          ["What does it not do?", "It does not say what rank you have, and it does not ask any AI product whether you were mentioned. It does not promise rankings."],
+          ["What does it not do?", "It does not say what rank you have, and it does not promise rankings. A mention sample is not a ranking, and nothing runs on a schedule."],
           ["Why are some results locked?", `The free result opens at most ${LIMITS.maxUnlocked} items and includes one full draft. The rest show only the issue name. Unlocking the full report is not open, and the button does not go to a checkout.`],
-          ["Do you store the URL or the page?", "No. A fetch lives only for that request. Logs do not include URLs or page text. The rate limit keeps an IP and timestamps in memory, and that disappears on restart."],
+          ["Do you store the URL or the page?", "The diagnosis does not store the URL or the page text. A mention sample sends the brand name and questions to the APIs you tick, and the server does not store them. Logs leave that text out. The rate limit keeps an IP and timestamps in memory, and that disappears on restart."],
           ["Is the fictional sample a client?", "No. Jia-Yi Lighting (甲乙灯具) is invented to show the report and the before/after view. Nothing was fetched and nothing was measured."],
-          ["What is the difference between free, per check, and subscription?", "Free includes the fictional sample and the limited check above. Per check is the full diagnosis, every action card, and one re-check. The price is not set and it is not open. Subscription is periodic monitoring, batch, and history. The price is not set and it is not open. Support covers usage and faults, not unlimited rewriting."],
+          ["What is the difference between free, per check, and subscription?", "Free includes the fictional sample, the limited check, and one mention sample when an API is configured. Per check is the full diagnosis, every action card, and one re-check. The price is not set and it is not open. Subscription is still scheduled runs, batch, and history. The price is not set, it is not open, and it does not add scheduled monitoring. Support covers usage and faults, not unlimited rewriting."],
         ].map(([q, a]) => ({ q, a })),
     comingTitle: zh ? "即将开放" : "Coming later",
     comingBody: zh
-      ? "解锁完整报告、按次诊断和订阅都还没有开放。这个区域没有付款，也不会收集支付信息。"
-      : "Unlocking the full report, per-check diagnosis, and subscription are not open. This section does not take payment and does not collect payment details.",
+      ? "解锁完整报告、按次诊断和订阅都还没有开放。这个区域没有付款，也不会收集支付信息。订阅不含定时监测。"
+      : "Unlocking the full report, per-check diagnosis, and subscription are not open. This section does not take payment and does not collect payment details. Subscription does not add scheduled monitoring.",
+    monitorTitle: zh ? "提及采样" : "Mention sample",
+    monitorLead: zh
+      ? "每个问题向每个勾选的接口问一次。看回答原文里有没有你写的品牌、别名、竞品和域名。不是排名，也没有联网搜索。"
+      : "Each question is asked once of each API you tick. The check looks for the brand, aliases, competitors, and domain as literal text. It is not a ranking, and web search is off.",
+    monitorClosed: zh ? "监测暂未开放" : "Sampling is not open yet",
+    monitorLimit: zh ? "这段时间里的采样次数已用完。请稍后再试。" : "You have used the sampling runs for this window. Try again later.",
+    contactTitle: zh ? "申请人工诊断报告" : "Request a human-written diagnosis",
+    contactBody: zh
+      ? "自助检查不用等人。如果要一份人工整理的诊断报告，用邮件写下品牌、网址和想查的问题。这里不收款。"
+      : "The self-serve check does not wait on anyone. For a diagnosis written by a person, email the brand, the URL, and the questions you want checked. Nothing here takes payment.",
+    contactMail: `mailto:shadow_hh7@163.com?subject=${encodeURIComponent("澄见诊断申请")}&body=${encodeURIComponent("来源：网站\n品牌：\n网址：\n想查的问题：\n")}`,
+    monitor: {
+      brand: zh ? "品牌" : "Brand",
+      aliases: zh ? "别名（最多 4 个，用逗号或换行分开）" : "Aliases (up to 4, commas or new lines)",
+      aliasesHint: zh ? "例如：品牌英文名" : "Example: an English name",
+      competitors: zh ? "竞品（最多 3 个）" : "Competitors (up to 3)",
+      competitorsHint: zh ? "用逗号或换行分开" : "Commas or new lines",
+      domain: zh ? "域名（可选）" : "Domain (optional)",
+      questions: zh ? "问题（1 到 3 个，每行一个）" : "Questions (1 to 3, one per line)",
+      questionsHint: zh ? "每个问题最多 120 字" : "Each question up to 120 characters",
+      providers: zh ? "接口（最多 3 个）" : "APIs (up to 3)",
+      submit: zh ? "开始采样" : "Run the sample",
+      privacy: zh
+        ? "品牌名和问题会发给你勾选的接口。服务器不保存。每个 IP 每 10 分钟最多 2 次。"
+        : "The brand name and questions are sent to the APIs you tick. The server does not store them. Each IP gets 2 runs every 10 minutes.",
+      missing: zh ? "未取得回答" : "No answer received",
+      mentioned: zh ? "提到" : "Mentioned",
+      notMentioned: zh ? "未提到" : "Not mentioned",
+      cited: zh ? "引用了域名" : "Domain cited",
+      notCited: zh ? "未引用域名" : "Domain not cited",
+      summaryMention: zh ? "提及" : "Mentions",
+      summaryCite: zh ? "引用域名" : "Domain cited",
+      asked: zh ? "提问" : "Asked",
+      question: zh ? "问题" : "Question",
+      mention: zh ? "提及" : "Mention",
+      domainCol: zh ? "域名" : "Domain",
+      competitorsCol: zh ? "竞品" : "Competitors",
+      excerpt: zh ? "摘录" : "Excerpt",
+      preview: zh ? "回答预览" : "Answer preview",
+      searchOff: zh ? "未启用联网搜索" : "Web search off",
+      monitorTitle: zh ? "提及采样" : "Mention sample",
+    },
     footer: {
       product: zh ? "网站诊断与行动计划" : "Site diagnosis and action plan",
       privacy: zh
-        ? "只检查公开页面。不保存你提交的网址、页面正文或报告。这里不收款。"
-        : "Only public pages are checked. The URL, page text, and report are not stored. Nothing here takes payment.",
+        ? "诊断不保存网址、页面正文或报告。提及采样会把品牌名和问题发给你勾选的 AI 接口，服务器不保存这些内容。这里不收款。"
+        : "The diagnosis does not store the URL, page text, or report. A mention sample sends the brand name and questions to the AI APIs you tick, and the server does not store them. Nothing here takes payment.",
     },
     resultTitle: zh ? "本次检查完成" : "This check is complete",
     resultReminder: zh
-      ? "下面不是搜索排名，也不是 AI 提及监测。"
-      : "What follows is not a ranking report and not an AI-mention monitor.",
+      ? "下面不是搜索排名。提及采样在另一张表，只是一次 API 提问，不是排名。"
+      : "What follows is not a ranking. Mention sampling is the other form: one API ask, not a ranking.",
     partial: zh
       ? "已达到本次的页数或时间上限，没有继续抓更多地址。未读到的项目不会被写成“缺失”。"
       : "This run hit the page or time cap and did not fetch more addresses. Unread items are not reported as missing.",
@@ -314,6 +358,10 @@ export function copy(lang) {
       unreachable: zh ? "连接失败。没有保存任何内容。" : "The connection failed. Nothing was stored.",
       redirects: zh ? "重定向次数过多，已停止。" : "Too many redirects. The check stopped.",
       "rate-limit": zh ? "已达到这段时间里的免费次数。请稍后再试。" : "You have used the free runs for this window. Try again later.",
+      budget: zh ? "今天的采样次数已用完。" : "Today's sampling budget is used up.",
+      "monitor-input": zh
+        ? "请填写品牌（不超过 40 字）、1 到 3 个问题（每个不超过 120 字），别名最多 4 个，竞品最多 3 个，并勾选最多 3 个已开放的接口。"
+        : "Enter a brand (up to 40 characters), 1 to 3 questions (each up to 120 characters), at most 4 aliases and 3 competitors, and tick at most 3 open APIs.",
       "bad-input": zh
         ? `请填写一个公开网址。业务描述、目标客户和重点问题是可选的第二步；如果填写，描述至少 ${LIMITS.descriptionMin} 个字，问题最多 ${LIMITS.maxQuestions} 个。`
         : `Enter a public URL. Description, audience, and questions are an optional second step. If you include them, the description needs at least ${LIMITS.descriptionMin} characters and there can be at most ${LIMITS.maxQuestions} questions.`,

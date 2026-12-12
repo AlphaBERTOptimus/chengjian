@@ -44,7 +44,7 @@ function platformWall(text, lang) {
 function featureGrid(text) {
   const cards = (text.features || []).map((item) => {
     const cta = item.live
-      ? `<a class="feature-cta" href="#diagnose">${escapeText(text.featureTry)}</a>`
+      ? `<a class="feature-cta" href="${escapeText(item.href || "#diagnose")}">${escapeText(text.featureTry)}</a>`
       : `<span class="feature-cta is-disabled" aria-disabled="true">${escapeText(text.featurePlanned)}</span>`;
     return `<li class="feature-card${item.live ? "" : " feature-card--planned"}" data-feature="${escapeText(item.id)}">
       ${featureIcon(item.id)}
@@ -67,7 +67,7 @@ function present(report, text) {
   });
 }
 
-export function renderPage({ lang, nonce, report = null, error = "", sample = null }) {
+export function renderPage({ lang, nonce, report = null, error = "", sample = null, providers = [] }) {
   const text = copy(lang);
   const site = origin();
   const home = lang === "en" ? "/en/" : "/";
@@ -94,6 +94,10 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     importCompare: text.importCompare,
     importBad: text.importBad,
     compareTitle: text.compareTitle,
+    monitorLabels: text.monitor,
+    budget: text.errors.budget,
+    monitorInput: text.errors["monitor-input"],
+    monitorLimit: text.monitorLimit,
     labels: text.labels,
   };
   const ld = jsonLd({
@@ -192,6 +196,36 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <p>${escapeText(text.featuresLead)}</p>
       ${featureGrid(text)}
     </section>
+    <section id="monitor" class="wrap section">
+      <h2>${escapeText(text.monitorTitle)}</h2>
+      <p>${escapeText(text.monitorLead)}</p>
+      ${providers.length
+        ? `<form id="monitor-form" class="check-form" method="post" action="/api/monitor" accept-charset="utf-8">
+            <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+            <label>${escapeText(text.monitor.brand)}
+              <input name="brand" required maxlength="40" autocomplete="organization">
+            </label>
+            <label>${escapeText(text.monitor.aliases)}
+              <input name="aliases" maxlength="200" placeholder="${escapeText(text.monitor.aliasesHint)}">
+            </label>
+            <label>${escapeText(text.monitor.competitors)}
+              <input name="competitors" maxlength="160" placeholder="${escapeText(text.monitor.competitorsHint)}">
+            </label>
+            <label>${escapeText(text.monitor.domain)}
+              <input name="domain" maxlength="200" placeholder="example.com" inputmode="url">
+            </label>
+            <label>${escapeText(text.monitor.questions)}
+              <textarea name="questions" required rows="3" maxlength="400" placeholder="${escapeText(text.monitor.questionsHint)}"></textarea>
+            </label>
+            <fieldset class="provider-picks">
+              <legend>${escapeText(text.monitor.providers)}</legend>
+              ${providers.map((item) => `<label class="check-line"><input type="checkbox" name="providers" value="${escapeText(item.id)}"> ${escapeText(lang === "en" ? item.name.en : item.name.zh)}</label>`).join("")}
+            </fieldset>
+            <button class="btn btn-primary" type="submit">${escapeText(text.monitor.submit)}</button>
+            <p class="quota">${escapeText(text.monitor.privacy)}</p>
+          </form>`
+        : `<p class="reminder" data-component="monitor-closed">${escapeText(text.monitorClosed)}</p>`}
+    </section>
     <section id="honesty" class="wrap section">
       <h2>${escapeText(text.honestyTitle)}</h2>
       ${text.honesty.map((paragraph) => `<p>${escapeText(paragraph)}</p>`).join("")}
@@ -222,6 +256,11 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="coming-soon" class="wrap section">
       <h2>${escapeText(text.comingTitle)}</h2>
       <p>${escapeText(text.comingBody)}</p>
+    </section>
+    <section id="contact" class="wrap section">
+      <h2>${escapeText(text.contactTitle)}</h2>
+      <p>${escapeText(text.contactBody)}</p>
+      <p><a class="btn btn-secondary" href="${escapeText(text.contactMail)}">${escapeText(text.contactTitle)}</a></p>
     </section>
   </main>
   <footer class="site-footer">

@@ -1,4 +1,4 @@
-import { reportView, taskProgress } from "./components.mjs";
+import { monitorReport, reportView, taskProgress } from "./components.mjs";
 
 const ui = JSON.parse(document.getElementById("ui-strings").textContent);
 const form = document.getElementById("diagnose");
@@ -270,6 +270,53 @@ document.addEventListener("click", (event) => {
 });
 
 enhance(document);
+
+const monitorForm = document.getElementById("monitor-form");
+monitorForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const data = new FormData(monitorForm);
+  const providers = [...monitorForm.querySelectorAll("input[name=providers]:checked")].map((item) => item.value);
+  const button = monitorForm.querySelector("button[type=submit]");
+  if (button) button.disabled = true;
+  try {
+    const response = await fetch("/api/monitor", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        brand: String(data.get("brand") || "").trim(),
+        aliases: String(data.get("aliases") || ""),
+        competitors: String(data.get("competitors") || ""),
+        domain: String(data.get("domain") || "").trim(),
+        questions: String(data.get("questions") || ""),
+        providers,
+        lang: data.get("lang") === "en" ? "en" : "zh",
+      }),
+    });
+    const payload = await response.json();
+    if (!payload.ok) {
+      const message = payload.error === "budget"
+        ? ui.budget
+        : payload.error === "rate-limit"
+          ? ui.monitorLimit
+          : (ui.monitorInput || ui.errors?.["bad-input"] || "");
+      const alert = document.createElement("p");
+      alert.className = "form-error";
+      alert.setAttribute("role", "alert");
+      alert.textContent = message;
+      result.replaceChildren(alert);
+      return;
+    }
+    result.innerHTML = monitorReport({ ...payload, labels: ui.monitorLabels || {} });
+  } catch {
+    const alert = document.createElement("p");
+    alert.className = "form-error";
+    alert.setAttribute("role", "alert");
+    alert.textContent = ui.errors?.unreachable || "";
+    result.replaceChildren(alert);
+  } finally {
+    if (button) button.disabled = false;
+  }
+});
 
 form?.addEventListener("submit", (event) => {
   event.preventDefault();

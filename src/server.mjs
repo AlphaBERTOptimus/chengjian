@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 import { LIMITS } from "./limits.mjs";
 import { diagnose, normalizeInput } from "./diagnose.mjs";
 import { clientIp, takeSlot } from "./rate-limit.mjs";
+import { enabledProviders, normalizeMonitorInput, publicProviders, reserveMonitor, runMonitor } from "./monitor.mjs";
 import { renderPage } from "./ui/page.mjs";
 import { sampleModels } from "./sample.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
@@ -88,7 +89,7 @@ function sameOrigin(req) {
 }
 
 function statusFor(error) {
-  if (error === "rate-limit") return 429;
+  if (error === "rate-limit" || error === "budget") return 429;
   if (error === "bad-input" || error === "bad-url" || error === "blocked" || error === "origin") return 400;
   return 502;
 }
@@ -134,7 +135,7 @@ const server = createServer(async (req, res) => {
       const lang = path.startsWith("/en") ? "en" : "zh";
       const sample = path.includes("/sample") ? sampleModels(lang) : null;
       const nonce = randomBytes(16).toString("base64");
-      const html = renderPage({ lang, nonce, sample });
+      const html = renderPage({ lang, nonce, sample, providers: publicProviders(process.env) });
       send(res, 200, html, {
         "Content-Type": "text/html; charset=utf-8",
         "Content-Security-Policy": csp(nonce),
@@ -171,6 +172,46 @@ const server = createServer(async (req, res) => {
       const result = await diagnose(normalized.value);
       logEvent(result.ok ? "check-ok" : "check-error");
       respondCheck(req, res, result, normalized.value.lang);
+      return;
+    }
+    if (req.method === "POST" && path === "/api/monitor") {
+      if (!sameOrigin(req)) {
+        logEvent("monitor-reject");
+        send(res, 400, JSON.stringify({ ok: false, error: "origin" }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        return;
+      }
+      let payload;
+      try {
+        payload = parsePayload(req, await readBody(req));
+      } catch (err) {
+        logEvent("monitor-reject");
+        const error = err.code === "too-large-request" ? "too-large-request" : "bad-input";
+        send(res, statusFor(error), JSON.stringify({ ok: false, error }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        return;
+      }
+      const providers = enabledProviders(process.env);
+      const normalized = normalizeMonitorInput(payload, providers.map((item) => item.id));
+      if (normalized.error) {
+        logEvent("monitor-reject");
+        send(res, 400, JSON.stringify({ ok: false, error: "bad-input" }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        return;
+      }
+      const calls = normalized.value.questions.length * normalized.value.providers.length;
+      const cap = Number(process.env.MONITOR_DAILY_CALLS || 200);
+      const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: Number.isFinite(cap) && cap > 0 ? cap : 200 });
+      if (!slot.ok) {
+        logEvent(slot.error === "budget" ? "monitor-budget" : "monitor-limit");
+        send(res, 429, JSON.stringify({ ok: false, error: slot.error }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        return;
+      }
+      try {
+        const result = await runMonitor({ input: normalized.value, providers });
+        logEvent("monitor-ok");
+        send(res, 200, JSON.stringify(result), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      } catch {
+        logEvent("monitor-error");
+        send(res, 502, JSON.stringify({ ok: false, error: "unreachable" }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      }
       return;
     }
     send(res, 404, notFoundPage(), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
@@ -225,6 +266,7 @@ function respondCheck(req, res, result, lang = "zh") {
     nonce,
     report: result.ok ? result : null,
     error: result.ok ? "" : (result.error || "unreachable"),
+    providers: publicProviders(process.env),
   });
   send(res, status, html, { ...headers, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": csp(nonce) });
 }

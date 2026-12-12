@@ -8,12 +8,6 @@ const RULES = [
     detailEn: "This tool does not promise or measure rankings or traffic.",
   },
   {
-    code: "ai-monitor",
-    re: /(?:监测|监控|追踪).{0,16}(?:ChatGPT|豆包|DeepSeek|Kimi|Perplexity|AI\s*回答|AI\s*提及|生成式)|ai visibility monitoring|monitor\s+(?:my\s+)?brand\s+in\s+(?:chatgpt|ai)/i,
-    detailZh: "本版本没有查询任何 AI 助手，不能监测回答里是否出现品牌。",
-    detailEn: "This version does not query any AI assistant, so it cannot monitor mentions.",
-  },
-  {
     code: "fake-reviews",
     re: /(?<!不)(?<!没有)(?:刷好评|虚假评价|编造评价|买好评)|fake reviews|buy reviews/i,
     detailZh: "不编造评价，也不代写好评。",

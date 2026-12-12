@@ -1,0 +1,196 @@
+import { copy } from "./copy.mjs";
+import { pricingBoard, reportView, taskProgress } from "./components.mjs";
+import { jsonLd, origin } from "../seo.mjs";
+
+function present(report, text) {
+  if (!report) return "";
+  return reportView({
+    ...report,
+    title: report.title || text.resultTitle,
+    reminder: report.reminder || text.resultReminder,
+    partialNote: report.partial ? text.partial : (report.partialNote || ""),
+    labels: { ...text.labels, ...(report.labels || {}) },
+  });
+}
+
+export function renderPage({ lang, nonce, report = null, error = "", sample = null }) {
+  const text = copy(lang);
+  const site = origin();
+  const home = lang === "en" ? "/en/" : "/";
+  const other = lang === "en" ? "/" : "/en/";
+  const sampleHref = lang === "en" ? "/en/sample" : "/sample";
+  const otherSample = lang === "en" ? "/sample" : "/en/sample";
+  const here = sample ? (lang === "en" ? "/en/sample" : "/sample") : home;
+  const onSample = Boolean(sample);
+  const link = (hash) => (onSample ? `${home}${hash}` : hash);
+  const steps = text.steps.map((label) => ({ label, state: "step" }));
+  const ui = {
+    errors: text.errors,
+    steps: text.steps,
+    busy: text.form.busy,
+    submit: text.form.submit,
+    resultTitle: text.resultTitle,
+    reminder: text.resultReminder,
+    partial: text.partial,
+    recheck: text.recheck,
+    recheckNote: text.recheckNote,
+    gone: text.gone,
+    still: text.still,
+    labels: text.labels,
+  };
+  const ld = jsonLd({
+    lang,
+    site,
+    faq: text.faq,
+    description: text.meta.description,
+  });
+  const errorHtml = error
+    ? `<p class="form-error" role="alert">${escapeText(text.errors[error] || text.errors.unreachable)}</p>`
+    : "";
+  const sampleHtml = sample
+    ? `<div class="phase-switch" data-component="recheck">
+        <button type="button" data-phase="before" aria-pressed="true">${escapeText(text.phaseBefore)}</button>
+        <button type="button" data-phase="after" aria-pressed="false">${escapeText(text.phaseAfter)}</button>
+      </div>
+      <div data-phase-panel="before">${present(sample.before, text)}</div>
+      <div data-phase-panel="after" hidden>${present(sample.after, text)}</div>`
+    : "";
+
+  return `<!DOCTYPE html>
+<html lang="${text.lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeText(text.meta.title)}</title>
+  <meta name="description" content="${escapeText(text.meta.description)}">
+  <link rel="canonical" href="${site}${here}">
+  <link rel="alternate" hreflang="zh-Hans" href="${site}${onSample ? "/sample" : "/"}">
+  <link rel="alternate" hreflang="en" href="${site}${onSample ? "/en/sample" : "/en/"}">
+  <link rel="alternate" hreflang="x-default" href="${site}${onSample ? "/sample" : "/"}">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Flora Huang">
+  <meta name="theme-color" content="#17352c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${escapeText(text.meta.title)}">
+  <meta property="og:description" content="${escapeText(text.meta.description)}">
+  <meta property="og:url" content="${site}${here}">
+  <meta property="og:locale" content="${lang === "en" ? "en_US" : "zh_CN"}">
+  <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script type="application/ld+json" nonce="${escapeText(nonce)}">${ld}</script>
+</head>
+<body>
+  <a class="skip" href="${onSample ? "#sample" : "#diagnose"}">${escapeText(text.skip)}</a>
+  <div class="topbar" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="${home}">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">澄见</span>
+        <span class="brand-sub">${lang === "en" ? "Check" : "诊断"}</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">${escapeText(text.menu)}</button>
+      <nav class="nav" id="site-nav" aria-label="${lang === "en" ? "Sections" : "页内"}">
+        ${text.nav.map((item) => `<a href="${link(item.href)}">${escapeText(item.label)}</a>`).join("")}
+      </nav>
+      <a class="lang" href="${onSample ? otherSample : other}">${lang === "en" ? "中文" : "EN"}</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker">${escapeText(text.hero.eyebrow)}</p>
+        <h1 id="hero-title">${escapeText(text.hero.title)}</h1>
+        <p class="lede">${escapeText(text.hero.lede)}</p>
+        ${taskProgress(steps)}
+        <p class="hero-links"><a href="${sampleHref}">${escapeText(text.form.sample)}</a></p>
+      </div>
+      <form id="diagnose" class="check-form" method="post" action="/api/check" accept-charset="utf-8">
+        <h2>${lang === "en" ? "Free check" : "免费诊断"}</h2>
+        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <label>${escapeText(text.form.url)}
+          <input name="url" type="url" required inputmode="url" autocomplete="url" placeholder="${escapeText(text.form.urlHint)}" maxlength="2000">
+        </label>
+        <label>${escapeText(text.form.description)}
+          <textarea name="description" required minlength="10" maxlength="600" rows="4" placeholder="${escapeText(text.form.descriptionHint)}"></textarea>
+        </label>
+        <label>${escapeText(text.form.audience)}
+          <input name="audience" required minlength="2" maxlength="200" placeholder="${escapeText(text.form.audienceHint)}">
+        </label>
+        <label>${escapeText(text.form.questions)}
+          <textarea name="questions" required rows="4" placeholder="${escapeText(text.form.questionsHint)}"></textarea>
+        </label>
+        <button class="btn btn-primary" type="submit">${escapeText(text.form.submit)}</button>
+        <p class="quota">${escapeText(text.quota)}</p>
+        ${errorHtml}
+      </form>
+    </section>
+    <div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : ""}</div>
+    ${sampleHtml ? `<section id="sample" class="wrap section">${sampleHtml}</section>` : ""}
+    <section id="honesty" class="wrap section">
+      <h2>${escapeText(text.honestyTitle)}</h2>
+      ${text.honesty.map((paragraph) => `<p>${escapeText(paragraph)}</p>`).join("")}
+      <p><a href="${text.googleUrl}" rel="noreferrer noopener">${text.googleUrl}</a></p>
+    </section>
+    <section id="scope" class="wrap section">
+      <h2>${escapeText(text.scopeTitle)}</h2>
+      <p>${escapeText(text.scopeBody)}</p>
+      <h3>${escapeText(text.checksTitle)}</h3>
+      <ul class="legend">${text.checkItems.map(([name, detail]) => `<li><strong>${escapeText(name)}</strong> ${escapeText(detail)}</li>`).join("")}</ul>
+      <aside class="scope-block" data-component="out-of-scope">
+        <h3>${escapeText(text.refuseTitle)}</h3>
+        ${text.refuseGloss ? `<p>${escapeText(text.refuseGloss)}</p>` : ""}
+        <ul>${text.refuseItems.map((item) => `<li>${escapeText(item)}</li>`).join("")}</ul>
+      </aside>
+    </section>
+    <section id="pricing" class="wrap section">
+      <h2>${escapeText(text.pricingTitle)}</h2>
+      ${pricingBoard(text.plans)}
+      <p class="quota">${escapeText(text.pricingNote)}</p>
+    </section>
+    <section id="faq" class="wrap section">
+      <h2>${escapeText(text.faqTitle)}</h2>
+      ${text.faq.map((item) => `<details><summary>${escapeText(item.q)}</summary><p>${escapeText(item.a)}</p></details>`).join("")}
+    </section>
+    <section id="coming-soon" class="wrap section">
+      <h2>${escapeText(text.comingTitle)}</h2>
+      <p>${escapeText(text.comingBody)}</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="brand-name">澄见</p>
+        <p>${escapeText(text.footer.product)}</p>
+        <p class="founder-name" translate="no">${escapeText(text.footer.founder)}</p>
+        <p translate="no">${escapeText(text.footer.background)}</p>
+        ${text.footer.gloss ? `<p>${escapeText(text.footer.gloss)}</p>` : ""}
+        <p>${escapeText(text.footer.independence)}</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="${home}">${lang === "en" ? "English home" : "中文首页"}</a></li>
+        <li><a href="${other}">${lang === "en" ? "中文" : "English"}</a></li>
+        <li><a href="${sampleHref}">${escapeText(text.sampleLink)}</a></li>
+        <li><a href="/sitemap.xml">sitemap</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/robots.txt">robots.txt</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="application/json" id="ui-strings">${JSON.stringify(ui).replace(/</g, "\\u003c")}</script>
+  <script type="module" src="/assets/site.js"></script>
+</body>
+</html>`;
+}
+
+function escapeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[ch]));
+}

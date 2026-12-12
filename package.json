@@ -1,0 +1,12 @@
+{
+  "name": "chengjian-site-diagnosis",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node scripts/self-check.mjs"
+  }
+}

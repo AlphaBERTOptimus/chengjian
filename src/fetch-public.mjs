@@ -7,7 +7,7 @@ function isRedirect(status) {
   return status === 301 || status === 302 || status === 303 || status === 307 || status === 308;
 }
 
-function defaultRequestOnce(prepared, { timeoutMs, maxBytes }) {
+function defaultRequestOnce(prepared, { timeoutMs, maxBytes, userAgent }) {
   const isHttps = prepared.protocol === "https:";
   const lib = isHttps ? https : http;
   return new Promise((resolve, reject) => {
@@ -21,7 +21,7 @@ function defaultRequestOnce(prepared, { timeoutMs, maxBytes }) {
         path: `${prepared.pathname || "/"}${prepared.search || ""}`,
         headers: {
           Host: prepared.host,
-          "User-Agent": USER_AGENT,
+          "User-Agent": userAgent || USER_AGENT,
           Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,text/plain;q=0.8,*/*;q=0.1",
           "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.5",
         },
@@ -112,7 +112,7 @@ export async function fetchPublic(urlString, options = {}) {
       };
     }
     const prepared = await prepare(current);
-    const res = await requestOnce(prepared, { timeoutMs, maxBytes });
+    const res = await requestOnce(prepared, { timeoutMs, maxBytes, userAgent: options.userAgent || USER_AGENT });
     if (isRedirect(res.status) && res.location) {
       current = new URL(res.location, current).href;
       continue;

@@ -281,7 +281,7 @@ export function monitorReport(model) {
         <td>${item.ok ? (item.mentioned ? esc(labels.mentioned || "提到") : esc(labels.notMentioned || "未提到")) : esc(missing)}</td>
         <td>${item.ok && item.cited ? esc(labels.cited || "引用了域名") : esc(labels.notCited || "未引用域名")}</td>
         <td>${esc((item.competitors || []).join("、"))}</td>
-        <td>${item.ok ? (item.excerpt ? `<q>${esc(item.excerpt)}</q>` : "") : ""}</td>
+        <td>${item.ok ? (item.excerpt ? `<q>${esc(item.excerpt)}</q>` : "") : ""}${item.sentiment ? `<p>${esc(labels.sentimentCol || "情感")} ${esc(item.sentiment.label)} <q>${esc(item.sentiment.sentence)}</q></p>` : ""}</td>
         <td>${item.ok && item.preview ? `<pre>${esc(item.preview)}</pre>` : ""}</td>
       </tr>`).join("");
     return `<section class="monitor-provider" data-provider="${esc(provider.id)}">
@@ -305,8 +305,75 @@ export function monitorReport(model) {
   return `<section class="report monitor-report" data-component="monitor-report">
     <h2>${esc(model.title || labels.monitorTitle || "提及采样")}</h2>
     <p class="reminder">${esc(model.methodNote || "")}</p>
+    ${model.sentimentNote ? `<p class="reminder">${esc(model.sentimentNote)}</p>` : ""}
     ${providers}
   </section>`;
+}
+
+export function geoReport(model) {
+  const labels = model.labels || {};
+  const rows = (model.providers || []).map((provider) => {
+    const body = (provider.questions || []).map((item) => `<tr>
+      <td>${esc(item.question)}</td>
+      <td>${esc(item.probability || "")}</td>
+      <td>${esc((item.orders || []).join("、"))}</td>
+      <td>${esc(item.answered)}/${esc(item.asked)}</td>
+    </tr>`).join("");
+    return `<section><h3>${esc(provider.name)}</h3>
+      <div class="monitor-table-wrap"><table class="monitor-table"><thead><tr>
+        <th>${esc(labels.question || "问题")}</th>
+        <th>${esc(labels.probability || "出现次数")}</th>
+        <th>${esc(labels.order || "提及顺序")}</th>
+        <th>${esc(labels.answered || "取得回答")}</th>
+      </tr></thead><tbody>${body}</tbody></table></div></section>`;
+  }).join("");
+  return `<section class="report" data-component="geo-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p>${rows}</section>`;
+}
+
+export function citationReport(model) {
+  const labels = model.labels || {};
+  const rows = (model.providers || []).map((provider) => {
+    const questions = (provider.questions || []).map((item) => {
+      if (!item.ok) return `<p>${esc(item.question)} · ${esc(labels.missing || "未取得回答")}</p>`;
+      const urls = (item.urls || []).map((url) => `<li>${url.yours ? esc(labels.yours || "属于你的域名") : esc(labels.other || "其他网址")} · ${esc(url.url)}</li>`).join("");
+      return `<section><h3>${esc(item.question)}</h3><ul>${urls}</ul></section>`;
+    }).join("");
+    return `<section><h3>${esc(provider.name)}</h3>${questions}</section>`;
+  }).join("");
+  return `<section class="report" data-component="citation-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p>${rows}</section>`;
+}
+
+export function crawlerReport(model) {
+  const labels = model.labels || {};
+  const probes = (model.probes || []).map((item) => {
+    const verdict = item.verdict === "blocked"
+      ? (labels.blocked || "被挡住")
+      : item.verdict === "open"
+        ? (labels.open || "这次返回了页面")
+        : item.verdict === "unreachable"
+          ? (labels.unreachable || "没有连上")
+          : `HTTP ${item.status}`;
+    return `<li>${esc(item.id)} · HTTP ${esc(item.status)} · ${esc(verdict)}</li>`;
+  }).join("");
+  return `<section class="report" data-component="crawler-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p>${botMatrix(model.botMatrix)}<ul>${probes}</ul></section>`;
+}
+
+export function botReport(model) {
+  const labels = model.labels || {};
+  const word = { real: labels.real || "真", fake: labels.fake || "假", unverified: labels.unverified || "待验证" };
+  const rows = (model.results || []).map((item) => `<li><strong>${esc(item.ip)}</strong> ${esc(word[item.verdict] || item.verdict)} ${esc(item.vendor || "")} ${esc(item.source || "")} ${esc((item.names || []).join(" "))}</li>`).join("");
+  return `<section class="report" data-component="bot-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p><ul>${rows}</ul></section>`;
+}
+
+export function promptReport(model) {
+  const labels = model.labels || {};
+  const text = (model.questions || []).join("\n");
+  return `<section class="report" data-component="prompt-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p><textarea readonly rows="10">${esc(text)}</textarea><p><button type="button" class="btn btn-secondary" data-fill-monitor>${esc(labels.fill || "填进采样表")}</button></p><p class="quota">${esc(labels.fillNote || "")}</p></section>`;
+}
+
+export function intentReport(model) {
+  const rows = (model.items || []).map((item) => `<li>${esc(item.question)} · ${item.ok ? `${esc(item.label)} · ${esc(item.page)}` : esc(model.labels?.unverified || "待验证")}</li>`).join("");
+  return `<section class="report" data-component="intent-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p><ul>${rows}</ul></section>`;
 }
 
 export function pricingBoard(plans) {

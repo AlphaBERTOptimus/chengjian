@@ -67,7 +67,7 @@ export function llmsTxt(site) {
 
 ## 价格
 
-免费检查已开放，有次数限制。按次诊断 ¥680 / 次（海外 $99）。专业版 ¥1,980 / 月（海外 $279）。终极提升版 ¥3,980 / 次（海外 $559）。没有在线支付，不承诺排名。
+免费检查已开放，有次数限制。按次诊断 ¥980 / 次（海外 $139）。专业版 ¥2,480 / 月（海外 $349）。终极提升版 ¥4,980 / 次（海外 $699）。没有在线支付，不承诺排名。
 `;
 }
 
@@ -97,29 +97,29 @@ export function jsonLd({ lang, site, faq, description }) {
           {
             "@type": "Offer",
             name: lang === "en" ? "Per-check diagnosis" : "按次诊断",
-            price: "680",
+            price: "980",
             priceCurrency: "CNY",
             description: lang === "en"
-              ? "¥680 per check, or $99 outside China. Full diagnosis, every action card, one mention sample, and one re-check within 30 days. No ranking promise. No online payment."
-              : "¥680 / 次，海外 $99。完整诊断、全部行动卡、一次提及采样、30 天内一次复测。不承诺排名。没有在线支付。",
+              ? "¥980 per check, or $139 outside China. Full diagnosis, every action card, one round of the 8 tools up to 30 questions, and one re-check within 30 days. No ranking promise. No online payment."
+              : "¥980 / 次，海外 $139。完整诊断、全部行动卡、8 项工具各一轮（30 个问题以内）、30 天内一次复测。不承诺排名。没有在线支付。",
           },
           {
             "@type": "Offer",
             name: lang === "en" ? "Professional" : "专业版",
-            price: "1980",
+            price: "2480",
             priceCurrency: "CNY",
             description: lang === "en"
-              ? "¥1,980 per month, or $279 outside China. 20 white-label reports a month, plus mention sampling. Batch URLs, history, and scheduled re-checks are planned. No scheduled monitoring. No ranking promise."
-              : "¥1,980 / 月，海外 $279。每月 20 份可白标的报告，并含提及采样。批量网址、历史记录和定期复测是计划中。没有定时监测。不承诺排名。",
+              ? "¥2,480 per month, or $349 outside China. 20 white-label reports a month and 300 questions across the 8 tools. Batch URLs, history, and scheduled re-checks are planned. No scheduled monitoring. No ranking promise."
+              : "¥2,480 / 月，海外 $349。每月 20 份白标报告，8 项工具每月 300 个问题。批量网址、历史记录和定期复测是计划中。没有定时监测。不承诺排名。",
           },
           {
             "@type": "Offer",
             name: lang === "en" ? "Full improvement" : "终极提升版",
-            price: "3980",
+            price: "4980",
             priceCurrency: "CNY",
             description: lang === "en"
-              ? "¥3,980 per engagement, or $559 outside China. Adds five-API mention samples, rewrites for up to 5 pages, two re-checks within 30 days, and a written roadmap. No ranking promise. No online payment."
-              : "¥3,980 / 次，海外 $559。另含五个接口的提及采样、最多 5 页改写稿、30 天内两次复测和一份书面路线图。不承诺排名。没有在线支付。",
+              ? "¥4,980 per engagement, or $699 outside China. Appearance sampling on every connected API, 5 asks per question, rewrites for up to 5 pages, two re-checks within 30 days, and a written roadmap. No ranking promise."
+              : "¥4,980 / 次，海外 $699。提及概率采样覆盖已接入接口，每个问题问 5 次，另有最多 5 页改写稿、30 天内两次复测和一份书面路线图。不承诺排名。",
           },
         ],
       },

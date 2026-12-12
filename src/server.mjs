@@ -7,6 +7,14 @@ import { LIMITS } from "./limits.mjs";
 import { diagnose, normalizeInput } from "./diagnose.mjs";
 import { clientIp, takeSlot } from "./rate-limit.mjs";
 import { enabledProviders, normalizeMonitorInput, publicProviders, reserveMonitor, runMonitor } from "./monitor.mjs";
+import { normalizeGeoInput, runGeo } from "./geo.mjs";
+import { enabledCitationProviders, normalizeCitationInput, publicCitationProviders, runCitations } from "./citations.mjs";
+import { normalizePromptInput, runPrompts } from "./prompts.mjs";
+import { normalizeIntentInput, runIntent } from "./intent.mjs";
+import { classifySentiment } from "./sentiment.mjs";
+import { checkBotText } from "./botid.mjs";
+import { probeCrawlers } from "./crawler-probe.mjs";
+import { copy } from "./ui/copy.mjs";
 import { renderPage } from "./ui/page.mjs";
 import { sampleModels } from "./sample.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
@@ -135,7 +143,13 @@ const server = createServer(async (req, res) => {
       const lang = path.startsWith("/en") ? "en" : "zh";
       const sample = path.includes("/sample") ? sampleModels(lang) : null;
       const nonce = randomBytes(16).toString("base64");
-      const html = renderPage({ lang, nonce, sample, providers: publicProviders(process.env) });
+      const html = renderPage({
+        lang,
+        nonce,
+        sample,
+        providers: publicProviders(process.env),
+        citationProviders: publicCitationProviders(process.env),
+      });
       send(res, 200, html, {
         "Content-Type": "text/html; charset=utf-8",
         "Content-Security-Policy": csp(nonce),
@@ -196,9 +210,9 @@ const server = createServer(async (req, res) => {
         send(res, 400, JSON.stringify({ ok: false, error: "bad-input" }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
         return;
       }
-      const calls = normalized.value.questions.length * normalized.value.providers.length;
-      const cap = Number(process.env.MONITOR_DAILY_CALLS || 200);
-      const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: Number.isFinite(cap) && cap > 0 ? cap : 200 });
+      const sentiment = payload.sentiment === true || payload.sentiment === "1" || payload.sentiment === "on";
+      const calls = normalized.value.questions.length * normalized.value.providers.length + (sentiment ? 1 : 0);
+      const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: dailyCap() });
       if (!slot.ok) {
         logEvent(slot.error === "budget" ? "monitor-budget" : "monitor-limit");
         send(res, 429, JSON.stringify({ ok: false, error: slot.error }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -206,12 +220,94 @@ const server = createServer(async (req, res) => {
       }
       try {
         const result = await runMonitor({ input: normalized.value, providers });
+        if (sentiment) await attachSentiment(result, normalized.value, providers);
         logEvent("monitor-ok");
-        send(res, 200, JSON.stringify(result), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        send(res, 200, JSON.stringify(withLabels(normalized.value.lang, result, "monitor")), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
       } catch {
         logEvent("monitor-error");
         send(res, 502, JSON.stringify({ ok: false, error: "unreachable" }), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
       }
+      return;
+    }
+    if (req.method === "POST" && path === "/api/geo") {
+      await handleAi(req, res, "geo", async (payload) => {
+        const providers = enabledProviders(process.env);
+        const normalized = normalizeGeoInput(payload, providers.map((item) => item.id));
+        if (normalized.error) return { status: 400, body: { ok: false, error: "bad-input" } };
+        const calls = normalized.value.questions.length * normalized.value.providers.length * normalized.value.repeats;
+        const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: dailyCap() });
+        if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
+        const result = await runGeo({ input: normalized.value, providers });
+        return { status: 200, body: withLabels(normalized.value.lang, { ...result, title: copy(normalized.value.lang).tools.geoTitle }, "geo") };
+      });
+      return;
+    }
+    if (req.method === "POST" && path === "/api/citations") {
+      await handleAi(req, res, "citations", async (payload) => {
+        const providers = enabledCitationProviders(process.env);
+        const normalized = normalizeCitationInput(payload, providers.map((item) => item.id));
+        if (normalized.error) return { status: 400, body: { ok: false, error: "bad-input" } };
+        const calls = normalized.value.questions.length * normalized.value.providers.length;
+        const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: dailyCap() });
+        if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
+        const result = await runCitations({ input: normalized.value, providers });
+        return { status: 200, body: withLabels(normalized.value.lang, { ...result, title: copy(normalized.value.lang).tools.citeTitle }, "citations") };
+      });
+      return;
+    }
+    if (req.method === "POST" && path === "/api/prompts") {
+      await handleAi(req, res, "prompts", async (payload) => {
+        const providers = enabledProviders(process.env);
+        const normalized = normalizePromptInput(payload, providers.map((item) => item.id));
+        if (normalized.error) return { status: 400, body: { ok: false, error: "bad-input" } };
+        const slot = reserveMonitor({ ip: clientIp(req), calls: 1, dailyCap: dailyCap() });
+        if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
+        const provider = providers.find((item) => item.id === normalized.value.provider);
+        const result = await runPrompts({ input: normalized.value, provider });
+        return { status: 200, body: withLabels(normalized.value.lang, { ...result, title: copy(normalized.value.lang).tools.promptTitle }, "prompts") };
+      });
+      return;
+    }
+    if (req.method === "POST" && path === "/api/intent") {
+      await handleAi(req, res, "intent", async (payload) => {
+        const providers = enabledProviders(process.env);
+        const normalized = normalizeIntentInput(payload, providers.map((item) => item.id));
+        if (normalized.error) return { status: 400, body: { ok: false, error: "bad-input" } };
+        const slot = reserveMonitor({ ip: clientIp(req), calls: 1, dailyCap: dailyCap() });
+        if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
+        const provider = providers.find((item) => item.id === normalized.value.provider);
+        const result = await runIntent({ input: normalized.value, provider });
+        return { status: 200, body: withLabels(normalized.value.lang, { ...result, title: copy(normalized.value.lang).tools.intentTitle }, "intent") };
+      });
+      return;
+    }
+    if (req.method === "POST" && path === "/api/crawlers") {
+      await handlePlain(req, res, "crawlers", async (payload) => {
+        const slot = takeSlot(clientIp(req));
+        if (!slot.ok) return { status: 429, body: { ok: false, error: "rate-limit", retryAfterSeconds: slot.retryAfterSeconds } };
+        const result = await probeCrawlers({ url: payload.url, lang: payload.lang === "en" ? "en" : "zh" });
+        if (!result.ok) return { status: statusFor(result.error), body: result };
+        const lang = payload.lang === "en" ? "en" : "zh";
+        return { status: 200, body: withLabels(lang, { ...result, title: copy(lang).tools.crawlerTitle }, "crawlers") };
+      });
+      return;
+    }
+    if (req.method === "POST" && path === "/api/bots") {
+      await handlePlain(req, res, "bots", async (payload) => {
+        const slot = takeSlot(clientIp(req));
+        if (!slot.ok) return { status: 429, body: { ok: false, error: "rate-limit", retryAfterSeconds: slot.retryAfterSeconds } };
+        const lang = payload.lang === "en" ? "en" : "zh";
+        const result = await checkBotText(payload.text, {});
+        if (!result.ok) return { status: 400, body: result };
+        const text = copy(lang);
+        return { status: 200, body: withLabels(lang, {
+          ...result,
+          title: text.tools.botTitle,
+          methodNote: lang === "en"
+            ? "The verdict uses the published ranges kept in memory, plus reverse DNS and a forward lookup. The text you pasted is not stored."
+            : "结论用的是缓存在内存里的公开 IP 段，以及反向 DNS 和正向确认。你贴的内容没有保存。",
+        }, "bots") };
+      });
       return;
     }
     send(res, 404, notFoundPage(), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
@@ -267,8 +363,82 @@ function respondCheck(req, res, result, lang = "zh") {
     report: result.ok ? result : null,
     error: result.ok ? "" : (result.error || "unreachable"),
     providers: publicProviders(process.env),
+    citationProviders: publicCitationProviders(process.env),
   });
   send(res, status, html, { ...headers, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": csp(nonce) });
+}
+
+function dailyCap() {
+  const cap = Number(process.env.MONITOR_DAILY_CALLS || 200);
+  return Number.isFinite(cap) && cap > 0 ? cap : 200;
+}
+
+function withLabels(lang, body, kind) {
+  const text = copy(lang === "en" ? "en" : "zh");
+  return { ...body, kind, labels: { ...text.tools, ...text.monitor } };
+}
+
+function jsonSend(res, status, body) {
+  send(res, status, JSON.stringify(body), { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+}
+
+async function readPayload(req) {
+  try {
+    return { payload: parsePayload(req, await readBody(req)) };
+  } catch (err) {
+    return { error: err.code === "too-large-request" ? "too-large-request" : "bad-input" };
+  }
+}
+
+async function handleAi(req, res, name, run) {
+  if (!sameOrigin(req)) {
+    logEvent(`${name}-reject`);
+    jsonSend(res, 400, { ok: false, error: "origin" });
+    return;
+  }
+  const read = await readPayload(req);
+  if (read.error) {
+    logEvent(`${name}-reject`);
+    jsonSend(res, statusFor(read.error), { ok: false, error: read.error });
+    return;
+  }
+  try {
+    const outcome = await run(read.payload || {});
+    logEvent(outcome.status === 200 ? `${name}-ok` : `${name}-reject`);
+    jsonSend(res, outcome.status, outcome.body);
+  } catch {
+    logEvent(`${name}-error`);
+    jsonSend(res, 502, { ok: false, error: "unreachable" });
+  }
+}
+
+async function handlePlain(req, res, name, run) {
+  return handleAi(req, res, name, run);
+}
+
+async function attachSentiment(result, input, providers) {
+  const text = copy(input.lang === "en" ? "en" : "zh");
+  const excerpts = [];
+  for (const provider of result.providers || []) {
+    for (const question of provider.questions || []) {
+      if (question.mentioned && question.excerpt) excerpts.push({ id: `${provider.id}-${excerpts.length}`, excerpt: question.excerpt, ref: question });
+    }
+  }
+  if (!excerpts.length) {
+    result.sentimentNote = text.monitor.sentimentEmpty;
+    return;
+  }
+  const provider = providers.find((item) => item.id === input.providers[0]);
+  try {
+    const judged = await classifySentiment({ excerpts, provider, lang: input.lang });
+    result.sentimentNote = judged.methodNote;
+    for (const item of judged.items) {
+      const row = excerpts.find((entry) => entry.id === item.id);
+      if (row) row.ref.sentiment = { label: item.label, sentence: item.sentence };
+    }
+  } catch {
+    result.sentimentNote = text.monitor.sentimentFailed;
+  }
 }
 
 const port = Number(process.env.PORT || 4173);

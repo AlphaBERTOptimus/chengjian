@@ -1,4 +1,4 @@
-import { monitorReport, reportView, taskProgress } from "./components.mjs";
+import { botReport, citationReport, crawlerReport, geoReport, intentReport, monitorReport, promptReport, reportView, taskProgress } from "./components.mjs";
 
 const ui = JSON.parse(document.getElementById("ui-strings").textContent);
 const form = document.getElementById("diagnose");
@@ -289,6 +289,7 @@ monitorForm?.addEventListener("submit", async (event) => {
         domain: String(data.get("domain") || "").trim(),
         questions: String(data.get("questions") || ""),
         providers,
+        sentiment: monitorForm.querySelector("input[name=sentiment]")?.checked === true,
         lang: data.get("lang") === "en" ? "en" : "zh",
       }),
     });
@@ -316,6 +317,78 @@ monitorForm?.addEventListener("submit", async (event) => {
   } finally {
     if (button) button.disabled = false;
   }
+});
+
+const toolView = {
+  geo: geoReport,
+  citations: citationReport,
+  crawlers: crawlerReport,
+  bots: botReport,
+  prompts: promptReport,
+  intent: intentReport,
+};
+
+document.querySelectorAll("form[data-tool]").forEach((toolForm) => {
+  toolForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = new FormData(toolForm);
+    const button = toolForm.querySelector("button[type=submit]");
+    const out = toolForm.parentElement.querySelector("[data-tool-out]");
+    if (button) button.disabled = true;
+    const providers = [...toolForm.querySelectorAll("input[name=providers]:checked")].map((item) => item.value);
+    const body = {
+      lang: data.get("lang") === "en" ? "en" : "zh",
+      brand: String(data.get("brand") || "").trim(),
+      aliases: String(data.get("aliases") || ""),
+      competitors: String(data.get("competitors") || ""),
+      domain: String(data.get("domain") || "").trim(),
+      questions: String(data.get("questions") || ""),
+      topic: String(data.get("topic") || "").trim(),
+      text: String(data.get("text") || ""),
+      url: String(data.get("url") || "").trim(),
+      repeats: data.get("repeats"),
+      provider: String(data.get("provider") || ""),
+      providers,
+    };
+    try {
+      const response = await fetch(toolForm.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(body),
+      });
+      const payload = await response.json();
+      if (!payload.ok) {
+        const message = payload.error === "budget" ? ui.budget : payload.error === "rate-limit" ? ui.monitorLimit : (ui.monitorInput || ui.errors?.["bad-input"] || "");
+        const alert = document.createElement("p");
+        alert.className = "form-error";
+        alert.setAttribute("role", "alert");
+        alert.textContent = message;
+        if (out) out.replaceChildren(alert);
+        return;
+      }
+      const view = toolView[toolForm.dataset.tool];
+      if (out && view) out.innerHTML = view(payload);
+    } catch {
+      const alert = document.createElement("p");
+      alert.className = "form-error";
+      alert.setAttribute("role", "alert");
+      alert.textContent = ui.errors?.unreachable || "";
+      if (out) out.replaceChildren(alert);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+});
+
+document.addEventListener("click", (event) => {
+  const fill = event.target.closest("[data-fill-monitor]");
+  if (!fill) return;
+  const raw = fill.closest("[data-component=prompt-report]")?.querySelector("textarea")?.value || "";
+  const area = document.querySelector("#monitor-form textarea[name=questions]");
+  if (!area) return;
+  const lines = raw.split("\n").map((item) => item.trim()).filter(Boolean).slice(0, 3);
+  area.value = lines.join("\n");
+  document.getElementById("monitor")?.scrollIntoView();
 });
 
 form?.addEventListener("submit", (event) => {

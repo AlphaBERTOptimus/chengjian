@@ -134,21 +134,36 @@ async function postChat(url, key, body, fetchImpl) {
   return { ok: response.ok, status: response.status, text };
 }
 
-async function askOnce(provider, question, fetchImpl) {
+export async function postChatCompletion({ provider, messages, fetchImpl = fetch, maxTokens = 700 }) {
   const url = `${provider.baseUrl.replace(/\/$/, "")}/chat/completions`;
-  const base = {
-    model: provider.model,
-    messages: [{ role: "user", content: question }],
-  };
-  let response = await postChat(url, provider.key, { ...base, max_tokens: 700 }, fetchImpl);
+  const base = { model: provider.model, messages };
+  let response = await postChat(url, provider.key, { ...base, max_tokens: maxTokens }, fetchImpl);
   if (response.status === 400 && /max_completion_tokens/i.test(response.text || "")) {
-    response = await postChat(url, provider.key, { ...base, max_completion_tokens: 700 }, fetchImpl);
+    response = await postChat(url, provider.key, { ...base, max_completion_tokens: maxTokens }, fetchImpl);
   }
-  if (!response.ok) throw new Error("upstream");
-  const json = JSON.parse(response.text || "{}");
+  let json = {};
+  try {
+    json = JSON.parse(response.text || "{}");
+  } catch {
+    json = {};
+  }
   const content = json.choices?.[0]?.message?.content;
-  if (typeof content !== "string" || !content.trim()) throw new Error("empty");
-  return content;
+  return {
+    ok: response.ok && typeof content === "string" && Boolean(content.trim()),
+    status: response.status,
+    content: typeof content === "string" ? content : "",
+    json,
+  };
+}
+
+async function askOnce(provider, question, fetchImpl) {
+  const result = await postChatCompletion({
+    provider,
+    messages: [{ role: "user", content: question }],
+    fetchImpl,
+  });
+  if (!result.ok) throw new Error("upstream");
+  return result.content;
 }
 
 export async function runMonitor({ input, providers, fetchImpl = fetch }) {

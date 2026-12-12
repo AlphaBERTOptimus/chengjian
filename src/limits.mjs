@@ -11,7 +11,7 @@ export const LIMITS = {
   htmlHeavyBytes: 800_000,
   maxRobotsBytes: 512_000,
   maxRedirects: 3,
-  requestBodyBytes: 32_000,
+  requestBodyBytes: 80_000,
   descriptionMin: 10,
   descriptionMax: 600,
   audienceMin: 2,

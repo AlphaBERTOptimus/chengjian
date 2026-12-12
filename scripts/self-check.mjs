@@ -22,7 +22,7 @@ import { normalizeGeoInput, rankMentions, runGeo } from "../src/geo.mjs";
 import { belongsToDomain, collectCitationUrls, runCitations } from "../src/citations.mjs";
 import { questionsFromModel, runPrompts } from "../src/prompts.mjs";
 import { intentsFromModel, runIntent } from "../src/intent.mjs";
-import { sentimentsFromModel } from "../src/sentiment.mjs";
+import { runBrandSentiment, sentimentsFromModel } from "../src/sentiment.mjs";
 import { checkBotText, resetBotCache } from "../src/botid.mjs";
 import { classifyProbe, probeCrawlers } from "../src/crawler-probe.mjs";
 import { PLATFORM_TILES, platformTilesMatchBots } from "../src/platforms.mjs";
@@ -86,7 +86,7 @@ check("monitor input normalizes", monitorOk.error === null && monitorOk.value.do
 const mention = analyze("前面的话。甲乙灯具在 Example.COM 上，竞品丙也出现了。后面还有很多字。".repeat(3), { brand: "甲乙", aliases: ["JiaYi"], competitors: ["丙", "丁"], domain: "example.com" });
 check("analyze reads a literal mention", mention.mentioned && mention.cited && mention.competitors.join() === "丙" && mention.excerpt.length <= 100 && mention.excerpt.includes("甲乙"));
 check("analyze ignores a missing brand", !analyze("只有丙", { brand: "甲乙", competitors: ["丙"], domain: "example.com" }).mentioned);
-check("provider needs a key and a model", enabledProviders({ OPENAI_API_KEY: "k", OPENAI_MODEL: "m", DEEPSEEK_API_KEY: "only-key" }).map((item) => item.id).join() === "openai");
+check("provider needs a key and a model", enabledProviders({ OPENAI_API_KEY: "k" }).length === 0 && enabledProviders({ OPENAI_API_KEY: "k", OPENAI_MODEL: "m" }).map((item) => item.id).join() === "openai");
 resetMonitorLimits();
 const firstRun = reserveMonitor({ ip: "203.0.113.8", calls: 2, now: Date.parse("2026-12-12T01:00:00Z"), dailyCap: 5 });
 const secondRun = reserveMonitor({ ip: "203.0.113.8", calls: 2, now: Date.parse("2026-12-12T01:01:00Z"), dailyCap: 5 });
@@ -107,7 +107,7 @@ const monitored = await runMonitor({
   providers: [{ id: "openai", name: { zh: "OpenAI", en: "OpenAI" }, baseUrl: "https://api.openai.com/v1", model: "gpt-test", key: "secret-key" }],
   fetchImpl: monitorFetch,
 });
-check("monitor uses the mock and retries the token field", monitored.providers[0].asked === 2 && monitored.providers[0].mentioned === 2 && monitored.providers[0].cited === 2 && monitored.providers[0].searchEnabled === false && monitorCalls === 4 && monitored.methodNote.includes("没有启用联网搜索"));
+check("monitor uses the mock and retries the token field", monitored.providers[0].asked === 2 && monitored.providers[0].mentioned === 2 && monitored.providers[0].cited === 2 && monitored.providers[0].searchEnabled === false && monitorCalls === 4 && monitored.methodNote.includes("本次结果来自 OpenAI") && monitored.methodNote.includes("只问一次"));
 check("monitor result hides the key", !JSON.stringify(monitored).includes("secret-key"));
 const missed = await runMonitor({
   input: { brand: "甲乙", aliases: [], competitors: [], domain: "", questions: ["只有一个问题"], providers: ["deepseek"], lang: "zh" },
@@ -197,6 +197,7 @@ const citations = await runCitations({
     }
     return { ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: "见引用。" } }], citations: ["https://example.com/a"], search_results: [{ url: "https://other.test/b" }] }) };
   },
+  fetchPage: async () => true,
 });
 check("citation run marks the domain and asks kimi for sources", citations.providers[0].questions[0].urls.some((item) => item.yours && item.url.includes("example.com")) && citations.providers[1].questions[0].urls[0].url.includes("example.com") && kimiBody.includes("web_search_call.action.sources") && citations.generated === true && !JSON.stringify(citations).includes("secret-key"));
 
@@ -219,10 +220,36 @@ const intentRun = await runIntent({
   provider: { baseUrl: "https://api.openai.com/v1", model: "gpt-test", key: "secret-key" },
   fetchImpl: async () => chatReply(JSON.stringify({ items: [{ question: "怎么选台灯", intent: "comparison" }] })),
 });
-check("intent run is marked generated", intentRun.generated === true && intentRun.items[0].label === "比较");
+check("intent run is marked generated", intentRun.generated === true && intentRun.items[0].label === "做比较");
 
 const feelings = sentimentsFromModel(JSON.stringify({ items: [{ id: "a", sentiment: "positive", sentence: "甲乙很好" }, { id: "b", sentiment: "negative", sentence: "不在原文里" }] }), [{ id: "a", excerpt: "用户说甲乙很好。" }, { id: "b", excerpt: "另一句。" }], "zh");
 check("sentiment keeps only a sentence from the excerpt", feelings.length === 1 && feelings[0].label === "正面" && feelings[0].sentence === "甲乙很好");
+check("deepseek model defaults when only the key is set", enabledProviders({ DEEPSEEK_API_KEY: "secret-key" }).some((item) => item.id === "deepseek" && item.model === "deepseek-flash" && item.key === "secret-key"));
+const deepseek = { id: "deepseek", name: { zh: "DeepSeek", en: "DeepSeek" }, baseUrl: "https://api.deepseek.com", model: "deepseek-flash", key: "secret-key" };
+const geoDeep = await runGeo({
+  input: { brand: "甲乙", aliases: [], competitors: ["丙"], questions: ["工矿灯哪家好"], providers: ["deepseek"], repeats: 3, lang: "zh" },
+  providers: [deepseek],
+  fetchImpl: async () => chatReply("先说甲乙，再说丙。"),
+});
+check("deepseek geo reports appearance and average place", geoDeep.providers[0].questions[0].probability === "3/3" && geoDeep.providers[0].questions[0].averageOrder === 1 && geoDeep.methodNote.includes("本次结果来自 DeepSeek") && !JSON.stringify(geoDeep).includes("secret-key"));
+const citedDeep = await runCitations({
+  input: { domain: "jiayi-lighting.example", questions: ["工矿灯"], providers: ["deepseek"], lang: "zh" },
+  providers: [{ ...deepseek, kind: "deepseek-mentions" }],
+  fetchImpl: async () => chatReply(JSON.stringify({ urls: ["https://jiayi-lighting.example/a", "https://other.test/b", "https://gone.test/c"] })),
+  fetchPage: async (url) => !String(url).includes("gone.test"),
+});
+check("deepseek citations keep only pages that open", citedDeep.methodNote.includes("AI 回答里提到的网页") && citedDeep.providers[0].questions[0].urls.length === 2 && citedDeep.providers[0].questions[0].urls.some((item) => item.yours) && citedDeep.providers[0].questions[0].urls.every((item) => !item.url.includes("gone.test")));
+const mood = await runBrandSentiment({
+  input: { brand: "甲乙灯具", question: "", providers: ["deepseek"], lang: "zh" },
+  providers: [deepseek],
+  fetchImpl: async (_url, options) => {
+    const body = JSON.parse(options.body);
+    const system = body.messages?.[0]?.content || "";
+    if (String(system).includes("sentiment")) return chatReply(JSON.stringify({ items: [{ id: "s0", sentiment: "positive", sentence: "交货准时" }] }));
+    return chatReply("买家说交货准时，色温稳定。");
+  },
+});
+check("deepseek sentiment quotes the answer and does not invent a share", mood.share.positive === "1/1" && mood.items[0].sentence === "交货准时" && mood.methodNote.includes("本次结果来自 DeepSeek"));
 
 check("probe treats 403 and a challenge page as blocked", classifyProbe(403, "no") === "blocked" && classifyProbe(200, "Attention Required") === "blocked" && classifyProbe(200, "<html>ok</html>") === "open");
 const probed = await probeCrawlers({
@@ -690,7 +717,24 @@ check("json-ld types", home.text.includes("Organization") && home.text.includes(
 check("no founder bio", !home.text.includes("Flora Huang") && !home.text.includes("谁做的这个工具") && !home.text.includes("个人项目") && !en.text.includes("Flora Huang") && !en.text.includes("Who made this"));
 check("no contact cta", !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("robots allows gptbot", /User-agent:\s*GPTBot\s+Allow:\s*\//.test(robotsTxt.text));
-check("sitemap urls", sitemap.text.includes("https://example.com/") && sitemap.text.includes("https://example.com/en/"));
+check("sitemap urls", sitemap.text.includes("https://example.com/") && sitemap.text.includes("https://example.com/en/") && ["/about", "/en/about", "/contact", "/en/contact", "/geo", "/en/geo", "/how", "/en/how", "/guide", "/en/guide", "/faq", "/en/faq", "/compare", "/en/compare"].every((item) => sitemap.text.includes(`https://example.com${item}`)));
+const docBanned = ["计划中", "待定", "预约咨询", "免费初诊", "不承诺排名", "robots.txt", "根路径", "Google-Extended", "联网搜索", "标志只作标识", "密钥", "采样", "构建", "接口"];
+for (const item of ["/about", "/en/about", "/contact", "/en/contact", "/geo", "/en/geo", "/how", "/en/how", "/guide", "/en/guide", "/faq", "/en/faq", "/compare", "/en/compare"]) {
+  const page = await get(item);
+  const hit = docBanned.find((word) => page.text.includes(word));
+  const footerOk = item.startsWith("/en") ? page.text.includes("Ask AI about us") : page.text.includes("问问 AI 怎么看澄见");
+  check(`${item} is a real page`, page.status === 200 && footerOk && !hit);
+}
+const aboutEn = await get("/en/about");
+const aboutHeads = [...aboutEn.text.matchAll(/<h[1-3][^>]*>(.*?)<\/h[1-3]>/gs)].map((item) => item[1].replace(/<[^>]+>/g, ""));
+check("english about headings are english", aboutEn.text.includes("Ask AI about us") && aboutHeads.length > 0 && aboutHeads.every((item) => !/[\u4e00-\u9fff]/.test(item)));
+const geoRetry = await fetch(`http://127.0.0.1:${port}/api/geo`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Accept: "application/json" },
+  body: JSON.stringify({ brand: "甲乙", questions: "工矿灯哪家好", lang: "zh" }),
+});
+const geoRetryBody = await geoRetry.json();
+check("geo without a key asks to retry", geoRetry.status === 502 && geoRetryBody.ok === false && geoRetryBody.error === "retry");
 check("llms states the prices", llms.text.includes("¥980") && llms.text.includes("¥2,480") && llms.text.includes("¥4,980") && !llms.text.includes("待定") && !llms.text.includes("ai-optimization-guide"));
 check("health", health.status === 200 && health.text === "ok");
 const missingPage = await get("/no-such-page");
@@ -713,7 +757,7 @@ const logo = await get("/assets/logos/openai.svg");
 check("brand logo is served locally", logo.status === 200 && logo.type.includes("svg") && logo.text.includes("<svg"));
 check("scope mentions the readiness score", home.text.includes("不是排名预测") && en.text.includes("not a ranking prediction"));
 check("english headings are not chinese", headingText.every((item) => !/[\u4e00-\u9fff]/.test(item)));
-check("footer keeps links and privacy", home.text.includes("中文首页") && home.text.includes("服务器不保存这些内容") && home.text.includes("网站地图"));
+check("footer asks the confirmed AIs and keeps the email", home.text.includes("问问 AI 怎么看澄见") && home.text.includes("https://chatgpt.com/?q=") && home.text.includes("https://www.perplexity.ai/search?q=") && home.text.includes("https://claude.ai/new?q=") && home.text.includes("https://www.google.com/search?udm=50&amp;q=") && home.text.includes("https://grok.com/?q=") && home.text.includes("shadow_hh7@163.com") && home.text.includes("关于澄见") && home.text.includes("免费 GEO 工具") && !home.text.includes("gemini.google.com"));
 check("scope is plain language", home.text.includes("网页标题和简介写清楚没有") && home.text.includes("网站地图是否完整") && !home.text.includes("JSON-LD 的 JSON"));
 const canAt = home.text.indexOf('id="can-do"');
 const limitAt = home.text.indexOf('id="honesty"');
@@ -749,9 +793,9 @@ check("mention card opens monitoring", cardHtml(home.text, "brand").includes('hr
 check("eight tools are linked", ["geo", "brand", "cite", "fakebot", "prompts", "intent", "sentiment"].every((id) => cardHtml(home.text, id).includes("立即体验") && cardHtml(home.text, id).includes("href=")));
 const geoForm = home.text.slice(home.text.indexOf('id="geo-form"'), home.text.indexOf('id="cite-form"'));
 const botForm = home.text.slice(home.text.indexOf('id="bot-form"'), home.text.indexOf('id="prompt-form"'));
-check("sampling is closed without keys", home.text.includes("计划中") && !home.text.includes("暂未开放：等待配置接口") && home.text.includes('id="monitor-form"') && geoForm.includes("<fieldset") && geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled"));
+check("tools stay open without a key on the page", !home.text.includes("计划中") && !en.text.includes("计划中") && !home.text.includes("暂未开放：等待配置接口") && home.text.includes('id="monitor-form"') && home.text.includes('id="geo-form"') && home.text.includes('id="cite-form"') && home.text.includes('id="prompt-form"') && home.text.includes('id="intent-form"') && home.text.includes('id="sentiment-form"') && !geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled"));
 check("human report uses mail", home.text.includes("申请人工诊断报告") && home.text.includes("mailto:shadow_hh7@163.com") && home.text.includes("来源") && !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
-check("pages do not say the price is unset", !home.text.includes("待定") && !en.text.includes("待定") && !llms.text.includes("待定"));
+check("pages do not say the price is unset", !home.text.includes("待定") && !en.text.includes("待定") && !llms.text.includes("待定") && !home.text.includes("计划中") && !en.text.includes("计划中"));
 check("priced plans use the buy mail", home.text.includes("¥980") && home.text.includes("¥2,480") && home.text.includes("¥4,980") && home.text.includes("申请购买") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && home.text.includes("用邮件客户端打开") && home.text.includes(encodeURIComponent("澄见购买申请：专业版")) && en.text.includes("Copy the email") && en.text.includes("Open in a mail app") && home.text.includes("每次都是当场问一次，不会按月自动再查") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));
 check("prompt mining is a real tool", promptCard.includes('href="#prompts"') && promptCard.includes("立即体验") && promptCard.includes("这不是搜索热度") && !promptCard.includes("feature-card--planned"));
 check("english question card links to its tool", cardHtml(en.text, "prompts").includes('href="#prompts"') && cardHtml(en.text, "prompts").includes("Try it") && !home.text.includes("feature-card--planned"));

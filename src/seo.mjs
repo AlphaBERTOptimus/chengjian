@@ -42,6 +42,20 @@ export function sitemapXml(site) {
   <url><loc>${site}/en/</loc></url>
   <url><loc>${site}/sample</loc></url>
   <url><loc>${site}/en/sample</loc></url>
+  <url><loc>${site}/about</loc></url>
+  <url><loc>${site}/en/about</loc></url>
+  <url><loc>${site}/contact</loc></url>
+  <url><loc>${site}/en/contact</loc></url>
+  <url><loc>${site}/geo</loc></url>
+  <url><loc>${site}/en/geo</loc></url>
+  <url><loc>${site}/how</loc></url>
+  <url><loc>${site}/en/how</loc></url>
+  <url><loc>${site}/guide</loc></url>
+  <url><loc>${site}/en/guide</loc></url>
+  <url><loc>${site}/faq</loc></url>
+  <url><loc>${site}/en/faq</loc></url>
+  <url><loc>${site}/compare</loc></url>
+  <url><loc>${site}/en/compare</loc></url>
 </urlset>
 `;
 }
@@ -60,6 +74,13 @@ export function llmsTxt(site) {
 - [中文](${site}/): 诊断表单、范围、价格和问答
 - [English](${site}/en/): English version
 - [虚构示例](${site}/sample): 甲乙灯具，不是客户，没有真实抓取
+- [关于澄见](${site}/about): 给外贸公司看品牌会不会被提到，以及网页该改哪一句
+- [联系](${site}/contact): 邮箱和复制按钮
+- [什么是 GEO](${site}/geo)
+- [怎么用](${site}/how)
+- [外贸入门](${site}/guide)
+- [常见问题](${site}/faq)
+- [一次报告和数字盘](${site}/compare)
 
 ## 免费额度
 
@@ -109,8 +130,8 @@ export function jsonLd({ lang, site, faq, description }) {
             price: "2480",
             priceCurrency: "CNY",
             description: lang === "en"
-              ? "¥2,480 per month, or $349 outside China. 20 reports a month and 300 questions across the 8 tools. Many URLs at once, saved history, and automatic monthly checks are planned."
-              : "¥2,480 / 月，海外 $349。每月 20 份报告，8 项工具每月 300 个问题。一次查很多网址、保存历史、按月自动再查是计划中。",
+              ? "¥2,480 per month, or $349 outside China. 20 reports a month and 300 questions across the 8 tools."
+              : "¥2,480 / 月，海外 $349。每月 20 份报告，8 项工具每月 300 个问题。",
           },
           {
             "@type": "Offer",

@@ -1,4 +1,4 @@
-import { botReport, citationReport, crawlerReport, geoReport, intentReport, monitorReport, promptReport, reportView, taskProgress } from "./components.mjs";
+import { botReport, citationReport, crawlerReport, geoReport, intentReport, monitorReport, promptReport, reportView, sentimentReport, taskProgress } from "./components.mjs";
 
 const ui = JSON.parse(document.getElementById("ui-strings").textContent);
 const form = document.getElementById("diagnose");
@@ -344,6 +344,7 @@ const toolView = {
   bots: botReport,
   prompts: promptReport,
   intent: intentReport,
+  sentiment: sentimentReport,
 };
 
 document.querySelectorAll("form[data-tool]").forEach((toolForm) => {
@@ -377,7 +378,13 @@ document.querySelectorAll("form[data-tool]").forEach((toolForm) => {
       });
       const payload = await response.json();
       if (!payload.ok) {
-        const message = payload.error === "budget" ? ui.budget : payload.error === "rate-limit" ? ui.monitorLimit : (ui.monitorInput || ui.errors?.["bad-input"] || "");
+        const message = payload.error === "retry"
+          ? (ui.errors?.retry || "")
+          : payload.error === "budget"
+            ? ui.budget
+            : payload.error === "rate-limit"
+              ? ui.monitorLimit
+              : (ui.monitorInput || ui.errors?.["bad-input"] || "");
         const alert = document.createElement("p");
         alert.className = "form-error";
         alert.setAttribute("role", "alert");

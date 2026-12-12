@@ -4,9 +4,22 @@
  */
 
 export const METHOD_NOTE = {
-  zh: "每个问题只问一次，调用的是 API，请求里没有启用联网搜索。这不等于用户在 App 里看到的回答，同一问题每次回答也会不同。",
-  en: "Each question is asked once, through the API, with web search left off. This is not the answer a person sees in the app, and the same question can be answered differently each time.",
+  zh: "每个问题只问一次。同一问题再问，说法可能不一样。",
+  en: "Each question is asked once. Ask it again and the wording can change.",
 };
+
+export function configuredModel(item, env = process.env) {
+  const set = String(env[item.modelEnv] || "").trim();
+  if (set) return set;
+  if (item.id === "deepseek") return "deepseek-flash";
+  return "";
+}
+
+export function sourceNote(names, lang) {
+  const list = [...new Set((names || []).filter(Boolean))];
+  if (!list.length) return "";
+  return lang === "en" ? `This result is from ${list.join(", ")}.` : `本次结果来自 ${list.join("、")}。`;
+}
 
 export const CATALOG = [
   { id: "openai", name: { zh: "OpenAI", en: "OpenAI" }, baseUrl: "https://api.openai.com/v1", keyEnv: "OPENAI_API_KEY", modelEnv: "OPENAI_MODEL" },
@@ -27,14 +40,12 @@ export function resetMonitorLimits() {
 }
 
 export function enabledProviders(env = process.env) {
-  return CATALOG.filter((item) => String(env[item.keyEnv] || "").trim() && String(env[item.modelEnv] || "").trim())
-    .map((item) => ({
-      id: item.id,
-      name: item.name,
-      baseUrl: item.baseUrl,
-      model: String(env[item.modelEnv]).trim(),
-      key: String(env[item.keyEnv]).trim(),
-    }));
+  return CATALOG.map((item) => {
+    const key = String(env[item.keyEnv] || "").trim();
+    const model = configuredModel(item, env);
+    if (!key || !model) return null;
+    return { id: item.id, name: item.name, baseUrl: item.baseUrl, model, key };
+  }).filter(Boolean);
 }
 
 export function publicProviders(env = process.env) {
@@ -250,7 +261,7 @@ export async function runMonitor({ input, providers, fetchImpl = fetch }) {
   return {
     ok: true,
     lang,
-    methodNote: METHOD_NOTE[lang],
+    methodNote: `${sourceNote(selected.map((item) => item.name[lang] || item.name.en), lang)} ${METHOD_NOTE[lang]}`.trim(),
     claimsSearchPerformance: false,
     claimsAiMonitoring: true,
     providers: rows,

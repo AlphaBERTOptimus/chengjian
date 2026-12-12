@@ -64,7 +64,7 @@ export function copy(lang) {
       ? "选一项，看看 AI 怎么说你的品牌，以及页面上该改哪一句。"
       : "Pick one. See how AI talks about your brand, and which sentence on the page to change.",
     featureTry: zh ? "立即体验 →" : "Try it →",
-    featurePlanned: zh ? "计划中" : "Planned",
+    featurePlanned: zh ? "立即体验" : "Try it",
     features: [
       {
         id: "geo",
@@ -251,8 +251,8 @@ export function copy(lang) {
         priceNote: zh ? "海外 $349" : "$349 outside China",
         featured: true,
         items: zh
-          ? ["给代运营公司和顾问", "每月 20 份可以换上自己品牌的报告", "8 项工具每月 300 个问题", "每次都是当场问一次，不会按月自动再查", "一次查很多网址：计划中", "保存历史：计划中", "按月自动再查：计划中"]
-          : ["For agencies and consultants", "20 reports a month you can put your own name on", "300 questions a month across the 8 tools", "Each question is asked on the spot. Nothing runs again by itself next month", "Many URLs at once: planned", "Saved history: planned", "Automatic monthly checks: planned"],
+          ? ["给代运营公司和顾问", "每月 20 份可以换上自己品牌的报告", "8 项工具每月 300 个问题", "每次都是当场问一次，不会按月自动再查"]
+          : ["For agencies and consultants", "20 reports a month you can put your own name on", "300 questions a month across the 8 tools", "Each question is asked on the spot. Nothing runs again by itself next month"],
       },
       {
         name: zh ? "终极提升版" : "Full improvement",
@@ -278,7 +278,7 @@ export function copy(lang) {
           ["为什么有的结果被锁住？", `免费结果先展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整改法。其余只显示问题名称。完整报告还不能在线解锁，也不会跳到付款。`],
           ["会保存我的网址和页面吗？", "不保存网址、页面和报告。问 AI 时，品牌名和问题会发给你选的那一家，我们这边不留底。"],
           ["示例是客户案例吗？", "不是。甲乙灯具是编出来演示报告的，不是真实客户。"],
-          ["免费、按次、包月有什么区别？", "免费检测可以直接用。按次诊断 ¥980 / 次（海外 $139），含完整诊断、8 项工具各一轮和 30 天内再测一次。专业版 ¥2,480 / 月（海外 $349），每月 20 份报告、300 个问题；一次查很多网址、保存历史、按月自动再查是计划中。终极提升版 ¥4,980 / 次（海外 $699），每个问题多问几次，另有最多 5 页改写、30 天内再测两次和一份书面修改路线。没有在线付款，用「申请购买」发邮件。"],
+          ["免费、按次、包月有什么区别？", "免费检测可以直接用。按次诊断 ¥980 / 次（海外 $139），含完整诊断、8 项工具各一轮和 30 天内再测一次。专业版 ¥2,480 / 月（海外 $349），每月 20 份报告、300 个问题。终极提升版 ¥4,980 / 次（海外 $699），每个问题多问几次，另有最多 5 页改写、30 天内再测两次和一份书面修改路线。没有在线付款，用「申请购买」发邮件。"],
         ].map(([q, a]) => ({ q, a }))
       : [
           ["What does the tool do?", "You give a public URL. It tells you whether the title and summary are clear, whether an AI can read the page, and what you can edit yourself."],
@@ -286,18 +286,18 @@ export function copy(lang) {
           ["Why are some results locked?", `The free result opens ${LIMITS.maxUnlocked} items first, and one of them includes the full edit. The rest show only the issue name. The full report cannot be unlocked online, and nothing goes to a checkout.`],
           ["Do you store the URL or the page?", "No. The URL, the page, and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and we do not keep a copy."],
           ["Is the sample a real client?", "No. Jia-Yi Lighting is invented to show a report. It is not a real customer."],
-          ["What is the difference between free, per check, and monthly?", "The free check is ready to use. Per-check diagnosis is ¥980 ($139): the full diagnosis, one round of the 8 tools, and one more check within 30 days. Professional is ¥2,480 a month ($349): 20 reports and 300 questions. Many URLs at once, saved history, and automatic monthly checks are planned. Full improvement is ¥4,980 ($699): each question asked several times, rewrites for up to 5 pages, two more checks within 30 days, and a written plan. There is no online payment. Use Request to buy."],
+          ["What is the difference between free, per check, and monthly?", "The free check is ready to use. Per-check diagnosis is ¥980 ($139): the full diagnosis, one round of the 8 tools, and one more check within 30 days. Professional is ¥2,480 a month ($349): 20 reports and 300 questions. Full improvement is ¥4,980 ($699): each question asked several times, rewrites for up to 5 pages, two more checks within 30 days, and a written plan. There is no online payment. Use Request to buy."],
         ].map(([q, a]) => ({ q, a })),
     comingTitle: zh ? "即将开放" : "Coming later",
     comingBody: zh
-      ? "现在不能在线付款。想买，用价格旁边的「申请购买」发邮件。一次查很多网址、保存历史、按月自动再查，还在计划中。这里不收款。"
-      : "There is no online payment. To buy, use Request to buy next to the price. Many URLs at once, saved history, and automatic monthly checks are still planned. Nothing here takes payment.",
+      ? "现在不能在线付款。想买，用价格旁边的「申请购买」发邮件。这里不收款。"
+      : "There is no online payment. To buy, use Request to buy next to the price. Nothing here takes payment.",
     monitorTitle: zh ? "AI品牌词查询" : "Brand-term check",
     monitorLead: zh
       ? "用买家会问的话问一次，看回答里有没有你的品牌，有没有提到竞品。勾上情感，还会告诉你那句话是在夸还是在批。"
       : "Asks a buyer's question once, and shows whether the answer names your brand or a competitor. Tick sentiment and it also says whether that sentence is praise or criticism.",
-    monitorClosed: zh ? "计划中" : "Planned",
-    toolClosed: zh ? "计划中" : "Planned",
+    monitorClosed: "",
+    toolClosed: "",
     buy: {
       emailLabel: zh ? "邮箱" : "Email",
       copyEmail: zh ? "复制邮箱" : "Copy the email",
@@ -377,6 +377,10 @@ export function copy(lang) {
       unreachable: zh ? "没有连上" : "Could not connect",
       probability: zh ? "出现次数" : "Appearances",
       order: zh ? "提及顺序" : "Mention order",
+      average: zh ? "平均位置" : "Average place",
+      positive: zh ? "夸奖" : "Praise",
+      neutral: zh ? "平淡" : "Passing note",
+      negative: zh ? "批评" : "Criticism",
     },
     footer: {
       product: zh ? "网站诊断与行动计划" : "Site diagnosis and action plan",
@@ -415,6 +419,7 @@ export function copy(lang) {
       unreachable: zh ? "连接失败。没有保存任何内容。" : "The connection failed. Nothing was stored.",
       redirects: zh ? "重定向次数过多，已停止。" : "Too many redirects. The check stopped.",
       "rate-limit": zh ? "已达到这段时间里的免费次数。请稍后再试。" : "You have used the free runs for this window. Try again later.",
+      retry: zh ? "这次没有问到。请再试一次。" : "This question did not get an answer. Please try again.",
       budget: zh ? "今天的查询次数已用完。" : "Today's checks are used up.",
       "monitor-input": zh
         ? "请填写品牌（不超过 40 字）、1 到 3 个问题（每个不超过 120 字），别名最多 4 个，竞品最多 3 个，并勾选最多 3 个 AI。"

@@ -1,6 +1,6 @@
 /**
  * Presentation only. A later AI-agent-evaluation product can reuse these
- * renderers and the data-component hooks: task-progress, report, sop-card, pricing.
+ * renderers and the data-component hooks: task-progress, report, score, bot-matrix, sop-card, pricing.
  * Callers pass already-written strings. This file does not invent findings.
  * This file is also loaded in the browser, so it cannot import server modules.
  */
@@ -43,6 +43,76 @@ function evidenceHtml(url, fictional) {
   } catch {
     return esc(url);
   }
+}
+
+function previousLine(score) {
+  const prev = score.previous?.total;
+  if (typeof prev !== "number" || typeof score.total !== "number") return "";
+  const delta = score.total - prev;
+  const sign = delta >= 0 ? "+" : "";
+  return `${score.previousWord || "上次"} ${prev} → ${score.total} (${sign}${delta})`;
+}
+
+export function scorePanel(score) {
+  if (!score || !Array.isArray(score.dimensions)) return "";
+  const radius = 64;
+  const circ = (2 * Math.PI * radius).toFixed(2);
+  const ratio = typeof score.total === "number" ? Math.min(100, Math.max(0, score.total)) / 100 : 0;
+  const offset = ((2 * Math.PI * radius) * (1 - ratio)).toFixed(2);
+  const hasTotal = typeof score.total === "number";
+  const number = hasTotal ? String(score.total) : "—";
+  const dims = score.dimensions.map((dim) => `
+    <li>
+      <span class="dim-label">${esc(dim.label)}</span>
+      <svg class="dim-bar" viewBox="0 0 100 8" aria-hidden="true">
+        <rect class="bar-track" x="0" y="0" width="100" height="8"></rect>
+        <rect class="bar-fill" x="0" y="0" width="${esc(dim.bar)}" height="8"></rect>
+      </svg>
+      <span class="dim-points">${esc(dim.points)}</span>
+    </li>`).join("");
+  const checks = score.dimensions.flatMap((dim) => dim.checks || []).map((check) => `
+    <li data-state="${esc(check.state)}">
+      <span>${esc(check.label)}</span>
+      <span>${esc(check.stateLabel)}</span>
+      <span>${esc(check.points)}</span>
+    </li>`).join("");
+  const previous = previousLine(score);
+  return `<div class="score" data-component="score" data-band="${esc(score.band || "none")}">
+    <div class="score-ring">
+      <svg viewBox="0 0 160 160" role="img" aria-label="${esc(score.title)} ${esc(number)}">
+        <circle class="ring-track" cx="80" cy="80" r="64" fill="none"></circle>
+        <circle class="ring-fill" cx="80" cy="80" r="64" fill="none" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" transform="rotate(-90 80 80)"></circle>
+      </svg>
+      <p class="score-number"><span>${esc(number)}</span>${hasTotal ? "<small>/ 100</small>" : ""}</p>
+    </div>
+    <div class="score-body">
+      <h3>${esc(score.title)}</h3>
+      <p><span class="score-band">${esc(score.bandLabel)}</span></p>
+      <p class="score-note">${esc(score.note || score.subtitle)}</p>
+      <p class="score-coverage">${esc(score.coverageLine)}</p>
+      ${score.lowCoverage && score.lowNote ? `<p class="score-low">${esc(score.lowNote)}</p>` : ""}
+      ${previous ? `<p class="score-previous">${esc(previous)}</p>` : ""}
+    </div>
+    <ol class="score-dims">${dims}</ol>
+    <details class="score-detail">
+      <summary>${esc(score.detailTitle)}</summary>
+      <ul class="score-checks">${checks}</ul>
+    </details>
+  </div>`;
+}
+
+export function botMatrix(matrix) {
+  if (!matrix || !Array.isArray(matrix.bots) || !matrix.bots.length) return "";
+  const items = matrix.bots.map((bot) => `
+    <li data-state="${esc(bot.state)}">
+      <span class="bot-name">${esc(bot.name)}</span>
+      <span class="bot-state">${esc(bot.stateLabel)}</span>
+    </li>`).join("");
+  return `<section class="bot-matrix" data-component="bot-matrix">
+    <h3>${esc(matrix.title)}</h3>
+    <p class="bot-note">${esc(matrix.note)}</p>
+    <ul class="bot-grid">${items}</ul>
+  </section>`;
 }
 
 export function taskProgress(steps) {
@@ -188,12 +258,14 @@ export function reportView(model) {
     <p class="export-row"><button type="button" class="btn btn-secondary" data-export>${esc(labels.export || "导出本页报告")}</button></p>
     ${coverageBlock(model, labels)}
     ${intro}
+    ${scorePanel(model.score)}
     ${progress}
     ${scope}
     ${model.reminder ? `<p class="reminder">${esc(model.reminder)}</p>` : ""}
     ${model.partialNote ? `<p class="reminder">${esc(model.partialNote)}</p>` : ""}
     ${recheck}
     ${passes}
+    ${botMatrix(model.botMatrix)}
     ${board}
     ${fetched}
   </section>`;

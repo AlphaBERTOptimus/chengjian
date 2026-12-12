@@ -35,6 +35,11 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     recheckNote: text.recheckNote,
     gone: text.gone,
     still: text.still,
+    print: text.print,
+    downloadJson: text.downloadJson,
+    importCompare: text.importCompare,
+    importBad: text.importBad,
+    compareTitle: text.compareTitle,
     labels: text.labels,
   };
   const ld = jsonLd({
@@ -85,7 +90,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="${home}">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <img class="brand-mark" src="/favicon.svg" width="32" height="32" alt="">
         <span class="brand-name">澄见</span>
         <span class="brand-sub">${lang === "en" ? "Check" : "诊断"}</span>
       </a>

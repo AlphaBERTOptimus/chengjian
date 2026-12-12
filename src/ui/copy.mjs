@@ -95,8 +95,8 @@ export function copy(lang) {
         ],
     scopeTitle: zh ? "当前版本做什么" : "What this version does",
     scopeBody: zh
-      ? "只看公开网页上已经写出来的内容。不登录后台，也不运行网页里的程序。"
-      : "It only looks at what is already written on the public page. It does not log in, and it does not run the page's programs.",
+      ? "只看公开网页上已经写出来的内容。不登录后台，也不运行网页里的程序。并把这些检查项折算成 0–100 的页面就绪度分数，读不到的项目不计分。分数不是排名预测。"
+      : "It only looks at what is already written on the public page. It does not log in, and it does not run the page's programs. The checks are also rolled into a 0–100 page-readiness score. Items that could not be read are left out of the score. It is not a ranking prediction.",
     scopeItems: zh
       ? [
           "网页标题和简介写清楚没有",
@@ -208,6 +208,11 @@ export function copy(lang) {
       : "The comparison happens in this browser. The server did not keep the previous run.",
     gone: zh ? "已消失" : "Gone",
     still: zh ? "仍在" : "Still present",
+    print: zh ? "打印或存为 PDF" : "Print or save as PDF",
+    downloadJson: zh ? "下载报告（JSON）" : "Download report (JSON)",
+    importCompare: zh ? "导入上次报告对比" : "Import a previous report to compare",
+    importBad: zh ? "这不是澄见导出的报告文件。" : "This is not a Chengjian report file.",
+    compareTitle: zh ? "与上次报告对比" : "Compared with the previous report",
     errors: {
       "bad-url": zh
         ? "这个网址不能诊断。只接受默认端口上的公开 http(s) 地址，不能是内网、本机，也不能在查询参数里带访问令牌。"

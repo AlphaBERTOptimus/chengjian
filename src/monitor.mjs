@@ -1,0 +1,202 @@
+/**
+ * One-shot mention sampling. Each question is sent once to each selected
+ * provider's chat-completions API. Web search is not enabled. Nothing is stored.
+ */
+
+export const METHOD_NOTE = {
+  zh: "每个问题只问一次，调用的是 API，请求里没有启用联网搜索。这不等于用户在 App 里看到的回答，同一问题每次回答也会不同。",
+  en: "Each question is asked once, through the API, with web search left off. This is not the answer a person sees in the app, and the same question can be answered differently each time.",
+};
+
+export const CATALOG = [
+  { id: "openai", name: { zh: "OpenAI", en: "OpenAI" }, baseUrl: "https://api.openai.com/v1", keyEnv: "OPENAI_API_KEY", modelEnv: "OPENAI_MODEL" },
+  { id: "deepseek", name: { zh: "DeepSeek", en: "DeepSeek" }, baseUrl: "https://api.deepseek.com", keyEnv: "DEEPSEEK_API_KEY", modelEnv: "DEEPSEEK_MODEL" },
+  { id: "kimi", name: { zh: "Kimi", en: "Kimi" }, baseUrl: "https://api.moonshot.cn/v1", keyEnv: "MOONSHOT_API_KEY", modelEnv: "MOONSHOT_MODEL" },
+  { id: "doubao", name: { zh: "豆包", en: "Doubao" }, baseUrl: "https://ark.cn-beijing.volces.com/api/v3", keyEnv: "ARK_API_KEY", modelEnv: "ARK_MODEL" },
+  { id: "qwen", name: { zh: "通义千问", en: "Qwen" }, baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", keyEnv: "DASHSCOPE_API_KEY", modelEnv: "DASHSCOPE_MODEL" },
+];
+
+const ipRuns = new Map();
+let dayKey = "";
+let dayCount = 0;
+
+export function resetMonitorLimits() {
+  ipRuns.clear();
+  dayKey = "";
+  dayCount = 0;
+}
+
+export function enabledProviders(env = process.env) {
+  return CATALOG.filter((item) => String(env[item.keyEnv] || "").trim() && String(env[item.modelEnv] || "").trim())
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      baseUrl: item.baseUrl,
+      model: String(env[item.modelEnv]).trim(),
+      key: String(env[item.keyEnv]).trim(),
+    }));
+}
+
+export function publicProviders(env = process.env) {
+  return enabledProviders(env).map((item) => ({ id: item.id, name: item.name }));
+}
+
+function listOf(value, max) {
+  const raw = Array.isArray(value)
+    ? value
+    : String(value || "").split(/[\n,，]/);
+  return raw.map((item) => String(item || "").trim()).filter(Boolean).slice(0, max);
+}
+
+function tooMany(value, max) {
+  const raw = Array.isArray(value)
+    ? value
+    : String(value || "").split(/[\n,，]/);
+  return raw.map((item) => String(item || "").trim()).filter(Boolean).length > max;
+}
+
+export function normalizeMonitorInput(raw, enabledIds = []) {
+  const lang = raw?.lang === "en" ? "en" : "zh";
+  const brand = String(raw?.brand || "").trim();
+  if (!brand || brand.length > 40) return { error: "bad-input" };
+  if (tooMany(raw?.aliases, 4) || tooMany(raw?.competitors, 3)) return { error: "bad-input" };
+  const aliases = listOf(raw?.aliases, 4);
+  const competitors = listOf(raw?.competitors, 3);
+  if (aliases.some((item) => item.length > 40) || competitors.some((item) => item.length > 40)) return { error: "bad-input" };
+  const domain = String(raw?.domain || "").trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "").slice(0, 200);
+  const questions = listOf(raw?.questions, 3);
+  if (tooMany(raw?.questions, 3) || questions.length < 1 || questions.some((item) => item.length > 120)) return { error: "bad-input" };
+  const providers = listOf(raw?.providers, 3);
+  if (tooMany(raw?.providers, 3) || providers.length < 1 || providers.some((id) => !enabledIds.includes(id))) return { error: "bad-input" };
+  return { error: null, value: { brand, aliases, competitors, domain, questions, providers, lang } };
+}
+
+export function analyze(answer, { brand, aliases = [], competitors = [], domain = "" } = {}) {
+  const text = String(answer || "");
+  const lower = text.toLowerCase();
+  const needles = [brand, ...aliases].map((item) => String(item || "").trim()).filter(Boolean);
+  let at = -1;
+  let len = 0;
+  for (const needle of needles) {
+    const found = lower.indexOf(needle.toLowerCase());
+    if (found >= 0 && (at < 0 || found < at)) {
+      at = found;
+      len = needle.length;
+    }
+  }
+  let excerpt = "";
+  if (at >= 0) {
+    const end = Math.min(text.length, at + Math.max(len, 100));
+    const start = Math.max(0, end - 100);
+    excerpt = text.slice(start, end);
+  }
+  const host = String(domain || "").trim().toLowerCase();
+  return {
+    mentioned: at >= 0,
+    excerpt,
+    competitors: competitors.filter((item) => item && lower.includes(String(item).toLowerCase())),
+    cited: Boolean(host) && lower.includes(host),
+  };
+}
+
+export function reserveMonitor({ ip, calls, now = Date.now(), dailyCap = 200 }) {
+  const key = String(ip || "unknown").slice(0, 80);
+  const windowMs = 10 * 60 * 1000;
+  const stamps = (ipRuns.get(key) || []).filter((stamp) => now - stamp < windowMs);
+  const today = new Date(now).toISOString().slice(0, 10);
+  if (today !== dayKey) {
+    dayKey = today;
+    dayCount = 0;
+  }
+  if (stamps.length >= 2) {
+    ipRuns.set(key, stamps);
+    return { ok: false, error: "rate-limit" };
+  }
+  if (dayCount + calls > dailyCap) return { ok: false, error: "budget" };
+  stamps.push(now);
+  ipRuns.set(key, stamps);
+  dayCount += calls;
+  return { ok: true };
+}
+
+async function postChat(url, key, body, fetchImpl) {
+  const response = await fetchImpl(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(20000),
+  });
+  const text = await response.text();
+  return { ok: response.ok, status: response.status, text };
+}
+
+async function askOnce(provider, question, fetchImpl) {
+  const url = `${provider.baseUrl.replace(/\/$/, "")}/chat/completions`;
+  const base = {
+    model: provider.model,
+    messages: [{ role: "user", content: question }],
+  };
+  let response = await postChat(url, provider.key, { ...base, max_tokens: 700 }, fetchImpl);
+  if (response.status === 400 && /max_completion_tokens/i.test(response.text || "")) {
+    response = await postChat(url, provider.key, { ...base, max_completion_tokens: 700 }, fetchImpl);
+  }
+  if (!response.ok) throw new Error("upstream");
+  const json = JSON.parse(response.text || "{}");
+  const content = json.choices?.[0]?.message?.content;
+  if (typeof content !== "string" || !content.trim()) throw new Error("empty");
+  return content;
+}
+
+export async function runMonitor({ input, providers, fetchImpl = fetch }) {
+  const selected = input.providers.map((id) => providers.find((item) => item.id === id)).filter(Boolean);
+  const jobs = [];
+  for (const provider of selected) {
+    for (const question of input.questions) jobs.push({ provider, question });
+  }
+  const settled = await Promise.allSettled(jobs.map((job) => askOnce(job.provider, job.question, fetchImpl)));
+  const lang = input.lang === "en" ? "en" : "zh";
+  let cursor = 0;
+  const rows = selected.map((provider) => {
+    const questions = input.questions.map((question) => {
+      const result = settled[cursor];
+      cursor += 1;
+      if (!result || result.status !== "fulfilled") {
+        return { question, ok: false, mentioned: false, excerpt: "", competitors: [], cited: false, preview: "" };
+      }
+      const read = analyze(result.value, input);
+      return {
+        question,
+        ok: true,
+        mentioned: read.mentioned,
+        excerpt: read.excerpt,
+        competitors: read.competitors,
+        cited: read.cited,
+        preview: result.value.slice(0, 400),
+      };
+    });
+    const answered = questions.filter((item) => item.ok);
+    return {
+      id: provider.id,
+      name: provider.name[lang] || provider.name.en,
+      model: provider.model,
+      searchEnabled: false,
+      asked: questions.length,
+      answered: answered.length,
+      mentioned: answered.filter((item) => item.mentioned).length,
+      cited: answered.filter((item) => item.cited).length,
+      questions,
+    };
+  });
+  return {
+    ok: true,
+    lang,
+    methodNote: METHOD_NOTE[lang],
+    claimsSearchPerformance: false,
+    claimsAiMonitoring: true,
+    providers: rows,
+  };
+}

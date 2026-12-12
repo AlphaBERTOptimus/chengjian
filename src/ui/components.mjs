@@ -271,6 +271,44 @@ export function reportView(model) {
   </section>`;
 }
 
+export function monitorReport(model) {
+  const labels = model.labels || {};
+  const missing = labels.missing || "未取得回答";
+  const providers = (model.providers || []).map((provider) => {
+    const rows = (provider.questions || []).map((item) => `
+      <tr>
+        <td>${esc(item.question)}</td>
+        <td>${item.ok ? (item.mentioned ? esc(labels.mentioned || "提到") : esc(labels.notMentioned || "未提到")) : esc(missing)}</td>
+        <td>${item.ok && item.cited ? esc(labels.cited || "引用了域名") : esc(labels.notCited || "未引用域名")}</td>
+        <td>${esc((item.competitors || []).join("、"))}</td>
+        <td>${item.ok ? (item.excerpt ? `<q>${esc(item.excerpt)}</q>` : "") : ""}</td>
+        <td>${item.ok && item.preview ? `<pre>${esc(item.preview)}</pre>` : ""}</td>
+      </tr>`).join("");
+    return `<section class="monitor-provider" data-provider="${esc(provider.id)}">
+      <h3>${esc(provider.name)}</h3>
+      <p class="monitor-summary">${esc(labels.summaryMention || "提及")} ${esc(provider.mentioned)}/${esc(provider.answered)} · ${esc(labels.summaryCite || "引用域名")} ${esc(provider.cited)}/${esc(provider.answered)} · ${esc(labels.asked || "提问")} ${esc(provider.asked)} · ${esc(provider.model)} · ${esc(labels.searchOff || "未启用联网搜索")}</p>
+      <div class="monitor-table-wrap">
+        <table class="monitor-table">
+          <thead><tr>
+            <th>${esc(labels.question || "问题")}</th>
+            <th>${esc(labels.mention || "提及")}</th>
+            <th>${esc(labels.domainCol || labels.domain || "域名")}</th>
+            <th>${esc(labels.competitorsCol || labels.competitors || "竞品")}</th>
+            <th>${esc(labels.excerpt || "摘录")}</th>
+            <th>${esc(labels.preview || "回答预览")}</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </section>`;
+  }).join("");
+  return `<section class="report monitor-report" data-component="monitor-report">
+    <h2>${esc(model.title || labels.monitorTitle || "提及采样")}</h2>
+    <p class="reminder">${esc(model.methodNote || "")}</p>
+    ${providers}
+  </section>`;
+}
+
 export function pricingBoard(plans) {
   const cards = plans.map((plan) => `
     <article class="price-card${plan.featured ? " price-card--featured" : ""}">

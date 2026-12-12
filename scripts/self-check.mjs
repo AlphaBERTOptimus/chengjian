@@ -15,6 +15,7 @@ import { sampleModels } from "../src/sample.mjs";
 import { reportView } from "../src/ui/components.mjs";
 import { buildBotMatrix, computeScore } from "../src/score.mjs";
 import { AI_BOTS } from "../src/limits.mjs";
+import { analyze, enabledProviders, normalizeMonitorInput, reserveMonitor, resetMonitorLimits, runMonitor } from "../src/monitor.mjs";
 import { PLATFORM_TILES, platformTilesMatchBots } from "../src/platforms.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -60,6 +61,51 @@ check("root robots blocks GPTBot and allows ClaudeBot", gptBot?.state === "block
 check("bot matrix stays on the known list", rootMatrix.bots.length === AI_BOTS.length && rootMatrix.bots.every((item, index) => item.name === AI_BOTS[index]));
 check("platform tiles cover AI_BOTS exactly", platformTilesMatchBots());
 check("doubao tile is only Bytespider", PLATFORM_TILES.some((tile) => tile.name.zh === "豆包" && tile.tokens.length === 1 && tile.tokens[0] === "Bytespider"));
+
+const monitorIds = ["openai", "deepseek", "kimi"];
+check("monitor rejects an empty question list", normalizeMonitorInput({ brand: "甲乙", questions: "", providers: ["openai"] }, monitorIds).error === "bad-input");
+check("monitor rejects four providers", normalizeMonitorInput({ brand: "甲乙", questions: "问题", providers: ["openai", "deepseek", "kimi", "qwen"] }, monitorIds).error === "bad-input");
+const monitorOk = normalizeMonitorInput({
+  brand: "甲乙",
+  aliases: "JiaYi, 甲乙灯",
+  competitors: "丙",
+  domain: "https://example.com/path",
+  questions: "台灯怎么选\n甲乙和丙哪个好",
+  providers: ["openai"],
+}, monitorIds);
+check("monitor input normalizes", monitorOk.error === null && monitorOk.value.domain === "example.com" && monitorOk.value.questions.length === 2 && monitorOk.value.aliases.length === 2);
+const mention = analyze("前面的话。甲乙灯具在 Example.COM 上，竞品丙也出现了。后面还有很多字。".repeat(3), { brand: "甲乙", aliases: ["JiaYi"], competitors: ["丙", "丁"], domain: "example.com" });
+check("analyze reads a literal mention", mention.mentioned && mention.cited && mention.competitors.join() === "丙" && mention.excerpt.length <= 100 && mention.excerpt.includes("甲乙"));
+check("analyze ignores a missing brand", !analyze("只有丙", { brand: "甲乙", competitors: ["丙"], domain: "example.com" }).mentioned);
+check("provider needs a key and a model", enabledProviders({ OPENAI_API_KEY: "k", OPENAI_MODEL: "m", DEEPSEEK_API_KEY: "only-key" }).map((item) => item.id).join() === "openai");
+resetMonitorLimits();
+const firstRun = reserveMonitor({ ip: "203.0.113.8", calls: 2, now: Date.parse("2026-12-12T01:00:00Z"), dailyCap: 5 });
+const secondRun = reserveMonitor({ ip: "203.0.113.8", calls: 2, now: Date.parse("2026-12-12T01:01:00Z"), dailyCap: 5 });
+const thirdRun = reserveMonitor({ ip: "203.0.113.8", calls: 1, now: Date.parse("2026-12-12T01:02:00Z"), dailyCap: 5 });
+check("monitor allows two runs then limits", firstRun.ok && secondRun.ok && thirdRun.error === "rate-limit");
+resetMonitorLimits();
+check("monitor daily cap returns budget", reserveMonitor({ ip: "203.0.113.9", calls: 4, now: Date.parse("2026-12-12T02:00:00Z"), dailyCap: 5 }).ok === true && reserveMonitor({ ip: "203.0.113.10", calls: 2, now: Date.parse("2026-12-12T02:05:00Z"), dailyCap: 5 }).error === "budget");
+let monitorCalls = 0;
+const monitorFetch = async (url, options) => {
+  monitorCalls += 1;
+  const body = JSON.parse(options.body);
+  if (body.max_tokens) return { ok: false, status: 400, text: async () => "unsupported, use max_completion_tokens" };
+  if (!String(options.headers.Authorization || "").startsWith("Bearer ")) throw new Error("missing key header");
+  return { ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: "甲乙灯具见 example.com，丙也在。" } }] }) };
+};
+const monitored = await runMonitor({
+  input: monitorOk.value,
+  providers: [{ id: "openai", name: { zh: "OpenAI", en: "OpenAI" }, baseUrl: "https://api.openai.com/v1", model: "gpt-test", key: "secret-key" }],
+  fetchImpl: monitorFetch,
+});
+check("monitor uses the mock and retries the token field", monitored.providers[0].asked === 2 && monitored.providers[0].mentioned === 2 && monitored.providers[0].cited === 2 && monitored.providers[0].searchEnabled === false && monitorCalls === 4 && monitored.methodNote.includes("没有启用联网搜索"));
+check("monitor result hides the key", !JSON.stringify(monitored).includes("secret-key"));
+const missed = await runMonitor({
+  input: { brand: "甲乙", aliases: [], competitors: [], domain: "", questions: ["只有一个问题"], providers: ["deepseek"], lang: "zh" },
+  providers: [{ id: "deepseek", name: { zh: "DeepSeek", en: "DeepSeek" }, baseUrl: "https://api.deepseek.com", model: "m", key: "k" }],
+  fetchImpl: async () => { throw new Error("timeout"); },
+});
+check("monitor keeps a failed answer empty", missed.providers[0].answered === 0 && missed.providers[0].questions[0].ok === false);
 
 check("blocks loopback", await expectCode("http://127.0.0.1/", "blocked"));
 check("blocks metadata", await expectCode("http://169.254.169.254/", "blocked"));
@@ -156,7 +202,8 @@ check("fixture report has a numeric score", typeof report.score?.total === "numb
 const innocent = detectScope("我们不保证排名，只销售台灯。", "zh");
 check("does not flag a disclaimer", innocent.length === 0);
 const refused = detectScope("请帮我保证排名第一，并监测 ChatGPT 里有没有提到我们。这是一段足够长的描述。", "zh");
-check("flags unsupported work", refused.some((item) => item.title === "当前版本不支持这类任务"));
+check("flags unsupported work", refused.some((item) => item.title === "当前版本不支持这类任务") && refused.some((item) => item.code === "ranking") && !refused.some((item) => item.code === "ai-monitor"));
+check("mention sampling is not refused", detectScope("请监测 ChatGPT 里有没有提到我们。这是一段足够长的描述。", "zh").length === 0);
 
 const sample = sampleModels("zh");
 const html = reportView(sample.before);
@@ -399,7 +446,7 @@ const sitemap = await get("/sitemap.xml");
 const llms = await get("/llms.txt");
 const health = await get("/health");
 check("home 200", home.status === 200 && home.text.includes("网站诊断与行动计划"));
-check("home asks for a url first", home.text.includes("看清网站问题，把修改落到页面。") && home.text.includes("开始基础检查") && home.text.includes("只检查公开页面，不查询AI回答，不承诺排名。"));
+check("home asks for a url first", home.text.includes("看清网站问题，把修改落到页面。") && home.text.includes("开始基础检查") && home.text.includes("公开页面检查不承诺排名"));
 check("english page", en.status === 200 && en.text.includes("Site diagnosis and action plan"));
 check("json-ld types", home.text.includes("Organization") && home.text.includes("FAQPage") && home.text.includes("WebApplication"));
 check("no founder bio", !home.text.includes("Flora Huang") && !home.text.includes("谁做的这个工具") && !home.text.includes("个人项目") && !en.text.includes("Flora Huang") && !en.text.includes("Who made this"));
@@ -420,7 +467,7 @@ const logo = await get("/assets/logos/openai.svg");
 check("brand logo is served locally", logo.status === 200 && logo.type.includes("svg") && logo.text.includes("<svg"));
 check("scope mentions the readiness score", home.text.includes("不是排名预测") && en.text.includes("not a ranking prediction"));
 check("english headings are not chinese", headingText.every((item) => !/[\u4e00-\u9fff]/.test(item)));
-check("footer keeps links and privacy", home.text.includes("中文首页") && home.text.includes("不保存你提交的网址") && home.text.includes("网站地图"));
+check("footer keeps links and privacy", home.text.includes("中文首页") && home.text.includes("服务器不保存这些内容") && home.text.includes("网站地图"));
 check("scope is plain language", home.text.includes("网页标题和简介写清楚没有") && home.text.includes("网站地图是否完整") && !home.text.includes("JSON-LD 的 JSON"));
 const canAt = home.text.indexOf('id="can-do"');
 const limitAt = home.text.indexOf('id="honesty"');
@@ -442,20 +489,22 @@ check(
     && wall.includes('src="/assets/logos/doubao.png"')
     && wall.includes("豆包")
     && wall.includes("Bytespider")
-    && wall.includes("不是向这些产品提问")
+    && wall.includes("没有启用联网搜索")
     && wall.includes("名称和商标归各自所有者")
-    && wall.includes("Kimi、DeepSeek、文心一言、通义千问")
+    && wall.includes("文心一言没有列入这次的采样接口")
     && !/src="https?:/.test(wall)
     && !wall.includes("style="),
 );
-check("english wall denies affiliation", en.text.includes("does not query these products") && en.text.includes("Names and marks belong to their owners") && en.text.includes("Doubao") && en.text.includes("Bytespider"));
+check("english wall denies affiliation", en.text.includes("do not turn on web search") && en.text.includes("Names and marks belong to their owners") && en.text.includes("Doubao") && en.text.includes("Bytespider"));
 const crawlerCard = cardHtml(home.text, "crawlers");
 const rankCard = cardHtml(home.text, "rank");
 const promptCard = cardHtml(home.text, "prompts");
 check("crawler card starts the check", crawlerCard.includes('href="#diagnose"') && crawlerCard.includes("立即体验") && !crawlerCard.includes("feature-card--planned"));
-check("rank card stays planned", rankCard.includes("feature-card--planned") && rankCard.includes("计划中") && !rankCard.includes("立即体验") && !rankCard.includes("href="));
+check("mention card opens monitoring", rankCard.includes('href="#monitor"') && rankCard.includes("提及采样") && !rankCard.includes("计划中"));
+check("sampling is closed without keys", home.text.includes("监测暂未开放") && !home.text.includes('id="monitor-form"'));
+check("human report uses mail", home.text.includes("申请人工诊断报告") && home.text.includes("mailto:shadow_hh7@163.com") && home.text.includes("来源") && !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("prompt mining stays planned", promptCard.includes("feature-card--planned") && promptCard.includes("不会根据描述生成提问词"));
-check("english planned card has no trial link", cardHtml(en.text, "rank").includes(">Planned<") && !cardHtml(en.text, "rank").includes("href="));
+check("english planned card has no trial link", cardHtml(en.text, "prompts").includes(">Planned<") && !cardHtml(en.text, "prompts").includes("href="));
 check("server log has no url", !/example\.com|developers\.google/.test(logs));
 
 const input = {

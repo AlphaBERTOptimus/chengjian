@@ -174,6 +174,13 @@ pre {
 .platform-tile--wordmark .platform-logo { max-width: 7.25rem; height: 1.15rem; }
 .platform-name { font-weight: 650; font-size: 0.92rem; line-height: 1.2; min-width: 0; }
 .platform-legal { font-size: 0.82rem; }
+.provider-picks { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.55rem 1.1rem; }
+label.check-line { display: flex; flex-direction: row; align-items: center; width: auto; gap: 0.4rem; }
+.monitor-provider { margin-top: 1rem; }
+.monitor-summary { color: var(--muted); }
+.monitor-table-wrap { overflow-x: auto; }
+.monitor-table { width: 100%; border-collapse: collapse; }
+.monitor-table th, .monitor-table td { border-top: 1px solid var(--line); text-align: left; vertical-align: top; padding: 0.45rem; font-size: 0.92rem; }
 .feature-grid { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
 .feature-card { display: flex; flex-direction: column; gap: 0.35rem; background: #fff; border: 1px solid var(--line); padding: 0.95rem 0.9rem 1rem; min-width: 0; }
 .feature-card h3 { font-size: 1.02rem; }
@@ -281,7 +288,7 @@ pre {
 }
 @media print {
   .site-header, .topbar, .skip, .hero, .site-footer,
-  #can-do, #honesty, #scope, #pricing, #faq, #coming-soon,
+  #can-do, #monitor, #honesty, #scope, #pricing, #faq, #coming-soon, #contact,
   .report-tools, .recheck-action, .export-row, .phase-switch,
   .menu-toggle, .lang, button, .btn {
     display: none !important;

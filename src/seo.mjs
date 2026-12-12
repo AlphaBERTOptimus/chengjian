@@ -51,11 +51,11 @@ export function sitemapXml(site) {
 export function llmsTxt(site) {
   return `# 网站诊断与行动计划
 
-> 自助工具：提交公开网址，查看标题、简介和大标题是否写清楚，以及搜索引擎和 AI 能不能读到页面。不承诺排名，也不监测 AI 回答。
+> 自助工具：提交公开网址，查看标题、简介和大标题是否写清楚，以及搜索引擎和 AI 能不能读到页面。不承诺排名。配置了接口时，可以按你写的问题做一次提及采样。
 
-人工服务不是使用本工具的必经步骤。
+人工服务不是使用本工具的必经步骤。自助检查可以直接做。
 
-本工具不接入搜索数据，因此不判断真实搜索表现。当前版本也不会向 ChatGPT、豆包、DeepSeek、Kimi、Perplexity 或 Google AI Overviews 提问。
+本工具不接入搜索数据，因此不判断真实搜索表现。诊断本身不去问 AI。提及采样只向已配置密钥的接口各问一次，不启用联网搜索，也不等于 App 里的回答。没有定时监测。
 
 Google 说明生成式搜索建立在核心搜索排名和质量系统上；结构化数据不是生成式搜索的必需项，也没有专门的 schema.org 标记。Google Search 不使用 LLMs.txt，有或没有都不改变在 Google 搜索中的可见性。
 来源：${GOOGLE_AI_GUIDE}
@@ -119,8 +119,8 @@ export function jsonLd({ lang, site, faq, description }) {
             "@type": "Offer",
             name: lang === "en" ? "Subscription" : "订阅",
             description: lang === "en"
-              ? "Price not set. Periodic monitoring, batch, and history. Not open, and this version does not monitor."
-              : "价格待定。定期监测、批量和历史。尚未开放，当前版本也不做监测。",
+              ? "Price not set. Scheduled runs, batch, and history. Not open. No scheduled monitoring."
+              : "价格待定。定期任务、批量和历史。尚未开放。没有定时监测。",
           },
         ],
       },

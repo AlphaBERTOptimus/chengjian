@@ -26,6 +26,7 @@ const files = {
   "/assets/components.mjs": ["src/ui/components.mjs", "text/javascript; charset=utf-8"],
   "/favicon.svg": ["src/ui/favicon.svg", "image/svg+xml"],
   "/favicon.ico": ["src/ui/favicon.ico", "image/x-icon"],
+  "/og.png": ["src/ui/og.png", "image/png"],
 };
 
 function logEvent(event) {
@@ -227,7 +228,7 @@ const server = createServer(async (req, res) => {
       const ext = name.endsWith(".svg") ? "image/svg+xml" : name.endsWith(".png") ? "image/png" : "";
       const file = join(root, "src/ui/logos", name);
       if (!ext || !/^[\w.-]+$/.test(name) || !existsSync(file)) {
-        send(res, 404, notFoundPage(), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+        send(res, 404, notFoundPage("zh"), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
         return;
       }
       send(res, 200, readFileSync(file), { "Content-Type": ext, "Cache-Control": "public, max-age=3600" });
@@ -429,30 +430,29 @@ const server = createServer(async (req, res) => {
       });
       return;
     }
-    send(res, 404, notFoundPage(), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+    send(res, 404, notFoundPage(path === "/en" || path.startsWith("/en/") ? "en" : "zh"), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
   } catch {
     logEvent("check-error");
     send(res, 500, "error", { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
   }
 });
 
-function notFoundPage() {
+function notFoundPage(lang = "zh") {
+  const en = lang === "en";
   return `<!DOCTYPE html>
-<html lang="zh-Hans">
+<html lang="${en ? "en" : "zh-Hans"}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>没有这个页面 · 澄见</title>
+  <title>${en ? "Page not found · Chengjian" : "没有这个页面 · 澄见"}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
   <main class="wrap section">
     <p class="kicker">澄见</p>
-    <h1>没有这个页面</h1>
-    <p>Page not found.</p>
-    <p><a href="/">返回首页</a></p>
-    <p><a href="/en/">English home</a></p>
+    <h1>${en ? "This page is not here" : "没有这个页面"}</h1>
+    <p><a href="${en ? "/en/" : "/"}">${en ? "Back to the English home" : "返回首页"}</a></p>
   </main>
 </body>
 </html>`;

@@ -134,13 +134,26 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <div data-phase-panel="after" hidden>${present(sample.after, text)}</div>`
     : "";
 
+  const pageTitle = onSample
+    ? (lang === "en" ? "Fictional sample report · Chengjian" : "虚构示例报告 · 澄见")
+    : text.meta.title;
+  const pageDescription = onSample
+    ? (lang === "en"
+      ? "A fictional report for an invented lighting shop. Nothing was fetched and nothing was measured."
+      : "一份编出来的灯具店报告。没有抓取，也没有测量。")
+    : text.meta.description;
+  const ogImage = onSample ? "" : `<meta property="og:image" content="${site}/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="澄见">`;
+
   return `<!DOCTYPE html>
 <html lang="${text.lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeText(text.meta.title)}</title>
-  <meta name="description" content="${escapeText(text.meta.description)}">
+  <title>${escapeText(pageTitle)}</title>
+  <meta name="description" content="${escapeText(pageDescription)}">
   <link rel="canonical" href="${site}${here}">
   <link rel="alternate" hreflang="zh-Hans" href="${site}${onSample ? "/sample" : "/"}">
   <link rel="alternate" hreflang="en" href="${site}${onSample ? "/en/sample" : "/en/"}">
@@ -148,9 +161,10 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#17352c">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="${escapeText(text.meta.title)}">
-  <meta property="og:description" content="${escapeText(text.meta.description)}">
+  <meta property="og:title" content="${escapeText(pageTitle)}">
+  <meta property="og:description" content="${escapeText(pageDescription)}">
   <meta property="og:url" content="${site}${here}">
+  ${ogImage}
   <meta property="og:locale" content="${lang === "en" ? "en_US" : "zh_CN"}">
   <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">

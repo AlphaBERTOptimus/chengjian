@@ -164,7 +164,7 @@ export function computeScore(input, lang = "zh") {
       stateLabel: copy.states[state],
       earned,
       weight: check.weight,
-      points: state === "unknown" ? `—/${check.weight}` : `${formatNum(earned)}/${check.weight}`,
+      points: state === "unknown" ? "—" : `${formatNum(earned)}/${check.weight}`,
     };
   });
 
@@ -184,17 +184,19 @@ export function computeScore(input, lang = "zh") {
 
   const total = knownWeight === 0 ? null : Math.round((earnedSum / knownWeight) * 100);
   const band = bandFor(total);
+  const verifyLabel = lang === "en" ? "To verify" : "待验证";
   const dimensions = DIMS.map((id) => {
     const checks = judged.filter((check) => check.dim === id);
-    const weight = checks.reduce((sum, check) => sum + check.weight, 0);
-    const earned = checks.reduce((sum, check) => sum + (check.state === "unknown" ? 0 : check.earned), 0);
+    const known = checks.filter((check) => check.state !== "unknown");
+    const weight = known.reduce((sum, check) => sum + check.weight, 0);
+    const earned = known.reduce((sum, check) => sum + check.earned, 0);
     const bar = weight === 0 ? 0 : Math.max(0, Math.min(100, Math.round((earned / weight) * 100)));
     return {
       id,
       label: copy.dims[id],
       earned,
       weight,
-      points: `${formatNum(earned)}/${weight}`,
+      points: known.length === 0 ? verifyLabel : `${formatNum(earned)}/${weight}`,
       bar,
       checks,
     };

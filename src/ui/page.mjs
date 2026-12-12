@@ -3,19 +3,6 @@ import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
 import { PLATFORM_TILES } from "../platforms.mjs";
 
-const MARKS = {
-  openai: '<circle cx="16" cy="16" r="7" fill="none" stroke="#c9a45c" stroke-width="2"/>',
-  claude: '<rect x="9" y="9" width="14" height="14" rx="2" fill="none" stroke="#c9a45c" stroke-width="2"/>',
-  perplexity: '<path d="M8 22 L16 8 L24 22" fill="none" stroke="#c9a45c" stroke-width="2" stroke-linejoin="round"/>',
-  google: '<circle cx="12" cy="12" r="2.2" fill="#c9a45c"/><circle cx="20" cy="12" r="2.2" fill="#c9a45c"/><circle cx="12" cy="20" r="2.2" fill="#c9a45c"/><circle cx="20" cy="20" r="2.2" fill="#c9a45c"/>',
-  doubao: '<circle cx="16" cy="16" r="6" fill="#c9a45c"/>',
-  meta: '<circle cx="12" cy="16" r="4" fill="none" stroke="#c9a45c" stroke-width="2"/><circle cx="20" cy="16" r="4" fill="none" stroke="#c9a45c" stroke-width="2"/>',
-  apple: '<circle cx="16" cy="16" r="7" fill="none" stroke="#c9a45c" stroke-width="2"/><circle cx="16" cy="16" r="2" fill="#c9a45c"/>',
-  amazon: '<path d="M8 14h16M8 19h10" fill="none" stroke="#c9a45c" stroke-width="2" stroke-linecap="round"/>',
-  cohere: '<circle cx="10" cy="16" r="2" fill="#c9a45c"/><circle cx="16" cy="16" r="2" fill="#c9a45c"/><circle cx="22" cy="16" r="2" fill="#c9a45c"/>',
-  commoncrawl: '<rect x="8" y="8" width="16" height="16" fill="none" stroke="#c9a45c" stroke-width="2"/>',
-};
-
 const ICONS = {
   crawlers: '<circle cx="14" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M18 18l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   score: '<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 7a9 9 0 0 1 7 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
@@ -31,23 +18,20 @@ const ICONS = {
   sentiment: '<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18c1.4 2 8.6 2 10 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 };
 
-function platformMark(id) {
-  return `<svg class="platform-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#17352c"/>${MARKS[id] || MARKS.openai}</svg>`;
-}
-
 function featureIcon(id) {
   return `<svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true">${ICONS[id] || ICONS.structure}</svg>`;
 }
 
 function platformWall(text, lang) {
-  const tiles = PLATFORM_TILES.map((tile) => `
-    <li class="platform-tile">
-      ${platformMark(tile.id)}
-      <span class="platform-text">
-        <span class="platform-name">${escapeText(tile.name[lang] || tile.name.en)}</span>
-        <span class="platform-token">${escapeText(tile.token)}</span>
-      </span>
-    </li>`).join("");
+  const tiles = PLATFORM_TILES.map((tile) => {
+    const name = tile.name[lang] || tile.name.en;
+    const label = tile.wordmark ? "" : `<span class="platform-name">${escapeText(name)}</span>`;
+    return `
+    <li class="platform-tile${tile.wordmark ? " platform-tile--wordmark" : ""}">
+      <img class="platform-logo" src="/assets/logos/${tile.file}" alt="${escapeText(tile.wordmark ? name : "")}" width="28" height="28">
+      ${label}
+    </li>`;
+  }).join("");
   return `<aside class="platform-wall" data-component="platform-wall">
     <h2>${escapeText(text.wallTitle)}</h2>
     <p>${escapeText(text.wallCaption)}</p>

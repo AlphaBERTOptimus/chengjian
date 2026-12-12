@@ -54,13 +54,13 @@ export function copy(lang) {
       { href: "#pricing", label: zh ? "价格" : "Pricing" },
       { href: "#faq", label: zh ? "问答" : "FAQ" },
     ],
-    wallTitle: zh ? "会在 robots.txt 里核对的产品" : "Products in the robots.txt check",
+    wallTitle: zh ? "这些产品的标志" : "These product marks",
     wallCaption: zh
-      ? "每个名字对应这次爬虫矩阵里的令牌。只看 robots.txt 对根路径 / 的规则，不是向这些产品提问，也不代表它们会引用你。豆包对应令牌 Bytespider。"
-      : "Each name maps to a token in this check's crawler matrix. It reads the robots.txt rule for / only. It does not query these products, and it does not mean they cite you. Doubao is the Bytespider token.",
+      ? "带令牌的产品，本次只核对 robots.txt 对根路径 / 的规则：OpenAI、Claude、Perplexity、Gemini（Google-Extended）、豆包（Bytespider）、Meta、Apple、Amazon、Cohere、Common Crawl。不是向这些产品提问，也不代表它们会引用你。"
+      : "For the products with a crawler token, this check only reads the robots.txt rule for /: OpenAI, Claude, Perplexity, Gemini (Google-Extended), Doubao (Bytespider), Meta, Apple, Amazon, Cohere, and Common Crawl. It does not query these products, and it does not mean they cite you.",
     wallGap: zh
-      ? "Kimi、DeepSeek、文心一言、通义千问没有单独令牌列入这次核对。"
-      : "Kimi, DeepSeek, ERNIE, and Qwen are not separate tokens in this check.",
+      ? "Kimi、DeepSeek、文心一言、通义千问、Grok、Bing、NAVER 和 Google 的标志只作识别。这次不核对其爬虫，也不向它们提问。Google-Extended 不控制 AI Overviews。"
+      : "The marks for Kimi, DeepSeek, ERNIE, Qwen, Grok, Bing, NAVER, and Google are shown for recognition only. Their crawlers are not checked, and they are not queried. Google-Extended does not control AI Overviews.",
     wallLegal: zh
       ? "名称和商标归各自所有者，与本站无合作关系。"
       : "Names and marks belong to their owners. This site is not affiliated with them.",

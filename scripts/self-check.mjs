@@ -416,6 +416,8 @@ check("favicon is served", favicon.status === 200 && favicon.type.includes("icon
 const mark = await get("/favicon.svg");
 check("favicon svg is served", mark.status === 200 && mark.type.includes("svg") && mark.text.includes("M16 8A8 8 0 1 1 8.5 18.7"));
 check("header uses the svg mark", home.text.includes('class="brand-mark" src="/favicon.svg"'));
+const logo = await get("/assets/logos/openai.svg");
+check("brand logo is served locally", logo.status === 200 && logo.type.includes("svg") && logo.text.includes("<svg"));
 check("scope mentions the readiness score", home.text.includes("不是排名预测") && en.text.includes("not a ranking prediction"));
 check("english headings are not chinese", headingText.every((item) => !/[\u4e00-\u9fff]/.test(item)));
 check("footer keeps links and privacy", home.text.includes("中文首页") && home.text.includes("不保存你提交的网址") && home.text.includes("网站地图"));
@@ -433,7 +435,19 @@ function cardHtml(html, id) {
 }
 const wallStart = home.text.indexOf('data-component="platform-wall"');
 const wall = home.text.slice(wallStart, home.text.indexOf('id="result"'));
-check("hero crawler wall is local and honest", wallStart > 0 && wall.includes("豆包") && wall.includes("Bytespider") && wall.includes("不是向这些产品提问") && wall.includes("名称和商标归各自所有者") && wall.includes("Kimi、DeepSeek、文心一言、通义千问") && !wall.includes("<img") && !wall.includes("style="));
+check(
+  "hero crawler wall uses local logos",
+  wallStart > 0
+    && wall.includes('src="/assets/logos/openai.svg"')
+    && wall.includes('src="/assets/logos/doubao.png"')
+    && wall.includes("豆包")
+    && wall.includes("Bytespider")
+    && wall.includes("不是向这些产品提问")
+    && wall.includes("名称和商标归各自所有者")
+    && wall.includes("Kimi、DeepSeek、文心一言、通义千问")
+    && !/src="https?:/.test(wall)
+    && !wall.includes("style="),
+);
 check("english wall denies affiliation", en.text.includes("does not query these products") && en.text.includes("Names and marks belong to their owners") && en.text.includes("Doubao") && en.text.includes("Bytespider"));
 const crawlerCard = cardHtml(home.text, "crawlers");
 const rankCard = cardHtml(home.text, "rank");

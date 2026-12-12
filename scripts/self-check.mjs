@@ -248,9 +248,9 @@ const geoDeep = await runGeo({
 });
 check("deepseek geo reports appearance and average place", geoDeep.providers[0].questions[0].probability === "3/3" && geoDeep.providers[0].questions[0].averageOrder === 1 && geoDeep.methodNote.includes("本次结果来自 DeepSeek") && !JSON.stringify(geoDeep).includes("secret-key"));
 const citedDeep = await runCitations({
-  input: { domain: "jiayi-lighting.example", questions: ["工矿灯"], providers: ["deepseek"], lang: "zh" },
+  input: { domain: "chenxi-abalone.example", questions: ["鲍鱼饭"], providers: ["deepseek"], lang: "zh" },
   providers: [{ ...deepseek, kind: "deepseek-mentions" }],
-  fetchImpl: async () => chatReply(JSON.stringify({ urls: ["https://jiayi-lighting.example/a", "https://other.test/b", "https://gone.test/c"] })),
+  fetchImpl: async () => chatReply(JSON.stringify({ urls: ["https://chenxi-abalone.example/a", "https://other.test/b", "https://gone.test/c"] })),
   fetchPage: async (url) => !String(url).includes("gone.test"),
 });
 check("deepseek citations keep only pages that open", citedDeep.methodNote.includes("AI 回答里提到的网页") && citedDeep.providers[0].questions[0].urls.length === 2 && citedDeep.providers[0].questions[0].urls.some((item) => item.yours) && citedDeep.providers[0].questions[0].urls.every((item) => !item.url.includes("gone.test")));
@@ -472,7 +472,7 @@ function visibleText(value) {
   return String(value).replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
 }
 const reportBanned = ["HTTP", "robots", "sitemap", "example.invalid", "字节", "假装", "user-agent", "JSON", "状态码", "服务器", "浏览器里", "API", "接口", "密钥", "采样", "构建", "联网搜索", "不承诺排名", "待定", "预约咨询", "免费初诊", "计划中"];
-check("sample is labeled fictional", html.includes("示例") && html.includes("甲乙灯具") && html.includes("问题是什么") && html.includes("对生意的影响") && html.includes("怎么改") && html.includes("先改这三处"));
+check("sample is labeled fictional", html.includes("示例") && html.includes("晨曦鲍鱼饭") && html.includes("鲍鱼煲仔饭") && html.includes("问题是什么") && html.includes("对生意的影响") && html.includes("怎么改") && html.includes("先改这三处"));
 check("sample report hides fetch logs", !reportBanned.some((word) => visibleText(html).includes(word)));
 check("sample includes an unverified item", html.includes("待验证"));
 check("sample leads with the report", html.includes("优先处理") && html.includes('data-component="finding-board"') && !html.includes("没有取得") && !html.includes("取得的内容页") && !html.includes("example.invalid"));
@@ -797,7 +797,7 @@ check("404 links home", missingPage.status === 404 && missingPage.text.includes(
 const englishMissing = await get("/en/no-such-page");
 check("english 404 is english", englishMissing.status === 404 && englishMissing.text.includes("This page is not here") && englishMissing.text.includes('href="/en/"') && !englishMissing.text.includes("没有这个页面"));
 const englishSample = await get("/en/sample");
-check("english sample has its own title", englishSample.status === 200 && englishSample.text.includes("<title>Sample report · Chengjian</title>") && englishSample.text.includes("A sample page diagnosis for Jia-Yi Lighting."));
+check("english sample has its own title", englishSample.status === 200 && englishSample.text.includes("<title>Sample report · Chengjian</title>") && englishSample.text.includes("A sample page diagnosis for Chenxi Abalone Rice."));
 check("english sample hides fetch logs", !reportBanned.some((word) => visibleText(englishSample.text).includes(word)));
 const samplePage = await get("/sample");
 check("chinese sample hides fetch logs", samplePage.status === 200 && !reportBanned.some((word) => visibleText(samplePage.text).includes(word)));

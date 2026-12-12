@@ -220,14 +220,24 @@ const PLAIN_EN = {
 
 function plainVoice(card, labels) {
   const en = labels.problem === "What is wrong";
+  if (card.plainProblem) {
+    return {
+      problem: card.plainProblem,
+      impact: card.plainImpact || "",
+      fix: card.plainFix || "",
+      colleague: card.plainColleague || "",
+      draft: card.plainDraft || "",
+    };
+  }
   const table = en ? PLAIN_EN : PLAIN;
   const row = table[card.code];
-  if (row) return { problem: row[0], impact: row[1], fix: row[2], colleague: row[3] };
+  if (row) return { problem: row[0], impact: row[1], fix: row[2], colleague: row[3], draft: card.plainDraft || "" };
   return {
     problem: card.title || card.detail || "",
     impact: en ? "Buyers and AIs may not understand this page." : "买家和 AI 可能看不懂这一页。",
     fix: en ? "Change the sentence so a buyer can see what you sell." : "把这句话改成买家能看懂你卖什么。",
     colleague: "",
+    draft: card.plainDraft || "",
   };
 }
 
@@ -248,7 +258,9 @@ export function sopCard(card, labels) {
     <h3>${esc(voice.problem)}</h3>
     <div class="sop-row"><h4>${esc(labels.problem || "")}</h4><p>${esc(voice.problem)}</p></div>
     <div class="sop-row"><h4>${esc(labels.impact || "")}</h4><p>${esc(voice.impact)}</p></div>
-    <div class="sop-row"><h4>${esc(labels.fix || "")}</h4><p>${esc(voice.fix)}</p></div>
+    <div class="sop-row"><h4>${esc(labels.fix || "")}</h4><p>${esc(voice.fix)}</p>
+      ${voice.draft ? `<div class="copy-block"><pre>${esc(voice.draft)}</pre><button type="button" class="btn btn-secondary" data-copy data-copied="${esc(labels.copied || "已复制")}">${esc(labels.copy || "复制")}</button></div>` : ""}
+    </div>
     ${handoff}
   </article>`;
 }

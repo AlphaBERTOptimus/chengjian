@@ -99,10 +99,10 @@ function demoRows(rows) {
 function demoCard(lang, id) {
   const zh = lang !== "en";
   const tag = zh ? "示例" : "Sample";
-  const brand = zh ? "甲乙灯具" : "Jia-Yi Lighting";
+  const brand = zh ? "晨曦鲍鱼饭" : "Chenxi Abalone Rice";
   let body = "";
   if (id === "geo") {
-    body = `<p class="demo-kicker">${escapeText(zh ? "买家问：LED 工矿灯哪家工厂靠谱" : "Buyer asks: which factory makes reliable LED high-bay lights")}</p>${demoRows([
+    body = `<p class="demo-kicker">${escapeText(zh ? "客人问：广州哪家鲍鱼饭好吃" : "A guest asks: where to eat good abalone rice in Guangzhou")}</p>${demoRows([
       ["ChatGPT", zh ? "出现 4/5 · 第 1 个提到" : "Shown 4/5 · mentioned 1st", "m80"],
       ["DeepSeek", zh ? "出现 3/5 · 第 2 个提到" : "Shown 3/5 · mentioned 2nd", "m60"],
       [zh ? "豆包" : "Doubao", zh ? "出现 2/5 · 第 3 个提到" : "Shown 2/5 · mentioned 3rd", "m40"],
@@ -117,9 +117,9 @@ function demoCard(lang, id) {
     ])}`;
   } else if (id === "cite") {
     body = `<p class="demo-kicker">${escapeText(zh ? "回答里引用的网页" : "Pages cited in the answer")}</p>${demoRows([
-      ["jiayi-lighting.example/high-bay", zh ? "你的网站" : "Your site"],
-      ["north-trade.example/led-guide", zh ? "别人的网站" : "Someone else's site"],
-      ["warehouse-weekly.example/buyers", zh ? "别人的网站" : "Someone else's site"],
+      ["chenxi-abalone.example/menu", zh ? "你的网站" : "Your site"],
+      ["guangzhou-eats.example/abalone-rice", zh ? "别人的网站" : "Someone else's site"],
+      ["haiwan-abalone.example", zh ? "别人的网站" : "Someone else's site"],
     ])}`;
   } else if (id === "fakebot") {
     body = demoRows([
@@ -128,15 +128,15 @@ function demoCard(lang, id) {
     ]);
   } else if (id === "prompts") {
     const questions = zh
-      ? ["工矿灯工厂怎么验厂", "LED 高棚灯交货期一般多久", "北美仓库要不要 UL", "甲乙灯具和乙丙灯具差在哪", "工矿灯坏一盏怎么换"]
-      : ["How do buyers audit a high-bay factory", "How long does an LED high-bay order take", "Does a North American warehouse need UL", "Jia-Yi versus Yi-Bing lights", "How to replace one failed high-bay"];
+      ? ["广州哪家鲍鱼饭好吃", "鲍鱼饭外卖推荐", "鲍鱼饭一份多少钱", "晨曦鲍鱼饭和海湾鲍鱼饭差在哪", "鲍鱼煲仔饭可以加热吗"]
+      : ["Where is good abalone rice in Guangzhou", "Abalone rice for takeaway", "How much is one serving", "Chenxi versus Haiwan abalone rice", "Can the claypot rice be reheated"];
     body = `<ol class="demo-questions">${questions.map((item) => `<li>${escapeText(item)}</li>`).join("")}</ol>`;
   } else if (id === "intent") {
     body = demoRows(zh
-      ? [["工矿灯多少钱一台", "想下单"], ["甲乙和乙丙哪家更亮", "在比较"], ["甲乙灯具官网", "找官网"]]
-      : [["How much is one high-bay", "Ready to buy"], ["Jia-Yi or Yi-Bing, which is brighter", "Comparing"], ["Jia-Yi Lighting site", "Looking for the site"]]);
+      ? [["鲍鱼饭一份多少钱", "想下单"], ["晨曦和海湾哪家更好吃", "在比较"], ["晨曦鲍鱼饭官网", "找官网"]]
+      : [["How much is one serving", "Ready to order"], ["Chenxi or Haiwan, which tastes better", "Comparing"], ["Chenxi Abalone Rice site", "Looking for the site"]]);
   } else if (id === "sentiment") {
-    body = `<p class="demo-kicker">${escapeText(brand)}</p><div class="mix" aria-hidden="true"><span class="pos"></span><span class="mid"></span><span class="neg"></span></div><p class="demo-mix-label">${escapeText(zh ? "夸奖 62% · 平平带过 28% · 批评 10%" : "Praise 62% · passing note 28% · criticism 10%")}</p><p class="demo-quote">${escapeText(zh ? "「交货准时，色温稳定。」夸奖" : "“Delivered on time, color stayed steady.” Praise")}</p>`;
+    body = `<p class="demo-kicker">${escapeText(brand)}</p><div class="mix" aria-hidden="true"><span class="pos"></span><span class="mid"></span><span class="neg"></span></div><p class="demo-mix-label">${escapeText(zh ? "夸奖 62% · 平平带过 28% · 批评 10%" : "Praise 62% · passing note 28% · criticism 10%")}</p><p class="demo-quote">${escapeText(zh ? "「鲍鱼很入味，就是等位久。」夸奖" : "“The abalone is flavorful, but the wait is long.” Praise")}</p>`;
   } else if (id === "score") {
     body = `<div class="demo-score"><div class="demo-ring"><span>72</span></div><div><p class="demo-kicker">${escapeText(zh ? "先改简介，再补买家常问的那几个问题" : "Rewrite the summary first, then add the questions buyers ask")}</p>${demoRows([[zh ? "标题" : "Title", "80", "m80"], [zh ? "简介" : "Summary", "45", "m45 gold"], [zh ? "能不能被读到" : "Can it be read", "90", "m90"]])}</div></div>`;
   } else if (id === "structure") {
@@ -265,8 +265,8 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     : text.meta.title;
   const pageDescription = onSample
     ? (lang === "en"
-      ? "A sample page diagnosis for Jia-Yi Lighting."
-      : "一份示例：甲乙灯具的网页该怎么改。")
+      ? "A sample page diagnosis for Chenxi Abalone Rice."
+      : "一份示例：晨曦鲍鱼饭的网页该怎么改。")
     : text.meta.description;
   const ogImage = onSample ? "" : `<meta property="og:image" content="${site}/og.png">
   <meta property="og:image:width" content="1200">

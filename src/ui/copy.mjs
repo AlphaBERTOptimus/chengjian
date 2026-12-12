@@ -168,7 +168,7 @@ export function copy(lang) {
       audience: zh ? "卖给谁（选填）" : "Who buys it (optional)",
       questions: zh ? "买家常问什么（选填）" : "What buyers ask (optional)",
       urlHint: "https://example.com/",
-      descriptionHint: zh ? "用你能负责的事实写，例如：做 LED 工矿灯，供北美仓库。" : "Facts you can stand behind. Example: LED high-bay lights for North American warehouses.",
+      descriptionHint: zh ? "用你能负责的事实写，例如：在广州做鲍鱼煲仔饭，可以堂食和外卖。" : "Facts you can stand behind. Example: abalone claypot rice in Guangzhou, for dine-in and takeaway.",
       audienceHint: zh ? "例如：海外工程采购" : "Example: overseas project buyers",
       questionsHint: zh ? "每行一个问题，最多 5 个" : "One question per line, up to 5",
       submit: zh ? "开始免费检测" : "Start the free check",
@@ -277,7 +277,7 @@ export function copy(lang) {
           ["它不做什么？", "不告诉你现在排第几。每次都是当场问，不会按月自动再查。"],
           ["为什么有的结果被锁住？", `免费结果先展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整改法。其余只显示问题名称。完整报告还不能在线解锁，也不会跳到付款。`],
           ["会保存我的网址和页面吗？", "不保存网址、页面和报告。问 AI 时，品牌名和问题会发给你选的那一家，我们这边不留底。"],
-          ["示例是客户案例吗？", "不是。甲乙灯具是编出来演示报告的，不是真实客户。"],
+          ["示例是客户案例吗？", "不是。晨曦鲍鱼饭是编出来演示报告的，不是真实客户。"],
           ["免费、按次、包月有什么区别？", "免费检测可以直接用。按次诊断 ¥980 / 次（海外 $139），含完整诊断、8 项工具各一轮和 30 天内再测一次。专业版 ¥2,480 / 月（海外 $349），每月 20 份报告、300 个问题。终极提升版 ¥4,980 / 次（海外 $699），每个问题多问几次，另有最多 5 页改写、30 天内再测两次和一份书面修改路线。没有在线付款，用「申请购买」发邮件。"],
         ].map(([q, a]) => ({ q, a }))
       : [
@@ -285,7 +285,7 @@ export function copy(lang) {
           ["What does it not do?", "It does not say what rank you have. Each question is asked on the spot. Nothing runs again by itself next month."],
           ["Why are some results locked?", `The free result opens ${LIMITS.maxUnlocked} items first, and one of them includes the full edit. The rest show only the issue name. The full report cannot be unlocked online, and nothing goes to a checkout.`],
           ["Do you store the URL or the page?", "No. The URL, the page, and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and we do not keep a copy."],
-          ["Is the sample a real client?", "No. Jia-Yi Lighting is invented to show a report. It is not a real customer."],
+          ["Is the sample a real client?", "No. Chenxi Abalone Rice is invented to show a report. It is not a real customer."],
           ["What is the difference between free, per check, and monthly?", "The free check is ready to use. Per-check diagnosis is ¥980 ($139): the full diagnosis, one round of the 8 tools, and one more check within 30 days. Professional is ¥2,480 a month ($349): 20 reports and 300 questions. Full improvement is ¥4,980 ($699): each question asked several times, rewrites for up to 5 pages, two more checks within 30 days, and a written plan. There is no online payment. Use Request to buy."],
         ].map(([q, a]) => ({ q, a })),
     comingTitle: zh ? "即将开放" : "Coming later",

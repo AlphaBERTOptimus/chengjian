@@ -100,8 +100,8 @@ export function jsonLd({ lang, site, faq, description }) {
             price: "980",
             priceCurrency: "CNY",
             description: lang === "en"
-              ? "¥980 per check, or $139 outside China. Full diagnosis, every action card, one round of the 8 tools up to 30 questions, and one re-check within 30 days. No ranking promise. No online payment."
-              : "¥980 / 次，海外 $139。完整诊断、全部行动卡、8 项工具各一轮（30 个问题以内）、30 天内一次复测。不承诺排名。没有在线支付。",
+              ? "¥980 per check, or $139 outside China. The full diagnosis, one round of the 8 tools up to 30 questions, and one more check within 30 days. No online payment."
+              : "¥980 / 次，海外 $139。完整诊断、8 项工具各一轮（30 个问题以内）、30 天内再测一次。没有在线付款。",
           },
           {
             "@type": "Offer",
@@ -109,8 +109,8 @@ export function jsonLd({ lang, site, faq, description }) {
             price: "2480",
             priceCurrency: "CNY",
             description: lang === "en"
-              ? "¥2,480 per month, or $349 outside China. 20 white-label reports a month and 300 questions across the 8 tools. Batch URLs, history, and scheduled re-checks are planned. No scheduled monitoring. No ranking promise."
-              : "¥2,480 / 月，海外 $349。每月 20 份白标报告，8 项工具每月 300 个问题。批量网址、历史记录和定期复测是计划中。没有定时监测。不承诺排名。",
+              ? "¥2,480 per month, or $349 outside China. 20 reports a month and 300 questions across the 8 tools. Many URLs at once, saved history, and automatic monthly checks are planned."
+              : "¥2,480 / 月，海外 $349。每月 20 份报告，8 项工具每月 300 个问题。一次查很多网址、保存历史、按月自动再查是计划中。",
           },
           {
             "@type": "Offer",
@@ -118,8 +118,8 @@ export function jsonLd({ lang, site, faq, description }) {
             price: "4980",
             priceCurrency: "CNY",
             description: lang === "en"
-              ? "¥4,980 per engagement, or $699 outside China. Appearance sampling on every connected API, 5 asks per question, rewrites for up to 5 pages, two re-checks within 30 days, and a written roadmap. No ranking promise."
-              : "¥4,980 / 次，海外 $699。提及概率采样覆盖已接入接口，每个问题问 5 次，另有最多 5 页改写稿、30 天内两次复测和一份书面路线图。不承诺排名。",
+              ? "¥4,980 per engagement, or $699 outside China. Each question is asked several times, with rewrites for up to 5 pages, two more checks within 30 days, and a written plan."
+              : "¥4,980 / 次，海外 $699。每个问题多问几次，另有最多 5 页改写、30 天内再测两次和一份书面修改路线。",
           },
         ],
       },

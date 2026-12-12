@@ -271,6 +271,23 @@ document.addEventListener("click", (event) => {
 
 enhance(document);
 
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.querySelectorAll(".reveal").forEach((node) => node.classList.add("is-in"));
+} else {
+  const revealNodes = document.querySelectorAll(".reveal");
+  const revealObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("is-in");
+      revealObserver.unobserve(entry.target);
+    }
+  }, { threshold: 0.12 });
+  revealNodes.forEach((node) => {
+    node.classList.add("is-pending");
+    revealObserver.observe(node);
+  });
+}
+
 const monitorForm = document.getElementById("monitor-form");
 monitorForm?.addEventListener("submit", async (event) => {
   event.preventDefault();

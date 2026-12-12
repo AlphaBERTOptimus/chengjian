@@ -2,9 +2,10 @@ import { AI_BOTS, LIMITS, USER_AGENT } from "./limits.mjs";
 import { prepareUrl } from "./ssrf.mjs";
 import { fetchPublic } from "./fetch-public.mjs";
 import { blockedBots, isAllowed, parseRobots } from "./robots.mjs";
-import { extractHtml, hasFaqHeading, hasTrustSignal, pickExtraPath, sameOrigin } from "./extract.mjs";
+import { extractHtml, hasFaqHeading, hasTrustSignal, pickExtraPath, sameOrigin, STATIC_TEXT_NOTE } from "./extract.mjs";
 import { detectScope } from "./scope.mjs";
-import { cardFor, knownCodes, LABELS, lockedTeaser, passLabel } from "./explain.mjs";
+import { cardFor, knownCodes, LABELS, lockedTeaser, passGroup, passLabel } from "./explain.mjs";
+import { inspectSitemapXml } from "./sitemap.mjs";
 
 const PRIORITY = [
   "title-missing",
@@ -18,6 +19,7 @@ const PRIORITY = [
   "jsonld-invalid",
   "canonical-invalid",
   "sitemap-invalid",
+  "sitemap-unvalidated",
   "html-heavy",
   "title-long",
   "meta-long",
@@ -59,15 +61,12 @@ export function normalizeInput(raw) {
   const sourceQuestions = Array.isArray(raw?.questions)
     ? raw.questions
     : String(raw?.questions || "").split(/\r?\n/);
-  const questions = sourceQuestions
-    .map((item) => String(item || "").replace(/\s+/g, " ").trim())
-    .filter(Boolean)
-    .slice(0, LIMITS.maxQuestions);
   if (!url || url.length > 2000) return { error: "bad-input" };
-  if (description.length < LIMITS.descriptionMin || description.length > LIMITS.descriptionMax) return { error: "bad-input" };
-  if (audience.length < LIMITS.audienceMin || audience.length > LIMITS.audienceMax) return { error: "bad-input" };
-  if (!questions.length || questions.some((item) => item.length > LIMITS.questionMax)) return { error: "bad-input" };
-  return { error: null, value: { url, description, audience, questions, lang } };
+  if (description && (description.length < LIMITS.descriptionMin || description.length > LIMITS.descriptionMax)) return { error: "bad-input" };
+  if (audience && (audience.length < LIMITS.audienceMin || audience.length > LIMITS.audienceMax)) return { error: "bad-input" };
+  const cleanedQuestions = sourceQuestions.map((item) => String(item || "").replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (cleanedQuestions.length > LIMITS.maxQuestions || cleanedQuestions.some((item) => item.length > LIMITS.questionMax)) return { error: "bad-input" };
+  return { error: null, value: { url, description, audience, questions: cleanedQuestions.slice(0, LIMITS.maxQuestions), lang } };
 }
 
 function emptyDoc(uncertain, missing = false) {
@@ -148,7 +147,7 @@ export async function crawlSite(rawUrl, deps = {}) {
     } else if (res.status === 404 || res.status === 410) {
       doc = emptyDoc(false, true);
     } else if (res.status === 200) {
-      doc = parseRobots(res.body || "");
+      doc = parseRobots(res.body || "", origin);
       doc.missing = false;
       doc.uncertain = false;
     } else if (!res.status) {
@@ -170,14 +169,14 @@ export async function crawlSite(rawUrl, deps = {}) {
     }
     const doc = await loadRobots(parsed.origin);
     if (doc.uncertain) return false;
-    return isAllowed(doc, USER_AGENT, parsed.pathname || "/");
+    return isAllowed(doc, USER_AGENT, `${parsed.pathname || "/"}${parsed.search || ""}`);
   }
 
   const homeRobots = await loadRobots(homeTarget.origin);
   let home;
   if (homeRobots.uncertain) {
     home = { skipped: true, blockedByRobots: false, status: 0, body: "", bytes: 0, finalUrl: homeTarget.href, truncated: false, headers: {} };
-  } else if (!isAllowed(homeRobots, USER_AGENT, homeTarget.pathname || "/")) {
+  } else if (!isAllowed(homeRobots, USER_AGENT, `${homeTarget.pathname || "/"}${homeTarget.search || ""}`)) {
     home = { blockedByRobots: true, status: 0, body: "", bytes: 0, finalUrl: homeTarget.href, truncated: false, headers: {} };
   } else {
     home = await grab(homeTarget.href, { maxBytes: LIMITS.maxHtmlBytes, allow: allowPage });
@@ -276,6 +275,53 @@ export async function crawlSite(rawUrl, deps = {}) {
   };
 }
 
+function roleName(role, lang) {
+  const names = lang === "en"
+    ? { home: "Page checked", extra: "Another page on the site", robots: "Crawler rules", sitemap: "Site map", llms: "Note for AI tools" }
+    : { home: "所查页面", extra: "站内另一页", robots: "抓取规则", sitemap: "网站地图", llms: "给 AI 的说明" };
+  return names[role] || role;
+}
+
+function missReason(res, lang) {
+  const en = lang === "en";
+  if (!res) return en ? "Not requested" : "这次没有请求";
+  if (res.blockedByRobots) return en ? "robots.txt does not allow this tool to fetch it" : "robots.txt 不允许本工具抓取";
+  if (res.offsite) return en ? "Declared on another host, so it was not fetched" : "声明在其他主机，没有抓取";
+  if (res.truncated) return en ? "Larger than this run's read cap" : "超过这次的读取上限";
+  if (res.error) return en ? "The request failed" : "请求失败";
+  if (res.skippedBudget) return en ? "This run hit its page or time cap" : "达到这次的页数或时间上限";
+  if (res.status === 404 || res.status === 410 || res.missing) return en ? "The server said it is not there" : "服务器表示没有这个地址";
+  if (res.uncertain || res.skipped) return en ? "Not fetched in this run" : "这次没有抓取";
+  if (res.status) return `HTTP ${res.status}`;
+  return en ? "No response" : "没有响应";
+}
+
+function takeRow(bucket, missed, kind, res, lang) {
+  const url = res?.url || res?.finalUrl || "";
+  const status = res?.status || 0;
+  const obtained = status === 200 && !res?.blockedByRobots && !res?.error && !res?.skipped && !res?.uncertain && !res?.missing;
+  const row = { role: roleName(kind, lang), url, status };
+  if (obtained) bucket.push(row);
+  else missed.push({ ...row, reason: missReason(res, lang) });
+}
+
+function coverageReport(crawl, lang) {
+  const pages = [];
+  const files = [];
+  const missed = [];
+  takeRow(pages, missed, "home", crawl.home || {}, lang);
+  if (crawl.extra) takeRow(pages, missed, "extra", crawl.extra, lang);
+  const robots = crawl.robots || {};
+  takeRow(files, missed, "robots", {
+    ...robots,
+    status: robots.missing ? 404 : robots.uncertain ? 0 : 200,
+    url: robots.url || "",
+  }, lang);
+  takeRow(files, missed, "sitemap", crawl.sitemap || { skipped: true }, lang);
+  takeRow(files, missed, "llms", crawl.llms || { skipped: true }, lang);
+  return { pages, files, missed };
+}
+
 function pushFinding(findings, code, facts) {
   findings.push({ code, facts });
 }
@@ -309,16 +355,24 @@ export function buildReport(crawl, input) {
   } else if (robots.missing) {
     pushPass(passes, "robots-open", lang === "en" ? "No robots.txt file, so it blocks nothing." : "没有 robots.txt，因此没有被该文件禁止。");
   } else {
-    const blocked = blockedBots(robots, AI_BOTS, "/");
+    let checkedPath = "/";
+    try {
+      const parsedPage = new URL(page);
+      checkedPath = `${parsedPage.pathname || "/"}${parsedPage.search || ""}`;
+    } catch {
+      checkedPath = "/";
+    }
+    const blocked = blockedBots(robots, AI_BOTS, checkedPath);
     if (blocked.length) {
       pushFinding(findings, "robots-blocks", {
         page: robots.url || `${new URL(page).origin}/robots.txt`,
-        location: blocked.map((item) => (lang === "en" ? `Line ${item.line}` : `第 ${item.line} 行`)).join(", "),
-        excerpt: blocked.map((item) => item.text).join("\n").slice(0, 500),
+        location: blocked.map((item) => (item.line ? (lang === "en" ? `Line ${item.line}` : `第 ${item.line} 行`) : checkedPath)).join(", "),
+        excerpt: blocked.map((item) => item.text).filter(Boolean).join("\n").slice(0, 500),
         blocked,
+        path: checkedPath,
       });
     } else {
-      pushPass(passes, "robots-open");
+      pushPass(passes, "robots-open", checkedPath);
     }
   }
 
@@ -362,10 +416,18 @@ export function buildReport(crawl, input) {
     });
   }
 
+  const textNote = STATIC_TEXT_NOTE[lang] || STATIC_TEXT_NOTE.zh;
+  const wantAudience = Boolean(String(input.audience || "").trim());
+  const wantFaq = (input.questions || []).length > 0;
+  const contentRequested = Boolean(String(input.description || "").trim() || wantAudience || wantFaq);
+  let jsRendered = false;
+
   if (fullHtml) {
     const extracted = extractHtml(home.body, page);
+    jsRendered = Boolean(extracted.jsRendered);
+    const shell = (facts) => (jsRendered ? { ...facts, jsRendered: true } : facts);
     if (!extracted.title) {
-      pushFinding(findings, "title-missing", { page, location: "head > title", excerpt: lang === "en" ? "No title element." : "没有 title 元素。" });
+      pushFinding(findings, "title-missing", shell({ page, location: "head > title", excerpt: lang === "en" ? "No title element in the static HTML." : "静态 HTML 里没有 title 元素。" }));
     } else if (extracted.title.length > 60) {
       pushFinding(findings, "title-long", {
         page,
@@ -377,7 +439,7 @@ export function buildReport(crawl, input) {
     }
 
     if (!extracted.meta) {
-      pushFinding(findings, "meta-missing", { page, location: "head > meta[name=description]", excerpt: lang === "en" ? "Not found." : "未找到。" });
+      pushFinding(findings, "meta-missing", shell({ page, location: "head > meta[name=description]", excerpt: lang === "en" ? "Not found in the static HTML." : "静态 HTML 里未找到。" }));
     } else if ((extracted.meta.content || "").length > 170) {
       pushFinding(findings, "meta-long", {
         page,
@@ -385,13 +447,13 @@ export function buildReport(crawl, input) {
         excerpt: extracted.meta.content.slice(0, 180),
       });
     } else if (!extracted.meta.content.trim()) {
-      pushFinding(findings, "meta-missing", { page, location: loc(lang, extracted.meta.line), excerpt: lang === "en" ? "The content attribute is empty." : "content 为空。" });
+      pushFinding(findings, "meta-missing", shell({ page, location: loc(lang, extracted.meta.line), excerpt: lang === "en" ? "The content attribute is empty." : "content 为空。" }));
     } else {
       pushPass(passes, "meta-ok");
     }
 
     if (extracted.h1s.length === 0) {
-      pushFinding(findings, "h1-missing", { page, location: "h1", excerpt: lang === "en" ? "No h1 element." : "没有 h1。" });
+      pushFinding(findings, "h1-missing", shell({ page, location: "h1", excerpt: lang === "en" ? "No h1 element in the static HTML." : "静态 HTML 里没有 h1。" }));
     } else if (extracted.h1s.length > 1) {
       pushFinding(findings, "h1-multiple", {
         page,
@@ -403,7 +465,7 @@ export function buildReport(crawl, input) {
     }
 
     if (!extracted.canonical) {
-      pushFinding(findings, "canonical-missing", { page, location: "head > link[rel=canonical]", excerpt: lang === "en" ? "Not found." : "未找到。" });
+      pushFinding(findings, "canonical-missing", shell({ page, location: "head > link[rel=canonical]", excerpt: lang === "en" ? "Not found in the static HTML." : "静态 HTML 里未找到。" }));
     } else {
       try {
         const resolved = new URL(extracted.canonical.href, page);
@@ -425,13 +487,16 @@ export function buildReport(crawl, input) {
         excerpt: extracted.jsonldInvalid.excerpt,
       });
     } else if (extracted.jsonldTypes.length) {
-      pushPass(passes, "jsonld-ok", extracted.jsonldTypes.slice(0, 8).join(", "));
+      const types = extracted.jsonldTypes.slice(0, 8).join(", ");
+      pushPass(passes, "jsonld-ok", lang === "en"
+        ? `Parsed @type values, not checked against requirements: ${types}`
+        : `解析到的 @type（未核对其要求）：${types}`);
     } else {
-      pushFinding(findings, "jsonld-absent", {
+      pushFinding(findings, "jsonld-absent", shell({
         page,
         location: "script[type=application/ld+json]",
-        excerpt: lang === "en" ? "No JSON-LD block." : "没有 JSON-LD。",
-      });
+        excerpt: lang === "en" ? "No JSON-LD block in the static HTML." : "静态 HTML 里没有 JSON-LD。",
+      }));
     }
 
     let extraText = "";
@@ -443,39 +508,49 @@ export function buildReport(crawl, input) {
     }
     const combinedText = `${extracted.text}\n${extraText}`;
     const thick = extracted.text.trim().length >= 80;
-    if (!thick) {
-      pushFinding(findings, "audience-unread", { page, location: lang === "en" ? "Visible text" : "可见文本", excerpt: lang === "en" ? "Fewer than 80 visible characters." : "可见字符少于 80。" });
-      pushFinding(findings, "faq-unread", { page, location: lang === "en" ? "Visible text" : "可见文本", excerpt: lang === "en" ? "Too little text to check." : "文本太少，无法核对。" });
-    } else {
-      const audience = input.audience.trim();
-      if (audience && combinedText.includes(audience)) pushPass(passes, "audience-ok");
-      else {
-        pushFinding(findings, "audience-gap", {
-          page,
-          location: lang === "en" ? "Visible text, scripts removed" : "可见文本（已去掉 script）",
-          excerpt: audience.slice(0, 180),
-        });
-      }
-      const questions = input.questions.filter((item) => item.length >= 4);
-      const questionHit = questions.some((item) => combinedText.includes(item));
-      if (questionHit || hasFaqHeading(combinedText)) pushPass(passes, "faq-ok");
-      else {
-        pushFinding(findings, "faq-gap", {
-          page,
-          location: lang === "en" ? "Visible text, scripts removed" : "可见文本（已去掉 script）",
-          excerpt: questions.join(" / ").slice(0, 180),
-        });
+    if (wantAudience || wantFaq) {
+      if (!thick) {
+        if (wantAudience) {
+          pushFinding(findings, "audience-unread", { page, location: textNote, excerpt: lang === "en" ? "Fewer than 80 characters of static text." : "静态 HTML 提取文本少于 80 个字符。" });
+        }
+        if (wantFaq) {
+          pushFinding(findings, "faq-unread", { page, location: textNote, excerpt: lang === "en" ? "Too little static text to check." : "静态 HTML 提取文本太少，无法核对。" });
+        }
+      } else {
+        if (wantAudience) {
+          const audience = input.audience.trim();
+          if (combinedText.includes(audience)) pushPass(passes, "audience-ok");
+          else {
+            pushFinding(findings, "audience-gap", shell({
+              page,
+              location: textNote,
+              excerpt: audience.slice(0, 180),
+            }));
+          }
+        }
+        if (wantFaq) {
+          const questions = input.questions.filter((item) => item.length >= 4);
+          const questionHit = questions.some((item) => combinedText.includes(item));
+          if (questionHit || hasFaqHeading(combinedText)) pushPass(passes, "faq-ok");
+          else {
+            pushFinding(findings, "faq-gap", shell({
+              page,
+              location: textNote,
+              excerpt: questions.join(" / ").slice(0, 180),
+            }));
+          }
+        }
       }
     }
 
     const trust = hasTrustSignal(combinedText, [...extracted.links, ...extraLinks]);
     if (trust) pushPass(passes, "trust-ok");
     else {
-      pushFinding(findings, "trust-missing", {
+      pushFinding(findings, "trust-missing", shell({
         page,
-        location: lang === "en" ? "Links and visible text on the fetched pages" : "已读页面的链接和可见文本",
-        excerpt: lang === "en" ? "No about, contact, privacy, mailto, or tel cue." : "没有关于、联系、隐私、mailto 或 tel。",
-      });
+        location: textNote,
+        excerpt: lang === "en" ? "No about, contact, privacy, mailto, or tel cue in the static HTML." : "静态 HTML 里没有关于、联系、隐私、mailto 或 tel。",
+      }));
     }
   }
 
@@ -491,8 +566,15 @@ export function buildReport(crawl, input) {
   } else if (sitemap.error || sitemap.truncated || (sitemap.status >= 500)) {
     pushFinding(findings, "sitemap-unread", { page: sitemap.url || page, location: "/sitemap.xml", excerpt: String(sitemap.status || sitemap.error || "") });
   } else if (sitemap.status === 200) {
-    if (/<(urlset|sitemapindex)\b/i.test(sitemap.body || "")) pushPass(passes, "sitemap-ok");
-    else {
+    const inspected = inspectSitemapXml(sitemap.body || "");
+    if (inspected.wellFormed) pushPass(passes, "sitemap-ok", inspected.root);
+    else if (inspected.looseRoot) {
+      pushFinding(findings, "sitemap-unvalidated", {
+        page: sitemap.url || page,
+        location: lang === "en" ? "Response body" : "响应正文",
+        excerpt: String(sitemap.body || "").replace(/\s+/g, " ").slice(0, 120),
+      });
+    } else {
       pushFinding(findings, "sitemap-invalid", {
         page: sitemap.url || page,
         location: lang === "en" ? "Response body" : "响应正文",
@@ -539,19 +621,49 @@ export function buildReport(crawl, input) {
   }
 
   const cards = selected.map((item) => cardFor(item.code, lang, item.facts, input, item.code === workedCode));
-  const locked = hidden.map((item) => lockedTeaser(item.code, lang));
+  const labels = LABELS[lang];
+  const locked = hidden.map((item) => {
+    const teaser = lockedTeaser(item.code, lang);
+    if (item.facts?.jsRendered) {
+      teaser.severity = "unverified";
+      teaser.severityLabel = labels.unverified;
+    }
+    return teaser;
+  });
   const passCards = passes.map((item) => ({
+    code: item.code,
+    group: passGroup(item.code),
     label: passLabel(item.code, lang),
     detail: item.detail || "",
   }));
+  const unchecked = [];
+  if (!contentRequested) {
+    unchecked.push({
+      code: "content-not-requested",
+      title: lang === "en" ? "Content check not run" : "未做内容核对",
+      detail: lang === "en"
+        ? "No business description, audience, or questions were submitted. This run only did the basic technical check."
+        : "没有提交业务描述、目标客户或重点问题。本次只做了基础技术检查。",
+    });
+  } else if (!fullHtml && (wantAudience || wantFaq)) {
+    unchecked.push({
+      code: "content-unread",
+      title: lang === "en" ? "Content check not run" : "未做内容核对",
+      detail: lang === "en"
+        ? "The page body was not fully read, so the phrases you typed were not compared. That is not proof they are missing."
+        : "页面正文没有完整读到，所以没有核对这些原文。这不是“页面没写”。",
+    });
+  }
 
   const scope = detectScope([input.description, input.audience, ...input.questions].join("\n"), lang);
-  const labels = LABELS[lang];
+  const coverage = coverageReport(crawl, lang);
 
   return {
     ok: true,
     fictional: false,
     lang,
+    jsRendered,
+    staticTextNote: textNote,
     subject: {
       url: page,
       description: input.description,
@@ -560,6 +672,10 @@ export function buildReport(crawl, input) {
     },
     outOfScope: scope,
     passes: passCards,
+    technicalPasses: passCards.filter((item) => item.group === "technical"),
+    contentPasses: passCards.filter((item) => item.group === "content"),
+    unchecked,
+    coverage,
     findings: cards,
     locked,
     fetched: (crawl.pages || []).map((item) => ({

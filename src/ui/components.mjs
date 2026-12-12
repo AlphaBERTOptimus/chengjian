@@ -2,7 +2,25 @@
  * Presentation only. A later AI-agent-evaluation product can reuse these
  * renderers and the data-component hooks: task-progress, report, sop-card, pricing.
  * Callers pass already-written strings. This file does not invent findings.
+ * This file is also loaded in the browser, so it cannot import server modules.
  */
+
+const OPTIONAL = new Set([
+  "title-long",
+  "meta-long",
+  "h1-multiple",
+  "llms-missing",
+  "jsonld-absent",
+  "canonical-missing",
+  "sitemap-missing",
+]);
+
+function sectionFor(card) {
+  if (!card || card.severity === "unverified") return "unchecked";
+  if (card.severity === "verified") return "priority";
+  if (OPTIONAL.has(card.code)) return "optional";
+  return "review";
+}
 
 export function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -38,37 +56,102 @@ export function taskProgress(steps) {
 
 export function sopCard(card, labels, fictional) {
   if (card.locked) {
-    return `<article class="sop-card sop-card--locked" data-component="sop-card" data-locked="true" data-severity="${esc(card.severity)}">
+    return `<article class="sop-card sop-card--locked" data-component="sop-card" data-locked="true" data-severity="${esc(card.severity)}" data-code="${esc(card.code)}">
       <p class="pills"><span class="pill pill--${esc(card.severity)}">${esc(card.severityLabel)}</span></p>
       <h3>${esc(card.title)}</h3>
       <p>${esc(labels.lockedHint)}</p>
-      <p><a class="btn btn-secondary" href="#coming-soon">${esc(labels.unlock)}</a></p>
+      <p><a class="btn btn-secondary" href="#coming-soon">${esc(labels.unlock)}</a> <span class="pill">${esc(labels.comingSoon)}</span></p>
     </article>`;
   }
-  const compare = card.compare
-    ? `<div class="compare" data-component="recheck">
-        <p><span>${esc(card.compare.beforeLabel)}</span> ${esc(card.compare.before)}</p>
-        <p><span>${esc(card.compare.afterLabel)}</span> ${esc(card.compare.after)}</p>
-      </div>`
-    : "";
+  if (card.note) {
+    return `<article class="sop-card" data-component="sop-card" data-severity="unverified" data-code="${esc(card.code)}">
+      <p class="pills"><span class="pill pill--unverified">${esc(card.severityLabel || labels.unverified)}</span></p>
+      <h3>${esc(card.title)}</h3>
+      <p>${esc(card.why || card.detail || "")}</p>
+    </article>`;
+  }
+  const draft = card.draft
+    ? `<div class="copy-block"><pre>${esc(card.draft)}</pre><button type="button" class="btn btn-secondary" data-copy data-copied="${esc(labels.copied || "已复制")}">${esc(labels.copy || "复制")}</button></div>`
+    : `<p>${esc(card.draftNote || "")}</p>`;
   return `<article class="sop-card${card.worked ? " sop-card--worked" : ""}" data-component="sop-card" data-severity="${esc(card.severity)}" data-code="${esc(card.code)}">
     <p class="pills">
       <span class="pill pill--${esc(card.severity)}">${esc(card.severityLabel)}</span>
       ${card.worked ? `<span class="pill pill--worked">${esc(card.workedLabel)}</span>` : ""}
     </p>
-    <div class="sop-row"><h3>${esc(labels.finding)}</h3><p>${esc(card.title)}</p></div>
-    <div class="sop-row"><h4>${esc(labels.evidence)}</h4>
-      <p class="evidence-page">${esc(labels.page)} ${evidenceHtml(card.evidencePage, fictional)}</p>
-      <p class="evidence-loc">${esc(labels.location)} ${esc(card.evidenceLocation)}</p>
-      ${card.evidenceExcerpt ? `<pre>${esc(card.evidenceExcerpt)}</pre>` : ""}
+    <h3>${esc(card.title)}</h3>
+    <div class="sop-row"><h4>${esc(labels.where || "页面与位置")}</h4>
+      <p class="evidence-page">${evidenceHtml(card.evidencePage, fictional)}</p>
+      <p class="evidence-loc">${esc(card.evidenceLocation)}</p>
     </div>
-    <div class="sop-row"><h4>${esc(labels.task)}</h4><p>${esc(card.task)}</p></div>
-    <div class="sop-row"><h4>${esc(labels.draft)}</h4>${card.draft ? `<pre>${esc(card.draft)}</pre>` : `<p>${esc(card.draftNote)}</p>`}</div>
-    <div class="sop-row"><h4>${esc(labels.role)}</h4><p>${esc(card.role)}</p></div>
+    <div class="sop-row"><h4>${esc(labels.evidence)}</h4>${card.evidenceExcerpt ? `<pre>${esc(card.evidenceExcerpt)}</pre>` : `<p>${esc(labels.noExcerpt || "")}</p>`}</div>
+    <div class="sop-row"><h4>${esc(labels.why)}</h4><p>${esc(card.why || "")}</p></div>
+    <div class="sop-row"><h4>${esc(labels.task)}</h4><p>${esc(card.task)}</p><p class="role-note">${esc(card.role || "")}</p></div>
+    <div class="sop-row"><h4>${esc(labels.draft)}</h4>${draft}</div>
     <div class="sop-row"><h4>${esc(labels.acceptance)}</h4><p>${esc(card.acceptance)}</p></div>
     <div class="sop-row"><h4>${esc(labels.retest)}</h4><p>${esc(card.retest)}</p></div>
-    ${compare}
   </article>`;
+}
+
+function coverageBlock(model, labels) {
+  const coverage = model.coverage;
+  if (!coverage) return "";
+  const fictional = Boolean(model.fictional);
+  const items = (rows) => (rows || []).map((row) => `<li>${esc(row.role)} · HTTP ${esc(row.status)} · ${evidenceHtml(row.url, fictional)}</li>`).join("");
+  const missed = (coverage.missed || []).map((row) => `<li>${esc(row.role)} · ${esc(row.reason)}${row.url ? ` · ${evidenceHtml(row.url, fictional)}` : ""}</li>`).join("");
+  return `<div class="coverage" data-component="coverage">
+    <p>${esc(fictional ? (labels.coverageFictional || "") : (labels.coverageLead || ""))}</p>
+    <h3>${esc(labels.gotPages || "取得的内容页")}</h3>
+    ${(coverage.pages || []).length ? `<ul>${items(coverage.pages)}</ul>` : `<p>${esc(labels.noPages || "")}</p>`}
+    <h3>${esc(labels.gotFiles || "取得的配置文件")}</h3>
+    ${(coverage.files || []).length ? `<ul>${items(coverage.files)}</ul>` : `<p>${esc(labels.noFiles || "")}</p>`}
+    <h3>${esc(labels.missed || "没有取得")}</h3>
+    ${missed ? `<ul>${missed}</ul>` : `<p>${esc(labels.missedNone || "")}</p>`}
+  </div>`;
+}
+
+function findingBoard(model, labels, fictional) {
+  const cards = [
+    ...(model.findings || []).map((card) => ({ ...card, locked: false })),
+    ...(model.locked || []).map((card) => ({ ...card, locked: true })),
+    ...(model.unchecked || []).map((item) => ({
+      code: item.code,
+      severity: "unverified",
+      severityLabel: labels.unverified,
+      title: item.title,
+      why: item.detail,
+      note: true,
+      locked: false,
+    })),
+  ];
+  const groups = [
+    ["priority", labels.priority || "优先处理"],
+    ["review", labels.review || "人工核对"],
+    ["optional", labels.optional || "可选优化"],
+    ["unchecked", labels.unchecked || "未检查"],
+  ];
+  if (!cards.length) return `<p class="reminder">${esc(labels.noActions || "")}</p>`;
+  let index = 0;
+  const buttons = [];
+  const panels = [];
+  for (const [key, heading] of groups) {
+    const members = cards.filter((card) => sectionFor(card) === key);
+    if (!members.length) continue;
+    buttons.push(`<h3 class="finding-heading">${esc(heading)}</h3>`);
+    for (const card of members) {
+      const id = String(index);
+      const pressed = index === 0;
+      buttons.push(`<button type="button" class="finding-button" data-finding="${id}" aria-pressed="${pressed ? "true" : "false"}"><span class="pill pill--${esc(card.severity)}">${esc(card.severityLabel || "")}</span><span>${esc(card.title)}</span></button>`);
+      panels.push(`<div class="finding-detail" data-finding-panel="${id}"${pressed ? "" : " hidden"}>${sopCard(card, labels, fictional)}</div>`);
+      index += 1;
+    }
+  }
+  return `<div class="finding-board" data-component="finding-board">
+    <div class="finding-list">${buttons.join("")}</div>
+    <div class="finding-details">
+      <button type="button" class="btn btn-secondary finding-back" data-back>${esc(labels.back || "返回列表")}</button>
+      ${panels.join("")}
+    </div>
+  </div>`;
 }
 
 export function reportView(model) {
@@ -87,11 +170,14 @@ export function reportView(model) {
         <ul>${model.recheckRows.map((row) => `<li><span>${esc(row.stateLabel)}</span> ${esc(row.title)}</li>`).join("")}</ul>
       </div>`
     : "";
-  const passes = (model.passes || []).length
-    ? `<section class="passes"><h3>${esc(labels.passes)}</h3><ul>${model.passes.map((item) => `<li>${esc(item.label)}${item.detail ? ` <span>${esc(item.detail)}</span>` : ""}</li>`).join("")}</ul></section>`
-    : "";
-  const findings = (model.findings || []).map((card) => sopCard(card, labels, fictional)).join("");
-  const locked = (model.locked || []).map((card) => sopCard({ ...card, locked: true }, labels, fictional)).join("");
+  const passItems = (items) => (items || []).map((item) => `<li>${esc(item.label)}${item.detail ? ` <span>${esc(item.detail)}</span>` : ""}</li>`).join("");
+  const splitPasses = Array.isArray(model.technicalPasses) || Array.isArray(model.contentPasses);
+  const passes = splitPasses
+    ? `${(model.technicalPasses || []).length ? `<section class="passes"><h3>${esc(labels.technical || labels.passes)}</h3><ul>${passItems(model.technicalPasses)}</ul></section>` : ""}${(model.contentPasses || []).length ? `<section class="passes"><h3>${esc(labels.content || labels.passes)}</h3><ul>${passItems(model.contentPasses)}</ul></section>` : ""}`
+    : ((model.passes || []).length
+      ? `<section class="passes"><h3>${esc(labels.passes)}</h3><ul>${passItems(model.passes)}</ul></section>`
+      : "");
+  const board = findingBoard(model, labels, fictional);
   const fetched = (model.fetched || []).length
     ? `<section class="fetched"><h3>${esc(labels.fetched)}</h3><ul>${model.fetched.map((item) => `<li>${esc(item.role)} · HTTP ${esc(item.status)} · ${esc(item.bytes)} B · ${evidenceHtml(item.url, fictional)}</li>`).join("")}</ul></section>`
     : "";
@@ -99,6 +185,8 @@ export function reportView(model) {
     ${banner}
     ${model.kicker ? `<p class="kicker">${esc(model.kicker)}</p>` : ""}
     ${model.title ? `<h2>${esc(model.title)}</h2>` : ""}
+    <p class="export-row"><button type="button" class="btn btn-secondary" data-export>${esc(labels.export || "导出本页报告")}</button></p>
+    ${coverageBlock(model, labels)}
     ${intro}
     ${progress}
     ${scope}
@@ -106,7 +194,7 @@ export function reportView(model) {
     ${model.partialNote ? `<p class="reminder">${esc(model.partialNote)}</p>` : ""}
     ${recheck}
     ${passes}
-    <div class="sop-list">${findings}${locked}</div>
+    ${board}
     ${fetched}
   </section>`;
 }

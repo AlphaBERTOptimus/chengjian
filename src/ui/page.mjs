@@ -1,5 +1,5 @@
 import { copy } from "./copy.mjs";
-import { pricingBoard, reportView, taskProgress } from "./components.mjs";
+import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
 
 function present(report, text) {
@@ -23,7 +23,6 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   const here = sample ? (lang === "en" ? "/en/sample" : "/sample") : home;
   const onSample = Boolean(sample);
   const link = (hash) => (onSample ? `${home}${hash}` : hash);
-  const steps = text.steps.map((label) => ({ label, state: "step" }));
   const ui = {
     errors: text.errors,
     steps: text.steps,
@@ -68,7 +67,6 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <link rel="alternate" hreflang="en" href="${site}${onSample ? "/en/sample" : "/en/"}">
   <link rel="alternate" hreflang="x-default" href="${site}${onSample ? "/sample" : "/"}">
   <meta name="robots" content="index, follow">
-  <meta name="author" content="Flora Huang">
   <meta name="theme-color" content="#17352c">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeText(text.meta.title)}">
@@ -100,30 +98,30 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   </header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
+      <form id="diagnose" class="check-form check-form--lead" method="post" action="/api/check" accept-charset="utf-8">
         <p class="kicker">${escapeText(text.hero.eyebrow)}</p>
         <h1 id="hero-title">${escapeText(text.hero.title)}</h1>
-        <p class="lede">${escapeText(text.hero.lede)}</p>
-        ${taskProgress(steps)}
-        <p class="hero-links"><a href="${sampleHref}">${escapeText(text.form.sample)}</a></p>
-      </div>
-      <form id="diagnose" class="check-form" method="post" action="/api/check" accept-charset="utf-8">
-        <h2>${lang === "en" ? "Free check" : "免费诊断"}</h2>
         <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
         <label>${escapeText(text.form.url)}
           <input name="url" type="url" required inputmode="url" autocomplete="url" placeholder="${escapeText(text.form.urlHint)}" maxlength="2000">
         </label>
-        <label>${escapeText(text.form.description)}
-          <textarea name="description" required minlength="10" maxlength="600" rows="4" placeholder="${escapeText(text.form.descriptionHint)}"></textarea>
-        </label>
-        <label>${escapeText(text.form.audience)}
-          <input name="audience" required minlength="2" maxlength="200" placeholder="${escapeText(text.form.audienceHint)}">
-        </label>
-        <label>${escapeText(text.form.questions)}
-          <textarea name="questions" required rows="4" placeholder="${escapeText(text.form.questionsHint)}"></textarea>
-        </label>
         <button class="btn btn-primary" type="submit">${escapeText(text.form.submit)}</button>
+        <p class="lede promise">${escapeText(text.hero.promise)}</p>
+        <details class="content-step">
+          <summary>${lang === "en" ? "Content suggestions (optional)" : "内容建议（可选）"}</summary>
+          <label>${escapeText(text.form.description)}
+            <textarea name="description" maxlength="600" rows="4" placeholder="${escapeText(text.form.descriptionHint)}"></textarea>
+          </label>
+          <label>${escapeText(text.form.audience)}
+            <input name="audience" maxlength="200" placeholder="${escapeText(text.form.audienceHint)}">
+          </label>
+          <label>${escapeText(text.form.questions)}
+            <textarea name="questions" rows="4" placeholder="${escapeText(text.form.questionsHint)}"></textarea>
+          </label>
+          <p>${escapeText(text.hero.lede)}</p>
+        </details>
         <p class="quota">${escapeText(text.quota)}</p>
+        <p class="hero-links"><a href="${sampleHref}">${escapeText(text.form.sample)}</a></p>
         ${errorHtml}
       </form>
     </section>
@@ -137,6 +135,8 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="scope" class="wrap section">
       <h2>${escapeText(text.scopeTitle)}</h2>
       <p>${escapeText(text.scopeBody)}</p>
+      <ul class="legend">${(text.scopeItems || []).map((item) => `<li>${escapeText(item)}</li>`).join("")}</ul>
+      <p>${escapeText(text.scopeNote)}</p>
       <h3>${escapeText(text.checksTitle)}</h3>
       <ul class="legend">${text.checkItems.map(([name, detail]) => `<li><strong>${escapeText(name)}</strong> ${escapeText(detail)}</li>`).join("")}</ul>
       <aside class="scope-block" data-component="out-of-scope">
@@ -164,18 +164,15 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <div>
         <p class="brand-name">澄见</p>
         <p>${escapeText(text.footer.product)}</p>
-        <p class="founder-name" translate="no">${escapeText(text.footer.founder)}</p>
-        <p translate="no">${escapeText(text.footer.background)}</p>
-        ${text.footer.gloss ? `<p>${escapeText(text.footer.gloss)}</p>` : ""}
-        <p>${escapeText(text.footer.independence)}</p>
+        <p>${escapeText(text.footer.privacy)}</p>
       </div>
       <ul class="footer-links">
         <li><a href="${home}">${lang === "en" ? "English home" : "中文首页"}</a></li>
         <li><a href="${other}">${lang === "en" ? "中文" : "English"}</a></li>
         <li><a href="${sampleHref}">${escapeText(text.sampleLink)}</a></li>
-        <li><a href="/sitemap.xml">sitemap</a></li>
-        <li><a href="/llms.txt">llms.txt</a></li>
-        <li><a href="/robots.txt">robots.txt</a></li>
+        <li><a href="/sitemap.xml">${lang === "en" ? "Site map" : "网站地图"}</a></li>
+        <li><a href="/llms.txt">${lang === "en" ? "Note for AI tools" : "给 AI 的说明"}</a></li>
+        <li><a href="/robots.txt">${lang === "en" ? "Crawler rules" : "抓取规则"}</a></li>
       </ul>
     </div>
   </footer>

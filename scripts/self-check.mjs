@@ -5,7 +5,10 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { prepareUrl } from "../src/ssrf.mjs";
 import { blockedBots, isAllowed, parseRobots } from "../src/robots.mjs";
-import { buildReport, diagnose } from "../src/diagnose.mjs";
+import { buildReport, diagnose, normalizeInput } from "../src/diagnose.mjs";
+import { extractHtml } from "../src/extract.mjs";
+import { cardFor } from "../src/explain.mjs";
+import { buildSitemapXml } from "../src/sitemap.mjs";
 import { detectScope } from "../src/scope.mjs";
 import { fetchPublic } from "../src/fetch-public.mjs";
 import { sampleModels } from "../src/sample.mjs";
@@ -132,6 +135,8 @@ check("flags unsupported work", refused.some((item) => item.title === "当前版
 const sample = sampleModels("zh");
 const html = reportView(sample.before);
 check("sample is labeled fictional", html.includes("虚构示例") && html.includes("不是客户"));
+check("sample includes an unverified item", html.includes("待验证"));
+check("sample leads with scope", html.includes("本次检查完成") && html.includes("优先处理") && html.includes('data-component="finding-board"') && html.includes("没有取得") && html.includes("取得的内容页"));
 check("sample has sop card", html.includes('data-component="sop-card"'));
 check("sample recheck exists", (sample.after.recheckRows || []).length >= 2);
 
@@ -156,6 +161,167 @@ const banned = new RegExp(
 const hitsBanned = walk(root).filter((path) => path !== fileURLToPath(import.meta.url) && banned.test(readFileSync(path, "utf8")));
 check("banned words absent", hitsBanned.length === 0);
 if (hitsBanned.length) console.log(hitsBanned.join("\n"));
+
+const commented = `<!doctype html><html><head><title>Real title</title></head><body>
+<!-- <h1>Comment heading</h1> -->
+<script>var x = "<h1>Script heading</h1>";</script>
+<p>${"办公台灯说明文字".repeat(12)} <a href="/about">关于我们</a></p>
+</body></html>`;
+const commentedExtract = extractHtml(commented, "https://example.com/page");
+check("ignores h1 in comments and scripts", commentedExtract.h1s.length === 0 && !commentedExtract.text.includes("Comment heading") && !commentedExtract.text.includes("Script heading"));
+check("reads a real h1 element", extractHtml(commented.replace("</body>", "<h1>正文标题</h1></body>"), "https://example.com/page").h1s.some((item) => item.text === "正文标题"));
+
+const shellHtml = `<!doctype html><html><head><title>App</title></head><body><div id="root"></div><script src="/app.js"></script></body></html>`;
+const shellReport = buildReport({
+  pages: [],
+  finalUrl: "https://example.com/",
+  home: { status: 200, body: shellHtml, bytes: shellHtml.length, truncated: false, contentType: "text/html; charset=utf-8" },
+  robots: { uncertain: false, missing: true, sitemaps: [] },
+  sitemap: { status: 404, body: "", url: "https://example.com/sitemap.xml" },
+  llms: { status: 404, body: "", url: "https://example.com/llms.txt" },
+}, {
+  url: "https://example.com/",
+  description: "自测输入：销售可调光办公台灯，仅此一句，不是该网站的官方介绍。",
+  audience: "自测输入：小型办公室行政",
+  questions: ["自测：办公台灯怎么选"],
+  lang: "zh",
+});
+const shellCards = [...shellReport.findings, ...shellReport.locked];
+const shellH1 = shellCards.find((item) => item.code === "h1-missing");
+const shellTrust = shellCards.find((item) => item.code === "trust-missing");
+check("js shell does not verify a missing h1", shellH1?.severity === "unverified" && (shellH1.why || "").includes("本次未执行脚本"));
+check("js shell does not verify a missing trust cue", shellTrust?.severity === "unverified");
+
+const mergedRobots = parseRobots("User-agent: GPTBot\nDisallow: /secret\n\nUser-agent: GPTBot\n\nDisallow: /hidden\n", "https://example.com");
+check("robots merges equal groups across blank lines", !isAllowed(mergedRobots, "GPTBot", "/secret") && !isAllowed(mergedRobots, "GPTBot", "/hidden") && isAllowed(mergedRobots, "GPTBot", "/public"));
+const wildRobots = parseRobots("User-agent: *\nDisallow: /*.pdf$\n", "https://example.com");
+check("robots honors star and end anchor", !isAllowed(wildRobots, "ClaudeBot", "/a.pdf") && isAllowed(wildRobots, "ClaudeBot", "/a.pdf.bak"));
+const encodedRobots = parseRobots("User-agent: *\nDisallow: /docs/%E4%B8%AD\n", "https://example.com");
+check("robots matches an encoded path", !isAllowed(encodedRobots, "GPTBot", "/docs/%E4%B8%AD") && !isAllowed(encodedRobots, "GPTBot", "/docs/中"));
+
+const deepRobots = parseRobots("User-agent: GPTBot\nDisallow: /blog\n\nUser-agent: *\nAllow: /\n", "https://example.com");
+const deepReport = buildReport({
+  pages: [],
+  finalUrl: "https://example.com/blog/post",
+  home: {
+    status: 200,
+    body: `<!doctype html><html><head><title>Blog</title><meta name="description" content="短说明"></head><body><h1>Blog</h1><p>${"自测输入：小型办公室行政。自测：办公台灯怎么选。".repeat(4)}</p><a href="/about">about</a></body></html>`,
+    bytes: 800,
+    truncated: false,
+    contentType: "text/html",
+    finalUrl: "https://example.com/blog/post",
+  },
+  robots: { ...deepRobots, url: "https://example.com/robots.txt", missing: false, uncertain: false },
+  sitemap: { skipped: true },
+  llms: { skipped: true },
+}, {
+  url: "https://example.com/blog/post",
+  description: "自测输入：销售可调光办公台灯，仅此一句，不是该网站的官方介绍。",
+  audience: "自测输入：小型办公室行政",
+  questions: ["自测：办公台灯怎么选"],
+  lang: "zh",
+});
+const deepBlock = deepReport.findings.find((item) => item.code === "robots-blocks");
+check("robots judges the submitted path", Boolean(deepBlock) && deepBlock.evidenceLocation.includes("blog") === false && (deepBlock.evidenceExcerpt.includes("/blog") || deepBlock.why.includes("该路径")));
+check("robots does not call a deep page the homepage", !deepBlock.title.includes("首页") && !deepBlock.why.includes("首页"));
+
+const h1Draft = cardFor("h1-missing", "zh", { page: "https://example.com/", location: "h1", excerpt: "没有 h1" }, {
+  url: "https://example.com/",
+  description: "销售可调光办公台灯",
+  audience: "行政",
+  questions: ["怎么选"],
+}, true);
+check("h1 draft does not say title", h1Draft.draft.includes("h1") && !h1Draft.draft.includes("用作 title"));
+const longDescription = "可调光办公台灯".repeat(40);
+const longDraft = cardFor("title-missing", "zh", { page: "https://example.com/" }, {
+  url: "https://example.com/",
+  description: longDescription,
+  audience: "",
+  questions: [],
+}, true);
+check("draft keeps the full input", longDraft.draft.includes(longDescription) && !longDraft.draft.includes("…") && longDraft.draft.includes("请先编辑"));
+
+const sitemapDraft = buildSitemapXml("https://example.com/a?b=1&c=2");
+check("sitemap draft escapes ampersand", sitemapDraft.ok === true && sitemapDraft.xml.includes("&amp;") && !sitemapDraft.xml.includes("&c="));
+const longSitemap = buildSitemapXml(`https://example.com/${"a".repeat(2100)}`);
+check("sitemap draft refuses an overlong url", longSitemap.ok === false && longSitemap.reason === "too-long" && !longSitemap.xml);
+
+const urlOnly = normalizeInput({ url: "https://example.com/docs", lang: "zh" });
+const basicReport = buildReport({
+  pages: [],
+  finalUrl: "https://example.com/docs",
+  home: { status: 200, body: fixture, bytes: fixture.length, truncated: false, contentType: "text/html" },
+  robots: { uncertain: false, missing: true, sitemaps: [] },
+  sitemap: { status: 404, body: "", url: "https://example.com/sitemap.xml" },
+  llms: { status: 404, body: "", url: "https://example.com/llms.txt" },
+}, urlOnly.value);
+check("url only is accepted", urlOnly.error === null);
+check("url only skips content findings", basicReport.ok && !basicReport.findings.some((item) => item.code === "audience-gap" || item.code === "faq-gap"));
+check("url only records the skipped content step", basicReport.unchecked.some((item) => item.code === "content-not-requested"));
+
+const layeredHtml = `<!doctype html><html><head><title>Example</title><link rel="canonical" href="https://example.com/"><script type="application/ld+json">{"@type":"Thing"}</script></head><body><h1>Example</h1><p>${"word ".repeat(40)}</p><a href="/about">about</a></body></html>`;
+const layered = buildReport({
+  pages: [],
+  finalUrl: "https://example.com/",
+  home: { status: 200, body: layeredHtml, bytes: layeredHtml.length, truncated: false, contentType: "text/html" },
+  robots: { uncertain: false, missing: true, sitemaps: [] },
+  sitemap: { status: 200, body: "<urlset><url><loc>https://example.com/</loc></url>", url: "https://example.com/sitemap.xml" },
+  llms: { status: 404, body: "", url: "https://example.com/llms.txt" },
+}, {
+  url: "https://example.com/",
+  description: "",
+  audience: "",
+  questions: [],
+  lang: "zh",
+});
+check("canonical pass is syntax only", layered.technicalPasses.some((item) => item.code === "canonical-ok" && item.label.includes("这次没查")));
+check("json-ld pass is syntax only", layered.technicalPasses.some((item) => item.code === "jsonld-ok" && item.label.includes("这次没核")));
+check("broken sitemap is not a green pass", layered.findings.some((item) => item.code === "sitemap-unvalidated") && !layered.passes.some((item) => item.code === "sitemap-ok"));
+
+const store = {
+  "/": `<!doctype html><html><head><title>Lamp</title></head><body><!-- <h1>假标题</h1> --><script>var h = "<h1>假标题</h1>";</script><div id="root"></div><script src="/app.js"></script></body></html>`,
+  "/robots.txt": "User-agent: GPTBot\nDisallow: /secret\n\nUser-agent: GPTBot\nDisallow: /hidden\n\nUser-agent: *\nAllow: /\n",
+  "/sitemap.xml": `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://fixture.example/a?x=1&amp;y=2</loc></url>\n</urlset>\n`,
+  "/llms.txt": "notes",
+};
+const fixtureDeps = {
+  prepareUrl: async (value) => {
+    const url = new URL(value);
+    return {
+      href: url.href,
+      protocol: url.protocol,
+      hostname: url.hostname,
+      host: url.host,
+      pathname: url.pathname || "/",
+      search: url.search || "",
+      port: url.protocol === "https:" ? "443" : "80",
+      address: "93.184.216.34",
+      family: 4,
+      origin: url.origin,
+    };
+  },
+  fetchPublic: async (url) => {
+    const path = new URL(url).pathname || "/";
+    const body = store[path];
+    if (body == null) return { status: 404, body: "", bytes: 0, finalUrl: url, headers: {}, truncated: false, contentType: "text/plain" };
+    const type = path.endsWith(".xml") ? "application/xml" : path.endsWith(".txt") ? "text/plain" : "text/html; charset=utf-8";
+    return { status: 200, body, bytes: Buffer.byteLength(body), finalUrl: url, headers: { "content-type": type }, truncated: false, contentType: type };
+  },
+};
+const fixtureInput = {
+  url: "https://fixture.example/",
+  description: "自测输入：销售可调光办公台灯，仅此一句，不是该网站的官方介绍。",
+  audience: "自测输入：小型办公室行政",
+  questions: ["自测：办公台灯怎么选"],
+  lang: "zh",
+};
+const fetchedOnce = await diagnose(fixtureInput, fixtureDeps);
+check("controlled fetch sees the js shell", fetchedOnce.ok === true && fetchedOnce.findings.some((item) => item.code === "h1-missing" && item.severity === "unverified"));
+check("controlled fetch reads the sitemap", fetchedOnce.passes.some((item) => item.code === "sitemap-ok"));
+store["/"] = `<!doctype html><html><head><title>Lamp</title><meta name="description" content="自测输入：销售可调光办公台灯，仅此一句，不是该网站的官方介绍。"></head><body><h1>办公台灯</h1><p>${"自测输入：小型办公室行政。".repeat(6)}</p><a href="/about">关于我们</a></body></html>`;
+const fetchedAgain = await diagnose(fixtureInput, fixtureDeps);
+check("controlled recheck sees the edit", fetchedAgain.ok === true && fetchedAgain.passes.some((item) => item.code === "h1-ok") && !fetchedAgain.findings.some((item) => item.code === "h1-missing"));
+check("controlled robots still block the other path", !isAllowed(parseRobots(store["/robots.txt"], "https://fixture.example"), "GPTBot", "/hidden"));
 
 const port = 41731;
 const child = spawn(process.execPath, ["src/server.mjs"], {
@@ -200,14 +366,23 @@ const sitemap = await get("/sitemap.xml");
 const llms = await get("/llms.txt");
 const health = await get("/health");
 check("home 200", home.status === 200 && home.text.includes("网站诊断与行动计划"));
+check("home asks for a url first", home.text.includes("看清网站问题，把修改落到页面。") && home.text.includes("开始基础检查") && home.text.includes("只检查公开页面，不查询AI回答，不承诺排名。"));
 check("english page", en.status === 200 && en.text.includes("Site diagnosis and action plan"));
 check("json-ld types", home.text.includes("Organization") && home.text.includes("FAQPage") && home.text.includes("WebApplication"));
-check("founder line", home.text.includes("Flora Huang") && home.text.includes("某国有大行 AI 产品经理，前程序员"));
+check("no founder bio", !home.text.includes("Flora Huang") && !home.text.includes("谁做的这个工具") && !home.text.includes("个人项目") && !en.text.includes("Flora Huang") && !en.text.includes("Who made this"));
 check("no contact cta", !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("robots allows gptbot", /User-agent:\s*GPTBot\s+Allow:\s*\//.test(robotsTxt.text));
 check("sitemap urls", sitemap.text.includes("https://example.com/") && sitemap.text.includes("https://example.com/en/"));
 check("llms cites google", llms.text.includes("https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"));
 check("health", health.status === 200 && health.text === "ok");
+const missingPage = await get("/no-such-page");
+const favicon = await get("/favicon.ico");
+const headingText = [en.text.match(/<title>(.*?)<\/title>/)?.[1] || "", ...[...en.text.matchAll(/<h[1-3][^>]*>(.*?)<\/h[1-3]>/gs)].map((item) => item[1].replace(/<[^>]+>/g, ""))];
+check("404 links home", missingPage.status === 404 && missingPage.text.includes('href="/"') && missingPage.text.includes("返回首页"));
+check("favicon is served", favicon.status === 200 && favicon.type.includes("icon") && favicon.text.length > 20);
+check("english headings are not chinese", headingText.every((item) => !/[\u4e00-\u9fff]/.test(item)));
+check("footer keeps links and privacy", home.text.includes("中文首页") && home.text.includes("不保存你提交的网址") && home.text.includes("网站地图"));
+check("scope is plain language", home.text.includes("网页标题和简介写清楚没有") && home.text.includes("网站地图是否完整") && !home.text.includes("JSON-LD 的 JSON"));
 check("server log has no url", !/example\.com|developers\.google/.test(logs));
 
 const input = {
@@ -228,6 +403,14 @@ for (const target of ["https://example.com/", "https://developers.google.com/sea
   check(`live ${target} no html leak`, !JSON.stringify(live.json).includes("<html"));
   check(`live ${target} no ai monitoring claim`, live.json.claimsAiMonitoring === false);
 }
+
+const bare = await postCheck({ url: "https://example.com/", lang: "zh" });
+check(
+  "api accepts a url without content fields",
+  bare.json.ok === true
+    && !(bare.json.findings || []).concat(bare.json.locked || []).some((item) => item.code === "audience-gap" || item.code === "faq-gap")
+    && (bare.json.unchecked || []).some((item) => item.code === "content-not-requested"),
+);
 
 if (/https?:\/\/\S+/.test(logs)) {
   failures.push("log contained a url");

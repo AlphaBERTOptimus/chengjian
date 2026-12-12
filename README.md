@@ -37,7 +37,7 @@ npm test
 
 - 免费诊断会抓取对方公开页面（最多 5 个地址：首页、robots.txt、sitemap、llms.txt、一个站内页），遵守 robots.txt，限制体积和超时。
 - 内网、本机、非 http(s)、非默认端口、带令牌的查询参数会在连接前拒绝。
-- 诊断结果来自这次读到的标题、meta、h1、canonical、JSON-LD、robots、sitemap、llms.txt、可见文本和 HTML 体积。
+- 诊断结果来自这次读到的标题、meta、h1、canonical 语法、JSON-LD 的 JSON 语法、robots、sitemap、llms.txt、静态 HTML 提取文本和 HTML 体积。JavaScript 不执行。
 - 日志只有事件名，不记网址和正文。结果不落盘。速率计数只在内存里保留 IP 和时间。
 - 诚实说明引用的是 Google Search Central 这篇仍可打开的文档：<https://developers.google.com/search/docs/fundamentals/ai-optimization-guide>。其中写明生成式搜索沿用核心搜索系统，没有专门的 schema.org 标记，Google Search 也不使用 LLMs.txt。
 

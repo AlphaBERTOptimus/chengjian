@@ -3,7 +3,7 @@
  * sampled excerpt. Nothing is stored.
  */
 
-import { postChatCompletion, sourceNote } from "./monitor.mjs";
+import { postChatCompletion, sourceNote, TOOL_BUDGET_MS } from "./monitor.mjs";
 import { parseModelJson } from "./json-model.mjs";
 
 const LABELS = {
@@ -26,7 +26,9 @@ export function sentimentsFromModel(text, excerpts, lang) {
     const sentiment = String(row?.sentiment || "");
     const sentence = String(row?.sentence || "").trim();
     const source = excerpts.find((item) => item.id === id);
-    if (!source || !LABELS[sentiment] || !sentence || !source.excerpt.includes(sentence)) continue;
+    const compact = (value) => String(value || "").replace(/\s+/g, "");
+    const quoted = sentence && compact(source?.excerpt).includes(compact(sentence));
+    if (!source || !LABELS[sentiment] || !quoted) continue;
     kept.push({
       id,
       sentiment,
@@ -37,7 +39,7 @@ export function sentimentsFromModel(text, excerpts, lang) {
   return kept;
 }
 
-export async function classifySentiment({ excerpts, provider, lang = "zh", fetchImpl = fetch }) {
+export async function classifySentiment({ excerpts, provider, lang = "zh", fetchImpl = fetch, deadline = 0 }) {
   const packed = excerpts.map((item) => ({ id: item.id, excerpt: item.excerpt }));
   const result = await postChatCompletion({
     provider,
@@ -50,8 +52,12 @@ export async function classifySentiment({ excerpts, provider, lang = "zh", fetch
     ],
     fetchImpl,
     maxTokens: 900,
+    timeoutMs: 14_000,
+    deadline,
   });
-  if (!result.ok) throw new Error("upstream");
+  if (!result.ok) {
+    return { generated: true, methodNote: SENTIMENT_NOTE[lang === "en" ? "en" : "zh"], items: [] };
+  }
   return {
     generated: true,
     methodNote: SENTIMENT_NOTE[lang === "en" ? "en" : "zh"],
@@ -81,27 +87,23 @@ export async function runBrandSentiment({ input, providers, fetchImpl = fetch })
   const question = input.question || (lang === "en"
     ? `What do buyers say about ${input.brand}? Mention concrete strengths and weak points.`
     : `买家一般怎么看${input.brand}？请说出具体的好处和不足。`);
-  const jobs = [];
-  for (const provider of selected) {
-    for (let sample = 0; sample < 3; sample += 1) jobs.push(provider);
-  }
-  const answers = [];
-  for (let index = 0; index < jobs.length; index += 2) {
-    const slice = jobs.slice(index, index + 2);
-    const part = await Promise.all(slice.map(async (provider) => {
-      const result = await postChatCompletion({
-        provider,
-        messages: [{ role: "user", content: question }],
-        fetchImpl,
-      });
-      return result.ok ? result.content : "";
-    }));
-    answers.push(...part);
-  }
+  const deadline = Date.now() + Math.min(TOOL_BUDGET_MS, 32_000);
+  const jobs = selected.slice(0, 2);
+  if (jobs.length === 1) jobs.push(selected[0]);
+  const answers = await Promise.all(jobs.map(async (provider) => {
+    const result = await postChatCompletion({
+      provider,
+      messages: [{ role: "user", content: question }],
+      fetchImpl,
+      timeoutMs: 14_000,
+      deadline,
+    });
+    return result.ok ? result.content : "";
+  }));
   const excerpts = answers.filter(Boolean).map((excerpt, index) => ({ id: `s${index}`, excerpt }));
-  if (!excerpts.length) throw new Error("upstream");
-  const judged = await classifySentiment({ excerpts, provider: selected[0], lang, fetchImpl });
-  if (!judged.items.length) throw new Error("upstream");
+  if (!excerpts.length || !selected[0]) return { ok: false, error: "retry" };
+  const judged = await classifySentiment({ excerpts, provider: selected[0], lang, fetchImpl, deadline });
+  if (!judged.items.length) return { ok: false, error: "retry" };
   const counts = { positive: 0, neutral: 0, negative: 0 };
   for (const item of judged.items) counts[item.sentiment] += 1;
   const total = judged.items.length;

@@ -261,12 +261,12 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     : "";
 
   const pageTitle = onSample
-    ? (lang === "en" ? "Fictional sample report · Chengjian" : "虚构示例报告 · 澄见")
+    ? (lang === "en" ? "Sample report · Chengjian" : "示例报告 · 澄见")
     : text.meta.title;
   const pageDescription = onSample
     ? (lang === "en"
-      ? "A fictional report for an invented lighting shop. Nothing was fetched and nothing was measured."
-      : "一份编出来的灯具店报告。没有抓取，也没有测量。")
+      ? "A sample page diagnosis for Jia-Yi Lighting."
+      : "一份示例：甲乙灯具的网页该怎么改。")
     : text.meta.description;
   const ogImage = onSample ? "" : `<meta property="og:image" content="${site}/og.png">
   <meta property="og:image:width" content="1200">

@@ -10,6 +10,12 @@ export const LABELS = {
     finding: "问题与证据",
     where: "页面与位置",
     why: "为什么",
+    problem: "问题是什么",
+    impact: "对生意的影响",
+    fix: "怎么改",
+    colleague: "给网站同事的说明",
+    handOff: "把这条转给做网站的同事",
+    topThree: "先改这三处",
     evidence: "本次证据",
     task: "修改步骤",
     draft: "可复制片段",
@@ -26,7 +32,7 @@ export const LABELS = {
     draftOnlyOne: "免费结果里只有一条完整草稿，避免把你没写过的事实写进页面。",
     noInvent: "不要补上你没写过的电话、地址、资质、年限或客户名。",
     draftLong: "草稿较长，请先编辑再用。你填写的全文都保留着，没有在词中间截断。",
-    jsLimit: "待验证：页面内容由 JavaScript 渲染，本次未执行脚本",
+    jsLimit: "待验证：有些内容要等页面打开后才出现，这次没看清。",
   },
   en: {
     verified: "Verified finding",
@@ -35,6 +41,12 @@ export const LABELS = {
     finding: "Problem and evidence",
     where: "Page and location",
     why: "Why",
+    problem: "What is wrong",
+    impact: "What it means for the business",
+    fix: "What to change",
+    colleague: "Note for the person who builds the site",
+    handOff: "Pass this to the person who builds the site",
+    topThree: "Fix these three first",
     evidence: "Evidence from this check",
     task: "Edit steps",
     draft: "Text you can copy",
@@ -51,7 +63,7 @@ export const LABELS = {
     draftOnlyOne: "The free result includes one full draft, so this card does not invent more copy.",
     noInvent: "Do not add a phone number, address, credential, tenure, or customer name you did not type.",
     draftLong: "This draft is long. Edit it before use. The full text you typed is kept, and it was not cut off mid-word.",
-    jsLimit: "Not yet verified: the page content is rendered by JavaScript, and this check did not run scripts.",
+    jsLimit: "Not yet verified: some words appear only after the page opens, so this check could not read them.",
   },
 };
 
@@ -62,13 +74,13 @@ const PASS = {
     "h1-ok": "有一个最显眼的大标题",
     "canonical-ok": "正本网址写得像一个网址；有没有打开、是否和收录一致，这次没查",
     "jsonld-ok": "给搜索引擎的补充说明能读通；内容和类型对不对，这次没核",
-    "robots-open": "所查的 AI 没有被挡住，可以读这一页",
+    "robots-open": "这些 AI 没有被挡在外面，可以读这一页",
     "sitemap-ok": "网站地图的格式能读；里面的网址能不能打开，这次没逐条打开",
     "llms-ok": "有一份给 AI 的说明文件，而且不是空的",
     "audience-ok": "页面文字里出现了你写的目标客户原话",
     "faq-ok": "页面上出现了你列的问题，或有常见问题这一节",
     "trust-ok": "看得到关于、联系或隐私的入口",
-    "html-size-ok": "这一页的文件大小没有超过这次的限度",
+    "html-size-ok": "这一页不算太长",
   },
   en: {
     "title-ok": "The page title is present",
@@ -76,13 +88,13 @@ const PASS = {
     "h1-ok": "There is one main heading",
     "canonical-ok": "The official URL is written as an address; whether it opens or matches the index was not checked",
     "jsonld-ok": "The extra note for search engines can be read; its types and facts were not checked",
-    "robots-open": "The checked AI crawlers are not blocked from this page",
+    "robots-open": "These AIs are not kept out, so they can read this page",
     "sitemap-ok": "The site map can be read; whether each listed URL opens was not checked",
     "llms-ok": "There is a non-empty note for AI tools",
     "audience-ok": "The page text includes the customer phrase you typed",
     "faq-ok": "The page includes a question you listed, or a questions section",
     "trust-ok": "An about, contact, or privacy link is visible",
-    "html-size-ok": "This page file is within this check's size limit",
+    "html-size-ok": "This page is not too long",
   },
 };
 
@@ -505,8 +517,8 @@ export function cardFor(code, lang, facts, input, worked) {
     card.draft = "";
     card.draftNote = labels.jsLimit;
     card.task = lang === "en"
-      ? "Open the page in a browser that runs JavaScript and confirm whether this is really missing. This check did not run scripts, so it cannot call the absence verified."
-      : "在会执行脚本的浏览器里打开该页，确认是不是真的缺失。本次没有执行脚本，不能把这项缺失标成已验证。";
+      ? "Open the page yourself and see whether the words are really missing."
+      : "请你自己打开页面，看这句话是不是真的没有。";
   }
   return card;
 }

@@ -393,31 +393,31 @@ export function copy(lang) {
       ? "下面是这一页该怎么改，不是你现在排第几。"
       : "Below is what to change on this page. It does not say what rank you have.",
     partial: zh
-      ? "已达到本次的页数或时间上限，没有继续抓更多地址。未读到的项目不会被写成“缺失”。"
-      : "This run hit the page or time cap and did not fetch more addresses. Unread items are not reported as missing.",
+      ? "这次只看了前面几页。没看到的，不会当成没有。"
+      : "This check only read the first few pages. What it did not see is not treated as missing.",
     sampleLink: zh ? "虚构示例" : "Fictional sample",
     phaseBefore: zh ? "诊断时" : "First check",
     phaseAfter: zh ? "复测后" : "After re-check",
     recheck: zh ? "复测（计入免费次数）" : "Re-check (counts as a free run)",
     recheckNote: zh
-      ? "对照发生在这台浏览器里。服务器没有保存上一次。"
-      : "The comparison happens in this browser. The server did not keep the previous run.",
+      ? "改完以后，可以再测一次同一个网址，对比前后变化。"
+      : "After you edit, check the same address again and compare what changed.",
     gone: zh ? "已消失" : "Gone",
     still: zh ? "仍在" : "Still present",
     print: zh ? "打印或存为 PDF" : "Print or save as PDF",
-    downloadJson: zh ? "下载报告（JSON）" : "Download report (JSON)",
+    downloadJson: zh ? "下载这份报告" : "Download this report",
     importCompare: zh ? "导入上次报告对比" : "Import a previous report to compare",
     importBad: zh ? "这不是澄见导出的报告文件。" : "This is not a Chengjian report file.",
     compareTitle: zh ? "与上次报告对比" : "Compared with the previous report",
     errors: {
       "bad-url": zh
-        ? "这个网址不能诊断。只接受默认端口上的公开 http(s) 地址，不能是内网、本机，也不能在查询参数里带访问令牌。"
-        : "This URL cannot be checked. Only public http(s) on the default port is accepted. Private hosts, loopback, and query tokens are refused.",
-      blocked: zh ? "这个地址指向内网、本机或被拒绝的主机。没有发起抓取。" : "This address points at a private, loopback, or refused host. Nothing was fetched.",
-      dns: zh ? "没有解析到可用的公网地址。" : "No public address could be resolved.",
-      timeout: zh ? "读取超时。没有保存任何内容。" : "The read timed out. Nothing was stored.",
-      unreachable: zh ? "连接失败。没有保存任何内容。" : "The connection failed. Nothing was stored.",
-      redirects: zh ? "重定向次数过多，已停止。" : "Too many redirects. The check stopped.",
+        ? "这个网址暂时不能检查，请换一个公开的网址再试。"
+        : "This address cannot be checked. Try another public page.",
+      blocked: zh ? "这个网址打不开。请换一个公开网页再试。" : "This page does not open. Try another public page.",
+      dns: zh ? "这个网址暂时打不开，请检查后再试。" : "This page does not open right now. Check it and try again.",
+      timeout: zh ? "这个网址暂时打不开，请检查后再试。" : "This page does not open right now. Check it and try again.",
+      unreachable: zh ? "这个网址暂时打不开，请检查后再试。" : "This page does not open right now. Check it and try again.",
+      redirects: zh ? "这个网址转了太多次，请换一个再试。" : "This address jumps too many times. Try another one.",
       "rate-limit": zh ? "已达到这段时间里的免费次数。请稍后再试。" : "You have used the free runs for this window. Try again later.",
       retry: zh ? "这次没有问到。请再试一次。" : "This question did not get an answer. Please try again.",
       budget: zh ? "今天的查询次数已用完。" : "Today's checks are used up.",
@@ -428,7 +428,7 @@ export function copy(lang) {
         ? `请填写一个公开网址。业务描述、目标客户和重点问题是可选的第二步；如果填写，描述至少 ${LIMITS.descriptionMin} 个字，问题最多 ${LIMITS.maxQuestions} 个。`
         : `Enter a public URL. Description, audience, and questions are an optional second step. If you include them, the description needs at least ${LIMITS.descriptionMin} characters and there can be at most ${LIMITS.maxQuestions} questions.`,
       "too-large-request": zh ? "提交的内容太长。" : "The submission is too long.",
-      origin: zh ? "请求来源与本页不一致。" : "The request origin does not match this page.",
+      origin: zh ? "请回到本页再提交一次。" : "Go back to this page and submit again.",
     },
     progressReading: zh ? "正在读取公开页面" : "Reading public pages",
   };

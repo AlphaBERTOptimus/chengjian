@@ -48,14 +48,14 @@ export function sampleModels(lang) {
     noPages: lang === "en" ? "No content page was obtained." : "这次没有取得内容页。",
     noFiles: lang === "en" ? "No config file was obtained." : "这次没有取得配置文件。",
     noActions: lang === "en" ? "This run has no action items to open." : "这次没有要展开的行动项。",
-    fetched: lang === "en" ? "Pages this sample pretends to have read" : "本示例假装读过的页面",
+    fetched: lang === "en" ? "What this sample looked at" : "这份示例看过的内容",
     lockedHint: lang === "en" ? "Evidence, the edit task, and the draft are in the full report." : "证据、修改任务和草稿在完整报告里。",
   };
   const page = "https://example.invalid/jiayi";
-  const banner = "虚构示例";
+  const banner = lang === "en" ? "Sample" : "示例";
   const intro = lang === "en"
-    ? "Jia-Yi Lighting (甲乙灯具) is not a client and is not a real company. The evidence and the re-check are written to show the report UI. Nothing was fetched."
-    : "甲乙灯具不是客户，也不是真实公司。证据和复测都是为了展示报告界面而编写的，没有抓取任何网站。";
+    ? "Jia-Yi Lighting sells dimmable office lamps. The page does not yet say that clearly enough for a buyer, or for an AI recommending suppliers."
+    : "甲乙灯具卖可调光的办公台灯。这一页还没有把产品和卖给谁写清楚，AI 在推荐供应商时可能漏掉它。";
   const progress = [
     { label: lang === "en" ? "Write the URL and the facts" : "写下网址和事实", state: "done" },
     { label: lang === "en" ? "Read public pages" : "读取公开页面", state: "done" },
@@ -73,8 +73,8 @@ export function sampleModels(lang) {
     claimsSearchPerformance: false,
     claimsAiMonitoring: false,
     reminder: lang === "en"
-      ? "This sample does not show search performance or AI mentions. Those were not measured."
-      : "这个示例不代表搜索表现，也不代表 AI 是否提到该品牌。那些都没有测量。",
+      ? "Start with the summary and the sentence that says who the lamps are for."
+      : "先改简介，并写上一句卖给谁。",
     fetched: [
       { role: "home", url: page, status: 200, bytes: 4200 },
       { role: "robots", url: "https://example.invalid/robots.txt", status: 200, bytes: 80 },
@@ -93,12 +93,12 @@ export function sampleModels(lang) {
 
   const before = {
     ...shared,
-    kicker: lang === "en" ? "Sample, first check" : "示例 · 诊断时",
-    title: lang === "en" ? "This check is complete" : "本次检查完成",
+    kicker: lang === "en" ? "Sample" : "示例",
+    title: lang === "en" ? "Jia-Yi Lighting" : "甲乙灯具",
     passes: [
-      { code: "title-ok", label: passLabel("title-ok", lang), detail: lang === "en" ? "Fictional title: Jia-Yi Lighting" : "虚构 title：甲乙灯具" },
-      { code: "h1-ok", label: passLabel("h1-ok", lang), detail: lang === "en" ? "Fictional h1: Office lamps" : "虚构 h1：办公台灯" },
-      { code: "html-size-ok", label: passLabel("html-size-ok", lang), detail: "4200" },
+      { code: "title-ok", label: passLabel("title-ok", lang) },
+      { code: "h1-ok", label: passLabel("h1-ok", lang) },
+      { code: "html-size-ok", label: passLabel("html-size-ok", lang) },
     ],
     findings: [
       card("meta-missing", lang, {
@@ -133,12 +133,12 @@ export function sampleModels(lang) {
 
   const after = {
     ...shared,
-    kicker: lang === "en" ? "Sample, after the fictional re-check" : "示例 · 复测后",
-    title: lang === "en" ? "This check is complete" : "本次检查完成",
-    recheckTitle: lang === "en" ? "Before / after" : "复测对照",
+    kicker: lang === "en" ? "Sample" : "示例",
+    title: lang === "en" ? "Jia-Yi Lighting" : "甲乙灯具",
+    recheckTitle: lang === "en" ? "After another check" : "再测一次之后",
     recheckNote: lang === "en"
-      ? "The “after” column is fictional. It was not fetched."
-      : "「复测后」一列是虚构的，不是抓取结果。",
+      ? "After you edit, check the same address again and compare what changed."
+      : "改完以后，可以再测一次同一个网址，对比前后变化。",
     recheckRows: [
       { title: before.findings[0].title, stateLabel: lang === "en" ? "Gone" : "已消失" },
       { title: before.findings[3].title, stateLabel: lang === "en" ? "Gone" : "已消失" },
@@ -147,8 +147,8 @@ export function sampleModels(lang) {
     ],
     passes: [
       ...before.passes,
-      { code: "meta-ok", label: passLabel("meta-ok", lang), detail: lang === "en" ? "Fictional: the description is now the sentence you supplied." : "虚构：描述已换成你提供的那句。" },
-      { code: "llms-ok", label: passLabel("llms-ok", lang), detail: lang === "en" ? "Fictional file, using only the supplied facts." : "虚构文件，只用了已提供的事实。" },
+      { code: "meta-ok", label: passLabel("meta-ok", lang) },
+      { code: "llms-ok", label: passLabel("llms-ok", lang) },
     ],
     findings: [before.findings[1], before.findings[2]],
     locked: [],

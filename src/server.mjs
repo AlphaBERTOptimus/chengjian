@@ -150,7 +150,7 @@ function toolMessage(body, lang) {
       "rate-limit": en ? "You have used the runs for this window. Try again later." : "这段时间里的次数已用完。请稍后再试。",
       budget: en ? "Today's limit is used up." : "今天的次数已用完。",
       "too-large-request": en ? "That submission is too long." : "提交的内容太长。",
-      unreachable: en ? "The request did not finish. Nothing was stored." : "这次没有完成。没有保存任何内容。",
+      unreachable: en ? "This page does not open right now. Check it and try again." : "这个网址暂时打不开，请检查后再试。",
       retry: en ? "This question did not get an answer. Please try again." : "这次没有问到。请再试一次。",
       disabled: en ? "This tool is turned off." : "这个工具已经关掉。",
     };
@@ -408,6 +408,7 @@ const server = createServer(async (req, res) => {
         if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
         const provider = providers.find((item) => item.id === normalized.value.provider);
         const result = await runPrompts({ input: normalized.value, provider });
+        if (!result?.ok) return { status: 502, body: { ok: false, error: "retry" } };
         return { status: 200, body: withLabels(normalized.value.lang, { ...result, title: copy(normalized.value.lang).tools.promptTitle }, "prompts") };
       });
       return;
@@ -422,6 +423,7 @@ const server = createServer(async (req, res) => {
         if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
         const provider = providers.find((item) => item.id === normalized.value.provider);
         const result = await runIntent({ input: normalized.value, provider });
+        if (!result?.ok) return { status: 502, body: { ok: false, error: "retry" } };
         return { status: 200, body: withLabels(normalized.value.lang, { ...result, title: copy(normalized.value.lang).tools.intentTitle }, "intent") };
       });
       return;
@@ -432,10 +434,11 @@ const server = createServer(async (req, res) => {
         const ready = prepareAi(payload, providers, normalizeSentimentInput);
         if (ready.status !== 200) return ready;
         const normalized = ready.normalized;
-        const calls = normalized.value.providers.length * 3 + 1;
+        const calls = 3;
         const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: dailyCap() });
         if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
         const result = await runBrandSentiment({ input: normalized.value, providers });
+        if (!result?.ok) return { status: 502, body: { ok: false, error: "retry" } };
         const title = copy(normalized.value.lang).features.find((item) => item.id === "sentiment").title;
         return { status: 200, body: withLabels(normalized.value.lang, { ...result, title }, "sentiment") };
       });
@@ -605,7 +608,7 @@ async function handleAi(req, res, name, run) {
     replyNamed(req, res, name, outcome.status, outcome.body, read.payload?.lang || outcome.body?.lang);
   } catch {
     logEvent(`${name}-error`);
-    replyNamed(req, res, name, 502, { ok: false, error: "unreachable" }, read.payload?.lang);
+    replyNamed(req, res, name, 502, { ok: false, error: "retry" }, read.payload?.lang);
   }
 }
 
@@ -642,7 +645,7 @@ const port = Number(process.env.PORT || 4173);
 // This bounds how long the client may take to send the request, not the
 // model call. Render allows one HTTP response for up to 100 minutes, and a
 // GEO run keeps at most two chat calls in flight, each aborted at 45 seconds.
-server.requestTimeout = 30000;
+server.requestTimeout = 42000;
 server.timeout = 0;
 server.listen(port, "0.0.0.0", () => {
   logEvent("listen");

@@ -3,7 +3,7 @@
  * Not search volume. Nothing is stored.
  */
 
-import { postChatCompletion, sourceNote } from "./monitor.mjs";
+import { postChatCompletion, sourceNote, TOOL_BUDGET_MS } from "./monitor.mjs";
 import { parseModelJson } from "./json-model.mjs";
 
 export const PROMPT_NOTE = {
@@ -44,9 +44,16 @@ export async function runPrompts({ input, provider, fetchImpl = fetch }) {
     ],
     fetchImpl,
     maxTokens: 1200,
+    timeoutMs: 18_000,
+    deadline: Date.now() + TOOL_BUDGET_MS,
   });
-  if (!result.ok) throw new Error("upstream");
-  const questions = questionsFromModel(result.content);
+  if (!result.ok) return { ok: false, error: "retry" };
+  let questions;
+  try {
+    questions = questionsFromModel(result.content);
+  } catch {
+    return { ok: false, error: "retry" };
+  }
   return {
     ok: true,
     lang,

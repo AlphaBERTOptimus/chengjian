@@ -101,9 +101,35 @@ export function scorePanel(score) {
   </div>`;
 }
 
+const PRODUCT_NAME = {
+  GPTBot: "ChatGPT",
+  "ChatGPT-User": "ChatGPT",
+  "OAI-SearchBot": "ChatGPT",
+  "Google-Extended": "Gemini",
+  PerplexityBot: "Perplexity",
+  "Perplexity-User": "Perplexity",
+  ClaudeBot: "Claude",
+  "Claude-User": "Claude",
+  "anthropic-ai": "Claude",
+  "meta-externalagent": "Meta",
+  "Applebot-Extended": "Apple",
+  Amazonbot: "Amazon",
+  "cohere-ai": "Cohere",
+  CCBot: "Common Crawl",
+  Bytespider: "豆包",
+};
+
 export function botMatrix(matrix) {
   if (!matrix || !Array.isArray(matrix.bots) || !matrix.bots.length) return "";
-  const items = matrix.bots.map((bot) => `
+  const rank = { allowed: 0, unknown: 1, blocked: 2 };
+  const grouped = new Map();
+  for (const bot of matrix.bots) {
+    const name = PRODUCT_NAME[bot.name];
+    if (!name) continue;
+    const prev = grouped.get(name);
+    if (!prev || (rank[bot.state] || 0) > (rank[prev.state] || 0)) grouped.set(name, { name, state: bot.state, stateLabel: bot.stateLabel });
+  }
+  const items = [...grouped.values()].map((bot) => `
     <li data-state="${esc(bot.state)}">
       <span class="bot-name">${esc(bot.name)}</span>
       <span class="bot-state">${esc(bot.stateLabel)}</span>
@@ -124,41 +150,106 @@ export function taskProgress(steps) {
   return `<ol class="task-progress" data-component="task-progress">${items}</ol>`;
 }
 
-export function sopCard(card, labels, fictional) {
+const PLAIN = {
+  "title-missing": ["网页没有标题，别人不知道这是谁的网站。", "AI 推荐供应商时可能叫不出你的名字。", "给这一页写一个标题，写上品牌和你卖的产品。", ""],
+  "title-long": ["标题太长，买家一眼看不完。", "摘要里可能被截断，看不清你卖什么。", "把标题收成一句，先写产品，再写品牌。", ""],
+  "meta-missing": ["网页没有一句简介，看不出你卖什么。", "AI 推荐供应商时可能漏掉你。", "在首页加一句，说清楚你做什么产品、卖到哪些国家。", ""],
+  "meta-long": ["简介太长，第一眼抓不住重点。", "AI 可能只截取半句，介绍就不完整。", "把简介收成一句，写清产品和卖到哪里。", ""],
+  "h1-missing": ["页面上没有一句最显眼的大标题。", "买家和 AI 都要猜这页在讲什么。", "在页面最上面写一句大标题，和你卖的产品一致。", ""],
+  "h1-multiple": ["页面上有好几个同样显眼的大标题。", "买家不知道该先看哪一句。", "只留一句大标题，其余改成小标题。", ""],
+  "canonical-missing": ["页面没有写明哪一个网址才是正本。", "同一个产品可能被当成好几页，介绍被拆散。", "请同事标明这一页的正式网址。", "请写上这一页唯一的正式网址。"],
+  "canonical-invalid": ["标明的正式网址不像一个能打开的地址。", "别人可能被带到打不开的页面。", "请同事把正式网址改成现在正在用的那一个。", "请改成一个能打开的正式网址。"],
+  "jsonld-invalid": ["给搜索引擎的补充说明写乱了，读不出来。", "本可以多告诉 AI 的信息，现在用不上。", "请同事改好这段说明，或者先删掉。", "请修正这段补充说明的写法，或先去掉。"],
+  "jsonld-absent": ["还没有给搜索引擎的补充说明。这不是必须的。", "不影响你先把标题和简介写清楚。", "如果暂时不需要，可以先不改。", "只有在你本来就要做更丰富的搜索结果时，再补这段说明。"],
+  "robots-blocks": ["有的 AI 被挡在网站外面，读不到你的页面。", "买家向这些 AI 提问时，它们可能根本看不到你。", "请同事允许这些 AI 读取你的产品页。", "请不要把常见的 AI 访问挡在整站外面。"],
+  "robots-unread": ["这次没看清网站有没有把 AI 挡在外面。", "还不能判断 AI 能不能读到你。", "过一会儿再测一次。", "请确认网站的访问说明能被正常打开。"],
+  "sitemap-missing": ["没有一份网站地图，有些产品页可能不被发现。", "AI 和搜索可能只看到首页，看不到具体产品。", "请同事做一份地图，只列出真实存在的产品页。", "请提供一份能打开的网站地图，里面只放确认存在的网址。"],
+  "sitemap-invalid": ["网站地图那个地址打开了，但内容不像一份地图。", "产品页可能还是不会被发现。", "请同事改成一份真正的网站地图，或先去掉这个地址。", "请让这个地址返回一份能读的网站地图。"],
+  "sitemap-unvalidated": ["网站地图看起来不完整，还要再核。", "先不要把它当成全部产品都列进去了。", "请同事把这份地图改到能正常打开、内容完整。", "请把地图改成一份完整、能打开的清单。"],
+  "sitemap-offsite": ["网站地图指向了别的网站。", "别人可能被带到不是你的页面。", "请同事把地图放在你自己的网站上。", "请把地图改到你们自己的网址上。"],
+  "sitemap-unread": ["这次没看清网站地图。", "还不能判断产品页能不能被找到。", "过一会儿再测一次。", "请确认网站地图能被正常打开。"],
+  "llms-missing": ["还没有一段专门告诉 AI 你是谁、卖什么。", "AI 只能靠普通网页猜，容易漏掉关键事实。", "用你能负责的事实，写一段给 AI 看的说明。", "请加一段简短说明，只写已经公开的事实。"],
+  "llms-unread": ["这次没看清给 AI 的那段说明。", "还不能判断 AI 能不能用上你的事实。", "过一会儿再测一次。", "请确认那段说明能被正常打开。"],
+  "audience-gap": ["页面上没有写你卖给谁。", "AI 不知道该把你推荐给哪一类买家。", "用买家自己的说法，写上你卖给谁。", ""],
+  "audience-unread": ["这次没读完正文，还不能判断有没有写到客户。", "先不要当成页面没写。", "过一会儿再测一次。", ""],
+  "faq-gap": ["买家常问的问题，页面上还没有。", "AI 回答这些问题时用不上你的页面。", "把买家常问的两三句写在页面上，并给出答案。", ""],
+  "faq-unread": ["这次没读完正文，还不能判断有没有写上那些问题。", "先不要当成页面没写。", "过一会儿再测一次。", ""],
+  "trust-missing": ["不容易找到关于我们、联系方式或隐私说明。", "买家和 AI 都会犹豫要不要相信这家公司。", "在页脚放上关于我们和联系方式，让人点得到。", ""],
+  "html-heavy": ["这一页太长，读起来费劲。", "AI 可能读不完，就漏掉后面的产品信息。", "把最重要的产品说明放在页面前面，其余拆到别的页。", "请把页面收短，关键内容放在最前面。"],
+  "html-truncated": ["这一页太长，这次没有读完。", "后面的内容有没有写清楚，还不能判断。", "先把最重要的话放在页面前面，再测一次。", "请把后面的内容分到新的页。"],
+  "page-blocked": ["这一页打不开。", "买家和 AI 都进不来。", "请同事先让这一页能正常打开，然后再测。", "请检查这一页为什么打不开。"],
+  "http-status": ["这一页没有正常打开。", "别人点进来看不到你的产品。", "请同事修好这一页，确认能打开后再测。", "请让这一页正常打开。"],
+  "encoding-unread": ["这一页的文字读出来是乱的。", "买家和 AI 都可能看不懂。", "请同事用常见的文字方式重新保存这一页。", "请用通用的文字方式重新保存这一页。"],
+  "content-not-requested": ["这次还没有对照你卖给谁、买家常问什么。", "只能先看标题和页面能不能被读到。", "想要内容建议时，再写你们是做什么的、卖给谁、买家常问什么。", ""],
+  "content-unread": ["这次没读完正文，还不能对照你写的客户和问题。", "先不要当成页面没写这些话。", "过一会儿再测一次。", ""],
+};
+
+const PLAIN_EN = {
+  "title-missing": ["The page has no title, so people cannot tell whose site this is.", "An AI recommending suppliers may not be able to name you.", "Write a title with your brand and the product you sell.", ""],
+  "title-long": ["The title is too long to read at a glance.", "A short summary may cut it off before the product is clear.", "Make the title one sentence: product first, then the brand.", ""],
+  "meta-missing": ["The page has no one-line summary, so it is unclear what you sell.", "An AI recommending suppliers may leave you out.", "Add one sentence on the home page: what you make, and which countries you sell to.", ""],
+  "meta-long": ["The summary is too long to catch the point.", "An AI may keep only half a sentence.", "Cut it to one sentence: the product, and where you sell it.", ""],
+  "h1-missing": ["The page has no one obvious heading.", "Buyers and AIs have to guess what the page is about.", "Put one big heading at the top that matches the product.", ""],
+  "h1-multiple": ["Several headings look equally important.", "A buyer does not know which line to read first.", "Keep one main heading and make the others smaller.", ""],
+  "canonical-missing": ["The page does not say which address is the official one.", "The same product can look like several pages.", "Ask your colleague to mark the official address.", "Write the one official address for this page."],
+  "canonical-invalid": ["The official address does not look like a page that opens.", "People may be sent somewhere that does not open.", "Ask your colleague to use the address you use now.", "Change it to an address that opens."],
+  "jsonld-invalid": ["The extra note for search tools is broken and cannot be read.", "Extra facts you could have given an AI are unused.", "Ask your colleague to fix that note, or remove it for now.", "Fix the extra note, or remove it."],
+  "jsonld-absent": ["There is no extra note for search tools. It is not required.", "You can still fix the title and the summary first.", "Leave it out for now if you do not need it.", "Add it only if you already want a richer search result."],
+  "robots-blocks": ["Some AIs are kept out of the site and cannot read the page.", "When a buyer asks those AIs, they may never see you.", "Ask your colleague to let these AIs read the product pages.", "Do not keep common AI visits out of the whole site."],
+  "robots-unread": ["This check could not see whether AIs are kept out.", "It is not yet clear whether an AI can read you.", "Check again in a little while.", "Make sure the site's access note opens normally."],
+  "sitemap-missing": ["There is no site map, so some product pages may not be found.", "Search and AI tools may see only the home page.", "Ask your colleague for a map that lists only real product pages.", "Publish a site map that lists only addresses you know exist."],
+  "sitemap-invalid": ["The site-map address opened, but the contents are not a map.", "Product pages may still not be found.", "Ask your colleague to replace it with a real map, or remove the address.", "Make that address return a readable site map."],
+  "sitemap-unvalidated": ["The site map does not look complete yet.", "Do not treat it as a full product list.", "Ask your colleague to make the map complete and openable.", "Turn it into a complete list that opens."],
+  "sitemap-offsite": ["The site map points at another website.", "People may be sent to a page that is not yours.", "Ask your colleague to keep the map on your own site.", "Move the map to your own address."],
+  "sitemap-unread": ["This check could not read the site map.", "It is not yet clear whether product pages can be found.", "Check again in a little while.", "Make sure the site map opens."],
+  "llms-missing": ["There is no short note that tells an AI who you are and what you sell.", "An AI has to guess from ordinary pages and can miss a key fact.", "Write a short note from facts you can stand behind.", "Add a short note that uses only facts already public."],
+  "llms-unread": ["This check could not read the note for AI tools.", "It is not yet clear whether an AI can use your facts.", "Check again in a little while.", "Make sure that note opens."],
+  "audience-gap": ["The page does not say who you sell to.", "An AI does not know which buyers to recommend you to.", "Write who you sell to, in the buyer's own words.", ""],
+  "audience-unread": ["The page was not fully read, so the customer line was not compared.", "Do not treat that as proof the words are missing.", "Check again in a little while.", ""],
+  "faq-gap": ["Questions buyers ask are not on the page.", "An AI answering those questions cannot use your page.", "Put two or three buyer questions on the page, with answers.", ""],
+  "faq-unread": ["The page was not fully read, so those questions were not compared.", "Do not treat that as proof they are missing.", "Check again in a little while.", ""],
+  "trust-missing": ["About, contact, or privacy is hard to find.", "Buyers and AIs hesitate to trust the company.", "Put About and Contact in the footer, where a person can click them.", ""],
+  "html-heavy": ["This page is too long to read comfortably.", "An AI may stop early and miss the product facts below.", "Put the important product facts first, and move the rest to other pages.", "Shorten the page and keep the key facts at the top."],
+  "html-truncated": ["This page is so long that the check did not finish it.", "It is not yet clear whether the later facts are written.", "Put the important sentence first, then check again.", "Move the later parts onto new pages."],
+  "page-blocked": ["This page does not open.", "Buyers and AIs cannot get in.", "Ask your colleague to make the page open, then check again.", "Find out why this page does not open."],
+  "http-status": ["This page did not open normally.", "A visitor does not see your product.", "Ask your colleague to fix the page, then check again.", "Make this page open normally."],
+  "encoding-unread": ["The words on this page come out garbled.", "Buyers and AIs may not understand them.", "Ask your colleague to save the page in a common text form.", "Save the page again in a common text form."],
+  "content-not-requested": ["This check did not compare who you sell to or what buyers ask.", "It only looked at the title and whether the page can be read.", "Add what you sell, who buys it, and what buyers ask, when you want edit suggestions.", ""],
+  "content-unread": ["The page was not fully read, so your customer line and questions were not compared.", "Do not treat that as proof the words are missing.", "Check again in a little while.", ""],
+};
+
+function plainVoice(card, labels) {
+  const en = labels.problem === "What is wrong";
+  const table = en ? PLAIN_EN : PLAIN;
+  const row = table[card.code];
+  if (row) return { problem: row[0], impact: row[1], fix: row[2], colleague: row[3] };
+  return {
+    problem: card.title || card.detail || "",
+    impact: en ? "Buyers and AIs may not understand this page." : "买家和 AI 可能看不懂这一页。",
+    fix: en ? "Change the sentence so a buyer can see what you sell." : "把这句话改成买家能看懂你卖什么。",
+    colleague: "",
+  };
+}
+
+export function sopCard(card, labels) {
+  const voice = plainVoice(card, labels);
   if (card.locked) {
     return `<article class="sop-card sop-card--locked" data-component="sop-card" data-locked="true" data-severity="${esc(card.severity)}" data-code="${esc(card.code)}">
       <p class="pills"><span class="pill pill--${esc(card.severity)}">${esc(card.severityLabel)}</span></p>
-      <h3>${esc(card.title)}</h3>
+      <h3>${esc(voice.problem)}</h3>
       <p>${esc(labels.lockedHint)}</p>
-      <p><a class="btn btn-secondary" href="#coming-soon">${esc(labels.unlock)}</a> <span class="pill">${esc(labels.comingSoon)}</span></p>
     </article>`;
   }
-  if (card.note) {
-    return `<article class="sop-card" data-component="sop-card" data-severity="unverified" data-code="${esc(card.code)}">
-      <p class="pills"><span class="pill pill--unverified">${esc(card.severityLabel || labels.unverified)}</span></p>
-      <h3>${esc(card.title)}</h3>
-      <p>${esc(card.why || card.detail || "")}</p>
-    </article>`;
-  }
-  const draft = card.draft
-    ? `<div class="copy-block"><pre>${esc(card.draft)}</pre><button type="button" class="btn btn-secondary" data-copy data-copied="${esc(labels.copied || "已复制")}">${esc(labels.copy || "复制")}</button></div>`
-    : `<p>${esc(card.draftNote || "")}</p>`;
+  const handoff = voice.colleague
+    ? `<p>${esc(labels.handOff || "")}</p><details><summary>${esc(labels.colleague || "")}</summary><p>${esc(voice.colleague)}</p></details>`
+    : "";
   return `<article class="sop-card${card.worked ? " sop-card--worked" : ""}" data-component="sop-card" data-severity="${esc(card.severity)}" data-code="${esc(card.code)}">
-    <p class="pills">
-      <span class="pill pill--${esc(card.severity)}">${esc(card.severityLabel)}</span>
-      ${card.worked ? `<span class="pill pill--worked">${esc(card.workedLabel)}</span>` : ""}
-    </p>
-    <h3>${esc(card.title)}</h3>
-    <div class="sop-row"><h4>${esc(labels.where || "页面与位置")}</h4>
-      <p class="evidence-page">${evidenceHtml(card.evidencePage, fictional)}</p>
-      <p class="evidence-loc">${esc(card.evidenceLocation)}</p>
-    </div>
-    <div class="sop-row"><h4>${esc(labels.evidence)}</h4>${card.evidenceExcerpt ? `<pre>${esc(card.evidenceExcerpt)}</pre>` : `<p>${esc(labels.noExcerpt || "")}</p>`}</div>
-    <div class="sop-row"><h4>${esc(labels.why)}</h4><p>${esc(card.why || "")}</p></div>
-    <div class="sop-row"><h4>${esc(labels.task)}</h4><p>${esc(card.task)}</p><p class="role-note">${esc(card.role || "")}</p></div>
-    <div class="sop-row"><h4>${esc(labels.draft)}</h4>${draft}</div>
-    <div class="sop-row"><h4>${esc(labels.acceptance)}</h4><p>${esc(card.acceptance)}</p></div>
-    <div class="sop-row"><h4>${esc(labels.retest)}</h4><p>${esc(card.retest)}</p></div>
+    <p class="pills"><span class="pill pill--${esc(card.severity)}">${esc(card.severityLabel || labels.unverified || "")}</span></p>
+    <h3>${esc(voice.problem)}</h3>
+    <div class="sop-row"><h4>${esc(labels.problem || "")}</h4><p>${esc(voice.problem)}</p></div>
+    <div class="sop-row"><h4>${esc(labels.impact || "")}</h4><p>${esc(voice.impact)}</p></div>
+    <div class="sop-row"><h4>${esc(labels.fix || "")}</h4><p>${esc(voice.fix)}</p></div>
+    ${handoff}
   </article>`;
 }
 
@@ -211,7 +302,7 @@ function findingBoard(model, labels, fictional) {
       const id = String(index);
       const pressed = index === 0;
       buttons.push(`<button type="button" class="finding-button" data-finding="${id}" aria-pressed="${pressed ? "true" : "false"}"><span class="pill pill--${esc(card.severity)}">${esc(card.severityLabel || "")}</span><span>${esc(card.title)}</span></button>`);
-      panels.push(`<div class="finding-detail" data-finding-panel="${id}"${pressed ? "" : " hidden"}>${sopCard(card, labels, fictional)}</div>`);
+      panels.push(`<div class="finding-detail" data-finding-panel="${id}"${pressed ? "" : " hidden"}>${sopCard(card, labels)}</div>`);
       index += 1;
     }
   }
@@ -240,7 +331,7 @@ export function reportView(model) {
         <ul>${model.recheckRows.map((row) => `<li><span>${esc(row.stateLabel)}</span> ${esc(row.title)}</li>`).join("")}</ul>
       </div>`
     : "";
-  const passItems = (items) => (items || []).map((item) => `<li>${esc(item.label)}${item.detail ? ` <span>${esc(item.detail)}</span>` : ""}</li>`).join("");
+  const passItems = (items) => (items || []).map((item) => `<li>${esc(item.label)}</li>`).join("");
   const splitPasses = Array.isArray(model.technicalPasses) || Array.isArray(model.contentPasses);
   const passes = splitPasses
     ? `${(model.technicalPasses || []).length ? `<section class="passes"><h3>${esc(labels.technical || labels.passes)}</h3><ul>${passItems(model.technicalPasses)}</ul></section>` : ""}${(model.contentPasses || []).length ? `<section class="passes"><h3>${esc(labels.content || labels.passes)}</h3><ul>${passItems(model.contentPasses)}</ul></section>` : ""}`
@@ -248,17 +339,18 @@ export function reportView(model) {
       ? `<section class="passes"><h3>${esc(labels.passes)}</h3><ul>${passItems(model.passes)}</ul></section>`
       : "");
   const board = findingBoard(model, labels, fictional);
-  const fetched = (model.fetched || []).length
-    ? `<section class="fetched"><h3>${esc(labels.fetched)}</h3><ul>${model.fetched.map((item) => `<li>${esc(item.role)} · HTTP ${esc(item.status)} · ${esc(item.bytes)} B · ${evidenceHtml(item.url, fictional)}</li>`).join("")}</ul></section>`
+  const top = (model.findings || []).slice(0, 3).map((card) => plainVoice(card, labels).problem);
+  const topThree = top.length
+    ? `<section class="top-three"><h3>${esc(labels.topThree || "")}</h3><ol>${top.map((line) => `<li>${esc(line)}</li>`).join("")}</ol></section>`
     : "";
   return `<section class="report" data-component="report" data-fictional="${fictional ? "true" : "false"}">
     ${banner}
     ${model.kicker ? `<p class="kicker">${esc(model.kicker)}</p>` : ""}
     ${model.title ? `<h2>${esc(model.title)}</h2>` : ""}
     <p class="export-row"><button type="button" class="btn btn-secondary" data-export>${esc(labels.export || "导出本页报告")}</button></p>
-    ${coverageBlock(model, labels)}
     ${intro}
     ${scorePanel(model.score)}
+    ${topThree}
     ${progress}
     ${scope}
     ${model.reminder ? `<p class="reminder">${esc(model.reminder)}</p>` : ""}
@@ -267,7 +359,6 @@ export function reportView(model) {
     ${passes}
     ${botMatrix(model.botMatrix)}
     ${board}
-    ${fetched}
   </section>`;
 }
 
@@ -352,16 +443,23 @@ export function crawlerReport(model) {
         ? (labels.open || "这次返回了页面")
         : item.verdict === "unreachable"
           ? (labels.unreachable || "没有连上")
-          : `HTTP ${item.status}`;
-    return `<li>${esc(item.id)} · HTTP ${esc(item.status)} · ${esc(verdict)}</li>`;
+          : (labels.unreachable || "没有连上");
+    return `<li>${esc(verdict)}</li>`;
   }).join("");
   return `<section class="report" data-component="crawler-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p>${botMatrix(model.botMatrix)}<ul>${probes}</ul></section>`;
 }
 
 export function botReport(model) {
   const labels = model.labels || {};
-  const word = { real: labels.real || "真", fake: labels.fake || "假", unverified: labels.unverified || "待验证" };
-  const rows = (model.results || []).map((item) => `<li><strong>${esc(item.ip)}</strong> ${esc(word[item.verdict] || item.verdict)} ${esc(item.vendor || "")} ${esc(item.source || "")} ${esc((item.names || []).join(" "))}</li>`).join("");
+  const rows = (model.results || []).map((item) => {
+    const company = String(item.vendor || "").replace(/bot/ig, "").trim();
+    const verdict = item.verdict === "real"
+      ? (labels.real || "真")
+      : item.verdict === "fake"
+        ? (labels.fake || "假")
+        : (labels.unverified || "待验证");
+    return `<li><strong>${esc(item.ip)}</strong> ${esc(verdict)}${company ? ` · ${esc(company)}` : ""}</li>`;
+  }).join("");
   return `<section class="report" data-component="bot-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p><ul>${rows}</ul></section>`;
 }
 

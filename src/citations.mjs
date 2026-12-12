@@ -9,7 +9,7 @@
 
 import { fetchPublic } from "./fetch-public.mjs";
 import { parseModelJson } from "./json-model.mjs";
-import { postChatCompletion, sourceNote, configuredModel } from "./monitor.mjs";
+import { configuredModel, postChatCompletion, sourceNote, TOOL_BUDGET_MS } from "./monitor.mjs";
 
 export const CITATION_CATALOG = [
   {
@@ -147,6 +147,8 @@ async function askDeepseekMentions(provider, question, fetchImpl) {
     ],
     fetchImpl,
     maxTokens: 1200,
+    timeoutMs: 16_000,
+    deadline: Date.now() + Math.min(TOOL_BUDGET_MS, 28_000),
   });
   if (!result.ok) throw new Error("upstream");
   const found = urlsInText(result.content);
@@ -200,6 +202,8 @@ export async function runCitations({ input, providers, fetchImpl = fetch, fetchP
           messages: [{ role: "user", content: job.question }],
           fetchImpl,
           maxTokens: 800,
+          timeoutMs: 16_000,
+          deadline: Date.now() + Math.min(TOOL_BUDGET_MS, 28_000),
         });
         if (!result.json || typeof result.json !== "object") throw new Error("upstream");
         return { status: "fulfilled", value: result.json };

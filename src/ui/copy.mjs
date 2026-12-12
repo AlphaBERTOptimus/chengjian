@@ -13,7 +13,7 @@ export function copy(lang) {
     content: zh ? "内容检查" : "Content check",
     unchecked: zh ? "未检查" : "Not checked",
     priority: zh ? "优先处理" : "Do first",
-    review: zh ? "人工核对" : "Confirm yourself",
+    review: zh ? "请你确认" : "Please confirm",
     optional: zh ? "可选优化" : "Optional",
     export: zh ? "导出本页报告" : "Export this page",
     back: zh ? "返回列表" : "Back to the list",
@@ -95,8 +95,28 @@ export function copy(lang) {
         ],
     scopeTitle: zh ? "当前版本做什么" : "What this version does",
     scopeBody: zh
-      ? "只核对这次读到的静态 HTML 和少数配置文件：title、meta description、h1、canonical 是否能解析、JSON-LD 的 JSON 是否能解析、robots.txt 里主要 AI 爬虫令牌对所查路径的规则、sitemap 的 XML、llms.txt、你填写的原文是否出现在静态HTML提取文本里、关于/联系/隐私一类入口、HTML 体积。静态HTML提取文本，未执行JavaScript，也未计算CSS可见性。存在、语法可解析和业务有效分开写。缺证据时标成待验证。"
-      : "It checks the static HTML and a few config files it could read: title, meta description, h1, whether a canonical parses, whether JSON-LD is valid JSON, robots.txt rules for major AI crawler tokens on the submitted path, sitemap XML, llms.txt, whether phrases you typed appear in text extracted from static HTML, about/contact/privacy cues, and HTML size. JavaScript was not run, and CSS visibility was not calculated. Presence, valid syntax, and business validity are reported separately. Missing evidence stays unverified.",
+      ? "只看公开网页上已经写出来的内容。不登录后台，也不运行网页里的程序。"
+      : "It only looks at what is already written on the public page. It does not log in, and it does not run the page's programs.",
+    scopeItems: zh
+      ? [
+          "网页标题和简介写清楚没有",
+          "页面最显眼的大标题在不在",
+          "搜索引擎和 AI 能不能顺利读到你的页面",
+          "网站地图是否完整、能不能读",
+          "有没有关于、联系或隐私的入口",
+          "你补充的客户和问题，页面上有没有原话",
+        ]
+      : [
+          "Whether the page title and short summary are clear",
+          "Whether the page has one obvious main heading",
+          "Whether search engines and AI can read the page",
+          "Whether the site map is present and readable",
+          "Whether there is an about, contact, or privacy link",
+          "Whether the customer and questions you add appear in the page's own words",
+        ],
+    scopeNote: zh
+      ? "专业说法会放在括号或详情里。缺证据就标成待验证，不会把猜测说成已经证实。"
+      : "Technical names stay in parentheses or in the detail. If the evidence is missing, the item stays unverified.",
     refuseTitle: zh ? "当前版本不支持这类任务" : "This version does not support that task",
     refuseGloss: "",
     refuseItems: zh
@@ -147,22 +167,20 @@ export function copy(lang) {
     faqTitle: zh ? "问答" : "FAQ",
     faq: zh
       ? [
-          ["这个工具做什么？", "你提交一个公开网址，以及业务描述、目标客户和几个希望被找到的问题。工具读取有限的公开页面，给出带证据的修改步骤。改页面的是你。人不是必经步骤。"],
-          ["它不做什么？", "不判断真实搜索表现，因为没有接入搜索数据。不监测 AI 回答里有没有提到你，因为当前版本没有向那些产品提问。也不承诺排名。Google 说明生成式搜索依赖基础的搜索系统和有帮助的内容，不需要专门的 AI 标记。"],
+          ["这个工具做什么？", "你给一个公开网址。工具去看那几页公开内容，告诉你标题、简介、大标题和能不能被读到，并写成你可以自己改的步骤。改页面的是你。"],
+          ["它不做什么？", "不判断你现在排第几，也不去问 AI 有没有提到你。不承诺排名。"],
           ["为什么有的结果被锁住？", `免费结果最多展开 ${LIMITS.maxUnlocked} 条，并且只给 1 条完整草稿。其余只显示问题名称。解锁完整报告尚未开放，按钮不会进入付款。`],
           ["会保存我的网址和页面吗？", "不会。抓取只在这一次请求里进行。日志不记录网址和正文。速率限制只在内存里保留 IP 和时间，重启就没有了。"],
           ["虚构示例是客户案例吗？", "不是。甲乙灯具是编来演示报告和复测对照的，没有抓取，也没有真实测量。"],
           ["免费、按次、订阅有什么区别？", "免费包含虚构示例和上面的有限诊断。按次是完整诊断、全部行动计划和一次复测，价格待定，尚未开放。订阅是定期监测、批量和历史，价格待定，尚未开放。支持只处理使用和故障，不包含不限次数的代改。"],
-          ["谁做的这个工具？", "Flora Huang，某国有大行 AI 产品经理，前程序员。这是个人项目，与所在单位无关。"],
         ].map(([q, a]) => ({ q, a }))
       : [
-          ["What does the tool do?", "You submit a public URL, a business description, the target customer, and a few questions you want to be found for. It reads a limited set of public pages and returns edit steps with evidence. You make the edits. A person is not a required step."],
-          ["What does it not do?", "It does not judge real search performance, because it is not connected to search data. It does not monitor AI answers, because this version does not query those products. It does not promise rankings. Google says generative search relies on core Search systems and helpful content, and that no special AI markup is required."],
+          ["What does the tool do?", "You give a public URL. It reads those public pages and tells you whether the title, summary, and main heading are clear, and whether the page can be read. You make the edits."],
+          ["What does it not do?", "It does not say what rank you have, and it does not ask any AI product whether you were mentioned. It does not promise rankings."],
           ["Why are some results locked?", `The free result opens at most ${LIMITS.maxUnlocked} items and includes one full draft. The rest show only the issue name. Unlocking the full report is not open, and the button does not go to a checkout.`],
           ["Do you store the URL or the page?", "No. A fetch lives only for that request. Logs do not include URLs or page text. The rate limit keeps an IP and timestamps in memory, and that disappears on restart."],
           ["Is the fictional sample a client?", "No. Jia-Yi Lighting (甲乙灯具) is invented to show the report and the before/after view. Nothing was fetched and nothing was measured."],
           ["What is the difference between free, per check, and subscription?", "Free includes the fictional sample and the limited check above. Per check is the full diagnosis, every action card, and one re-check. The price is not set and it is not open. Subscription is periodic monitoring, batch, and history. The price is not set and it is not open. Support covers usage and faults, not unlimited rewriting."],
-          ["Who made this?", "Flora Huang, an AI product manager at a large state-owned bank and previously a programmer. This is a personal project and does not speak for that employer."],
         ].map(([q, a]) => ({ q, a })),
     comingTitle: zh ? "即将开放" : "Coming later",
     comingBody: zh
@@ -170,12 +188,9 @@ export function copy(lang) {
       : "Unlocking the full report, per-check diagnosis, and subscription are not open. This section does not take payment and does not collect payment details.",
     footer: {
       product: zh ? "网站诊断与行动计划" : "Site diagnosis and action plan",
-      founder: "Flora Huang",
-      background: "某国有大行 AI 产品经理，前程序员",
-      gloss: zh ? "" : "AI product manager at a large state-owned bank, previously a programmer.",
-      independence: zh
-        ? "个人项目，与所在单位无关。"
-        : "A personal project. It does not speak for the employer.",
+      privacy: zh
+        ? "只检查公开页面。不保存你提交的网址、页面正文或报告。这里不收款。"
+        : "Only public pages are checked. The URL, page text, and report are not stored. Nothing here takes payment.",
     },
     resultTitle: zh ? "本次检查完成" : "This check is complete",
     resultReminder: zh

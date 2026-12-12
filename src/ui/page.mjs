@@ -67,7 +67,6 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <link rel="alternate" hreflang="en" href="${site}${onSample ? "/en/sample" : "/en/"}">
   <link rel="alternate" hreflang="x-default" href="${site}${onSample ? "/sample" : "/"}">
   <meta name="robots" content="index, follow">
-  <meta name="author" content="Flora Huang">
   <meta name="theme-color" content="#17352c">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeText(text.meta.title)}">
@@ -136,6 +135,8 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="scope" class="wrap section">
       <h2>${escapeText(text.scopeTitle)}</h2>
       <p>${escapeText(text.scopeBody)}</p>
+      <ul class="legend">${(text.scopeItems || []).map((item) => `<li>${escapeText(item)}</li>`).join("")}</ul>
+      <p>${escapeText(text.scopeNote)}</p>
       <h3>${escapeText(text.checksTitle)}</h3>
       <ul class="legend">${text.checkItems.map(([name, detail]) => `<li><strong>${escapeText(name)}</strong> ${escapeText(detail)}</li>`).join("")}</ul>
       <aside class="scope-block" data-component="out-of-scope">
@@ -163,18 +164,15 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <div>
         <p class="brand-name">澄见</p>
         <p>${escapeText(text.footer.product)}</p>
-        <p class="founder-name" translate="no">${escapeText(text.footer.founder)}</p>
-        <p translate="no">${escapeText(text.footer.background)}</p>
-        ${text.footer.gloss ? `<p>${escapeText(text.footer.gloss)}</p>` : ""}
-        <p>${escapeText(text.footer.independence)}</p>
+        <p>${escapeText(text.footer.privacy)}</p>
       </div>
       <ul class="footer-links">
         <li><a href="${home}">${lang === "en" ? "English home" : "中文首页"}</a></li>
         <li><a href="${other}">${lang === "en" ? "中文" : "English"}</a></li>
         <li><a href="${sampleHref}">${escapeText(text.sampleLink)}</a></li>
-        <li><a href="/sitemap.xml">sitemap</a></li>
-        <li><a href="/llms.txt">llms.txt</a></li>
-        <li><a href="/robots.txt">robots.txt</a></li>
+        <li><a href="/sitemap.xml">${lang === "en" ? "Site map" : "网站地图"}</a></li>
+        <li><a href="/llms.txt">${lang === "en" ? "Note for AI tools" : "给 AI 的说明"}</a></li>
+        <li><a href="/robots.txt">${lang === "en" ? "Crawler rules" : "抓取规则"}</a></li>
       </ul>
     </div>
   </footer>

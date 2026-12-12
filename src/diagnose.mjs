@@ -277,8 +277,8 @@ export async function crawlSite(rawUrl, deps = {}) {
 
 function roleName(role, lang) {
   const names = lang === "en"
-    ? { home: "Page checked", extra: "Internal page", robots: "robots.txt", sitemap: "sitemap", llms: "llms.txt" }
-    : { home: "所查页面", extra: "站内页", robots: "robots.txt", sitemap: "sitemap", llms: "llms.txt" };
+    ? { home: "Page checked", extra: "Another page on the site", robots: "Crawler rules", sitemap: "Site map", llms: "Note for AI tools" }
+    : { home: "所查页面", extra: "站内另一页", robots: "抓取规则", sitemap: "网站地图", llms: "给 AI 的说明" };
   return names[role] || role;
 }
 

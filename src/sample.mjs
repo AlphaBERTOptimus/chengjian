@@ -33,7 +33,7 @@ export function sampleModels(lang) {
     content: lang === "en" ? "Content check" : "内容检查",
     unchecked: lang === "en" ? "Not checked" : "未检查",
     priority: lang === "en" ? "Do first" : "优先处理",
-    review: lang === "en" ? "Confirm yourself" : "人工核对",
+    review: lang === "en" ? "Please confirm" : "请你确认",
     optional: lang === "en" ? "Optional" : "可选优化",
     export: lang === "en" ? "Export this page" : "导出本页报告",
     back: lang === "en" ? "Back to the list" : "返回列表",

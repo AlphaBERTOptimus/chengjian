@@ -274,8 +274,8 @@ const layered = buildReport({
   questions: [],
   lang: "zh",
 });
-check("canonical pass is syntax only", layered.technicalPasses.some((item) => item.code === "canonical-ok" && item.label.includes("语法可解析")));
-check("json-ld pass is syntax only", layered.technicalPasses.some((item) => item.code === "jsonld-ok" && item.label.includes("JSON语法通过")));
+check("canonical pass is syntax only", layered.technicalPasses.some((item) => item.code === "canonical-ok" && item.label.includes("这次没查")));
+check("json-ld pass is syntax only", layered.technicalPasses.some((item) => item.code === "jsonld-ok" && item.label.includes("这次没核")));
 check("broken sitemap is not a green pass", layered.findings.some((item) => item.code === "sitemap-unvalidated") && !layered.passes.some((item) => item.code === "sitemap-ok"));
 
 const store = {
@@ -369,7 +369,7 @@ check("home 200", home.status === 200 && home.text.includes("网站诊断与行�
 check("home asks for a url first", home.text.includes("看清网站问题，把修改落到页面。") && home.text.includes("开始基础检查") && home.text.includes("只检查公开页面，不查询AI回答，不承诺排名。"));
 check("english page", en.status === 200 && en.text.includes("Site diagnosis and action plan"));
 check("json-ld types", home.text.includes("Organization") && home.text.includes("FAQPage") && home.text.includes("WebApplication"));
-check("founder line", home.text.includes("Flora Huang") && home.text.includes("某国有大行 AI 产品经理，前程序员"));
+check("no founder bio", !home.text.includes("Flora Huang") && !home.text.includes("谁做的这个工具") && !home.text.includes("个人项目") && !en.text.includes("Flora Huang") && !en.text.includes("Who made this"));
 check("no contact cta", !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("robots allows gptbot", /User-agent:\s*GPTBot\s+Allow:\s*\//.test(robotsTxt.text));
 check("sitemap urls", sitemap.text.includes("https://example.com/") && sitemap.text.includes("https://example.com/en/"));
@@ -381,7 +381,8 @@ const headingText = [en.text.match(/<title>(.*?)<\/title>/)?.[1] || "", ...[...e
 check("404 links home", missingPage.status === 404 && missingPage.text.includes('href="/"') && missingPage.text.includes("返回首页"));
 check("favicon is served", favicon.status === 200 && favicon.type.includes("icon") && favicon.text.length > 20);
 check("english headings are not chinese", headingText.every((item) => !/[\u4e00-\u9fff]/.test(item)));
-check("footer does not contradict the role", home.text.includes("个人项目，与所在单位无关") && !home.text.includes("曾任职"));
+check("footer keeps links and privacy", home.text.includes("中文首页") && home.text.includes("不保存你提交的网址") && home.text.includes("网站地图"));
+check("scope is plain language", home.text.includes("网页标题和简介写清楚没有") && home.text.includes("网站地图是否完整") && !home.text.includes("JSON-LD 的 JSON"));
 check("server log has no url", !/example\.com|developers\.google/.test(logs));
 
 const input = {

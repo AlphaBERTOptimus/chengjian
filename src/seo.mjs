@@ -51,9 +51,9 @@ export function sitemapXml(site) {
 export function llmsTxt(site) {
   return `# 网站诊断与行动计划
 
-> 自助工具：提交公开网址、业务描述、目标客户和希望被找到的问题，得到带证据的修改步骤。不提供排名承诺，不监测 AI 回答。
+> 自助工具：提交公开网址，查看标题、简介和大标题是否写清楚，以及搜索引擎和 AI 能不能读到页面。不承诺排名，也不监测 AI 回答。
 
-创始人 Flora Huang。某国有大行 AI 产品经理，前程序员。人工服务不是使用本工具的必经步骤。
+人工服务不是使用本工具的必经步骤。
 
 本工具不接入搜索数据，因此不判断真实搜索表现。当前版本也不会向 ChatGPT、豆包、DeepSeek、Kimi、Perplexity 或 Google AI Overviews 提问。
 
@@ -85,13 +85,8 @@ export function jsonLd({ lang, site, faq, description }) {
         "@type": "Organization",
         "@id": `${site}/#org`,
         name: "澄见",
-        alternateName: ["Chengjian", "澄见工作室"],
+        alternateName: ["Chengjian"],
         url: `${site}/`,
-        founder: {
-          "@type": "Person",
-          name: "Flora Huang",
-          description: "某国有大行 AI 产品经理，前程序员",
-        },
       },
       {
         "@type": "WebApplication",

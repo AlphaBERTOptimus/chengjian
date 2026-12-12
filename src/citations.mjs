@@ -7,9 +7,19 @@
  * Nothing is stored.
  */
 
-import { postChatCompletion } from "./monitor.mjs";
+import { fetchPublic } from "./fetch-public.mjs";
+import { parseModelJson } from "./json-model.mjs";
+import { postChatCompletion, sourceNote, configuredModel } from "./monitor.mjs";
 
 export const CITATION_CATALOG = [
+  {
+    id: "deepseek",
+    name: { zh: "DeepSeek", en: "DeepSeek" },
+    kind: "deepseek-mentions",
+    baseUrl: "https://api.deepseek.com",
+    keyEnv: "DEEPSEEK_API_KEY",
+    modelEnv: "DEEPSEEK_MODEL",
+  },
   {
     id: "perplexity",
     name: { zh: "Perplexity", en: "Perplexity" },
@@ -29,20 +39,17 @@ export const CITATION_CATALOG = [
 ];
 
 export const CITE_NOTE = {
-  zh: "列出的网址来自接口返回的 citations、search_results，或 Kimi 的 web_search_call.action.sources。这是 AI 生成的回答附带的引用，不是搜索引擎排名，也不承诺排名。",
-  en: "The URLs come from citations, search_results, or Kimi's web_search_call.action.sources. They are sources attached to an AI-generated answer. This is not a search-engine ranking, and it does not promise one.",
+  zh: "AI 回答里提到的网页。只留下这次打得开的网址。",
+  en: "Pages named in the AI answer. Only addresses that opened this time are listed.",
 };
 
 export function enabledCitationProviders(env = process.env) {
-  return CITATION_CATALOG.filter((item) => String(env[item.keyEnv] || "").trim() && String(env[item.modelEnv] || "").trim())
-    .map((item) => ({
-      id: item.id,
-      name: item.name,
-      kind: item.kind,
-      baseUrl: item.baseUrl,
-      model: String(env[item.modelEnv]).trim(),
-      key: String(env[item.keyEnv]).trim(),
-    }));
+  return CITATION_CATALOG.map((item) => {
+    const key = String(env[item.keyEnv] || "").trim();
+    const model = configuredModel(item, env);
+    if (!key || !model) return null;
+    return { id: item.id, name: item.name, kind: item.kind, baseUrl: item.baseUrl, model, key };
+  }).filter(Boolean);
 }
 
 export function publicCitationProviders(env = process.env) {
@@ -62,7 +69,7 @@ export function normalizeCitationInput(raw, enabledIds = []) {
   const questions = splitList(raw?.questions);
   if (questions.length < 1 || questions.length > 3 || questions.some((item) => item.length > 120)) return { error: "bad-input" };
   const providers = splitList(raw?.providers);
-  if (providers.length < 1 || providers.length > 2 || providers.some((id) => !enabledIds.includes(id))) return { error: "bad-input" };
+  if (providers.length < 1 || providers.length > 3 || providers.some((id) => !enabledIds.includes(id))) return { error: "bad-input" };
   return { error: null, value: { domain, questions, providers, lang } };
 }
 
@@ -118,50 +125,119 @@ async function askKimi(provider, question, fetchImpl) {
   return JSON.parse(text || "{}");
 }
 
-export async function runCitations({ input, providers, fetchImpl = fetch }) {
+export function urlsInText(text) {
+  return [...String(text || "").matchAll(/https?:\/\/[^\s"'<>)\]]+/g)].map((item) => item[0].replace(/[.,;]+$/, ""));
+}
+
+async function defaultPageOpens(url) {
+  try {
+    const res = await fetchPublic(url, { timeoutMs: 8000, maxBytes: 65536 });
+    return res.status >= 200 && res.status < 400 && !res.blockedByRobots;
+  } catch {
+    return false;
+  }
+}
+
+async function askDeepseekMentions(provider, question, fetchImpl) {
+  const result = await postChatCompletion({
+    provider,
+    messages: [
+      { role: "system", content: "Answer the question in plain words. List the full https pages you are relying on. Return only JSON {\"urls\":[\"https://...\"]}. Leave urls empty when you are not sure of a real page." },
+      { role: "user", content: question },
+    ],
+    fetchImpl,
+    maxTokens: 1200,
+  });
+  if (!result.ok) throw new Error("upstream");
+  const found = urlsInText(result.content);
+  try {
+    const json = parseModelJson(result.content);
+    if (Array.isArray(json.urls)) found.push(...json.urls.map((item) => String(item || "")));
+  } catch {
+    /* the text may still contain addresses */
+  }
+  return { citations: [...new Set(found.filter((item) => /^https?:\/\//i.test(item)))] };
+}
+
+async function keepOpen(urls, domain, fetchPage) {
+  const queue = urls.slice(0, 12);
+  const kept = [];
+  let cursor = 0;
+  async function worker() {
+    while (cursor < queue.length) {
+      const index = cursor;
+      cursor += 1;
+      let open = false;
+      try {
+        open = await fetchPage(queue[index]);
+      } catch {
+        open = false;
+      }
+      if (open) kept.push({ url: queue[index], yours: belongsToDomain(queue[index], domain), index });
+    }
+  }
+  const workers = Math.min(4, queue.length);
+  if (workers) await Promise.all(Array.from({ length: workers }, () => worker()));
+  kept.sort((a, b) => a.index - b.index);
+  return kept.map(({ url, yours }) => ({ url, yours }));
+}
+
+export async function runCitations({ input, providers, fetchImpl = fetch, fetchPage = defaultPageOpens }) {
   const selected = input.providers.map((id) => providers.find((item) => item.id === id)).filter(Boolean);
   const jobs = [];
   for (const provider of selected) {
     for (const question of input.questions) jobs.push({ provider, question });
   }
-  const settled = await Promise.allSettled(jobs.map(async (job) => {
-    if (job.provider.kind === "kimi-responses") return askKimi(job.provider, job.question, fetchImpl);
-    const result = await postChatCompletion({
-      provider: job.provider,
-      messages: [{ role: "user", content: job.question }],
-      fetchImpl,
-      maxTokens: 800,
-    });
-    if (!result.json || typeof result.json !== "object") throw new Error("upstream");
-    return result.json;
-  }));
+  const settled = [];
+  for (let index = 0; index < jobs.length; index += 2) {
+    const slice = jobs.slice(index, index + 2);
+    const part = await Promise.all(slice.map(async (job) => {
+      try {
+        if (job.provider.kind === "kimi-responses") return { status: "fulfilled", value: await askKimi(job.provider, job.question, fetchImpl) };
+        if (job.provider.kind === "deepseek-mentions") return { status: "fulfilled", value: await askDeepseekMentions(job.provider, job.question, fetchImpl) };
+        const result = await postChatCompletion({
+          provider: job.provider,
+          messages: [{ role: "user", content: job.question }],
+          fetchImpl,
+          maxTokens: 800,
+        });
+        if (!result.json || typeof result.json !== "object") throw new Error("upstream");
+        return { status: "fulfilled", value: result.json };
+      } catch (reason) {
+        return { status: "rejected", reason };
+      }
+    }));
+    settled.push(...part);
+  }
   const lang = input.lang === "en" ? "en" : "zh";
   let cursor = 0;
-  const rows = selected.map((provider) => {
-    const questions = input.questions.map((question) => {
+  const rows = [];
+  for (const provider of selected) {
+    const questions = [];
+    for (const question of input.questions) {
       const result = settled[cursor];
       cursor += 1;
-      if (!result || result.status !== "fulfilled") return { question, ok: false, urls: [] };
-      const urls = collectCitationUrls(result.value).map((url) => ({
-        url,
-        yours: belongsToDomain(url, input.domain),
-      }));
-      return { question, ok: true, urls };
-    });
-    return {
+      if (!result || result.status !== "fulfilled") {
+        questions.push({ question, ok: false, urls: [] });
+        continue;
+      }
+      const urls = await keepOpen(collectCitationUrls(result.value), input.domain, fetchPage);
+      questions.push({ question, ok: true, urls });
+    }
+    rows.push({
       id: provider.id,
       name: provider.name[lang] || provider.name.en,
       model: provider.model,
       questions,
-    };
-  });
+    });
+  }
   return {
     ok: true,
     lang,
     generated: true,
     domain: input.domain,
     claimsSearchPerformance: false,
-    methodNote: CITE_NOTE[lang],
+    methodNote: `${sourceNote(selected.map((item) => item.name[lang] || item.name.en), lang)} ${CITE_NOTE[lang]}`.trim(),
     providers: rows,
   };
 }

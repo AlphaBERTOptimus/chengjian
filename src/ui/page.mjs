@@ -155,29 +155,23 @@ function demoCard(lang, id) {
   return `<figure class="demo-card" data-demo="${escapeText(id)}"><span class="demo-tag">${escapeText(tag)}</span>${body}</figure>`;
 }
 
-function featureShowcases(text, lang, crawlerTool, providers, citationProviders) {
-  const needsKey = new Set(["geo", "brand", "prompts", "intent", "sentiment"]);
-  const rows = (text.features || []).filter((item) => (crawlerTool || item.id !== "crawlers") && item.id !== "crawlers").map((item) => {
-    const planned = item.id === "cite" ? citationProviders.length === 0 : needsKey.has(item.id) && providers.length === 0;
-    return `<article class="feature-row reveal">
+function featureShowcases(text, lang, crawlerTool) {
+  const rows = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => `<article class="feature-row reveal">
       <div class="feature-row__copy">
         ${featureIcon(item.id)}
         <h2>${escapeText(item.title)}</h2>
         <p>${escapeText(item.detail)}</p>
-        <p><a class="feature-cta" href="${escapeText(item.href || "#diagnose")}">${escapeText(planned ? text.toolClosed : text.featureTry)}</a></p>
+        <p><a class="feature-cta" href="${escapeText(item.href || "#diagnose")}">${escapeText(text.featureTry)}</a></p>
       </div>
       ${demoCard(lang, item.id)}
-    </article>`;
-  }).join("");
+    </article>`).join("");
   return `<div class="showcases" data-component="showcases">${rows}</div>`;
 }
 
 function featureGrid(text, crawlerTool) {
   const cards = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => {
-    const cta = item.live
-      ? `<a class="feature-cta" href="${escapeText(item.href || "#diagnose")}">${escapeText(text.featureTry)}</a>`
-      : `<span class="feature-cta is-disabled" aria-disabled="true">${escapeText(text.featurePlanned)}</span>`;
-    return `<li class="feature-card${item.live ? "" : " feature-card--planned"}" data-feature="${escapeText(item.id)}">
+    const cta = `<a class="feature-cta" href="${escapeText(item.href || "#diagnose")}">${escapeText(text.featureTry)}</a>`;
+    return `<li class="feature-card" data-feature="${escapeText(item.id)}">
       ${featureIcon(item.id)}
       <h3>${escapeText(item.title)}</h3>
       <p>${escapeText(item.detail)}</p>
@@ -370,7 +364,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
         <p>${escapeText(text.featuresLead)}</p>
       </div>
       <div class="wrap showcases band">
-        ${featureShowcases(text, lang, crawlerTool, providers, citationProviders)}
+        ${featureShowcases(text, lang, crawlerTool)}
       </div>
       <div class="wrap">
         ${featureGrid(text, crawlerTool)}
@@ -379,63 +373,48 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="monitor" class="wrap section">
       <h2>${escapeText(text.monitorTitle)}</h2>
       <p>${escapeText(text.monitorLead)}</p>
-      <h3 id="sentiment">${escapeText(text.features.find((item) => item.id === "sentiment").title)}</h3>
-      ${closedNote(providers.length, text)}
       <form id="monitor-form" class="check-form" method="post" action="/api/monitor" accept-charset="utf-8">
-        ${fields(providers.length, `
-            <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
-            <label>${escapeText(text.monitor.brand)}
-              <input name="brand" required maxlength="40" autocomplete="organization">
-            </label>
-            <label>${escapeText(text.monitor.aliases)}
-              <input name="aliases" maxlength="200" placeholder="${escapeText(text.monitor.aliasesHint)}">
-            </label>
-            <label>${escapeText(text.monitor.competitors)}
-              <input name="competitors" maxlength="160" placeholder="${escapeText(text.monitor.competitorsHint)}">
-            </label>
-            <label>${escapeText(text.monitor.domain)}
-              <input name="domain" maxlength="200" placeholder="example.com" inputmode="url">
-            </label>
-            <label>${escapeText(text.monitor.questions)}
-              <textarea name="questions" required rows="3" maxlength="400" placeholder="${escapeText(text.monitor.questionsHint)}"></textarea>
-            </label>
-            <fieldset class="provider-picks">
-              <legend>${escapeText(text.monitor.providers)}</legend>
-              ${providerChecks(providers, lang)}
-            </fieldset>
-            <label class="check-line"><input type="checkbox" name="sentiment" value="1"> ${escapeText(text.monitor.sentiment)}</label>
-            <button class="btn btn-primary" type="submit">${escapeText(text.monitor.submit)}</button>
-            <p class="quota">${escapeText(text.monitor.privacy)}</p>`)}
+        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <label>${escapeText(text.monitor.brand)}
+          <input name="brand" required maxlength="40" autocomplete="organization">
+        </label>
+        <label>${escapeText(text.monitor.aliases)}
+          <input name="aliases" maxlength="200" placeholder="${escapeText(text.monitor.aliasesHint)}">
+        </label>
+        <label>${escapeText(text.monitor.competitors)}
+          <input name="competitors" maxlength="160" placeholder="${escapeText(text.monitor.competitorsHint)}">
+        </label>
+        <label>${escapeText(text.monitor.domain)}
+          <input name="domain" maxlength="200" placeholder="example.com" inputmode="url">
+        </label>
+        <label>${escapeText(text.monitor.questions)}
+          <textarea name="questions" required rows="3" maxlength="400" placeholder="${escapeText(text.monitor.questionsHint)}"></textarea>
+        </label>
+        <button class="btn btn-primary" type="submit">${escapeText(text.monitor.submit)}</button>
+        <p class="quota">${escapeText(text.monitor.privacy)}</p>
       </form>
     </section>
     <section id="geo" class="wrap section">
       <h2>${escapeText(text.tools.geoTitle)}</h2>
       <p>${escapeText(text.tools.geoLead)}</p>
-      ${closedNote(providers.length, text)}
       <form id="geo-form" class="check-form" data-tool="geo" method="post" action="/api/geo" accept-charset="utf-8">
-        ${fields(providers.length, `
-            <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
-            <label>${escapeText(text.monitor.brand)}<input name="brand" required maxlength="40"></label>
-            <label>${escapeText(text.monitor.aliases)}<input name="aliases" maxlength="200"></label>
-            <label>${escapeText(text.monitor.competitors)}<input name="competitors" maxlength="160"></label>
-            <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="3" maxlength="400"></textarea></label>
-            <label>${escapeText(text.tools.repeats)}<input name="repeats" type="number" min="1" max="5" value="3" required></label>
-            <fieldset class="provider-picks"><legend>${escapeText(text.monitor.providers)}</legend>${providerChecks(providers, lang)}</fieldset>
-            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>`)}
+        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <label>${escapeText(text.monitor.brand)}<input name="brand" required maxlength="40"></label>
+        <label>${escapeText(text.monitor.competitors)}<input name="competitors" maxlength="160" placeholder="${escapeText(text.monitor.competitorsHint)}"></label>
+        <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="3" maxlength="400" placeholder="${escapeText(text.monitor.questionsHint)}"></textarea></label>
+        <input type="hidden" name="repeats" value="3">
+        <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
       </form>
       <div data-tool-out></div>
     </section>
     <section id="citations" class="wrap section">
       <h2>${escapeText(text.tools.citeTitle)}</h2>
       <p>${escapeText(text.tools.citeLead)}</p>
-      ${closedNote(citationProviders.length, text)}
       <form id="cite-form" class="check-form" data-tool="citations" method="post" action="/api/citations" accept-charset="utf-8">
-        ${fields(citationProviders.length, `
-            <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
-            <label>${escapeText(text.monitor.domain)}<input name="domain" required maxlength="200" placeholder="example.com"></label>
-            <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="3" maxlength="400"></textarea></label>
-            <fieldset class="provider-picks"><legend>${escapeText(text.monitor.providers)}</legend>${providerChecks(citationProviders, lang)}</fieldset>
-            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>`)}
+        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <label>${escapeText(text.monitor.domain)}<input name="domain" required maxlength="200" placeholder="example.com"></label>
+        <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="3" maxlength="400"></textarea></label>
+        <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
       </form>
       <div data-tool-out></div>
     </section>
@@ -462,26 +441,31 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="prompts" class="wrap section">
       <h2>${escapeText(text.tools.promptTitle)}</h2>
       <p>${escapeText(text.tools.promptLead)}</p>
-      ${closedNote(providers.length, text)}
       <form id="prompt-form" class="check-form" data-tool="prompts" method="post" action="/api/prompts" accept-charset="utf-8">
-        ${fields(providers.length, `
-            <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
-            <label>${escapeText(text.tools.topic)}<input name="topic" required maxlength="80"></label>
-            ${providerSelect(providers, lang)}
-            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>`)}
+        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <label>${escapeText(text.tools.topic)}<input name="topic" required maxlength="80"></label>
+        <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
       </form>
       <div data-tool-out></div>
     </section>
     <section id="intent" class="wrap section">
       <h2>${escapeText(text.tools.intentTitle)}</h2>
       <p>${escapeText(text.tools.intentLead)}</p>
-      ${closedNote(providers.length, text)}
       <form id="intent-form" class="check-form" data-tool="intent" method="post" action="/api/intent" accept-charset="utf-8">
-        ${fields(providers.length, `
-            <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
-            <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="4" maxlength="700"></textarea></label>
-            ${providerSelect(providers, lang)}
-            <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>`)}
+        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="4" maxlength="700"></textarea></label>
+        <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
+      </form>
+      <div data-tool-out></div>
+    </section>
+    <section id="sentiment" class="wrap section">
+      <h2>${escapeText(text.features.find((item) => item.id === "sentiment").title)}</h2>
+      <p>${escapeText(text.features.find((item) => item.id === "sentiment").detail)}</p>
+      <form id="sentiment-form" class="check-form" data-tool="sentiment" method="post" action="/api/sentiment" accept-charset="utf-8">
+        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <label>${escapeText(text.monitor.brand)}<input name="brand" required maxlength="40"></label>
+        <label>${escapeText(text.monitor.questions)}<textarea name="questions" rows="3" maxlength="120" placeholder="${escapeText(text.monitor.questionsHint)}"></textarea></label>
+        <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
       </form>
       <div data-tool-out></div>
     </section>
@@ -527,26 +511,10 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="contact" class="wrap section">
       <h2>${escapeText(text.contactTitle)}</h2>
       <p>${escapeText(text.contactBody)}</p>
-      <p><a class="btn btn-secondary" href="${escapeText(text.contactMail)}">${escapeText(text.contactTitle)}</a></p>
+      ${contactPanel(text)}
     </section>
   </main>
-  <footer class="site-footer">
-    <div class="wrap footer-grid">
-      <div>
-        <p class="brand-name">澄见</p>
-        <p>${escapeText(text.footer.product)}</p>
-        <p>${escapeText(text.footer.privacy)}</p>
-      </div>
-      <ul class="footer-links">
-        <li><a href="${home}">${lang === "en" ? "English home" : "中文首页"}</a></li>
-        <li><a href="${other}">${lang === "en" ? "中文" : "English"}</a></li>
-        <li><a href="${sampleHref}">${escapeText(text.sampleLink)}</a></li>
-        <li><a href="/sitemap.xml">${lang === "en" ? "Site map" : "网站地图"}</a></li>
-        <li><a href="/llms.txt">${lang === "en" ? "Note for AI tools" : "给 AI 的说明"}</a></li>
-        <li><a href="/robots.txt">${lang === "en" ? "Crawler rules" : "抓取规则"}</a></li>
-      </ul>
-    </div>
-  </footer>
+  ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
   <script type="application/json" id="ui-strings">${JSON.stringify(ui).replace(/</g, "\\u003c")}</script>
   <script nonce="${escapeText(nonce)}">
     document.addEventListener("submit", function (event) {
@@ -574,6 +542,298 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js"></script>
 </body>
 </html>`;
+}
+
+function contactPanel(text) {
+  const zh = text.lang !== "en";
+  const email = "shadow_hh7@163.com";
+  const message = zh ? "来源：网站\n品牌：\n网址：\n想查的问题：\n" : "Source: website\nBrand:\nURL:\nQuestions:\n";
+  return `<div class="buy-panel contact-panel" data-component="contact-panel">
+    <p>${escapeText(text.buy.emailLabel)} <strong>${escapeText(email)}</strong></p>
+    <p><button type="button" class="btn btn-secondary" data-copy-text="${escapeText(email)}" data-copied="${escapeText(text.buy.copied)}">${escapeText(text.buy.copyEmail)}</button></p>
+    <p><button type="button" class="btn btn-secondary" data-copy-text="${escapeText(message)}" data-copied="${escapeText(text.buy.copied)}">${escapeText(text.buy.copyBody)}</button></p>
+    <p><a href="${escapeText(text.contactMail)}">${escapeText(text.buy.openMail)}</a></p>
+  </div>`;
+}
+
+const ASK_AIS = [
+  { name: "ChatGPT", file: "openai.svg", href: (q) => `https://chatgpt.com/?q=${q}` },
+  { name: "Claude", file: "claude.svg", href: (q) => `https://claude.ai/new?q=${q}` },
+  { name: "Perplexity", file: "perplexity.svg", href: (q) => `https://www.perplexity.ai/search?q=${q}` },
+  { name: "Google", file: "google.svg", href: (q) => `https://www.google.com/search?udm=50&q=${q}` },
+  { name: "Grok", file: "grok.svg", href: (q) => `https://grok.com/?q=${q}` },
+];
+
+const DOCS = {
+  about: {
+    zh: {
+      title: "关于澄见",
+      description: "澄见帮外贸公司看买家向 AI 提问时会不会提到自己的品牌，以及网页该改哪一句。",
+      blocks: [
+        { p: "澄见帮外贸公司看一件事：买家向 AI 提问时，会不会提到你的品牌，以及你的网页该改哪一句。" },
+        { h: "给谁用", p: "适合自己做外贸、或帮工厂做外贸的中小公司。中文买家和海外买家常用的 AI，都在这次能问到的范围里。" },
+        { h: "你会拿到什么", p: "先做一次免费检测，看到该改的地方。改完网页，可以再测一次，看那些地方变了没有。想要一份人来整理的报告，用页面上的邮箱发信。这里不收款。" },
+      ],
+    },
+    en: {
+      title: "About Chengjian",
+      description: "Chengjian shows a foreign-trade company whether AI mentions its brand, and which sentence on the page to change.",
+      blocks: [
+        { p: "Chengjian shows a foreign-trade company one thing: when a buyer asks an AI, does your brand come up, and which sentence on your page should change." },
+        { h: "Who it is for", p: "It is for smaller companies that export, and for people who export for a factory. The AIs Chinese buyers and overseas buyers use are both in reach." },
+        { h: "What you get", p: "Start with a free check and see what to change. After you edit the page, check once more and see what moved. For a report written by a person, use the email on this page. Nothing here takes payment." },
+      ],
+    },
+  },
+  contact: {
+    zh: {
+      title: "联系我们",
+      description: "发邮件写下品牌、网址和想查的问题。这里不收款。",
+      blocks: [
+        { p: "自己查不用等人。想要一份人整理的诊断报告，或想问怎么用，把品牌、网址和问题发到下面的邮箱。" },
+      ],
+    },
+    en: {
+      title: "Contact",
+      description: "Email the brand, the URL, and the questions. Nothing here takes payment.",
+      blocks: [
+        { p: "You can check a page yourself right away. For a report written by a person, or a question about how to use this, email the brand, the URL, and the questions." },
+      ],
+    },
+  },
+  geo: {
+    zh: {
+      title: "什么是 GEO？",
+      description: "GEO 是让 AI 在回答买家问题时能提到你的品牌、用到你的网页。",
+      blocks: [
+        { p: "GEO 是让 AI 在回答买家问题时，能提到你的品牌，也能用到你的网页。" },
+        { p: "买家现在会直接问 AI「哪家工厂做这个」。网页如果没写清你卖什么、卖给谁，AI 就很难提到你。" },
+        { p: "澄见把这一次的回答，和网页上该改的句子，交给你。它不是一块一直挂着的数字盘。" },
+      ],
+    },
+    en: {
+      title: "What is GEO?",
+      description: "GEO is getting an AI to mention your brand and use your page when a buyer asks a question.",
+      blocks: [
+        { p: "GEO means an AI mentions your brand, and can use your page, when a buyer asks a question." },
+        { p: "Buyers now ask an AI which factory makes the product. If the page does not say what you sell and who you sell it to, the AI has little to go on." },
+        { p: "Chengjian hands you this answer, and the sentence on the page to change. It is not a board of numbers that stays on all day." },
+      ],
+    },
+  },
+  how: {
+    zh: {
+      title: "澄见怎么用",
+      description: "填网址，看该改哪一句，再用买家的问题问一次，改完再测。",
+      blocks: [
+        { h: "四步", items: [
+          "在首页填你的网址，开始免费检测。",
+          "看标题、简介，以及该改的那几句。",
+          "用品牌词、引用页面、提示词这些工具，用买家会问的话再问一次。",
+          "改完网页，过一阵再测一次。",
+        ] },
+      ],
+    },
+    en: {
+      title: "How to use Chengjian",
+      description: "Enter a URL, see which sentence to change, ask a buyer's question, then check again after the edit.",
+      blocks: [
+        { h: "Four steps", items: [
+          "Enter your URL on the home page and start the free check.",
+          "Read the title, the summary, and the sentences to change.",
+          "Use the brand, cited-page, and question tools, and ask the question a buyer would ask.",
+          "After you edit the page, wait, then check once more.",
+        ] },
+      ],
+    },
+  },
+  guide: {
+    zh: {
+      title: "外贸公司 GEO 入门",
+      description: "给外贸公司的一份短清单：英文页写清卖什么，把买家的问题写上页面。",
+      blocks: [
+        { p: "先改买家会打开的那一页，不必一次改完整站。" },
+        { h: "可以照着做的几件事", items: [
+          "英文产品页第一段就写清你卖什么、卖给谁。",
+          "写上材质、认证、交期、起订量，只用你能负责的事实。",
+          "把买家常问的问题写在页面上，用他们的原话。",
+          "联系方式和公司介绍放在页脚，让人点得到。",
+          "改完不要当天就下结论，过一阵再查一次。",
+        ] },
+      ],
+    },
+    en: {
+      title: "GEO for an exporting company",
+      description: "A short list for an exporting company: say what you sell, and put the buyer's questions on the page.",
+      blocks: [
+        { p: "Change the page a buyer would open. You do not have to redo the whole site at once." },
+        { h: "A short list", items: [
+          "The first paragraph of the English product page should say what you sell and who buys it.",
+          "State materials, certificates, lead time, and the minimum order, and only facts you can stand behind.",
+          "Put the questions buyers ask on the page, in their words.",
+          "Put contact details and the company introduction in the footer, where a person can click them.",
+          "Do not decide the same day you edit. Wait, then check once more.",
+        ] },
+      ],
+    },
+  },
+  faq: {
+    zh: { title: "常见问题", description: "免费检测、价格和保存方式。", blocks: [] },
+    en: { title: "Questions", description: "The free check, the prices, and what is saved.", blocks: [] },
+  },
+  compare: {
+    zh: {
+      title: "一次报告，和一块数字盘",
+      description: "澄见是一次报告加一次复测。数字盘适合想长期盯着变化的团队。",
+      blocks: [
+        { p: "有的工具把每天的数字做成一块仪表盘，适合想长期盯着变化的团队。" },
+        { p: "澄见是一次报告：看清这一页该改什么，改完再测一次。适合想先动手改网页的外贸公司。" },
+        { p: "两边解决的问题不一样。选之前，先想你要的是一份能照着改的结果，还是一块天天看的数字盘。" },
+      ],
+    },
+    en: {
+      title: "One report, or a board of numbers",
+      description: "Chengjian is one report and one more check. A dashboard suits a team that wants to watch numbers over time.",
+      blocks: [
+        { p: "Some tools turn each day's numbers into a dashboard. That suits a team that wants to watch change over time." },
+        { p: "Chengjian is one report: see what to change on this page, edit it, then check once more. It suits an exporting company that wants to change the page first." },
+        { p: "They answer different needs. Decide whether you want a result you can edit from, or a board of numbers you look at every day." },
+      ],
+    },
+  },
+};
+
+export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", crawlerTool = false } = {}) {
+  const id = docId(probe || path);
+  if (probe && !path) return id;
+  if (!id) return "";
+  const text = copy(lang);
+  const site = origin();
+  const home = lang === "en" ? "/en/" : "/";
+  const here = lang === "en" ? `/en/${id}` : `/${id}`;
+  const sampleHref = lang === "en" ? "/en/sample" : "/sample";
+  const page = DOCS[id][lang === "en" ? "en" : "zh"];
+  const blocks = page.blocks.map((block) => {
+    const heading = block.h ? `<h2>${escapeText(block.h)}</h2>` : "";
+    const paragraph = block.p ? `<p>${escapeText(block.p)}</p>` : "";
+    const list = block.items ? `<ul>${block.items.map((item) => `<li>${escapeText(item)}</li>`).join("")}</ul>` : "";
+    return `${heading}${paragraph}${list}`;
+  }).join("");
+  const faq = id === "faq"
+    ? text.faq.map((item) => `<details><summary>${escapeText(item.q)}</summary><p>${escapeText(item.a)}</p></details>`).join("")
+    : "";
+  const contact = id === "contact" ? contactPanel(text) : "";
+  const link = (hash) => `${home}${hash}`;
+  return `<!DOCTYPE html>
+<html lang="${text.lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeText(page.title)} · ${lang === "en" ? "Chengjian" : "澄见"}</title>
+  <meta name="description" content="${escapeText(page.description)}">
+  <link rel="canonical" href="${site}${here}">
+  <link rel="alternate" hreflang="zh-Hans" href="${site}/${id}">
+  <link rel="alternate" hreflang="en" href="${site}/en/${id}">
+  <link rel="alternate" hreflang="x-default" href="${site}/${id}">
+  <meta property="og:title" content="${escapeText(page.title)}">
+  <meta property="og:description" content="${escapeText(page.description)}">
+  <meta property="og:url" content="${site}${here}">
+  <meta property="og:image" content="${site}/og.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#doc">${escapeText(text.skip)}</a>
+  <div class="topbar" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="${home}">
+        <img class="brand-mark" src="/favicon.svg" width="32" height="32" alt="">
+        <span class="brand-name">澄见</span>
+        <span class="brand-sub">${lang === "en" ? "Check" : "诊断"}</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">${escapeText(text.menu)}</button>
+      <nav class="nav" id="site-nav" aria-label="${lang === "en" ? "Sections" : "页内"}">
+        ${text.nav.map((item) => `<a href="${link(item.href)}">${escapeText(item.label)}</a>`).join("")}
+      </nav>
+      <a class="lang" href="${lang === "en" ? `/${id}` : `/en/${id}`}">${lang === "en" ? "中文" : "EN"}</a>
+    </div>
+  </header>
+  <main id="doc" class="wrap section prose">
+    <h1>${escapeText(page.title)}</h1>
+    ${blocks}
+    ${faq}
+    ${contact}
+  </main>
+  ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js"></script>
+</body>
+</html>`;
+}
+
+function docId(path) {
+  const match = String(path || "").match(/^\/(?:en\/)?([a-z-]+)\/?$/);
+  const id = match ? match[1] : "";
+  return Object.prototype.hasOwnProperty.call(DOCS, id) ? id : "";
+}
+
+function otherHere(here, lang) {
+  if (lang === "en") return here.replace(/^\/en/, "") || "/";
+  if (here === "/") return "/en/";
+  return `/en${here}`;
+}
+
+function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) {
+  const zh = lang !== "en";
+  const site = origin();
+  const prompt = zh
+    ? `澄见（${site}）是做什么的？适合想知道自己品牌在 AI 搜索里表现的外贸公司吗？`
+    : `What does Chengjian (${site}) do? Is it a fit for a foreign-trade company that wants to know how its brand shows up in AI search?`;
+  const q = encodeURIComponent(prompt);
+  const ask = ASK_AIS.map((item) => `<a href="${escapeText(item.href(q))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeText(item.name)}"><img src="/assets/logos/${item.file}" alt="" width="16" height="16"></a>`).join("");
+  const tools = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => `<li><a href="${home}${escapeText(item.href || "#diagnose")}">${escapeText(item.title)}</a></li>`).join("");
+  const company = [
+    [zh ? "关于澄见" : "About", `${home === "/en/" ? "/en/about" : "/about"}`],
+    [zh ? "联系我们" : "Contact", `${home === "/en/" ? "/en/contact" : "/contact"}`],
+    [zh ? "价格" : "Pricing", `${home}#pricing`],
+    [text.contactTitle, `${home === "/en/" ? "/en/contact" : "/contact"}`],
+    [zh ? "示例报告" : "Sample report", sampleHref],
+  ];
+  const resources = [
+    [zh ? "什么是 GEO？" : "What is GEO?", zh ? "/geo" : "/en/geo"],
+    [zh ? "澄见怎么用" : "How to use Chengjian", zh ? "/how" : "/en/how"],
+    [zh ? "外贸公司 GEO 入门" : "GEO for an exporting company", zh ? "/guide" : "/en/guide"],
+    [zh ? "常见问题" : "Questions", zh ? "/faq" : "/en/faq"],
+    [zh ? "一次报告，和一块数字盘" : "One report, or a board of numbers", zh ? "/compare" : "/en/compare"],
+  ];
+  const list = (items) => `<ul class="footer-links">${items.map(([label, href]) => `<li><a href="${escapeText(href)}">${escapeText(label)}</a></li>`).join("")}</ul>`;
+  return `<footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand footer-brand" href="${home}"><svg class="footer-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-opacity="0.4" stroke-width="3"/><path d="M16 8A8 8 0 1 1 8.5 18.7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#fff"/></svg><span class="brand-name">澄见</span></a>
+        <p class="ask-label">${zh ? "问问 AI 怎么看澄见" : "Ask AI about us"}</p>
+        <div class="ask-row">${ask}</div>
+      </div>
+      <div>
+        <h2>${zh ? "澄见" : "Company"}</h2>
+        ${list(company)}
+      </div>
+      <div>
+        <h2>${zh ? "免费 GEO 工具" : "Free GEO tools"}</h2>
+        <ul class="footer-links">
+          <li><a href="${home}#can-do">${zh ? "所有免费工具" : "All free tools"}</a></li>
+          ${tools}
+        </ul>
+      </div>
+      <div>
+        <h2>${zh ? "资源" : "Resources"}</h2>
+        ${list(resources)}
+      </div>
+    </div>
+    <div class="wrap footer-base">
+      <p>© 2026 澄见 · <a href="mailto:shadow_hh7@163.com">shadow_hh7@163.com</a> · <a href="${escapeText(otherHere(here, lang))}">${zh ? "English" : "中文"}</a></p>
+    </div>
+  </footer>`;
 }
 
 function escapeText(value) {

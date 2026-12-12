@@ -11,11 +11,11 @@ import { normalizeGeoInput, runGeo } from "./geo.mjs";
 import { enabledCitationProviders, normalizeCitationInput, publicCitationProviders, runCitations } from "./citations.mjs";
 import { normalizePromptInput, runPrompts } from "./prompts.mjs";
 import { normalizeIntentInput, runIntent } from "./intent.mjs";
-import { classifySentiment } from "./sentiment.mjs";
+import { classifySentiment, normalizeSentimentInput, runBrandSentiment } from "./sentiment.mjs";
 import { checkBotText } from "./botid.mjs";
 import { crawlerToolEnabled, probeCrawlers } from "./crawler-probe.mjs";
 import { copy } from "./ui/copy.mjs";
-import { renderPage } from "./ui/page.mjs";
+import { renderDoc, renderPage } from "./ui/page.mjs";
 import { sampleModels } from "./sample.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
 
@@ -151,6 +151,7 @@ function toolMessage(body, lang) {
       budget: en ? "Today's limit is used up." : "今天的次数已用完。",
       "too-large-request": en ? "That submission is too long." : "提交的内容太长。",
       unreachable: en ? "The request did not finish. Nothing was stored." : "这次没有完成。没有保存任何内容。",
+      retry: en ? "This question did not get an answer. Please try again." : "这次没有问到。请再试一次。",
       disabled: en ? "This tool is turned off." : "这个工具已经关掉。",
     };
     return lines[error] || lines.unreachable;
@@ -254,6 +255,17 @@ const server = createServer(async (req, res) => {
       send(res, 200, llmsTxt(origin()), { "Content-Type": "text/plain; charset=utf-8" });
       return;
     }
+    if (req.method === "GET" && renderDoc({ probe: path })) {
+      const lang = path === "/en" || path.startsWith("/en/") ? "en" : "zh";
+      const nonce = randomBytes(16).toString("base64");
+      const html = renderDoc({ lang, nonce, path, crawlerTool: crawlerToolEnabled() });
+      send(res, 200, html, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": csp(nonce),
+        "Cache-Control": "no-cache",
+      });
+      return;
+    }
     if (req.method === "GET" && (path === "/" || path === "/en" || path === "/en/" || path === "/sample" || path === "/sample/" || path === "/en/sample" || path === "/en/sample/")) {
       const lang = path.startsWith("/en") ? "en" : "zh";
       const sample = path.includes("/sample") ? sampleModels(lang) : null;
@@ -320,7 +332,13 @@ const server = createServer(async (req, res) => {
         return;
       }
       const providers = enabledProviders(process.env);
-      const normalized = normalizeMonitorInput(payload, providers.map((item) => item.id));
+      const ready = prepareAi(payload, providers, normalizeMonitorInput);
+      if (ready.status !== 200) {
+        logEvent(ready.status === 400 ? "monitor-reject" : "monitor-error");
+        replyNamed(req, res, "monitor", ready.status, ready.body, payload.lang);
+        return;
+      }
+      const normalized = ready.normalized;
       if (normalized.error) {
         logEvent("monitor-reject");
         replyNamed(req, res, "monitor", 400, { ok: false, error: "bad-input" }, payload.lang);
@@ -336,24 +354,31 @@ const server = createServer(async (req, res) => {
       }
       try {
         const result = await runMonitor({ input: normalized.value, providers });
+        if (!anyModelAnswer(result, "monitor")) {
+          logEvent("monitor-error");
+          replyNamed(req, res, "monitor", 502, { ok: false, error: "retry" }, normalized.value.lang);
+          return;
+        }
         if (sentiment) await attachSentiment(result, normalized.value, providers);
         logEvent("monitor-ok");
         replyNamed(req, res, "monitor", 200, withLabels(normalized.value.lang, result, "monitor"), normalized.value.lang);
       } catch {
         logEvent("monitor-error");
-        replyNamed(req, res, "monitor", 502, { ok: false, error: "unreachable" }, normalized.value.lang);
+        replyNamed(req, res, "monitor", 502, { ok: false, error: "retry" }, normalized.value.lang);
       }
       return;
     }
     if (req.method === "POST" && path === "/api/geo") {
       await handleAi(req, res, "geo", async (payload) => {
         const providers = enabledProviders(process.env);
-        const normalized = normalizeGeoInput(payload, providers.map((item) => item.id));
-        if (normalized.error) return { status: 400, body: { ok: false, error: "bad-input" } };
+        const ready = prepareAi(payload, providers, normalizeGeoInput);
+        if (ready.status !== 200) return ready;
+        const normalized = ready.normalized;
         const calls = normalized.value.questions.length * normalized.value.providers.length * normalized.value.repeats;
         const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: dailyCap() });
         if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
         const result = await runGeo({ input: normalized.value, providers });
+        if (!anyModelAnswer(result, "geo")) return { status: 502, body: { ok: false, error: "retry" } };
         return { status: 200, body: withLabels(normalized.value.lang, { ...result, title: copy(normalized.value.lang).tools.geoTitle }, "geo") };
       });
       return;
@@ -361,12 +386,14 @@ const server = createServer(async (req, res) => {
     if (req.method === "POST" && path === "/api/citations") {
       await handleAi(req, res, "citations", async (payload) => {
         const providers = enabledCitationProviders(process.env);
-        const normalized = normalizeCitationInput(payload, providers.map((item) => item.id));
-        if (normalized.error) return { status: 400, body: { ok: false, error: "bad-input" } };
+        const ready = prepareAi(payload, providers, normalizeCitationInput, { max: 3 });
+        if (ready.status !== 200) return ready;
+        const normalized = ready.normalized;
         const calls = normalized.value.questions.length * normalized.value.providers.length;
         const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: dailyCap() });
         if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
         const result = await runCitations({ input: normalized.value, providers });
+        if (!anyModelAnswer(result, "citations")) return { status: 502, body: { ok: false, error: "retry" } };
         return { status: 200, body: withLabels(normalized.value.lang, { ...result, title: copy(normalized.value.lang).tools.citeTitle }, "citations") };
       });
       return;
@@ -374,8 +401,9 @@ const server = createServer(async (req, res) => {
     if (req.method === "POST" && path === "/api/prompts") {
       await handleAi(req, res, "prompts", async (payload) => {
         const providers = enabledProviders(process.env);
-        const normalized = normalizePromptInput(payload, providers.map((item) => item.id));
-        if (normalized.error) return { status: 400, body: { ok: false, error: "bad-input" } };
+        const ready = prepareAi(payload, providers, normalizePromptInput, { single: true });
+        if (ready.status !== 200) return ready;
+        const normalized = ready.normalized;
         const slot = reserveMonitor({ ip: clientIp(req), calls: 1, dailyCap: dailyCap() });
         if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
         const provider = providers.find((item) => item.id === normalized.value.provider);
@@ -387,13 +415,29 @@ const server = createServer(async (req, res) => {
     if (req.method === "POST" && path === "/api/intent") {
       await handleAi(req, res, "intent", async (payload) => {
         const providers = enabledProviders(process.env);
-        const normalized = normalizeIntentInput(payload, providers.map((item) => item.id));
-        if (normalized.error) return { status: 400, body: { ok: false, error: "bad-input" } };
+        const ready = prepareAi(payload, providers, normalizeIntentInput, { single: true });
+        if (ready.status !== 200) return ready;
+        const normalized = ready.normalized;
         const slot = reserveMonitor({ ip: clientIp(req), calls: 1, dailyCap: dailyCap() });
         if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
         const provider = providers.find((item) => item.id === normalized.value.provider);
         const result = await runIntent({ input: normalized.value, provider });
         return { status: 200, body: withLabels(normalized.value.lang, { ...result, title: copy(normalized.value.lang).tools.intentTitle }, "intent") };
+      });
+      return;
+    }
+    if (req.method === "POST" && path === "/api/sentiment") {
+      await handleAi(req, res, "sentiment", async (payload) => {
+        const providers = enabledProviders(process.env);
+        const ready = prepareAi(payload, providers, normalizeSentimentInput);
+        if (ready.status !== 200) return ready;
+        const normalized = ready.normalized;
+        const calls = normalized.value.providers.length * 3 + 1;
+        const slot = reserveMonitor({ ip: clientIp(req), calls, dailyCap: dailyCap() });
+        if (!slot.ok) return { status: 429, body: { ok: false, error: slot.error } };
+        const result = await runBrandSentiment({ input: normalized.value, providers });
+        const title = copy(normalized.value.lang).features.find((item) => item.id === "sentiment").title;
+        return { status: 200, body: withLabels(normalized.value.lang, { ...result, title }, "sentiment") };
       });
       return;
     }
@@ -487,6 +531,38 @@ function respondCheck(req, res, result, lang = "zh") {
     crawlerTool: crawlerToolEnabled(),
   });
   send(res, status, html, { ...headers, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": csp(nonce) });
+}
+
+function prepareAi(payload, providers, normalize, options) {
+  const ids = providers.map((item) => item.id);
+  const gate = ids.length ? ids : ["deepseek"];
+  const filled = useProviders(payload, gate.map((id) => ({ id })), options);
+  const normalized = normalize(filled, gate);
+  if (normalized.error) return { status: 400, body: { ok: false, error: "bad-input" } };
+  if (!ids.length) return { status: 502, body: { ok: false, error: "retry" } };
+  return { status: 200, normalized, providers };
+}
+
+function useProviders(payload, enabled, { single = false, max = 3 } = {}) {
+  const ids = enabled.map((item) => item.id);
+  if (!ids.length) return null;
+  if (single) {
+    const requested = String(payload.provider || "").trim();
+    return { ...payload, provider: ids.includes(requested) ? requested : ids[0] };
+  }
+  const raw = payload.providers;
+  const requested = Array.isArray(raw)
+    ? raw.map((item) => String(item || "").trim()).filter(Boolean)
+    : String(raw || "").split(/[\n,，]/).map((item) => item.trim()).filter(Boolean);
+  const providers = (requested.length ? requested : ids).filter((id) => ids.includes(id)).slice(0, max);
+  if (!providers.length) return null;
+  return { ...payload, providers };
+}
+
+function anyModelAnswer(result, kind) {
+  const providers = result?.providers || [];
+  if (kind === "geo") return providers.some((provider) => (provider.questions || []).some((item) => item.answered > 0));
+  return providers.some((provider) => (provider.questions || []).some((item) => item.ok));
 }
 
 function dailyCap() {

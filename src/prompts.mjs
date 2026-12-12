@@ -3,7 +3,7 @@
  * Not search volume. Nothing is stored.
  */
 
-import { postChatCompletion } from "./monitor.mjs";
+import { postChatCompletion, sourceNote } from "./monitor.mjs";
 import { parseModelJson } from "./json-model.mjs";
 
 export const PROMPT_NOTE = {
@@ -52,7 +52,7 @@ export async function runPrompts({ input, provider, fetchImpl = fetch }) {
     lang,
     generated: true,
     topic: input.topic,
-    methodNote: PROMPT_NOTE[lang],
+    methodNote: `${sourceNote([provider.name?.[lang] || provider.name?.en || ""], lang)} ${PROMPT_NOTE[lang]}`.trim(),
     questions,
   };
 }

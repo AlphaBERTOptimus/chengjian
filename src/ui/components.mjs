@@ -286,7 +286,7 @@ export function monitorReport(model) {
       </tr>`).join("");
     return `<section class="monitor-provider" data-provider="${esc(provider.id)}">
       <h3>${esc(provider.name)}</h3>
-      <p class="monitor-summary">${esc(labels.summaryMention || "提及")} ${esc(provider.mentioned)}/${esc(provider.answered)} · ${esc(labels.summaryCite || "引用域名")} ${esc(provider.cited)}/${esc(provider.answered)} · ${esc(labels.asked || "提问")} ${esc(provider.asked)} · ${esc(provider.model)} · ${esc(labels.searchOff || "未启用联网搜索")}</p>
+      <p class="monitor-summary">${esc(labels.summaryMention || "提及")} ${esc(provider.mentioned)}/${esc(provider.answered)} · ${esc(labels.summaryCite || "引用域名")} ${esc(provider.cited)}/${esc(provider.answered)} · ${esc(labels.asked || "提问")} ${esc(provider.asked)} · ${esc(provider.model)}</p>
       <div class="monitor-table-wrap">
         <table class="monitor-table">
           <thead><tr>
@@ -303,7 +303,7 @@ export function monitorReport(model) {
     </section>`;
   }).join("");
   return `<section class="report monitor-report" data-component="monitor-report">
-    <h2>${esc(model.title || labels.monitorTitle || "提及采样")}</h2>
+    <h2>${esc(model.title || labels.monitorTitle || "AI品牌词查询")}</h2>
     <p class="reminder">${esc(model.methodNote || "")}</p>
     ${model.sentimentNote ? `<p class="reminder">${esc(model.sentimentNote)}</p>` : ""}
     ${providers}
@@ -316,14 +316,14 @@ export function geoReport(model) {
     const body = (provider.questions || []).map((item) => `<tr>
       <td>${esc(item.question)}</td>
       <td>${esc(item.probability || "")}</td>
-      <td>${esc((item.orders || []).join("、"))}</td>
+      <td>${item.averageOrder == null ? "" : esc(item.averageOrder)}</td>
       <td>${esc(item.answered)}/${esc(item.asked)}</td>
     </tr>`).join("");
     return `<section><h3>${esc(provider.name)}</h3>
       <div class="monitor-table-wrap"><table class="monitor-table"><thead><tr>
         <th>${esc(labels.question || "问题")}</th>
         <th>${esc(labels.probability || "出现次数")}</th>
-        <th>${esc(labels.order || "提及顺序")}</th>
+        <th>${esc(labels.average || "平均位置")}</th>
         <th>${esc(labels.answered || "取得回答")}</th>
       </tr></thead><tbody>${body}</tbody></table></div></section>`;
   }).join("");
@@ -368,7 +368,14 @@ export function botReport(model) {
 export function promptReport(model) {
   const labels = model.labels || {};
   const text = (model.questions || []).join("\n");
-  return `<section class="report" data-component="prompt-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p><textarea readonly rows="10">${esc(text)}</textarea><p><button type="button" class="btn btn-secondary" data-fill-monitor>${esc(labels.fill || "填进采样表")}</button></p><p class="quota">${esc(labels.fillNote || "")}</p></section>`;
+  return `<section class="report" data-component="prompt-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p><textarea readonly rows="10">${esc(text)}</textarea><p><button type="button" class="btn btn-secondary" data-fill-monitor>${esc(labels.fill || "填进问题表")}</button></p><p class="quota">${esc(labels.fillNote || "")}</p></section>`;
+}
+
+export function sentimentReport(model) {
+  const labels = model.labels || {};
+  const share = model.share || {};
+  const quotes = (model.items || []).map((item) => `<li>${esc(item.label)} · ${esc(item.sentence)}</li>`).join("");
+  return `<section class="report" data-component="sentiment-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p><p>${esc(labels.positive || "夸奖")} ${esc(share.positive || "")} · ${esc(labels.neutral || "平淡")} ${esc(share.neutral || "")} · ${esc(labels.negative || "批评")} ${esc(share.negative || "")}</p><ul>${quotes}</ul></section>`;
 }
 
 export function intentReport(model) {

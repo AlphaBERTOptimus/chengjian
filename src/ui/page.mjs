@@ -323,7 +323,6 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
         <p class="lede promise">${escapeText(text.hero.promise)}</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#diagnose">${escapeText(text.form.submit)}</a>
-          <a class="btn btn-secondary" href="${link("#contact")}">${escapeText(text.contactTitle)}</a>
         </div>
       </div>
       <figure class="hero-shot">
@@ -504,15 +503,6 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <h2>${escapeText(text.honestyTitle)}</h2>
       ${text.honesty.map((paragraph) => `<p>${escapeText(paragraph)}</p>`).join("")}
     </section>
-    <section id="coming-soon" class="wrap section">
-      <h2>${escapeText(text.comingTitle)}</h2>
-      <p>${escapeText(text.comingBody)}</p>
-    </section>
-    <section id="contact" class="wrap section">
-      <h2>${escapeText(text.contactTitle)}</h2>
-      <p>${escapeText(text.contactBody)}</p>
-      ${contactPanel(text)}
-    </section>
   </main>
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
   <script type="application/json" id="ui-strings">${JSON.stringify(ui).replace(/</g, "\\u003c")}</script>
@@ -572,7 +562,7 @@ const DOCS = {
       blocks: [
         { p: "澄见帮外贸公司看一件事：买家向 AI 提问时，会不会提到你的品牌，以及你的网页该改哪一句。" },
         { h: "给谁用", p: "适合自己做外贸、或帮工厂做外贸的中小公司。中文买家和海外买家常用的 AI，都在这次能问到的范围里。" },
-        { h: "你会拿到什么", p: "先做一次免费检测，看到该改的地方。改完网页，可以再测一次，看那些地方变了没有。想要一份人来整理的报告，用页面上的邮箱发信。这里不收款。" },
+        { h: "你会拿到什么", p: "先做一次免费检测，看到该改的地方。改完网页，可以再测一次，看那些地方变了没有。" },
       ],
     },
     en: {
@@ -581,23 +571,23 @@ const DOCS = {
       blocks: [
         { p: "Chengjian shows a foreign-trade company one thing: when a buyer asks an AI, does your brand come up, and which sentence on your page should change." },
         { h: "Who it is for", p: "It is for smaller companies that export, and for people who export for a factory. The AIs Chinese buyers and overseas buyers use are both in reach." },
-        { h: "What you get", p: "Start with a free check and see what to change. After you edit the page, check once more and see what moved. For a report written by a person, use the email on this page. Nothing here takes payment." },
+        { h: "What you get", p: "Start with a free check and see what to change. After you edit the page, check once more and see what moved." },
       ],
     },
   },
   contact: {
     zh: {
       title: "联系我们",
-      description: "发邮件写下品牌、网址和想查的问题。这里不收款。",
+      description: "发邮件写下品牌、网址和想查的问题。",
       blocks: [
-        { p: "自己查不用等人。想要一份人整理的诊断报告，或想问怎么用，把品牌、网址和问题发到下面的邮箱。" },
+        { p: "想问怎么用，把品牌、网址和问题发到下面的邮箱。" },
       ],
     },
     en: {
       title: "Contact",
-      description: "Email the brand, the URL, and the questions. Nothing here takes payment.",
+      description: "Email the brand, the URL, and the questions.",
       blocks: [
-        { p: "You can check a page yourself right away. For a report written by a person, or a question about how to use this, email the brand, the URL, and the questions." },
+        { p: "To ask how to use this, email the brand, the URL, and the questions." },
       ],
     },
   },
@@ -796,7 +786,6 @@ function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) {
     [zh ? "关于澄见" : "About", `${home === "/en/" ? "/en/about" : "/about"}`],
     [zh ? "联系我们" : "Contact", `${home === "/en/" ? "/en/contact" : "/contact"}`],
     [zh ? "价格" : "Pricing", `${home}#pricing`],
-    [text.contactTitle, `${home === "/en/" ? "/en/contact" : "/contact"}`],
     [zh ? "示例报告" : "Sample report", sampleHref],
   ];
   const resources = [

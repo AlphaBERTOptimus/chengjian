@@ -288,10 +288,6 @@ export function copy(lang) {
           ["Is the sample a real client?", "No. Chenxi Abalone Rice is invented to show a report. It is not a real customer."],
           ["What is the difference between free, per check, and monthly?", "The free check is ready to use. Per-check diagnosis is ¥980 ($139): the full diagnosis, one round of the 8 tools, and one more check within 30 days. Professional is ¥2,480 a month ($349): 20 reports and 300 questions. Full improvement is ¥4,980 ($699): each question asked several times, rewrites for up to 5 pages, two more checks within 30 days, and a written plan. There is no online payment. Use Request to buy."],
         ].map(([q, a]) => ({ q, a })),
-    comingTitle: zh ? "即将开放" : "Coming later",
-    comingBody: zh
-      ? "现在不能在线付款。想买，用价格旁边的「申请购买」发邮件。这里不收款。"
-      : "There is no online payment. To buy, use Request to buy next to the price. Nothing here takes payment.",
     monitorTitle: zh ? "AI品牌词查询" : "Brand-term check",
     monitorLead: zh
       ? "用买家会问的话问一次，看回答里有没有你的品牌，有没有提到竞品。勾上情感，还会告诉你那句话是在夸还是在批。"
@@ -307,10 +303,6 @@ export function copy(lang) {
       hint: zh ? "现在不能在线付款。把档位、网址和品牌发到这个邮箱即可。" : "There is no online payment. Send the plan, the URL, and the brand to this address.",
     },
     monitorLimit: zh ? "这段时间里的查询次数已用完。请稍后再试。" : "You have used the checks for this window. Try again later.",
-    contactTitle: zh ? "申请人工诊断报告" : "Request a human-written diagnosis",
-    contactBody: zh
-      ? "自己查不用等人。想要一份人整理的诊断报告，用邮件写下品牌、网址和想查的问题。这里不收款。"
-      : "You can check it yourself right away. For a report written by a person, email the brand, the URL, and the questions. Nothing here takes payment.",
     contactMail: `mailto:shadow_hh7@163.com?subject=${encodeURIComponent("澄见诊断申请")}&body=${encodeURIComponent("来源：网站\n品牌：\n网址：\n想查的问题：\n")}`,
     monitor: {
       brand: zh ? "品牌" : "Brand",
@@ -385,8 +377,8 @@ export function copy(lang) {
     footer: {
       product: zh ? "网站诊断与行动计划" : "Site diagnosis and action plan",
       privacy: zh
-        ? "不保存网址和报告。问 AI 时，品牌名和问题会发给你选的 AI，服务器不保存这些内容。这里不收款。"
-        : "The URL and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and the server does not store them. Nothing here takes payment.",
+        ? "不保存网址和报告。问 AI 时，品牌名和问题会发给你选的 AI，服务器不保存这些内容。"
+        : "The URL and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and the server does not store them.",
     },
     resultTitle: zh ? "本次检查完成" : "This check is complete",
     resultReminder: zh

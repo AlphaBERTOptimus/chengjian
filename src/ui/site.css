@@ -384,7 +384,7 @@ label.check-line { display: flex; flex-direction: row; align-items: center; widt
 }
 @media print {
   .site-header, .topbar, .skip, .hero, .site-footer,
-  #can-do, #monitor, #honesty, #scope, #pricing, #faq, #coming-soon, #contact,
+  #can-do, #monitor, #honesty, #scope, #pricing, #faq,
   .report-tools, .recheck-action, .export-row, .phase-switch,
   .menu-toggle, .lang, button, .btn {
     display: none !important;

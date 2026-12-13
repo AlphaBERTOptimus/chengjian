@@ -155,6 +155,11 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
       ${planById(project.plan).frequencies.includes("weekly") ? `<label>${zh ? "多久查一次" : "How often"}<select name="frequency"><option value="daily"${project.frequency !== "weekly" ? " selected" : ""}>${zh ? "每天" : "Daily"}</option><option value="weekly"${project.frequency === "weekly" ? " selected" : ""}>${zh ? "每周" : "Weekly"}</option></select></label>` : `<p>${zh ? "这一档每天查。" : "This plan checks daily."}</p>`}
       <button class="btn btn-primary" type="submit">${zh ? "保存" : "Save"}</button>
     </form>`}
+    <h2>${zh ? "可见度指数" : "Visibility index"} ${summary ? `${summary.visibility}%` : ""}</h2>
+    <p>${zh ? "声量份额" : "Share of voice"} ${summary ? `${summary.share}%` : "0%"}</p>
+    <h2>${zh ? "来源域名" : "Cited domains"}</h2>
+    <ul>${(summary?.domainRanks || []).map((item) => `<li>${escapeText(item.host)} · ${item.count} · ${item.kind === "yours" ? (zh ? "你的网站" : "your site") : (zh ? "其他网站" : "another site")}</li>`).join("") || `<li>${zh ? "还没有。" : "None yet."}</li>`}</ul>
+    <p><a href="/#diagnose">${zh ? "看这个网站能不能被 AI 读到" : "See whether an AI can read this site"}</a></p>
     <h2>${zh ? "问题清单" : "Questions"}</h2>
     <ul>${prompts}</ul>
     ${sample ? "" : `<form class="check-form" method="post" action="${action}">
@@ -167,6 +172,12 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
       <label>${zh ? "从一个词拆出问题" : "Turn a keyword into questions"}<input name="keyword" placeholder="${zh ? "鲍鱼煲仔饭" : "abalone claypot rice"}"></label>
       <button class="btn btn-secondary" type="submit">${zh ? "拆成问题" : "Split into questions"}</button>
     </form>
+    <form method="post" action="${action}">
+      <input type="hidden" name="op" value="fan">
+      <label>${zh ? "把一个问题再拆开" : "Split one question further"}<input name="question" placeholder="${zh ? "广州哪家鲍鱼饭好吃" : "Where is the abalone rice good"}"></label>
+      <button class="btn btn-secondary" type="submit">${zh ? "拆开" : "Split"}</button>
+    </form>
+    <form method="post" action="${action}"><input type="hidden" name="op" value="brand"><button class="btn btn-secondary" type="submit">${zh ? "按品牌出一批问题" : "Questions from the brand name"}</button></form>
     <form method="post" action="${action}"><input type="hidden" name="op" value="run"><button class="btn btn-primary" type="submit">${zh ? "按清单查一次" : "Check the list once"}</button></form>
     ${project.run ? `<p>${zh ? "进度" : "Progress"} ${project.run.done || 0} / ${project.run.total || 0}</p>` : ""}
     <p><a href="/w/${encodeURIComponent(project.token)}/trends">${zh ? "看趋势" : "See the trend"}</a>

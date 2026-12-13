@@ -1,12 +1,20 @@
 /**
- * Plan limits live here so prices and quotas can be edited in one place.
- * Amounts stay the three current prices. The shape of each plan follows
- * Otterly's self-serve tiers (Lite, Standard, Premium): prompt count, monthly
- * credits, how many AIs, and how often a check runs.
+ * Every price and quota lives in this file.
+ * USD list prices for Lite, Standard, and Premium match Otterly's dollar prices.
+ * RMB is 1 USD = 6.7088 CNY, the Bank of China middle rate published 2026-12-13
+ * (100 USD = 670.88 CNY, https://www.boc.cn/sourcedb/whpj/), then rounded to
+ * the nearest amount that ends in 9.
  * One credit is one question checked once on one AI.
- * A daily check counts as 31 times a month. A weekly check counts as 10.
- * Enterprise-style human account managers are not offered.
+ * Daily counts as 31 checks a month. Weekly counts as 10.
+ * The four monitoring plans follow Otterly's Lite, Standard, Premium, and Enterprise.
+ * The one-time diagnosis is separate and is not one of those four.
  */
+
+export const FX = {
+  usdCny: 6.7088,
+  asOf: "2026-12-13",
+  source: "https://www.boc.cn/sourcedb/whpj/",
+};
 
 export const BILLING = {
   daysInMonth: 31,
@@ -15,10 +23,25 @@ export const BILLING = {
   trialDays: 7,
 };
 
+function cnyFromUsd(usd) {
+  const raw = usd * FX.usdCny;
+  let best = Math.round(raw);
+  let bestDist = Infinity;
+  for (let n = Math.round(raw) - 20; n <= Math.round(raw) + 20; n += 1) {
+    if (Math.abs(n % 10) !== 9) continue;
+    const dist = Math.abs(n - raw);
+    if (dist < bestDist) {
+      best = n;
+      bestDist = dist;
+    }
+  }
+  return best;
+}
+
 export const TRIAL = {
   id: "trial",
   credits: 1680,
-  maxEngines: 4,
+  maxEngines: 11,
   frequencies: ["daily"],
   workspaces: 1,
   tipsPerWeek: 3,
@@ -29,15 +52,24 @@ export const TRIAL = {
   extraCredits: 0,
 };
 
+export const ONCE = {
+  id: "once",
+  tier: "按次诊断",
+  name: { zh: "按次诊断", en: "One-time diagnosis" },
+  priceCny: 980,
+  priceUsd: 139,
+  oneTime: true,
+};
+
 export const PLANS = [
   {
     id: "lite",
-    tier: "入门监测",
-    name: { zh: "入门监测", en: "Lite" },
-    priceCny: 980,
-    priceUsd: 139,
+    tier: "轻量版",
+    name: { zh: "轻量版", en: "Lite" },
+    priceUsd: 29,
+    priceCny: cnyFromUsd(29),
     credits: 2000,
-    maxEngines: 4,
+    maxEngines: 11,
     frequencies: ["daily"],
     workspaces: 1,
     tipsPerWeek: 3,
@@ -50,12 +82,12 @@ export const PLANS = [
   },
   {
     id: "standard",
-    tier: "专业版",
-    name: { zh: "专业版", en: "Standard" },
-    priceCny: 2480,
-    priceUsd: 349,
+    tier: "标准版",
+    name: { zh: "标准版", en: "Standard" },
+    priceUsd: 189,
+    priceCny: cnyFromUsd(189),
     credits: 15000,
-    maxEngines: 4,
+    maxEngines: 11,
     frequencies: ["daily"],
     workspaces: Infinity,
     tipsPerWeek: Infinity,
@@ -68,12 +100,12 @@ export const PLANS = [
   },
   {
     id: "premium",
-    tier: "终极提升版",
-    name: { zh: "终极提升版", en: "Premium" },
-    priceCny: 4980,
-    priceUsd: 699,
+    tier: "进阶版",
+    name: { zh: "进阶版", en: "Premium" },
+    priceUsd: 489,
+    priceCny: cnyFromUsd(489),
     credits: 50000,
-    maxEngines: 4,
+    maxEngines: 11,
     frequencies: ["daily", "weekly"],
     workspaces: Infinity,
     tipsPerWeek: Infinity,
@@ -84,10 +116,38 @@ export const PLANS = [
     extraCredits: 10000,
     featured: false,
   },
+  {
+    id: "enterprise",
+    tier: "企业版",
+    name: { zh: "企业版", en: "Enterprise" },
+    priceUsd: 1489,
+    priceCny: cnyFromUsd(1489),
+    credits: 124000,
+    maxEngines: 11,
+    frequencies: ["daily", "weekly"],
+    workspaces: Infinity,
+    tipsPerWeek: Infinity,
+    apiPerMonth: 20000,
+    mcpPerMonth: 20000,
+    analyticsPerMonth: 100_000_000,
+    looker: true,
+    extraCredits: 50000,
+    featured: false,
+  },
 ];
 
 export function planById(id) {
-  if (id === "trial") return { ...TRIAL, id: "trial", tier: "试用", name: { zh: "试用", en: "Trial" }, priceCny: 0, priceUsd: 0, featured: false };
+  if (id === "trial") {
+    return {
+      ...TRIAL,
+      id: "trial",
+      tier: "试用",
+      name: { zh: "试用", en: "Trial" },
+      priceCny: 0,
+      priceUsd: 0,
+      featured: false,
+    };
+  }
   return PLANS.find((item) => item.id === id) || PLANS[0];
 }
 
@@ -100,11 +160,14 @@ export function annualCny(priceCny) {
   return Math.round(priceCny * 12 * (1 - BILLING.annualOff));
 }
 
+export function annualUsd(priceUsd) {
+  return Math.round(priceUsd * 12 * (1 - BILLING.annualOff));
+}
+
 export function money(value) {
   return Number(value || 0).toLocaleString("en-US");
 }
 
-/** How many questions fit, given the engines chosen and how often they run. */
 export function promptCap({ planId, engines, frequency, extra = 0 }) {
   const plan = planById(planId);
   const count = Math.max(1, Number(engines) || 1);
@@ -130,7 +193,12 @@ export function quotaView(project) {
       planId: project.plan || "trial",
     })
     : 0;
-  const cap = promptCap({ planId: project.plan || "trial", engines: counted, frequency: project.frequency || "daily", extra });
+  const cap = promptCap({
+    planId: project.plan || "trial",
+    engines: counted,
+    frequency: project.frequency || "daily",
+    extra,
+  });
   return {
     plan,
     prompts: (project.prompts || []).length,
@@ -154,28 +222,44 @@ export function overQuotaMessage(view, lang = "zh") {
 
 export function planLines(plan, lang = "zh") {
   const zh = lang !== "en";
-  const cap4 = promptCap({ planId: plan.id, engines: plan.maxEngines, frequency: "daily" });
-  const year = annualCny(plan.priceCny);
-  const lines = zh
+  const cap4 = promptCap({ planId: plan.id, engines: 4, frequency: "daily" });
+  const yearCny = annualCny(plan.priceCny);
+  const yearUsd = annualUsd(plan.priceUsd);
+  const shared = zh
     ? [
-      `${cap4} 个问题（选 ${plan.maxEngines} 家 AI、每天查）`,
-      `每月 ${money(plan.credits)} 个额度`,
-      `1 个额度 = 1 个问题在 1 家 AI 上查 1 次`,
-      plan.frequencies.includes("weekly") ? "可以每天查，也可以改成每周查" : "每天查",
+      "可见度指数、情感、声量份额、品牌画像",
+      "引用来源，并标出是不是你的网站；域名按出现次数排列",
+      "问题可以打标签、批量放入、从一个词拆开，或把一个问题拆成一组",
+      "可以检查网站能不能被 AI 读到",
+      "报告可以换成自己的名字，导出表格和 PDF",
       "品牌、竞品、人数、国家和语言都不限",
-      Number.isFinite(plan.tipsPerWeek) ? `每周 ${plan.tipsPerWeek} 条建议` : "建议不限条数",
-      "可以做内容检查，也可以把一个问题拆成一组相关问题",
-      `年付 ¥${money(year)}，比按月付省 15%`,
     ]
     : [
-      `${cap4} questions with ${plan.maxEngines} AIs, checked daily`,
+      "Visibility index, sentiment, share of voice, and a brand profile",
+      "Cited pages, marked as yours or someone else's, ranked by how often they appear",
+      "Tag questions, paste a list, turn a keyword into questions, or split one question",
+      "Check whether an AI can read the site",
+      "Put your own name on the report, and export a table or PDF",
+      "No limit on brands, competitors, people, countries, or languages",
+    ];
+  const lines = zh
+    ? [
+      `选 4 家 AI、每天查：${money(cap4)} 个问题`,
+      `每月 ${money(plan.credits)} 个额度`,
+      "1 个额度 = 1 个问题在 1 家 AI 上查 1 次",
+      plan.frequencies.includes("weekly") ? "可以每天查，也可以改成每周查" : "每天查",
+      Number.isFinite(plan.tipsPerWeek) ? `每周 ${plan.tipsPerWeek} 条建议` : "建议不限条数",
+      `年付 $${money(yearUsd)}（¥${money(yearCny)}），比按月付省 15%`,
+      ...shared,
+    ]
+    : [
+      `${money(cap4)} questions with 4 AIs, checked daily`,
       `${money(plan.credits)} credits a month`,
       "1 credit = 1 question checked once on 1 AI",
       plan.frequencies.includes("weekly") ? "Daily, or switch to weekly" : "Checked daily",
-      "No limit on brands, competitors, people, countries, or languages",
       Number.isFinite(plan.tipsPerWeek) ? `${plan.tipsPerWeek} suggestions a week` : "Suggestions are not capped",
-      "Includes a content check, and splitting one question into related questions",
-      `Yearly ¥${money(year)}, 15% less than paying each month`,
+      `Yearly $${money(yearUsd)} (¥${money(yearCny)}), 15% less than paying each month`,
+      ...shared,
     ];
   if (plan.extraCredits) {
     lines.push(zh ? `可以加购 ${money(plan.extraCredits)} 个额度` : `You can add ${money(plan.extraCredits)} credits`);
@@ -192,4 +276,18 @@ export function planLines(plan, lang = "zh") {
   if (plan.workspaces === 1) lines.push(zh ? "1 个监测项目" : "1 monitoring project");
   else lines.push(zh ? "监测项目不限个数" : "Monitoring projects are not capped");
   return lines;
+}
+
+export function onceLines(lang = "zh") {
+  return lang === "en"
+    ? [
+      "One check of a public page, not a monitoring plan",
+      "The full diagnosis, and what to change",
+      "Does not repeat on its own",
+    ]
+    : [
+      "只查一次公开页面，不属于上面四档监测",
+      "完整诊断，以及每一条该怎么改",
+      "不会自己再查",
+    ];
 }

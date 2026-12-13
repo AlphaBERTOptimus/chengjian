@@ -1,6 +1,6 @@
 import { LIMITS } from "../limits.mjs";
 import { LABELS } from "../explain.mjs";
-import { annualCny, money, planLines, PLANS } from "../plans.mjs";
+import { money, ONCE, onceLines, planLines, PLANS } from "../plans.mjs";
 
 function buyHref(tier) {
   const subject = encodeURIComponent(`澄见购买申请：${tier}`);
@@ -238,8 +238,8 @@ export function copy(lang) {
     plans: PLANS.map((plan) => ({
         name: plan.name[zh ? "zh" : "en"],
         tier: plan.tier,
-        price: zh ? `¥${money(plan.priceCny)} / 月` : `¥${money(plan.priceCny)} per month`,
-        priceNote: zh ? `海外 $${plan.priceUsd} · 年付 ¥${money(annualCny(plan.priceCny))}` : `$${plan.priceUsd} outside China · yearly ¥${money(annualCny(plan.priceCny))}`,
+        price: zh ? `¥${money(plan.priceCny)} / 月` : `$${money(plan.priceUsd)} / month`,
+        priceNote: zh ? `$${money(plan.priceUsd)} / 月` : `¥${money(plan.priceCny)} / month`,
         featured: plan.featured,
         items: planLines(plan, zh ? "zh" : "en"),
       })).map((plan) => ({
@@ -247,7 +247,17 @@ export function copy(lang) {
       buy: buyHref(plan.tier),
       buyEmail: "shadow_hh7@163.com",
       buyBody: zh ? `档位：${plan.name}\n网址：\n品牌：\n` : `Plan: ${plan.name}\nURL:\nBrand:\n`,
-    })),
+    })).concat([{
+      name: ONCE.name[zh ? "zh" : "en"],
+      tier: ONCE.tier,
+      price: zh ? `¥${money(ONCE.priceCny)} / 次` : `$${ONCE.priceUsd} once`,
+      priceNote: zh ? `$${ONCE.priceUsd}` : `¥${money(ONCE.priceCny)}`,
+      featured: false,
+      items: onceLines(zh ? "zh" : "en"),
+      buy: buyHref(ONCE.tier),
+      buyEmail: "shadow_hh7@163.com",
+      buyBody: zh ? `档位：${ONCE.name.zh}\n网址：\n品牌：\n` : `Plan: ${ONCE.name.en}\nURL:\nBrand:\n`,
+    }]),
     faqTitle: zh ? "问答" : "FAQ",
     faq: zh
       ? [
@@ -256,7 +266,7 @@ export function copy(lang) {
           ["为什么有的结果被锁住？", `免费结果先展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整改法。其余只显示问题名称。完整报告还不能在线解锁，也不会跳到付款。`],
           ["会保存我的网址和页面吗？", "不保存网址、页面和报告。问 AI 时，品牌名和问题会发给你选的那一家，我们这边不留底。"],
           ["示例是客户案例吗？", "不是。晨曦鲍鱼饭是编出来演示报告的，不是真实客户。"],
-          ["免费、入门、专业版有什么区别？", "免费检测可以直接用。新项目先试用 7 天。入门监测 ¥980 / 月（海外 $139）：16 个问题、每月 2,000 个额度、最多 4 家 AI、每天查、每周 3 条建议。专业版 ¥2,480 / 月（海外 $349）：120 个问题、每月 15,000 个额度、每天查、建议不限，可以加购额度、取数和 Looker Studio。终极提升版 ¥4,980 / 月（海外 $699）：403 个问题、每月 50,000 个额度，可以每天查或每周查。年付都省 15%。没有在线付款，用「申请购买」发邮件。"],
+          ["免费检查和四档监测有什么区别？", `免费检测可以直接用。新项目先试用 7 天。轻量版 $${money(PLANS[0].priceUsd)} / 月（¥${money(PLANS[0].priceCny)}）：16 个问题、每月 2,000 个额度、每天查、每周 3 条建议、1 个项目。标准版 $${money(PLANS[1].priceUsd)} / 月（¥${money(PLANS[1].priceCny)}）：120 个问题、每月 15,000 个额度。进阶版 $${money(PLANS[2].priceUsd)} / 月（¥${money(PLANS[2].priceCny)}）：403 个问题、每月 50,000 个额度，可以每天或每周查。企业版 $${money(PLANS[3].priceUsd)} / 月（¥${money(PLANS[3].priceCny)}）：1,000 个问题、每月 124,000 个额度。年付都省 15%。另有按次诊断 ¥${money(ONCE.priceCny)}（$${money(ONCE.priceUsd)}），只查一次，不算在四档里。没有在线付款，用「申请购买」发邮件。`],
         ].map(([q, a]) => ({ q, a }))
       : [
           ["What does the tool do?", "You give a public URL. It tells you whether the title and summary are clear, whether an AI can read the page, and what you can edit yourself."],
@@ -264,7 +274,7 @@ export function copy(lang) {
           ["Why are some results locked?", `The free result opens ${LIMITS.maxUnlocked} items first, and one of them includes the full edit. The rest show only the issue name. The full report cannot be unlocked online, and nothing goes to a checkout.`],
           ["Do you store the URL or the page?", "No. The URL, the page, and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and we do not keep a copy."],
           ["Is the sample a real client?", "No. Chenxi Abalone Rice is invented to show a report. It is not a real customer."],
-          ["What is the difference between free, Lite, and Standard?", "The free check is ready to use. New projects start with a 7-day trial. Lite is ¥980 a month ($139): 16 questions, 2,000 credits, up to 4 AIs, daily, 3 suggestions a week. Standard is ¥2,480 a month ($349): 120 questions, 15,000 credits, daily, suggestions not capped, extra credits, a data feed, and Looker Studio. Premium is ¥4,980 a month ($699): 403 questions, 50,000 credits, daily or weekly. Yearly billing is 15% less. There is no online payment. Use Request to buy."],
+          ["What is the difference between the free check and the four plans?", `The free check is ready to use. New projects start with a 7-day trial. Lite is $${PLANS[0].priceUsd} a month (¥${money(PLANS[0].priceCny)}): 16 questions, 2,000 credits, daily, 3 suggestions a week, 1 project. Standard is $${PLANS[1].priceUsd} a month (¥${money(PLANS[1].priceCny)}): 120 questions, 15,000 credits. Premium is $${PLANS[2].priceUsd} a month (¥${money(PLANS[2].priceCny)}): 403 questions, 50,000 credits, daily or weekly. Enterprise is $${PLANS[3].priceUsd} a month (¥${money(PLANS[3].priceCny)}): 1,000 questions, 124,000 credits. Yearly billing is 15% less. A one-time diagnosis is ¥${money(ONCE.priceCny)} ($${ONCE.priceUsd}) and is not one of the four plans. There is no online payment. Use Request to buy.`],
         ].map(([q, a]) => ({ q, a })),
     monitorTitle: zh ? "AI品牌词查询" : "Brand-term check",
     monitorLead: zh

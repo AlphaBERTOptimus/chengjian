@@ -97,6 +97,12 @@ export function fanOut(question) {
   ];
 }
 
+export function brandPrompts(brand) {
+  const name = String(brand || "").trim();
+  if (!name) return [];
+  return promptsFromKeyword(name).map((item) => ({ ...item, tag: `品牌·${item.tag}` }));
+}
+
 export function promptsFromKeyword(keyword) {
   const word = String(keyword || "").trim();
   if (!word) return [];
@@ -201,6 +207,20 @@ export function summarize(project, answers) {
   for (const [prompt, bucket] of byPrompt) {
     if (!bucket.brand && bucket.rivals.size) gaps.push({ prompt, rivals: [...bucket.rivals] });
   }
+  const domain = String(project.domain || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "").toLowerCase();
+  const hosts = new Map();
+  for (const row of answers) {
+    for (const url of row.citations || []) {
+      let host = "";
+      try { host = new URL(url).hostname.replace(/^www\./, "").toLowerCase(); } catch { host = ""; }
+      if (!host) continue;
+      const kind = domain && (host === domain || host.endsWith(`.${domain}`)) ? "yours" : "other";
+      const item = hosts.get(host) || { host, count: 0, kind };
+      item.count += 1;
+      hosts.set(host, item);
+    }
+  }
+  const domainRanks = [...hosts.values()].sort((a, b) => b.count - a.count || a.host.localeCompare(b.host));
   const days = [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day)).map((point) => ({
     ...point,
     visibility: point.asked ? Math.round((point.mentioned / point.asked) * 100) : 0,
@@ -217,6 +237,7 @@ export function summarize(project, answers) {
     rivalNotes: [...new Set(rivalNotes)].slice(0, 6),
     days,
     competitors,
+    domainRanks,
   };
 }
 

@@ -5,6 +5,7 @@ import {
   addPromptLines,
   blankProject,
   buildAdvice,
+  brandPrompts,
   fanOut,
   promptsFromKeyword,
   rollCounters,
@@ -228,6 +229,12 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
         message = added.message;
       } else if (op === "keyword") {
         const added = addPromptLines(project, promptsFromKeyword(payload.keyword));
+        message = added.message;
+      } else if (op === "brand") {
+        const added = addPromptLines(project, brandPrompts(project.brand));
+        message = added.message;
+      } else if (op === "fan") {
+        const added = addPromptLines(project, fanOut(payload.question));
         message = added.message;
       } else if (op === "fan") {
         const added = addPromptLines(project, fanOut(payload.question));

@@ -12,6 +12,8 @@
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
     "parse5": "^7.3.0",
+    "pdfkit": "^0.16.0",
+    "pg": "^8.13.1",
     "robots-parser": "^3.1.2"
   }
 }

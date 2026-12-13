@@ -289,6 +289,16 @@ label.check-line { display: flex; flex-direction: row; align-items: center; widt
 .meter .m100 { width: 100%; }
 .meter .m90 { width: 90%; }
 .meter .m80 { width: 80%; }
+.meter .m70 { width: 70%; }
+.meter .m60 { width: 60%; }
+.meter .m50 { width: 50%; }
+.meter .m40 { width: 40%; }
+.meter .m30 { width: 30%; }
+.meter .m20 { width: 20%; }
+.meter .m10 { width: 10%; }
+.meter .m0 { width: 0; }
+.meter .m90 { width: 90%; }
+.meter .m80 { width: 80%; }
 .meter .m60 { width: 60%; }
 .meter .m45 { width: 45%; }
 .meter .m40 { width: 40%; }

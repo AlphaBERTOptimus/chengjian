@@ -63,11 +63,11 @@ export function sitemapXml(site) {
 export function llmsTxt(site) {
   return `# 网站诊断与行动计划
 
-> 自助工具：提交公开网址，查看标题、简介和大标题是否写清楚，以及搜索引擎和 AI 能不能读到页面。不承诺排名。配置了接口时，可以按你写的问题做一次提及采样。
+> 自助工具：提交公开网址，查看标题、简介和大标题是否写清楚，以及页面能不能被读到。接上之后，可以按问题清单做持续监测。
 
-人工服务不是使用本工具的必经步骤。自助检查可以直接做。
+自助检查可以直接做，不需要等人帮忙。
 
-本工具不接入搜索数据，因此不判断真实搜索表现。诊断本身不去问 AI。提及采样只向已配置密钥的接口各问一次，不启用联网搜索，也不等于 App 里的回答。没有定时监测。
+诊断看的是公开页面。监测会按项目里的问题，向已经接上的 AI 每天或每周再查，并把结果留下来。
 
 ## 页面
 
@@ -88,7 +88,7 @@ export function llmsTxt(site) {
 
 ## 价格
 
-免费检查已开放，有次数限制。按次诊断 ¥980 / 次（海外 $139）。专业版 ¥2,480 / 月（海外 $349）。终极提升版 ¥4,980 / 次（海外 $699）。没有在线支付，不承诺排名。
+免费检查已开放，有次数限制。入门监测 ¥980 / 月（海外 $139），16 个问题、每月 2,000 个额度、每天查。专业版 ¥2,480 / 月（海外 $349），120 个问题、每月 15,000 个额度。终极提升版 ¥4,980 / 月（海外 $699），403 个问题、每月 50,000 个额度，可以每天或每周查。年付省 15%。没有在线支付。
 `;
 }
 
@@ -117,12 +117,12 @@ export function jsonLd({ lang, site, faq, description }) {
         offers: [
           {
             "@type": "Offer",
-            name: lang === "en" ? "Per-check diagnosis" : "按次诊断",
+            name: lang === "en" ? "Lite" : "入门监测",
             price: "980",
             priceCurrency: "CNY",
             description: lang === "en"
-              ? "¥980 per check, or $139 outside China. The full diagnosis, one round of the 8 tools up to 30 questions, and one more check within 30 days. No online payment."
-              : "¥980 / 次，海外 $139。完整诊断、8 项工具各一轮（30 个问题以内）、30 天内再测一次。没有在线付款。",
+              ? "¥980 a month, or $139 outside China. 16 questions, 2,000 credits, up to 4 AIs, checked daily."
+              : "¥980 / 月，海外 $139。16 个问题、每月 2,000 个额度、最多 4 家 AI、每天查。",
           },
           {
             "@type": "Offer",
@@ -130,8 +130,8 @@ export function jsonLd({ lang, site, faq, description }) {
             price: "2480",
             priceCurrency: "CNY",
             description: lang === "en"
-              ? "¥2,480 per month, or $349 outside China. 20 reports a month and 300 questions across the 8 tools."
-              : "¥2,480 / 月，海外 $349。每月 20 份报告，8 项工具每月 300 个问题。",
+              ? "¥2,480 a month, or $349 outside China. 120 questions, 15,000 credits, checked daily."
+              : "¥2,480 / 月，海外 $349。120 个问题、每月 15,000 个额度、每天查。",
           },
           {
             "@type": "Offer",
@@ -139,8 +139,8 @@ export function jsonLd({ lang, site, faq, description }) {
             price: "4980",
             priceCurrency: "CNY",
             description: lang === "en"
-              ? "¥4,980 per engagement, or $699 outside China. Each question is asked several times, with rewrites for up to 5 pages, two more checks within 30 days, and a written plan."
-              : "¥4,980 / 次，海外 $699。每个问题多问几次，另有最多 5 页改写、30 天内再测两次和一份书面修改路线。",
+              ? "¥4,980 a month, or $699 outside China. 403 questions, 50,000 credits, daily or weekly."
+              : "¥4,980 / 月，海外 $699。403 个问题、每月 50,000 个额度，可以每天查或每周查。",
           },
         ],
       },

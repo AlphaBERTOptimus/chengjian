@@ -1,0 +1,294 @@
+import { enabledProviders } from "./monitor.mjs";
+import { planById } from "./plans.mjs";
+import { newToken } from "./store.mjs";
+import {
+  addPromptLines,
+  blankProject,
+  buildAdvice,
+  fanOut,
+  promptsFromKeyword,
+  rollCounters,
+  runDue,
+  runProject,
+  setEngines,
+  setFrequency,
+  summarize,
+  toCsv,
+  toPdf,
+} from "./watch.mjs";
+import { renderProject, renderTrends, renderWatchHome, sampleProject } from "./ui/watch-page.mjs";
+
+function list(value) {
+  return String(value || "").split(/[\n,，]/).map((item) => item.trim()).filter(Boolean);
+}
+
+function langOf(value, path) {
+  if (value === "en" || String(path || "").startsWith("/en/")) return "en";
+  return "zh";
+}
+
+export function createWatchRoutes({ store, send, readBody, parsePayload, sameOrigin, jsonSend, htmlHeaders, cronSecret, watchCap }) {
+  return async function handle(req, res, path) {
+    const providers = () => enabledProviders(process.env);
+    const url = new URL(req.url || "/", "http://localhost");
+
+    if (req.method === "GET" && (path === "/watch" || path === "/en/watch")) {
+      send(res, 200, renderWatchHome({ lang: path.startsWith("/en") ? "en" : "zh" }), htmlHeaders());
+      return true;
+    }
+    if (req.method === "GET" && (path === "/watch/sample" || path === "/en/watch/sample")) {
+      const lang = path.startsWith("/en") ? "en" : "zh";
+      const { project, summary } = sampleProject();
+      const advice = buildAdvice({ ...project, tipsMade: 0, plan: "standard" }, summary).items;
+      send(res, 200, renderProject({ lang, project, providers: providers(), summary, advice }), htmlHeaders());
+      return true;
+    }
+    if (req.method === "GET" && (path === "/watch/sample/trends" || path === "/en/watch/sample/trends")) {
+      const lang = path.startsWith("/en") ? "en" : "zh";
+      const { project, summary } = sampleProject();
+      send(res, 200, renderTrends({ lang, project, summary }), htmlHeaders());
+      return true;
+    }
+    if (req.method === "GET" && path === "/collect.js") {
+      const token = url.searchParams.get("token") || "";
+      const body = `!function(){var t=${JSON.stringify(token)};fetch("/api/collect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:t,path:location.pathname,from:document.referrer||""})}).catch(function(){})}();`;
+      send(res, 200, body, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return true;
+    }
+    if (req.method === "POST" && path === "/api/collect") {
+      const payload = parsePayload(req, await readBody(req));
+      const project = await store.getProjectByToken(String(payload.token || ""));
+      if (!project) {
+        jsonSend(res, 404, { ok: false });
+        return true;
+      }
+      const plan = planById(project.plan || "trial");
+      if (!plan.analyticsPerMonth) {
+        jsonSend(res, 403, { ok: false, message: "这一档没有访客统计。" });
+        return true;
+      }
+      if ((project.analyticsUsed || 0) >= plan.analyticsPerMonth) {
+        jsonSend(res, 429, { ok: false, message: "这个月的访客统计次数已经用完。" });
+        return true;
+      }
+      project.analyticsUsed = (project.analyticsUsed || 0) + 1;
+      await store.saveProject(project);
+      await store.addUsage({ projectId: project.id, kind: "analytics", month: project.month, path: payload.path || "", from: payload.from || "" });
+      jsonSend(res, 200, { ok: true });
+      return true;
+    }
+    if (req.method === "POST" && path === "/api/watch") {
+      if (!sameOrigin(req)) {
+        jsonSend(res, 400, { ok: false, error: "origin" });
+        return true;
+      }
+      const payload = parsePayload(req, await readBody(req));
+      const brand = String(payload.brand || "").trim();
+      if (!brand) {
+        jsonSend(res, 400, { ok: false, error: "bad-input" });
+        return true;
+      }
+      const project = blankProject({
+        brand,
+        aliases: list(payload.aliases).slice(0, 12),
+        domain: String(payload.domain || "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, ""),
+        competitors: list(payload.competitors).slice(0, 12),
+        country: String(payload.country || "").trim() || "美国",
+        language: String(payload.language || "").trim() || (payload.lang === "en" ? "English" : "英语"),
+        reportName: brand,
+        onboardStep: 2,
+      });
+      if (project.language === "English") project.language = "en";
+      await store.saveProject(project);
+      const wantsJson = String(req.headers.accept || "").includes("application/json");
+      if (wantsJson) {
+        jsonSend(res, 200, { ok: true, token: project.token, url: `/w/${project.token}` });
+        return true;
+      }
+      res.writeHead(303, { Location: `/w/${project.token}` });
+      res.end();
+      return true;
+    }
+    if ((req.method === "POST") && path === "/api/cron/daily") {
+      const token = String(req.headers["x-cron-token"] || "");
+      if (!cronSecret || token !== cronSecret) {
+        jsonSend(res, 401, { ok: false, message: "这条入口需要专用口令。" });
+        return true;
+      }
+      const results = await runDue({
+        store,
+        providers: providers(),
+        cap: watchCap,
+      });
+      jsonSend(res, 200, { ok: true, results });
+      return true;
+    }
+    if (req.method === "POST" && path === "/mcp") {
+      const header = String(req.headers.authorization || "");
+      const token = header.replace(/^Bearer\s+/i, "").trim();
+      const project = await store.getProjectByToken(token);
+      if (!project) {
+        jsonSend(res, 401, { ok: false, message: "链接不对。" });
+        return true;
+      }
+      const plan = planById(project.plan || "trial");
+      if (!plan.mcpPerMonth) {
+        jsonSend(res, 403, { ok: false, message: "这一档不能给别的软件取数。" });
+        return true;
+      }
+      if ((project.mcpUsed || 0) >= plan.mcpPerMonth) {
+        jsonSend(res, 429, { ok: false, message: "这个月的取数次数已经用完，没有继续。" });
+        return true;
+      }
+      project.mcpUsed = (project.mcpUsed || 0) + 1;
+      await store.saveProject(project);
+      const answers = await store.answersFor(project.id);
+      jsonSend(res, 200, { ok: true, brand: project.brand, summary: summarize(project, answers) });
+      return true;
+    }
+
+    const match = path.match(/^\/w\/([^/]+)(\/trends|\/export\.csv|\/export\.pdf|\/looker\.csv|\/data\.json)?$/);
+    if (!match) return false;
+    const token = decodeURIComponent(match[1]);
+    const tail = match[2] || "";
+    if (token === "sample") return false;
+    const project = await store.getProjectByToken(token);
+    if (!project) {
+      send(res, 404, "没有这个项目", { "Content-Type": "text/plain; charset=utf-8" });
+      return true;
+    }
+    const answers = await store.answersFor(project.id);
+    const summary = summarize(project, answers);
+    const lang = langOf(project.language, path);
+
+    if (req.method === "GET" && tail === "/trends") {
+      send(res, 200, renderTrends({ lang, project: { ...project, engineNames: engineNames(project, providers()) }, summary }), htmlHeaders());
+      return true;
+    }
+    if (req.method === "GET" && tail === "/export.csv") {
+      const file = toCsv(project, answers);
+      send(res, 200, file.body, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${encodeURIComponent(file.filename)}"` });
+      return true;
+    }
+    if (req.method === "GET" && tail === "/export.pdf") {
+      const file = await toPdf(project, summary);
+      send(res, 200, file.body, { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${encodeURIComponent(file.filename)}"` });
+      return true;
+    }
+    if (req.method === "GET" && (tail === "/looker.csv" || tail === "/data.json")) {
+      const plan = planById(project.plan || "trial");
+      if (!plan.looker && tail === "/looker.csv") {
+        jsonSend(res, 403, { ok: false, message: "这一档不能接到 Looker Studio。" });
+        return true;
+      }
+      if (!plan.apiPerMonth && tail === "/data.json") {
+        jsonSend(res, 403, { ok: false, message: "这一档不能给别的软件取数。" });
+        return true;
+      }
+      if (tail === "/data.json") {
+        if ((project.apiUsed || 0) >= plan.apiPerMonth) {
+          jsonSend(res, 429, { ok: false, message: "这个月的取数次数已经用完。" });
+          return true;
+        }
+        project.apiUsed = (project.apiUsed || 0) + 1;
+        await store.saveProject(project);
+        jsonSend(res, 200, { ok: true, summary });
+        return true;
+      }
+      const file = toCsv(project, answers);
+      send(res, 200, file.body, { "Content-Type": "text/csv; charset=utf-8" });
+      return true;
+    }
+    if (req.method === "POST" && !tail) {
+      if (!sameOrigin(req)) {
+        jsonSend(res, 400, { ok: false, error: "origin" });
+        return true;
+      }
+      const payload = parsePayload(req, await readBody(req));
+      const op = String(payload.op || "profile");
+      let message = "";
+      if (op === "profile") {
+        project.brand = String(payload.brand || project.brand).trim();
+        project.aliases = list(payload.aliases).slice(0, 12);
+        project.domain = String(payload.domain || "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+        project.competitors = list(payload.competitors).slice(0, 12);
+        project.country = String(payload.country || project.country).trim();
+        project.language = String(payload.language || project.language).trim();
+        project.reportName = String(payload.reportName || project.brand).trim();
+        const rawEngines = payload.engines == null ? [] : [].concat(payload.engines);
+        const engineResult = setEngines(project, rawEngines, providers().map((item) => item.id));
+        message = engineResult.message;
+        if (payload.frequency) {
+          const freq = setFrequency(project, payload.frequency === "weekly" ? "weekly" : "daily");
+          if (!freq.ok) message = freq.message;
+        }
+        if (project.brand && project.competitors.length) project.onboardStep = Math.max(project.onboardStep || 1, 2);
+      } else if (op === "prompts") {
+        const added = addPromptLines(project, list(payload.prompts));
+        message = added.message;
+      } else if (op === "keyword") {
+        const added = addPromptLines(project, promptsFromKeyword(payload.keyword));
+        message = added.message;
+      } else if (op === "fan") {
+        const added = addPromptLines(project, fanOut(payload.question));
+        message = added.message;
+      } else if (op === "run") {
+        const result = await runProject({ store, project, providers: providers() });
+        message = result.message || "";
+      } else if (op === "token") {
+        project.token = newToken();
+        await store.saveProject(project);
+        res.writeHead(303, { Location: `/w/${project.token}` });
+        res.end();
+        return true;
+      } else if (op === "plan") {
+        const next = ["lite", "standard", "premium", "trial"].includes(payload.plan) ? payload.plan : project.plan;
+        project.plan = next;
+        if (!planById(next).frequencies.includes(project.frequency)) project.frequency = "daily";
+      }
+      if (message) project.notices = [message, ...(project.notices || [])].slice(0, 6);
+      await store.saveProject(project);
+      if (String(req.headers.accept || "").includes("application/json")) {
+        jsonSend(res, message && op !== "profile" ? 400 : 200, { ok: !message || op === "profile", message, token: project.token });
+        return true;
+      }
+      res.writeHead(303, { Location: `/w/${project.token}` });
+      res.end();
+      return true;
+    }
+    if (req.method === "GET" && !tail) {
+      rollCounters(project);
+      let adviceItems = project.adviceItems || [];
+      if (summary.asked && project.adviceWeek !== project.tipWeek) {
+        const advice = buildAdvice(project, summary);
+        adviceItems = advice.items || [];
+        if (advice.ok && adviceItems.length) {
+          project.adviceItems = adviceItems;
+          project.tipsMade = (project.tipsMade || 0) + adviceItems.length;
+          project.adviceWeek = project.tipWeek;
+          await store.saveProject(project);
+        } else if (!advice.ok) {
+          project.notices = [advice.message, ...(project.notices || [])].slice(0, 6);
+          project.adviceWeek = project.tipWeek;
+          await store.saveProject(project);
+        }
+      }
+      send(res, 200, renderProject({
+        lang,
+        project: { ...project, engineNames: engineNames(project, providers()) },
+        providers: providers(),
+        summary,
+        advice: adviceItems,
+      }), htmlHeaders());
+      return true;
+    }
+    return false;
+  };
+}
+
+function engineNames(project, providers) {
+  return (project.engines || []).map((id) => {
+    const found = providers.find((item) => item.id === id);
+    return found ? (found.name.zh || found.name.en) : id;
+  });
+}

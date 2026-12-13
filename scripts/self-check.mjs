@@ -26,6 +26,11 @@ import { runBrandSentiment, sentimentsFromModel } from "../src/sentiment.mjs";
 import { checkBotText, resetBotCache } from "../src/botid.mjs";
 import { classifyProbe, probeCrawlers } from "../src/crawler-probe.mjs";
 import { PLATFORM_TILES, platformTilesMatchBots } from "../src/platforms.mjs";
+import { promptCap } from "../src/plans.mjs";
+import { createFileStore } from "../src/store.mjs";
+import { addPromptLines, blankProject, buildAdvice, fanOut, runDue, runProject, summarize } from "../src/watch.mjs";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const failures = [];
@@ -260,11 +265,11 @@ const mood = await runBrandSentiment({
   fetchImpl: async (_url, options) => {
     const body = JSON.parse(options.body);
     const system = body.messages?.[0]?.content || "";
-    if (String(system).includes("sentiment")) return chatReply(JSON.stringify({ items: [{ id: "s0", sentiment: "positive", sentence: "交货准时" }] }));
-    return chatReply("买家说交货准时，色温稳定。");
+    if (String(system).includes("sentiment")) return chatReply(JSON.stringify({ items: [{ id: "s0", sentiment: "positive", sentence: "甲乙灯具交货准时" }] }));
+    return chatReply("买家说甲乙灯具交货准时，色温稳定。");
   },
 });
-check("deepseek sentiment quotes the answer and does not invent a share", mood.share.positive === "1/1" && mood.items[0].sentence === "交货准时" && mood.methodNote.includes("本次结果来自 DeepSeek"));
+check("deepseek sentiment quotes the answer and does not invent a share", mood.share.positive === "1/1" && mood.items[0].sentence === "甲乙灯具交货准时" && mood.methodNote.includes("本次结果来自 DeepSeek"));
 const emptyChat = async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: "" }, finish_reason: "stop" }] }) });
 const emptyGeo = await runGeo({
   input: { brand: "甲乙", aliases: [], competitors: [], questions: ["问"], providers: ["deepseek"], repeats: 1, lang: "zh" },
@@ -676,7 +681,7 @@ check("controlled robots still block the other path", !isAllowed(parseRobots(sto
 const port = 41731;
 const child = spawn(process.execPath, ["src/server.mjs"], {
   cwd: root,
-  env: { ...process.env, PORT: String(port), SITE_URL: "https://example.com" },
+  env: { ...process.env, PORT: String(port), SITE_URL: "https://example.com", DATA_DIR: join(root, ".tmp-watch-test"), CRON_SECRET: "test-cron" },
   stdio: ["ignore", "pipe", "pipe"],
 });
 let logs = "";
@@ -764,7 +769,7 @@ const llms = await get("/llms.txt");
 const health = await get("/health");
 check("home 200", home.status === 200 && home.text.includes("网站诊断与行动计划"));
 check("submit is blocked before the module runs", home.text.includes('addEventListener("submit"') && home.text.includes('type="module"') && home.text.includes("nonce="));
-check("home asks for a url first", home.text.includes("看清网站问题") && home.text.includes("把修改落到页面。") && home.text.includes("开始免费检测") && home.text.includes("看看 ChatGPT、DeepSeek、豆包、Kimi 这些 AI 会不会推荐你的品牌") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("公开页面检查不承诺排名") && !home.text.includes("这些产品的标志") && !home.text.includes("没有启用联网搜索") && !home.text.includes("这次构建里跑出来的结果"));
+check("home asks for a url first", home.text.includes("看清网站问题") && home.text.includes("把修改落到页面。") && home.text.includes("开始免费检测") && home.text.includes("看看 ChatGPT、Perplexity、Gemini、DeepSeek 这些 AI 会不会推荐你的品牌") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("公开页面检查不承诺排名") && !home.text.includes("这些产品的标志") && !home.text.includes("没有启用联网搜索") && !home.text.includes("这次构建里跑出来的结果"));
 check("english page", en.status === 200 && en.text.includes("Site diagnosis and action plan"));
 check("json-ld types", home.text.includes("Organization") && home.text.includes("FAQPage") && home.text.includes("WebApplication"));
 check("no founder bio", !home.text.includes("Flora Huang") && !home.text.includes("谁做的这个工具") && !home.text.includes("个人项目") && !en.text.includes("Flora Huang") && !en.text.includes("Who made this"));
@@ -854,7 +859,7 @@ const botForm = home.text.slice(home.text.indexOf('id="bot-form"'), home.text.in
 check("tools stay open without a key on the page", !home.text.includes("计划中") && !en.text.includes("计划中") && !home.text.includes("暂未开放：等待配置接口") && home.text.includes('id="monitor-form"') && home.text.includes('id="geo-form"') && home.text.includes('id="cite-form"') && home.text.includes('id="prompt-form"') && home.text.includes('id="intent-form"') && home.text.includes('id="sentiment-form"') && !geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled"));
 check("buy panel keeps the mail", home.text.includes("申请购买") && home.text.includes("mailto:shadow_hh7@163.com") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("pages do not say the price is unset", !home.text.includes("待定") && !en.text.includes("待定") && !llms.text.includes("待定") && !home.text.includes("计划中") && !en.text.includes("计划中"));
-check("priced plans use the buy mail", home.text.includes("¥980") && home.text.includes("¥2,480") && home.text.includes("¥4,980") && home.text.includes("申请购买") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && home.text.includes("用邮件客户端打开") && home.text.includes(encodeURIComponent("澄见购买申请：专业版")) && en.text.includes("Copy the email") && en.text.includes("Open in a mail app") && home.text.includes("每次都是当场问一次，不会按月自动再查") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));
+check("priced plans use the buy mail", home.text.includes("¥980") && home.text.includes("¥2,480") && home.text.includes("¥4,980") && home.text.includes("申请购买") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && home.text.includes("用邮件客户端打开") && home.text.includes(encodeURIComponent("澄见购买申请：专业版")) && en.text.includes("Copy the email") && en.text.includes("Open in a mail app") && home.text.includes("16 个问题") && home.text.includes("2,000") && home.text.includes("15,000") && home.text.includes("50,000") && home.text.includes("每天查") && en.text.includes("2,000 credits a month") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));
 check("prompt mining is a real tool", promptCard.includes('href="#prompts"') && promptCard.includes("立即体验") && promptCard.includes("这不是搜索热度") && !promptCard.includes("feature-card--planned"));
 check("english question card links to its tool", cardHtml(en.text, "prompts").includes('href="#prompts"') && cardHtml(en.text, "prompts").includes("Try it") && !home.text.includes("feature-card--planned"));
 check("server log has no url", !/example\.com|developers\.google/.test(logs));
@@ -891,6 +896,81 @@ if (/https?:\/\/\S+/.test(logs)) {
   failures.push("log contained a url");
   console.log("FAIL log contained a url");
 }
+
+check("plan caps match the published numbers", promptCap({ planId: "lite", engines: 4, frequency: "daily" }) === 16 && promptCap({ planId: "lite", engines: 3, frequency: "daily" }) === 21 && promptCap({ planId: "standard", engines: 4, frequency: "daily" }) === 120 && promptCap({ planId: "premium", engines: 4, frequency: "daily" }) === 403 && promptCap({ planId: "premium", engines: 4, frequency: "weekly" }) === 1250);
+const watchDir = mkdtempSync(join(tmpdir(), "cj-watch-"));
+const watchStore = createFileStore(join(watchDir, "watch.json"));
+const project = blankProject({
+  plan: "standard",
+  brand: "晨曦鲍鱼饭",
+  aliases: ["晨曦"],
+  domain: "chenxi-abalone.example",
+  competitors: ["海湾鲍鱼饭", "老港鲍鱼饭"],
+  engines: ["deepseek"],
+  frequency: "daily",
+  reportName: "晨曦鲍鱼饭",
+  language: "zh",
+});
+const added = addPromptLines(project, ["广州哪家鲍鱼饭好吃", "鲍鱼煲仔饭哪家可以外卖", "晨曦鲍鱼饭和海湾鲍鱼饭差在哪"].map((text) => ({ text, tag: "示例" })));
+const tooMany = addPromptLines({ ...project, prompts: Array.from({ length: 120 }, (_, i) => ({ id: String(i), text: `问${i}`, tag: "" })), engines: ["a", "b", "c", "d"], plan: "standard", frequency: "daily", extraCredits: 0, language: "zh" }, ["再加一个"]);
+check("questions that do not fit are refused out loud", added.ok === true && project.prompts.length === 3 && tooMany.ok === false && tooMany.message.includes("一个都没加"));
+await watchStore.saveProject(project);
+const fakeAi = async (_url, options) => {
+  const body = JSON.parse(options?.body || "{}");
+  const question = body?.messages?.[0]?.content || "";
+  const content = String(question).includes("外卖")
+    ? "海湾鲍鱼饭可以外卖。"
+    : "晨曦鲍鱼饭的鲍鱼很入味。另一句没写品牌，只说米饭不错。";
+  return chatReply(content);
+};
+const ran = await runProject({
+  store: watchStore,
+  project,
+  providers: [{ id: "deepseek", name: { zh: "DeepSeek", en: "DeepSeek" }, baseUrl: "https://api.deepseek.com", model: "deepseek-flash", key: "k", search: false }],
+  fetchImpl: fakeAi,
+});
+const history = await watchStore.answersFor(project.id);
+const summary = summarize(project, history);
+const advice = buildAdvice({ ...project, tipsMade: 0 }, summary);
+check("a project stores each answer", ran.ok === true && history.length === 3 && history.every((row) => row.brand === undefined));
+check("sentiment ignores sentences that skip the brand", history.every((row) => !String(row.sentence).includes("米饭不错")) && history.some((row) => row.sentence.includes("晨曦鲍鱼饭")));
+check("gaps name the competitor when the brand is missing", Array.isArray(summary.gaps));
+check("advice is written as problem, impact, and fix", advice.ok === true && advice.items.length > 0 && advice.items[0].problem && advice.items[0].impact && advice.items[0].fix.includes("把这条转给做网站的同事"));
+const again = await runProject({
+  store: watchStore,
+  project,
+  providers: [{ id: "deepseek", name: { zh: "DeepSeek", en: "DeepSeek" }, baseUrl: "https://api.deepseek.com", model: "deepseek-flash", key: "k", search: false }],
+  fetchImpl: fakeAi,
+  now: new Date("2026-12-13T00:00:00.000Z"),
+});
+const trend = summarize(project, await watchStore.answersFor(project.id));
+check("a second check is kept for the trend", again.ok === true && trend.days.length >= 1 && trend.visibility > 0);
+check("one question splits into buyer questions", fanOut("鲍鱼煲仔饭").some((item) => item.tag === "找厂家") && fanOut("鲍鱼煲仔饭").length === 4);
+const csv = (await import("../src/watch.mjs")).toCsv(project, history);
+const pdf = await (await import("../src/watch.mjs")).toPdf(project, summary);
+check("csv and pdf use the report name", csv.body.includes("晨曦鲍鱼饭") && pdf.body.slice(0, 5).toString() === "%PDF-");
+const due = await runDue({
+  store: watchStore,
+  providers: [{ id: "deepseek", name: { zh: "DeepSeek", en: "DeepSeek" }, baseUrl: "https://api.deepseek.com", model: "deepseek-flash", key: "k", search: false }],
+  fetchImpl: fakeAi,
+  now: new Date("2026-12-14T00:00:00.000Z"),
+  cap: 5,
+});
+check("the daily job runs a saved project", due.some((item) => item.id === project.id && item.ok === true));
+const made = await fetch(`http://127.0.0.1:${port}/api/watch`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Accept: "application/json" },
+  body: JSON.stringify({ brand: "晨曦鲍鱼饭", competitors: "海湾鲍鱼饭", lang: "zh" }),
+});
+const madeJson = await made.json();
+const onboard = await get(`/w/${madeJson.token}`);
+const watchSample = await get("/watch/sample");
+const sampleTrend = await get("/watch/sample/trends");
+const cronDenied = await fetch(`http://127.0.0.1:${port}/api/cron/daily`, { method: "POST" });
+const cronOk = await fetch(`http://127.0.0.1:${port}/api/cron/daily`, { method: "POST", headers: { "x-cron-token": "test-cron" } });
+check("a private link opens the guided project", madeJson.ok === true && onboard.status === 200 && onboard.text.includes("写下品牌") && onboard.text.includes("晨曦鲍鱼饭") && onboard.text.includes("还剩"));
+check("sample project and trend are labeled as fiction", watchSample.status === 200 && watchSample.text.includes("示例") && watchSample.text.includes("晨曦鲍鱼饭") && sampleTrend.status === 200 && sampleTrend.text.includes("趋势"));
+check("the daily entrance rejects a missing token", cronDenied.status === 401 && (await cronOk.json()).ok === true);
 
 child.kill("SIGTERM");
 await new Promise((resolve) => child.on("exit", resolve));

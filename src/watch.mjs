@@ -1,0 +1,404 @@
+import { askEngine } from "./ask-engine.mjs";
+import { checksInPeriod, overQuotaMessage, planById, promptCap, quotaView } from "./plans.mjs";
+import { newId, newToken } from "./store.mjs";
+
+const GOOD = ["入味", "好吃", "准时", "新鲜", "推荐", "香", "praise", "tasty"];
+const BAD = ["差", "久", "咸", "贵", "不推荐", "难吃", "慢", "slow", "salty"];
+
+export function monthOf(date = new Date()) {
+  return date.toISOString().slice(0, 7);
+}
+
+export function weekOf(date = new Date()) {
+  const start = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const day = Math.floor((date.getTime() - start.getTime()) / 86400000);
+  return `${date.getUTCFullYear()}-W${String(Math.ceil((day + start.getUTCDay() + 1) / 7)).padStart(2, "0")}`;
+}
+
+export function brandNames(project) {
+  return [project.brand, ...(project.aliases || [])].map((item) => String(item || "").trim()).filter(Boolean);
+}
+
+export function mentionsAny(text, names) {
+  const lower = String(text || "").toLowerCase();
+  return (names || []).map((item) => String(item || "").trim()).filter((name) => name && lower.includes(name.toLowerCase()));
+}
+
+export function brandSentences(text, names) {
+  return String(text || "")
+    .split(/(?<=[。！？.!?])/)
+    .map((item) => item.trim())
+    .filter((item) => item && mentionsAny(item, names).length);
+}
+
+export function judgeSentence(sentence) {
+  if (BAD.some((word) => sentence.includes(word))) return "negative";
+  if (GOOD.some((word) => sentence.includes(word))) return "positive";
+  return "neutral";
+}
+
+export function blankProject(fields = {}) {
+  const now = new Date();
+  return {
+    id: newId(),
+    token: newToken(),
+    createdAt: now.toISOString(),
+    plan: "trial",
+    brand: "",
+    aliases: [],
+    domain: "",
+    competitors: [],
+    country: "美国",
+    language: "英语",
+    prompts: [],
+    engines: [],
+    frequency: "daily",
+    reportName: "",
+    onboardStep: 1,
+    notices: [],
+    month: monthOf(now),
+    tipWeek: weekOf(now),
+    checksUsed: 0,
+    tipsMade: 0,
+    mcpUsed: 0,
+    apiUsed: 0,
+    analyticsUsed: 0,
+    extraCredits: 0,
+    run: null,
+    ...fields,
+  };
+}
+
+export function rollCounters(project, now = new Date()) {
+  const month = monthOf(now);
+  const week = weekOf(now);
+  if (project.month !== month) {
+    project.month = month;
+    project.checksUsed = 0;
+    project.mcpUsed = 0;
+    project.apiUsed = 0;
+    project.analyticsUsed = 0;
+  }
+  if (project.tipWeek !== week) {
+    project.tipWeek = week;
+    project.tipsMade = 0;
+  }
+  return project;
+}
+
+export function fanOut(question) {
+  const text = String(question || "").trim();
+  if (!text) return [];
+  return [
+    { tag: "找供应商", text: `${text}，哪家可以供货` },
+    { tag: "找厂家", text: `做${text}的厂家怎么挑` },
+    { tag: "比较", text: `${text}，几家牌子差在哪` },
+    { tag: "下单", text: `${text}，起订量和交期怎么问` },
+  ];
+}
+
+export function promptsFromKeyword(keyword) {
+  const word = String(keyword || "").trim();
+  if (!word) return [];
+  return fanOut(`海外买家找${word}`);
+}
+
+export function addPromptLines(project, lines, tag = "导入") {
+  rollCounters(project);
+  const incoming = [];
+  const seen = new Set();
+  for (const line of lines) {
+    const text = String(line?.text || line || "").trim();
+    const lineTag = String(line?.tag || tag || "").trim();
+    if (!text || seen.has(text)) continue;
+    seen.add(text);
+    incoming.push({ text, tag: lineTag });
+  }
+  const have = new Set(project.prompts.map((item) => item.text));
+  const fresh = incoming.filter((item) => !have.has(item.text));
+  const view = quotaView({ ...project, extraCredits: project.extraCredits });
+  const room = Math.max(0, view.promptCap - project.prompts.length);
+  if (!fresh.length) return { ok: false, message: "这些问题已经在清单里了。", project };
+  if (fresh.length > room) {
+    const zh = project.language !== "en";
+    const message = zh
+      ? `这 ${fresh.length} 个问题放不进去。这一档还能再放 ${room} 个。一个都没加。`
+      : `These ${fresh.length} questions do not fit. This plan can take ${room} more. None were added.`;
+    return { ok: false, message, project };
+  }
+  for (const item of fresh) project.prompts.push({ id: newId(), text: item.text, tag: item.tag || "导入" });
+  if (project.brand && project.competitors.length && project.prompts.length) project.onboardStep = Math.max(project.onboardStep || 1, 3);
+  return { ok: true, message: "", project };
+}
+
+export function setEngines(project, engines, connectedIds) {
+  const plan = planById(project.plan || "trial");
+  const picked = [...new Set(engines.map((item) => String(item || "").trim()).filter(Boolean))];
+  const zh = project.language !== "en";
+  if (picked.some((id) => !connectedIds.includes(id))) {
+    return { ok: false, message: zh ? "有一家 AI 还没接上，选择里不会出现它。" : "One of those AIs is not connected, so it is not in the list.", project };
+  }
+  if (picked.length > plan.maxEngines) {
+    return { ok: false, message: zh ? `这一档最多选 ${plan.maxEngines} 家 AI。` : `This plan can use ${plan.maxEngines} AIs.`, project };
+  }
+  const next = { ...project, engines: picked };
+  const message = overQuotaMessage(quotaView(next), zh ? "zh" : "en");
+  if (message) return { ok: false, message, project };
+  project.engines = picked;
+  return { ok: true, message: "", project };
+}
+
+export function setFrequency(project, frequency) {
+  const plan = planById(project.plan || "trial");
+  const zh = project.language !== "en";
+  if (!plan.frequencies.includes(frequency)) {
+    return { ok: false, message: zh ? "这一档只能每天查。每周查要更高一档。" : "This plan checks daily. Weekly checks start on the higher plan.", project };
+  }
+  const next = { ...project, frequency };
+  const message = overQuotaMessage(quotaView(next), zh ? "zh" : "en");
+  if (message) return { ok: false, message, project };
+  project.frequency = frequency;
+  return { ok: true, message: "", project };
+}
+
+export function summarize(project, answers) {
+  const names = brandNames(project);
+  const competitors = project.competitors || [];
+  const total = answers.length;
+  const mentioned = answers.filter((item) => item.mentioned).length;
+  let brandHits = 0;
+  let rivalHits = 0;
+  const sentiment = { positive: 0, neutral: 0, negative: 0 };
+  const praise = [];
+  const worry = [];
+  const rivalNotes = [];
+  const byPrompt = new Map();
+  const byDay = new Map();
+  for (const row of answers) {
+    if (row.mentioned) brandHits += 1;
+    rivalHits += (row.competitors || []).length ? 1 : 0;
+    if (row.mentioned && row.sentiment) sentiment[row.sentiment] += 1;
+    if (row.mentioned && row.sentence && row.sentiment === "positive") praise.push(row.sentence);
+    if (row.mentioned && row.sentence && row.sentiment === "negative") worry.push(row.sentence);
+    if ((row.competitors || []).length && row.sentence) rivalNotes.push(row.sentence);
+    const bucket = byPrompt.get(row.prompt) || { brand: false, rivals: new Set() };
+    if (row.mentioned) bucket.brand = true;
+    for (const name of row.competitors || []) bucket.rivals.add(name);
+    byPrompt.set(row.prompt, bucket);
+    const day = String(row.at || "").slice(0, 10);
+    const point = byDay.get(day) || { day, asked: 0, mentioned: 0, positive: 0, negative: 0, brandHits: 0, rivalHits: 0 };
+    point.asked += 1;
+    if (row.mentioned) {
+      point.mentioned += 1;
+      point.brandHits += 1;
+      if (row.sentiment === "positive") point.positive += 1;
+      if (row.sentiment === "negative") point.negative += 1;
+    }
+    if ((row.competitors || []).length) point.rivalHits += 1;
+    byDay.set(day, point);
+  }
+  const gaps = [];
+  for (const [prompt, bucket] of byPrompt) {
+    if (!bucket.brand && bucket.rivals.size) gaps.push({ prompt, rivals: [...bucket.rivals] });
+  }
+  const days = [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day)).map((point) => ({
+    ...point,
+    visibility: point.asked ? Math.round((point.mentioned / point.asked) * 100) : 0,
+    share: (point.brandHits + point.rivalHits) ? Math.round((point.brandHits / (point.brandHits + point.rivalHits)) * 100) : 0,
+  }));
+  return {
+    asked: total,
+    visibility: total ? Math.round((mentioned / total) * 100) : 0,
+    share: (brandHits + rivalHits) ? Math.round((brandHits / (brandHits + rivalHits)) * 100) : 0,
+    sentiment,
+    gaps,
+    praise: [...new Set(praise)].slice(0, 6),
+    worry: [...new Set(worry)].slice(0, 6),
+    rivalNotes: [...new Set(rivalNotes)].slice(0, 6),
+    days,
+    competitors,
+  };
+}
+
+export function buildAdvice(project, summary) {
+  const plan = planById(project.plan || "trial");
+  const zh = project.language !== "en";
+  const room = Number.isFinite(plan.tipsPerWeek) ? plan.tipsPerWeek - (project.tipsMade || 0) : summary.gaps.length + summary.worry.length;
+  if (room <= 0) {
+    return {
+      ok: false,
+      message: zh ? "这一档本周的 3 条建议已经给过了。下周会再给。" : "This plan already gave its 3 suggestions this week. More come next week.",
+      items: [],
+    };
+  }
+  const domain = String(project.domain || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  const page = domain ? `https://${domain}/` : "";
+  const items = [];
+  for (const gap of summary.gaps) {
+    items.push({
+      problem: zh
+        ? `问「${gap.prompt}」时，${gap.rivals.join("、")}出现了，${project.brand || "你的品牌"}没有。`
+        : `For “${gap.prompt}”, ${gap.rivals.join(", ")} showed up and ${project.brand || "your brand"} did not.`,
+      impact: zh ? "买家先看见别人，询盘会落到别人那里。" : "Buyers see someone else first, so the inquiry goes to them.",
+      fix: zh
+        ? `把这条转给做网站的同事：在${page || "对应的页面"}用买家的原话写清产品、城市和怎么买。`
+        : `Pass this to the person who edits the site: on ${page || "the matching page"}, use the buyer's own words for the product, the city, and how to buy.`,
+    });
+  }
+  for (const sentence of summary.worry) {
+    items.push({
+      problem: zh ? `有一句提到品牌的话是在挑毛病：${sentence}` : `A sentence that names the brand complains: ${sentence}`,
+      impact: zh ? "买家会拿这句话决定要不要继续问。" : "A buyer can use that sentence to decide not to ask.",
+      fix: zh ? "在页面上把这件事讲清楚，比如等位、口味或交期，别等买家自己猜。" : "Explain that point on the page, such as the wait, the taste, or the lead time.",
+    });
+  }
+  const kept = items.slice(0, Math.max(0, room));
+  return { ok: true, message: "", items: kept };
+}
+
+export function toCsv(project, answers) {
+  const header = ["date", "question", "ai", "mentioned", "sentiment", "competitors", "citations", "sentence"];
+  const lines = [header.join(",")];
+  const cell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+  for (const row of answers) {
+    lines.push([
+      row.at, row.prompt, row.engine, row.mentioned ? "yes" : "no", row.sentiment || "",
+      (row.competitors || []).join("|"), (row.citations || []).join("|"), row.sentence || "",
+    ].map(cell).join(","));
+  }
+  const name = project.reportName || project.brand || "report";
+  return { filename: `${name}.csv`, body: `\uFEFF${lines.join("\n")}\n` };
+}
+
+export async function toPdf(project, summary) {
+  const { default: PDFDocument } = await import("pdfkit");
+  const { existsSync } = await import("node:fs");
+  const font = [process.env.PDF_FONT, "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"]
+    .find((item) => item && existsSync(item));
+  const name = project.reportName || project.brand || "澄见";
+  const lines = [
+    `${name}  示例监测`,
+    `可见度 ${summary.visibility}%`,
+    `声量份额 ${summary.share}%`,
+    `夸奖 ${summary.sentiment.positive}  平淡 ${summary.sentiment.neutral}  批评 ${summary.sentiment.negative}`,
+    ...summary.gaps.slice(0, 8).map((gap) => `竞品出现了、你没有：${gap.prompt}`),
+  ];
+  const chunks = [];
+  const doc = new PDFDocument({ margin: 50 });
+  if (font) doc.font(font);
+  doc.on("data", (chunk) => chunks.push(chunk));
+  const done = new Promise((resolve) => doc.on("end", resolve));
+  doc.fontSize(18).text(lines[0]);
+  doc.moveDown();
+  doc.fontSize(12);
+  for (const line of lines.slice(1)) doc.text(line).moveDown(0.4);
+  doc.end();
+  await done;
+  return { filename: `${name}.pdf`, body: Buffer.concat(chunks) };
+}
+
+export async function runProject({ store, project, providers, fetchImpl, now = new Date() }) {
+  rollCounters(project, now);
+  const zh = project.language !== "en";
+  const view = quotaView(project);
+  const blocked = overQuotaMessage(view, zh ? "zh" : "en");
+  if (blocked) {
+    project.notices = [blocked, ...(project.notices || [])].slice(0, 6);
+    await store.saveProject(project);
+    return { ok: false, error: "quota", message: blocked, project };
+  }
+  if (!project.prompts.length) {
+    const message = zh ? "还没有问题，所以没有开始查。" : "There are no questions yet, so nothing was checked.";
+    project.notices = [message, ...(project.notices || [])].slice(0, 6);
+    await store.saveProject(project);
+    return { ok: false, error: "empty", message, project };
+  }
+  const selected = (project.engines || []).map((id) => providers.find((item) => item.id === id)).filter(Boolean);
+  if (!selected.length) {
+    const message = zh ? "还没有接上可以问的 AI。接上之后，选择里才会出现。" : "No AI is connected yet. It shows up in the list after it is connected.";
+    project.notices = [message, ...(project.notices || [])].slice(0, 6);
+    await store.saveProject(project);
+    return { ok: false, error: "no-engine", message, project };
+  }
+  const need = project.prompts.length * selected.length;
+  const left = view.credits - (project.checksUsed || 0);
+  if (need > left) {
+    const message = zh
+      ? `这个月还剩 ${left} 个额度，这一轮要查 ${need} 次，不够，所以没有开始。`
+      : `${left} credits are left this month. This round needs ${need}, so it did not start.`;
+    project.notices = [message, ...(project.notices || [])].slice(0, 6);
+    await store.saveProject(project);
+    return { ok: false, error: "quota", message, project };
+  }
+  const runId = newId();
+  const total = need;
+  project.run = { id: runId, total, done: 0, status: "running" };
+  await store.saveProject(project);
+  const names = brandNames(project);
+  const rows = [];
+  for (const prompt of project.prompts) {
+    for (const provider of selected) {
+      const asked = await askEngine({ provider, question: prompt.text, fetchImpl });
+      const sentences = brandSentences(asked.content, names);
+      const sentence = sentences[0] || "";
+      rows.push({
+        id: newId(),
+        projectId: project.id,
+        runId,
+        at: now.toISOString(),
+        prompt: prompt.text,
+        tag: prompt.tag || "",
+        engine: provider.id,
+        engineName: provider.name?.zh || provider.name?.en || provider.id,
+        text: asked.content || "",
+        mentioned: mentionsAny(asked.content, names).length > 0,
+        competitors: mentionsAny(asked.content, project.competitors || []),
+        citations: provider.id === "deepseek" ? [] : (asked.citations || []),
+        sentiment: sentence ? judgeSentence(sentence) : "",
+        sentence,
+      });
+      project.run.done = rows.length;
+      if (rows.length % 4 === 0) await store.saveProject(project);
+    }
+  }
+  await store.addAnswers(rows);
+  project.checksUsed = (project.checksUsed || 0) + rows.length;
+  project.run = { id: runId, total, done: rows.length, status: "done" };
+  project.onboardStep = 4;
+  await store.saveProject(project);
+  return { ok: true, project, rows };
+}
+
+export async function runDue({ store, providers, fetchImpl, now = new Date(), cap = 200 }) {
+  const projects = await store.listProjects();
+  const results = [];
+  let started = 0;
+  for (const project of projects) {
+    rollCounters(project, now);
+    if (project.frequency === "weekly" && now.getUTCDay() !== 1) {
+      results.push({ id: project.id, ok: true, skipped: "weekly" });
+      continue;
+    }
+    if (started >= cap) {
+      const message = project.language === "en"
+        ? "Today's monitoring limit is full, so this project was not checked."
+        : "今天的监测次数已经到顶，这个项目这次没有查。";
+      project.notices = [message, ...(project.notices || [])].slice(0, 6);
+      await store.saveProject(project);
+      results.push({ id: project.id, ok: false, message });
+      continue;
+    }
+    const result = await runProject({ store, project, providers, fetchImpl, now });
+    if (result.ok) started += 1;
+    results.push({ id: project.id, ok: result.ok, message: result.message || "" });
+  }
+  return results;
+}
+
+export function periodLabel(project, lang = "zh") {
+  const plan = planById(project.plan || "trial");
+  const times = checksInPeriod(project.frequency || "daily", project.plan || "trial");
+  if (lang === "en") return project.plan === "trial" ? `${times}-day trial` : project.frequency === "weekly" ? "weekly" : "daily";
+  if (project.plan === "trial") return `试用 ${times} 天`;
+  return project.frequency === "weekly" ? "每周查" : "每天查";
+}

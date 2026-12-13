@@ -1,6 +1,6 @@
 import { LIMITS } from "../limits.mjs";
 import { LABELS } from "../explain.mjs";
-import { money, ONCE, onceLines, planLines, PLANS } from "../plans.mjs";
+import { money, ONCE, onceCard, planCard, planComparison, PLANS } from "../plans.mjs";
 
 function buyHref(tier) {
   const subject = encodeURIComponent(`澄见购买申请：${tier}`);
@@ -235,29 +235,27 @@ export function copy(lang) {
       ? "现在不能在线付款。免费检测可以直接做。邮件里只帮你看怎么用、哪里出错，不替你无限改稿。"
       : "There is no online payment. The free check is ready to use. Email support covers how to use it and what went wrong, not unlimited rewriting.",
     buyLabel: zh ? "申请购买" : "Request to buy",
-    plans: PLANS.map((plan) => ({
+    plans: PLANS.map((plan) => {
+      const card = planCard(plan, zh ? "zh" : "en");
+      return {
         name: plan.name[zh ? "zh" : "en"],
         tier: plan.tier,
-        price: zh ? `¥${money(plan.priceCny)} / 月` : `$${money(plan.priceUsd)} / month`,
-        priceNote: zh ? `$${money(plan.priceUsd)} / 月` : `¥${money(plan.priceCny)} / month`,
         featured: plan.featured,
-        items: planLines(plan, zh ? "zh" : "en"),
-      })).map((plan) => ({
-      ...plan,
-      buy: buyHref(plan.tier),
-      buyEmail: "shadow_hh7@163.com",
-      buyBody: zh ? `档位：${plan.name}\n网址：\n品牌：\n` : `Plan: ${plan.name}\nURL:\nBrand:\n`,
-    })).concat([{
+        ...card,
+        buy: buyHref(plan.tier),
+        buyEmail: "shadow_hh7@163.com",
+        buyBody: zh ? `档位：${plan.name[zh ? "zh" : "en"]}\n网址：\n品牌：\n` : `Plan: ${plan.name.en}\nURL:\nBrand:\n`,
+      };
+    }),
+    once: {
       name: ONCE.name[zh ? "zh" : "en"],
       tier: ONCE.tier,
-      price: zh ? `¥${money(ONCE.priceCny)} / 次` : `$${ONCE.priceUsd} once`,
-      priceNote: zh ? `$${ONCE.priceUsd}` : `¥${money(ONCE.priceCny)}`,
-      featured: false,
-      items: onceLines(zh ? "zh" : "en"),
+      ...onceCard(zh ? "zh" : "en"),
       buy: buyHref(ONCE.tier),
       buyEmail: "shadow_hh7@163.com",
       buyBody: zh ? `档位：${ONCE.name.zh}\n网址：\n品牌：\n` : `Plan: ${ONCE.name.en}\nURL:\nBrand:\n`,
-    }]),
+    },
+    compare: planComparison(zh ? "zh" : "en"),
     faqTitle: zh ? "问答" : "FAQ",
     faq: zh
       ? [

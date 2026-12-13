@@ -156,14 +156,6 @@ export function checksInPeriod(frequency, planId) {
   return frequency === "weekly" ? BILLING.weeklyChecks : BILLING.daysInMonth;
 }
 
-export function annualCny(priceCny) {
-  return Math.round(priceCny * 12 * (1 - BILLING.annualOff));
-}
-
-export function annualUsd(priceUsd) {
-  return Math.round(priceUsd * 12 * (1 - BILLING.annualOff));
-}
-
 export function money(value) {
   return Number(value || 0).toLocaleString("en-US");
 }
@@ -220,76 +212,176 @@ export function overQuotaMessage(view, lang = "zh") {
   return `这样一轮要用 ${money(view.reserved)} 个额度，这一档一共 ${money(view.credits)} 个，还差 ${money(over)} 个。这次没有开始查。请少放几个问题、少选一家 AI，或加购额度。`;
 }
 
-export function planLines(plan, lang = "zh") {
-  const zh = lang !== "en";
-  const cap4 = promptCap({ planId: plan.id, engines: 4, frequency: "daily" });
-  const yearCny = annualCny(plan.priceCny);
-  const yearUsd = annualUsd(plan.priceUsd);
-  const shared = zh
-    ? [
-      "可见度指数、情感、声量份额、品牌画像",
-      "引用来源，并标出是不是你的网站；域名按出现次数排列",
-      "问题可以打标签、批量放入、从一个词拆开，或把一个问题拆成一组",
-      "可以检查网站能不能被 AI 读到",
-      "报告可以换成自己的名字，导出表格和 PDF",
-      "品牌、竞品、人数、国家和语言都不限",
-    ]
-    : [
-      "Visibility index, sentiment, share of voice, and a brand profile",
-      "Cited pages, marked as yours or someone else's, ranked by how often they appear",
-      "Tag questions, paste a list, turn a keyword into questions, or split one question",
-      "Check whether an AI can read the site",
-      "Put your own name on the report, and export a table or PDF",
-      "No limit on brands, competitors, people, countries, or languages",
-    ];
-  const lines = zh
-    ? [
-      `免费试用 ${BILLING.trialDays} 天`,
-      `选 4 家 AI、每天查：${money(cap4)} 个问题`,
-      `每月 ${money(plan.credits)} 个额度`,
-      "1 个额度 = 1 个问题在 1 家 AI 上查 1 次",
-      plan.frequencies.includes("weekly") ? "可以每天查，也可以改成每周查" : "每天查",
-      Number.isFinite(plan.tipsPerWeek) ? `每周 ${plan.tipsPerWeek} 条建议` : "建议不限条数",
-      `年付 $${money(yearUsd)}（¥${money(yearCny)}），比按月付省 15%`,
-      ...shared,
-    ]
-    : [
-      `${BILLING.trialDays}-day free trial`,
-      `${money(cap4)} questions with 4 AIs, checked daily`,
-      `${money(plan.credits)} credits a month`,
-      "1 credit = 1 question checked once on 1 AI",
-      plan.frequencies.includes("weekly") ? "Daily, or switch to weekly" : "Checked daily",
-      Number.isFinite(plan.tipsPerWeek) ? `${plan.tipsPerWeek} suggestions a week` : "Suggestions are not capped",
-      `Yearly $${money(yearUsd)} (¥${money(yearCny)}), 15% less than paying each month`,
-      ...shared,
-    ];
-  if (plan.extraCredits) {
-    lines.push(zh ? `可以加购 ${money(plan.extraCredits)} 个额度` : `You can add ${money(plan.extraCredits)} credits`);
-  }
-  if (plan.mcpPerMonth) {
-    lines.push(zh
-      ? `给别的软件取数，MCP 每月 ${money(plan.mcpPerMonth)} 次`
-      : `A data feed and MCP, ${money(plan.mcpPerMonth)} times a month`);
-    lines.push(zh
-      ? `AI 来访和 AI 带来的访客，每月 ${money(plan.analyticsPerMonth)} 次`
-      : `AI visits and visitors sent by an AI, ${money(plan.analyticsPerMonth)} a month`);
-  }
-  if (plan.looker) lines.push(zh ? "可以接到 Looker Studio" : "Connects to Looker Studio");
-  if (plan.workspaces === 1) lines.push(zh ? "1 个监测项目" : "1 monitoring project");
-  else lines.push(zh ? "监测项目不限个数" : "Monitoring projects are not capped");
-  return lines;
+function line(title, text) {
+  return { title, text };
 }
 
-export function onceLines(lang = "zh") {
-  return lang === "en"
-    ? [
-      "One check of a public page, not a monitoring plan",
-      "The full diagnosis, and what to change",
-      "Does not repeat on its own",
-    ]
-    : [
-      "只查一次公开页面，不属于上面四档监测",
-      "完整诊断，以及每一条该怎么改",
-      "不会自己再查",
-    ];
+function visitsLabel(count, lang) {
+  const zh = lang !== "en";
+  if (!count) return zh ? "—" : "—";
+  if (count >= 100_000_000) return zh ? "1 亿次" : "100 million";
+  if (zh && count % 10_000 === 0) return `${money(count / 10_000)} 万次`;
+  if (!zh && count % 1_000_000 === 0) return `${money(count / 1_000_000)} million`;
+  return money(count);
+}
+
+export function planCard(plan, lang = "zh") {
+  const zh = lang !== "en";
+  const cap = promptCap({ planId: plan.id, engines: 4, frequency: "daily" });
+  const pitch = {
+    lite: zh ? "先看品牌有没有被提到。" : "See if an AI names your brand.",
+    standard: zh ? "建议和项目都不限。" : "No cap on tips or projects.",
+    premium: zh ? "问题更多，每天或每周都能查。" : "More questions, daily or weekly.",
+    enterprise: zh ? "问题最多，额度也最大。" : "The largest allowance.",
+  }[plan.id] || "";
+  const heading = {
+    lite: zh ? "包含" : "Includes",
+    standard: zh ? "包含轻量版全部，另加" : "Includes everything in Lite, plus",
+    premium: zh ? "包含标准版全部，另加" : "Includes everything in Standard, plus",
+    enterprise: zh ? "包含进阶版全部，另加" : "Includes everything in Premium, plus",
+  }[plan.id] || "";
+  const items = {
+    lite: zh
+      ? [
+        line("每天自动查", `${money(cap)} 个问题，每天查一次`),
+        line("4 家 AI", "看你的品牌有没有被提到"),
+        line(`每月 ${money(plan.credits)} 个额度`, "1 个问题在 1 家 AI 上查 1 次算 1 个"),
+        line("可见度和情感", "AI 怎么说你，是夸还是批评"),
+        line(`每周 ${plan.tipsPerWeek} 条建议`, "告诉你先改哪里"),
+        line("报告可导出", "可以换成你的名字，表格和 PDF"),
+      ]
+      : [
+        line("Checked every day", `${money(cap)} questions, once a day`),
+        line("4 AIs", "See whether your brand is mentioned"),
+        line(`${money(plan.credits)} credits a month`, "1 credit is 1 question checked once on 1 AI"),
+        line("Visibility and sentiment", "How an AI talks about you: praise or criticism"),
+        line(`${plan.tipsPerWeek} suggestions a week`, "What to change first"),
+        line("Export the report", "Use your own name, as a table or a PDF"),
+      ],
+    standard: zh
+      ? [
+        line(`${money(cap)} 个问题`, `每月 ${money(plan.credits)} 个额度`),
+        line("建议不限条数", "不再卡在每周 3 条"),
+        line("监测项目不限个数", "几个品牌都能盯"),
+        line("可以加购额度", `一次加 ${money(plan.extraCredits)} 个`),
+        line("访客统计", `AI 来访和带来的访客，每月 ${visitsLabel(plan.analyticsPerMonth, lang)}`),
+        line("可以接到 Looker Studio", "把表格拉到你的看板"),
+      ]
+      : [
+        line(`${money(cap)} questions`, `${money(plan.credits)} credits a month`),
+        line("Suggestions are not capped", "No longer limited to 3 a week"),
+        line("Projects are not capped", "Watch more than one brand"),
+        line("Add more credits", `${money(plan.extraCredits)} at a time`),
+        line("Visit counts", `AI visits and visitors an AI sends, ${visitsLabel(plan.analyticsPerMonth, lang)} a month`),
+        line("Connects to Looker Studio", "Pull the table into your board"),
+      ],
+    premium: zh
+      ? [
+        line(`${money(cap)} 个问题`, `每月 ${money(plan.credits)} 个额度`),
+        line("可以每天查，也可以每周查", "按你想盯的节奏来"),
+        line("额度不够可以加购", `一次加 ${money(plan.extraCredits)} 个`),
+        line("给别的软件取数", `每月 ${money(plan.mcpPerMonth)} 次`),
+        line("访客更多", `每月 ${visitsLabel(plan.analyticsPerMonth, lang)}`),
+      ]
+      : [
+        line(`${money(cap)} questions`, `${money(plan.credits)} credits a month`),
+        line("Daily or weekly", "Pick the pace you want to watch"),
+        line("Add credits when you run short", `${money(plan.extraCredits)} at a time`),
+        line("A feed for other software", `${money(plan.mcpPerMonth)} times a month`),
+        line("More visit counts", `${visitsLabel(plan.analyticsPerMonth, lang)} a month`),
+      ],
+    enterprise: zh
+      ? [
+        line(`${money(cap)} 个问题`, `每月 ${money(plan.credits)} 个额度`),
+        line("更多额度可以加购", `一次加 ${money(plan.extraCredits)} 个`),
+        line("给别的软件取数", `每月 ${money(plan.mcpPerMonth)} 次`),
+        line("访客统计", `每月 ${visitsLabel(plan.analyticsPerMonth, lang)}`),
+      ]
+      : [
+        line(`${money(cap)} questions`, `${money(plan.credits)} credits a month`),
+        line("A larger credit add-on", `${money(plan.extraCredits)} at a time`),
+        line("A feed for other software", `${money(plan.mcpPerMonth)} times a month`),
+        line("Visit counts", `${visitsLabel(plan.analyticsPerMonth, lang)} a month`),
+      ],
+  }[plan.id] || [];
+  return {
+    pitch,
+    heading,
+    items,
+    amount: zh ? `¥${money(plan.priceCny)}` : `$${money(plan.priceUsd)}`,
+    unit: zh ? "/ 月" : "/ month",
+    sub: zh
+      ? [`$${money(plan.priceUsd)} / 月 · 年付省 15% · 免费试用 ${BILLING.trialDays} 天`]
+      : [`¥${money(plan.priceCny)} / month`, `15% off yearly · ${BILLING.trialDays}-day free trial`],
+    badge: plan.featured ? (zh ? "推荐" : "Recommended") : "",
+  };
+}
+
+export function onceCard(lang = "zh") {
+  const zh = lang !== "en";
+  return {
+    pitch: zh ? "只查一次公开页面。" : "One check of a public page.",
+    items: zh
+      ? [
+        line("只查一次", "一次完整诊断"),
+        line("怎么改", "每一条都写成能照着做的步骤"),
+        line("不按月开通", "查完这一次就结束"),
+      ]
+      : [
+        line("One check", "A full diagnosis of a public page"),
+        line("What to change", "Each point is written as a step you can follow"),
+        line("Not a monthly plan", "It does not repeat on its own"),
+      ],
+    amount: zh ? `¥${money(ONCE.priceCny)}` : `$${money(ONCE.priceUsd)}`,
+    unit: zh ? "/ 次" : "once",
+    sub: zh ? `$${money(ONCE.priceUsd)}` : `¥${money(ONCE.priceCny)}`,
+  };
+}
+
+export function planComparison(lang = "zh") {
+  const zh = lang !== "en";
+  const plans = PLANS;
+  const cap = (plan) => money(promptCap({ planId: plan.id, engines: 4, frequency: "daily" }));
+  const yes = "✓";
+  const no = "—";
+  const tips = (plan) => (Number.isFinite(plan.tipsPerWeek) ? (zh ? `${plan.tipsPerWeek} 条` : String(plan.tipsPerWeek)) : (zh ? "不限" : "Not capped"));
+  const row = (name, cells) => ({ name, cells });
+  return {
+    title: zh ? "完整功能对照表" : "Full comparison",
+    link: zh ? "查看完整功能对照" : "See the full comparison",
+    headers: zh
+      ? ["功能", "轻量版", "标准版", "进阶版", "企业版", "按次诊断"]
+      : ["Feature", "Lite", "Standard", "Premium", "Enterprise", "One-time"],
+    rows: [
+      row(zh ? "免费试用 7 天" : "7-day free trial", [yes, yes, yes, yes, no]),
+      row(zh ? "年付省 15%" : "15% off when paid yearly", [yes, yes, yes, yes, no]),
+      row(zh ? "每天自动再查" : "Checks again every day", [yes, yes, yes, yes, no]),
+      row(zh ? "4 家 AI、每天可放的问题" : "Questions a day with 4 AIs", plans.map(cap).concat(no)),
+      row(zh ? "每月额度" : "Credits a month", plans.map((plan) => money(plan.credits)).concat(no)),
+      row(zh ? "1 个额度 = 1 个问题在 1 家 AI 上查 1 次" : "1 credit = 1 question, once, on 1 AI", [yes, yes, yes, yes, no]),
+      row(zh ? "可以改成每周查" : "Can switch to weekly", plans.map((plan) => (plan.frequencies.includes("weekly") ? yes : no)).concat(no)),
+      row(zh ? "每周建议" : "Suggestions a week", plans.map(tips).concat(no)),
+      row(zh ? "可见度指数" : "Visibility index", [yes, yes, yes, yes, no]),
+      row(zh ? "情感：是夸还是批评" : "Praise or criticism", [yes, yes, yes, yes, no]),
+      row(zh ? "声量份额" : "Share of voice", [yes, yes, yes, yes, no]),
+      row(zh ? "品牌画像" : "Brand profile", [yes, yes, yes, yes, no]),
+      row(zh ? "竞品出现了、你没有" : "A competitor showed up and you did not", [yes, yes, yes, yes, no]),
+      row(zh ? "引用来源，并标出是不是你的网站" : "Cited pages, marked as yours or not", [yes, yes, yes, yes, no]),
+      row(zh ? "问题打标签、批量放入" : "Tag questions, or paste a list", [yes, yes, yes, yes, no]),
+      row(zh ? "从一个词拆出问题" : "Turn a keyword into questions", [yes, yes, yes, yes, no]),
+      row(zh ? "把一个问题再拆开" : "Split one question further", [yes, yes, yes, yes, no]),
+      row(zh ? "检查网站能不能被 AI 读到" : "Check whether an AI can read the site", [yes, yes, yes, yes, yes]),
+      row(zh ? "报告换成自己的名字" : "Put your own name on the report", [yes, yes, yes, yes, no]),
+      row(zh ? "导出表格和 PDF" : "Export a table or a PDF", [yes, yes, yes, yes, yes]),
+      row(zh ? "品牌、竞品、人数、国家和语言不限" : "No cap on brands, competitors, people, countries, or languages", [yes, yes, yes, yes, no]),
+      row(zh ? "监测项目" : "Monitoring projects", plans.map((plan) => (plan.workspaces === 1 ? (zh ? "1 个" : "1") : (zh ? "不限" : "Not capped"))).concat(no)),
+      row(zh ? "加购额度" : "Extra credits", plans.map((plan) => (plan.extraCredits ? money(plan.extraCredits) : no)).concat(no)),
+      row(zh ? "给别的软件取数，每月次数" : "A feed for other software, times a month", plans.map((plan) => (plan.mcpPerMonth ? money(plan.mcpPerMonth) : no)).concat(no)),
+      row(zh ? "AI 来访和 AI 带来的访客，每月" : "AI visits and visitors an AI sends, a month", plans.map((plan) => (plan.analyticsPerMonth ? visitsLabel(plan.analyticsPerMonth, lang) : no)).concat(no)),
+      row(zh ? "可以接到 Looker Studio" : "Connects to Looker Studio", plans.map((plan) => (plan.looker ? yes : no)).concat(no)),
+      row(zh ? "只查一次公开页面" : "One check of a public page", [no, no, no, no, yes]),
+      row(zh ? "写出每一条该怎么改" : "Writes what to change, point by point", [no, no, no, no, yes]),
+      row(zh ? "不会自己再查" : "Does not repeat on its own", [no, no, no, no, yes]),
+    ],
+  };
 }

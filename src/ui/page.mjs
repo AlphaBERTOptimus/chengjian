@@ -498,16 +498,29 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     </section>
     <section id="pricing" class="wrap section">
       <h2>${escapeText(text.pricingTitle)}</h2>
-      ${pricingBoard(text.plans.map((plan) => ({
-        ...plan,
-        buyLabel: text.buyLabel,
-        buyHint: text.buy.hint,
-        emailLabel: text.buy.emailLabel,
-        copyEmail: text.buy.copyEmail,
-        copyBody: text.buy.copyBody,
-        openMail: text.buy.openMail,
-        copied: text.buy.copied,
-      })))}
+      ${pricingBoard({
+        plans: text.plans.map((plan) => ({
+          ...plan,
+          buyLabel: text.buyLabel,
+          buyHint: text.buy.hint,
+          emailLabel: text.buy.emailLabel,
+          copyEmail: text.buy.copyEmail,
+          copyBody: text.buy.copyBody,
+          openMail: text.buy.openMail,
+          copied: text.buy.copied,
+        })),
+        once: {
+          ...text.once,
+          buyLabel: text.buyLabel,
+          buyHint: text.buy.hint,
+          emailLabel: text.buy.emailLabel,
+          copyEmail: text.buy.copyEmail,
+          copyBody: text.buy.copyBody,
+          openMail: text.buy.openMail,
+          copied: text.buy.copied,
+        },
+        compare: text.compare,
+      })}
       <p class="quota">${escapeText(text.pricingNote)}</p>
     </section>
     <section id="faq" class="wrap section">

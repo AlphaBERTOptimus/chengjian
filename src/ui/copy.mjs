@@ -1,5 +1,6 @@
 import { LIMITS } from "../limits.mjs";
 import { LABELS } from "../explain.mjs";
+import { money, ONCE, onceCard, planCard, planComparison, PLANS } from "../plans.mjs";
 
 function buyHref(tier) {
   const subject = encodeURIComponent(`澄见购买申请：${tier}`);
@@ -46,11 +47,12 @@ export function copy(lang) {
     meta: {
       title: zh ? "网站诊断与行动计划 · 澄见" : "Site diagnosis and action plan · Chengjian",
       description: zh
-        ? "看看 ChatGPT、DeepSeek、豆包、Kimi 会不会提到你的品牌，页面哪里要改、怎么改。"
-        : "See whether ChatGPT, DeepSeek, Doubao, and Kimi mention your brand, what to change, and how.",
+        ? "看看 ChatGPT、Perplexity、Gemini、DeepSeek 会不会提到你的品牌，页面哪里要改、怎么改。"
+        : "See whether ChatGPT, Perplexity, Gemini, and DeepSeek mention your brand, what to change, and how.",
     },
     nav: [
       { href: "#diagnose", label: zh ? "诊断" : "Check" },
+      { href: zh ? "/watch" : "/en/watch", label: zh ? "监测" : "Monitoring" },
       { href: "#can-do", label: zh ? "能做什么" : "What it does" },
       { href: "#scope", label: zh ? "范围" : "Scope" },
       { href: "#pricing", label: zh ? "价格" : "Pricing" },
@@ -156,8 +158,8 @@ export function copy(lang) {
         ? "想要修改建议时，再写你们是做什么的、卖给谁、买家常问什么。"
         : "Add what you sell, who buys it, and what buyers ask, when you want edit suggestions.",
       promise: zh
-        ? "看看 ChatGPT、DeepSeek、豆包、Kimi 这些 AI 会不会推荐你的品牌，哪里要改，怎么改。"
-        : "See whether ChatGPT, DeepSeek, Doubao, and Kimi would recommend your brand, what to change, and how.",
+        ? "看看 ChatGPT、Perplexity、Gemini、DeepSeek 这些 AI 会不会推荐你的品牌，哪里要改，怎么改。"
+        : "See whether ChatGPT, Perplexity, Gemini, and DeepSeek would recommend your brand, what to change, and how.",
     },
     steps: zh
       ? ["写下网址和事实", "读取公开页面", "生成行动卡", "你自己改页面", "再测一次"]
@@ -233,60 +235,44 @@ export function copy(lang) {
       ? "现在不能在线付款。免费检测可以直接做。邮件里只帮你看怎么用、哪里出错，不替你无限改稿。"
       : "There is no online payment. The free check is ready to use. Email support covers how to use it and what went wrong, not unlimited rewriting.",
     buyLabel: zh ? "申请购买" : "Request to buy",
-    plans: [
-      {
-        name: zh ? "按次诊断" : "Per-check diagnosis",
-        tier: "按次诊断",
-        price: zh ? "¥980 / 次" : "¥980 per check",
-        priceNote: zh ? "海外 $139" : "$139 outside China",
-        featured: false,
-        items: zh
-          ? ["完整诊断，以及每一条该怎么改", "这 8 项工具各用一轮（30 个问题以内）", "30 天内再测一次"]
-          : ["The full diagnosis, and what to change", "One round of all 8 tools, up to 30 questions", "One more check within 30 days"],
-      },
-      {
-        name: zh ? "专业版" : "Professional",
-        tier: "专业版",
-        price: zh ? "¥2,480 / 月" : "¥2,480 per month",
-        priceNote: zh ? "海外 $349" : "$349 outside China",
-        featured: true,
-        items: zh
-          ? ["给代运营公司和顾问", "每月 20 份可以换上自己品牌的报告", "8 项工具每月 300 个问题", "每次都是当场问一次，不会按月自动再查"]
-          : ["For agencies and consultants", "20 reports a month you can put your own name on", "300 questions a month across the 8 tools", "Each question is asked on the spot. Nothing runs again by itself next month"],
-      },
-      {
-        name: zh ? "终极提升版" : "Full improvement",
-        tier: "终极提升版",
-        price: zh ? "¥4,980 / 次" : "¥4,980 per engagement",
-        priceNote: zh ? "海外 $699" : "$699 outside China",
-        featured: false,
-        items: zh
-          ? ["包含按次诊断的全部内容", "每个问题多问几次，看品牌出现得稳不稳", "重点页面的改写稿（最多 5 页）", "30 天内再测两次", "一份书面的修改路线"]
-          : ["Everything in the per-check diagnosis", "Each question is asked several times, to see if the brand keeps showing up", "Rewrites for the pages that matter (up to 5)", "Two more checks within 30 days", "A written plan of what to change"],
-      },
-    ].map((plan) => ({
-      ...plan,
-      buy: buyHref(plan.tier),
+    plans: PLANS.map((plan) => {
+      const card = planCard(plan, zh ? "zh" : "en");
+      return {
+        name: plan.name[zh ? "zh" : "en"],
+        tier: plan.tier,
+        featured: plan.featured,
+        ...card,
+        buy: buyHref(plan.tier),
+        buyEmail: "shadow_hh7@163.com",
+        buyBody: zh ? `档位：${plan.name[zh ? "zh" : "en"]}\n网址：\n品牌：\n` : `Plan: ${plan.name.en}\nURL:\nBrand:\n`,
+      };
+    }),
+    once: {
+      name: ONCE.name[zh ? "zh" : "en"],
+      tier: ONCE.tier,
+      ...onceCard(zh ? "zh" : "en"),
+      buy: buyHref(ONCE.tier),
       buyEmail: "shadow_hh7@163.com",
-      buyBody: zh ? `档位：${plan.name}\n网址：\n品牌：\n` : `Plan: ${plan.name}\nURL:\nBrand:\n`,
-    })),
+      buyBody: zh ? `档位：${ONCE.name.zh}\n网址：\n品牌：\n` : `Plan: ${ONCE.name.en}\nURL:\nBrand:\n`,
+    },
+    compare: planComparison(zh ? "zh" : "en"),
     faqTitle: zh ? "问答" : "FAQ",
     faq: zh
       ? [
           ["这个工具做什么？", "你给一个公开网址。它告诉你标题和简介写清楚没有、AI 能不能读到，并写成你可以自己改的步骤。改页面的是你。"],
-          ["它不做什么？", "不告诉你现在排第几。每次都是当场问，不会按月自动再查。"],
+          ["它不做什么？", "不告诉你现在排第几。监测会按你选的频率再查，免费的那一次检查不会自己再跑。"],
           ["为什么有的结果被锁住？", `免费结果先展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整改法。其余只显示问题名称。完整报告还不能在线解锁，也不会跳到付款。`],
           ["会保存我的网址和页面吗？", "不保存网址、页面和报告。问 AI 时，品牌名和问题会发给你选的那一家，我们这边不留底。"],
           ["示例是客户案例吗？", "不是。晨曦鲍鱼饭是编出来演示报告的，不是真实客户。"],
-          ["免费、按次、包月有什么区别？", "免费检测可以直接用。按次诊断 ¥980 / 次（海外 $139），含完整诊断、8 项工具各一轮和 30 天内再测一次。专业版 ¥2,480 / 月（海外 $349），每月 20 份报告、300 个问题。终极提升版 ¥4,980 / 次（海外 $699），每个问题多问几次，另有最多 5 页改写、30 天内再测两次和一份书面修改路线。没有在线付款，用「申请购买」发邮件。"],
+          ["免费检查和四档监测有什么区别？", `免费检测可以直接用。新项目先试用 7 天。轻量版 $${money(PLANS[0].priceUsd)} / 月（¥${money(PLANS[0].priceCny)}）：16 个问题、每月 2,000 个额度、每天查、每周 3 条建议、1 个项目。标准版 $${money(PLANS[1].priceUsd)} / 月（¥${money(PLANS[1].priceCny)}）：120 个问题、每月 15,000 个额度。进阶版 $${money(PLANS[2].priceUsd)} / 月（¥${money(PLANS[2].priceCny)}）：403 个问题、每月 50,000 个额度，可以每天或每周查。企业版 $${money(PLANS[3].priceUsd)} / 月（¥${money(PLANS[3].priceCny)}）：1,000 个问题、每月 124,000 个额度。年付都省 15%。另有按次诊断 ¥${money(ONCE.priceCny)}（$${money(ONCE.priceUsd)}），只查一次，不算在四档里。没有在线付款，用「申请购买」发邮件。`],
         ].map(([q, a]) => ({ q, a }))
       : [
           ["What does the tool do?", "You give a public URL. It tells you whether the title and summary are clear, whether an AI can read the page, and what you can edit yourself."],
-          ["What does it not do?", "It does not say what rank you have. Each question is asked on the spot. Nothing runs again by itself next month."],
+          ["What does it not do?", "It does not say what rank you have. A saved monitoring project checks again on the schedule you pick. The free one-time check does not repeat by itself."],
           ["Why are some results locked?", `The free result opens ${LIMITS.maxUnlocked} items first, and one of them includes the full edit. The rest show only the issue name. The full report cannot be unlocked online, and nothing goes to a checkout.`],
           ["Do you store the URL or the page?", "No. The URL, the page, and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and we do not keep a copy."],
           ["Is the sample a real client?", "No. Chenxi Abalone Rice is invented to show a report. It is not a real customer."],
-          ["What is the difference between free, per check, and monthly?", "The free check is ready to use. Per-check diagnosis is ¥980 ($139): the full diagnosis, one round of the 8 tools, and one more check within 30 days. Professional is ¥2,480 a month ($349): 20 reports and 300 questions. Full improvement is ¥4,980 ($699): each question asked several times, rewrites for up to 5 pages, two more checks within 30 days, and a written plan. There is no online payment. Use Request to buy."],
+          ["What is the difference between the free check and the four plans?", `The free check is ready to use. New projects start with a 7-day trial. Lite is $${PLANS[0].priceUsd} a month (¥${money(PLANS[0].priceCny)}): 16 questions, 2,000 credits, daily, 3 suggestions a week, 1 project. Standard is $${PLANS[1].priceUsd} a month (¥${money(PLANS[1].priceCny)}): 120 questions, 15,000 credits. Premium is $${PLANS[2].priceUsd} a month (¥${money(PLANS[2].priceCny)}): 403 questions, 50,000 credits, daily or weekly. Enterprise is $${PLANS[3].priceUsd} a month (¥${money(PLANS[3].priceCny)}): 1,000 questions, 124,000 credits. Yearly billing is 15% less. A one-time diagnosis is ¥${money(ONCE.priceCny)} ($${ONCE.priceUsd}) and is not one of the four plans. There is no online payment. Use Request to buy.`],
         ].map(([q, a]) => ({ q, a })),
     monitorTitle: zh ? "AI品牌词查询" : "Brand-term check",
     monitorLead: zh

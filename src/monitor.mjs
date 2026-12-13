@@ -11,6 +11,7 @@ export const METHOD_NOTE = {
 export function configuredModel(item, env = process.env) {
   const set = String(env[item.modelEnv] || "").trim();
   if (set) return set;
+  if (item.defaultModel) return item.defaultModel;
   if (item.id === "deepseek") return "deepseek-flash";
   return "";
 }
@@ -22,8 +23,10 @@ export function sourceNote(names, lang) {
 }
 
 export const CATALOG = [
-  { id: "openai", name: { zh: "OpenAI", en: "OpenAI" }, baseUrl: "https://api.openai.com/v1", keyEnv: "OPENAI_API_KEY", modelEnv: "OPENAI_MODEL" },
-  { id: "deepseek", name: { zh: "DeepSeek", en: "DeepSeek" }, baseUrl: "https://api.deepseek.com", keyEnv: "DEEPSEEK_API_KEY", modelEnv: "DEEPSEEK_MODEL" },
+  { id: "openai", name: { zh: "ChatGPT", en: "ChatGPT" }, baseUrl: "https://api.openai.com/v1", keyEnv: "OPENAI_API_KEY", modelEnv: "OPENAI_MODEL", search: false },
+  { id: "perplexity", name: { zh: "Perplexity", en: "Perplexity" }, baseUrl: "https://api.perplexity.ai", keyEnv: "PERPLEXITY_API_KEY", modelEnv: "PERPLEXITY_MODEL", defaultModel: "sonar", search: true },
+  { id: "gemini", name: { zh: "Gemini", en: "Gemini" }, baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", keyEnv: "GEMINI_API_KEY", modelEnv: "GEMINI_MODEL", defaultModel: "gemini-2.0-flash", search: true },
+  { id: "deepseek", name: { zh: "DeepSeek", en: "DeepSeek" }, baseUrl: "https://api.deepseek.com", keyEnv: "DEEPSEEK_API_KEY", modelEnv: "DEEPSEEK_MODEL", defaultModel: "deepseek-flash", search: false },
   { id: "kimi", name: { zh: "Kimi", en: "Kimi" }, baseUrl: "https://api.moonshot.cn/v1", keyEnv: "MOONSHOT_API_KEY", modelEnv: "MOONSHOT_MODEL" },
   { id: "doubao", name: { zh: "豆包", en: "Doubao" }, baseUrl: "https://ark.cn-beijing.volces.com/api/v3", keyEnv: "ARK_API_KEY", modelEnv: "ARK_MODEL" },
   { id: "qwen", name: { zh: "通义千问", en: "Qwen" }, baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", keyEnv: "DASHSCOPE_API_KEY", modelEnv: "DASHSCOPE_MODEL" },
@@ -46,7 +49,8 @@ export function enabledProviders(env = process.env) {
     const key = String(env[item.keyEnv] || "").trim();
     const model = configuredModel(item, env);
     if (!key || !model) return null;
-    return { id: item.id, name: item.name, baseUrl: item.baseUrl, model, key };
+    const search = Boolean(item.search) || /search/i.test(model);
+    return { id: item.id, name: item.name, baseUrl: item.baseUrl, model, key, search };
   }).filter(Boolean);
 }
 

@@ -18,6 +18,8 @@ import { copy } from "./ui/copy.mjs";
 import { renderDoc, renderPage } from "./ui/page.mjs";
 import { sampleModels } from "./sample.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
+import { openStore } from "./store.mjs";
+import { createWatchRoutes } from "./watch-http.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const files = {
@@ -80,9 +82,9 @@ function parsePayload(req, raw) {
   const params = new URLSearchParams(raw);
   const data = {};
   for (const [key, value] of params.entries()) {
-    if (key === "providers") {
-      data.providers = data.providers || [];
-      data.providers.push(value);
+    if (key === "providers" || key === "engines") {
+      data[key] = data[key] || [];
+      data[key].push(value);
       continue;
     }
     if (data[key] == null) data[key] = value;
@@ -221,10 +223,25 @@ function replyTool(req, res, status, body, { lang = "zh", title, back }) {
   }), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
 }
 
+const watchStore = await openStore(process.env, root);
+const watchCap = Number(process.env.WATCH_DAILY_CAP || 200);
+const handleWatch = createWatchRoutes({
+  store: watchStore,
+  send,
+  readBody,
+  parsePayload,
+  sameOrigin,
+  jsonSend,
+  htmlHeaders: () => ({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }),
+  cronSecret: String(process.env.CRON_SECRET || ""),
+  watchCap,
+});
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || "/", "http://localhost");
   const path = url.pathname;
   try {
+    if (await handleWatch(req, res, path)) return;
     if (req.method === "GET" && path === "/health") {
       send(res, 200, "ok", { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
       return;
@@ -638,7 +655,12 @@ async function attachSentiment(result, input, providers) {
   }
   const provider = providers.find((item) => item.id === input.providers[0]);
   try {
-    const judged = await classifySentiment({ excerpts, provider, lang: input.lang });
+    const judged = await classifySentiment({
+      excerpts,
+      provider,
+      lang: input.lang,
+      names: [input.brand, ...(input.aliases || [])],
+    });
     result.sentimentNote = judged.methodNote;
     for (const item of judged.items) {
       const row = excerpts.find((entry) => entry.id === item.id);

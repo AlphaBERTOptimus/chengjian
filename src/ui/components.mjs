@@ -493,21 +493,60 @@ export function intentReport(model) {
   return `<section class="report" data-component="intent-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p><ul>${rows}</ul></section>`;
 }
 
-export function pricingBoard(plans) {
-  const cards = plans.map((plan) => `
-    <article class="price-card${plan.featured ? " price-card--featured" : ""}">
-      <h3>${esc(plan.name)}</h3>
-      <p class="price">${esc(plan.price)}</p>
-      ${plan.priceNote ? `<p class="price-note">${esc(plan.priceNote)}</p>` : ""}
-      <ul>${plan.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
-      ${plan.buy ? `<details class="buy-panel">
-        <summary class="btn btn-secondary">${esc(plan.buyLabel || "申请购买")}</summary>
+function featureList(items) {
+  return `<ul>${(items || []).map((item) => {
+    const sep = /[\u3400-\u9fff]/.test(item.title) ? "：" : ": ";
+    return `<li><span><strong>${esc(item.title)}</strong>${item.text ? `${sep}${esc(item.text)}` : ""}</span></li>`;
+  }).join("")}</ul>`;
+}
+
+function buyPanel(plan) {
+  if (!plan.buy) return "";
+  return `<details class="buy-panel">
+        <summary class="btn-buy">${esc(plan.buyLabel || "申请购买")}</summary>
         <p>${esc(plan.buyHint || "")}</p>
         <p>${esc(plan.emailLabel || "邮箱")} <strong>${esc(plan.buyEmail || "")}</strong></p>
         <p><button type="button" class="btn btn-secondary" data-copy-text="${esc(plan.buyEmail || "")}" data-copied="${esc(plan.copied || "已复制")}">${esc(plan.copyEmail || "复制邮箱")}</button></p>
         <p><button type="button" class="btn btn-secondary" data-copy-text="${esc(plan.buyBody || "")}" data-copied="${esc(plan.copied || "已复制")}">${esc(plan.copyBody || "复制邮件内容")}</button></p>
         <p><a href="${esc(plan.buy)}">${esc(plan.openMail || "用邮件客户端打开")}</a></p>
-      </details>` : ""}
+      </details>`;
+}
+
+export function pricingBoard({ plans = [], once = null, compare = null } = {}) {
+  const cards = plans.map((plan) => `
+    <article class="price-card${plan.featured ? " price-card--featured" : ""}">
+      ${plan.badge ? `<p class="price-card__badge">${esc(plan.badge)}</p>` : ""}
+      <header class="price-card__head">
+        <p class="tier">${esc(plan.name)}</p>
+        <p class="amt">${esc(plan.amount)} <span>${esc(plan.unit)}</span></p>
+        ${plan.sub ? `<p class="price-sub">${[].concat(plan.sub).map((line) => `<span>${esc(line)}</span>`).join("")}</p>` : ""}
+        ${plan.pitch ? `<p class="pitch">${esc(plan.pitch)}</p>` : ""}
+      </header>
+      <div class="price-card__body">
+        ${plan.heading ? `<p class="include">${esc(plan.heading)}</p>` : ""}
+        ${featureList(plan.items)}
+        ${buyPanel(plan)}
+      </div>
     </article>`).join("");
-  return `<div class="pricing" data-component="pricing">${cards}</div>`;
+  const onceHtml = once ? `
+    <article class="price-once">
+      <div class="price-once__id">
+        <p class="tier">${esc(once.name)}</p>
+        <p class="amt">${esc(once.amount)} <span>${esc(once.unit)}</span></p>
+        ${once.sub ? `<p class="price-sub">${esc(once.sub)}</p>` : ""}
+        ${once.pitch ? `<p class="pitch">${esc(once.pitch)}</p>` : ""}
+      </div>
+      ${featureList(once.items)}
+      ${buyPanel(once)}
+    </article>` : "";
+  const table = compare ? `
+    <p class="compare-jump"><a href="#plan-compare">${esc(compare.link)}</a></p>
+    <div class="compare-scroll" id="plan-compare">
+      <table class="plan-compare">
+        <caption>${esc(compare.title)}</caption>
+        <thead><tr>${compare.headers.map((cell) => `<th scope="col">${esc(cell)}</th>`).join("")}</tr></thead>
+        <tbody>${compare.rows.map((row) => `<tr><th scope="row">${esc(row.name)}</th>${row.cells.map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table>
+    </div>` : "";
+  return `<div data-component="pricing"><div class="pricing">${cards}</div>${onceHtml}${table}</div>`;
 }

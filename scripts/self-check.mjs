@@ -28,7 +28,7 @@ import { classifyProbe, probeCrawlers } from "../src/crawler-probe.mjs";
 import { PLATFORM_TILES, platformTilesMatchBots } from "../src/platforms.mjs";
 import { promptCap } from "../src/plans.mjs";
 import { createFileStore } from "../src/store.mjs";
-import { addPromptLines, blankProject, buildAdvice, fanOut, runDue, runProject, summarize } from "../src/watch.mjs";
+import { addPromptLines, blankProject, buildAdvice, fanOut, pdfLines, runDue, runProject, summarize } from "../src/watch.mjs";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 
@@ -807,6 +807,10 @@ check("english sample hides fetch logs", !reportBanned.some((word) => visibleTex
 const samplePage = await get("/sample");
 check("chinese sample hides fetch logs", samplePage.status === 200 && !reportBanned.some((word) => visibleText(samplePage.text).includes(word)));
 check("home pages name an og image", home.text.includes('property="og:image"') && home.text.includes("/og.png") && en.text.includes('property="og:image"') && en.text.includes("/og.png"));
+check("price cards include the free trial", home.text.includes("免费试用 7 天") && en.text.includes("7-day free trial"));
+check("the homepage script keeps the last result on the device", home.text.includes("上一次的结果只留在你自己的设备上") && !home.text.includes("对照只留") && !home.text.includes("服务器不保存上一次的结果"));
+const css = readFileSync(join(root, "src/ui/site.css"), "utf8");
+check("colors stay ink, lime, and gray", css.includes("#0d1014") && css.includes("#c8f23d") && css.includes("#d7eb32") && !css.includes("#5f7d00") && !css.includes("#2c3a00") && !css.includes("#e9fbb0") && !css.includes("#b5de2a"));
 const og = await get("/og.png");
 const ogBytes = readFileSync(join(root, "src/ui/og.png"));
 check("og image is a png", og.status === 200 && og.type.includes("png") && ogBytes[0] === 0x89 && ogBytes[1] === 0x50 && ogBytes[2] === 0x4e && ogBytes[3] === 0x47);
@@ -948,7 +952,20 @@ check("a second check is kept for the trend", again.ok === true && trend.days.le
 check("one question splits into buyer questions", fanOut("鲍鱼煲仔饭").some((item) => item.tag === "找厂家") && fanOut("鲍鱼煲仔饭").length === 4);
 const csv = (await import("../src/watch.mjs")).toCsv(project, history);
 const pdf = await (await import("../src/watch.mjs")).toPdf(project, summary);
-check("csv and pdf use the report name", csv.body.includes("晨曦鲍鱼饭") && pdf.body.slice(0, 5).toString() === "%PDF-");
+const plainLines = pdfLines(project, summary);
+const englishLines = pdfLines({ ...project, language: "en", sample: false }, summary);
+const emptyLines = pdfLines(project, summarize(project, []));
+const sampleLines = pdfLines({ ...project, sample: true }, summary);
+check("csv and pdf use the report name", csv.body.includes("晨曦鲍鱼饭") && pdf.body.slice(0, 5).toString() === "%PDF-" && pdf.body.includes("DejaVu"));
+check("a project pdf is labeled as a sample only for the sample", plainLines[0] === "晨曦鲍鱼饭" && !plainLines.join("\n").includes("示例") && sampleLines[0].includes("示例") && plainLines.some((line) => line.includes("48%") || line.includes("%")));
+check("an english project pdf follows that language", englishLines.some((line) => line.startsWith("Visibility ")) && englishLines.some((line) => line.includes("%")) && !englishLines.join("\n").includes("可见度") && !englishLines.join("\n").includes("示例"));
+check("an unchecked project does not show a zero score", emptyLines.includes("还没有结果") && !emptyLines.some((line) => line.includes("%")));
+const quiet = blankProject({ brand: "晨曦鲍鱼饭", language: "zh", prompts: [{ id: "q1", text: "广州哪家鲍鱼饭好吃", tag: "" }] });
+await watchStore.saveProject(quiet);
+await runProject({ store: watchStore, project: quiet, providers: [] });
+await runProject({ store: watchStore, project: quiet, providers: [] });
+await runProject({ store: watchStore, project: quiet, providers: [] });
+check("a missing AI is mentioned once", quiet.notices.filter((item) => item.includes("还没有接上可以问的 AI")).length === 1);
 const due = await runDue({
   store: watchStore,
   providers: [{ id: "deepseek", name: { zh: "DeepSeek", en: "DeepSeek" }, baseUrl: "https://api.deepseek.com", model: "deepseek-flash", key: "k", search: false }],
@@ -968,8 +985,10 @@ const watchSample = await get("/watch/sample");
 const sampleTrend = await get("/watch/sample/trends");
 const cronDenied = await fetch(`http://127.0.0.1:${port}/api/cron/daily`, { method: "POST" });
 const cronOk = await fetch(`http://127.0.0.1:${port}/api/cron/daily`, { method: "POST", headers: { "x-cron-token": "test-cron" } });
-check("a private link opens the guided project", madeJson.ok === true && onboard.status === 200 && onboard.text.includes("写下品牌") && onboard.text.includes("晨曦鲍鱼饭") && onboard.text.includes("还剩"));
-check("sample project and trend are labeled as fiction", watchSample.status === 200 && watchSample.text.includes("示例") && watchSample.text.includes("晨曦鲍鱼饭") && sampleTrend.status === 200 && sampleTrend.text.includes("趋势"));
+const watchHome = await get("/watch");
+check("a private link opens the guided project", madeJson.ok === true && onboard.status === 200 && onboard.text.includes("写下品牌") && onboard.text.includes("晨曦鲍鱼饭") && onboard.text.includes("还剩") && onboard.text.includes("还没有结果") && !onboard.text.includes("声量份额 0%") && !onboard.text.includes("<p>0%</p>") && !onboard.text.includes("示例流程"));
+check("starting a project is not marked as a sample", watchHome.status === 200 && !watchHome.text.includes("示例流程") && watchHome.text.includes("先看晨曦鲍鱼饭的示例项目"));
+check("sample project and trend are labeled as fiction", watchSample.status === 200 && watchSample.text.includes("示例") && watchSample.text.includes("晨曦鲍鱼饭") && sampleTrend.status === 200 && sampleTrend.text.includes("趋势") && !sampleTrend.text.includes("还没有结果"));
 check("the daily entrance rejects a missing token", cronDenied.status === 401 && (await cronOk.json()).ok === true);
 
 child.kill("SIGTERM");

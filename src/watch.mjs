@@ -1,6 +1,11 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { askEngine } from "./ask-engine.mjs";
 import { checksInPeriod, overQuotaMessage, planById, promptCap, quotaView } from "./plans.mjs";
 import { newId, newToken } from "./store.mjs";
+
+const BUNDLED_LATIN = fileURLToPath(new URL("./ui/fonts/DejaVuSans.ttf", import.meta.url));
+const BUNDLED_CJK = fileURLToPath(new URL("./ui/fonts/DroidSansFallbackFull.ttf", import.meta.url));
 
 const GOOD = ["入味", "好吃", "准时", "新鲜", "推荐", "香", "praise", "tasty"];
 const BAD = ["差", "久", "咸", "贵", "不推荐", "难吃", "慢", "slow", "salty"];
@@ -291,28 +296,123 @@ export function toCsv(project, answers) {
   return { filename: `${name}.csv`, body: `\uFEFF${lines.join("\n")}\n` };
 }
 
+export function pushNotice(project, message) {
+  const text = String(message || "").trim();
+  if (!text) return;
+  project.notices = [text, ...(project.notices || []).filter((item) => item !== text)].slice(0, 6);
+}
+
+export function reportLanguage(project) {
+  const value = String(project?.language || "").trim().toLowerCase();
+  return value === "en" || value === "english" ? "en" : "zh";
+}
+
+function firstExisting(paths) {
+  return paths.find((item) => item && existsSync(item)) || "";
+}
+
+export function pdfFonts() {
+  const latin = firstExisting([
+    process.env.PDF_FONT_LATIN,
+    BUNDLED_LATIN,
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+  ]);
+  const cjk = firstExisting([
+    process.env.PDF_FONT_CJK,
+    BUNDLED_CJK,
+    "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+  ]);
+  return { latin, cjk };
+}
+
+export function pdfLines(project, summary) {
+  const zh = reportLanguage(project) !== "en";
+  const name = project.reportName || project.brand || (zh ? "澄见" : "Chengjian");
+  const lines = [project.sample ? `${name}  ${zh ? "示例" : "Sample"}` : name];
+  if (!summary?.asked) {
+    lines.push(zh ? "还没有结果" : "No results yet");
+    return lines;
+  }
+  lines.push(
+    zh ? `可见度 ${summary.visibility}%` : `Visibility ${summary.visibility}%`,
+    zh ? `声量份额 ${summary.share}%` : `Share of voice ${summary.share}%`,
+    zh
+      ? `夸奖 ${summary.sentiment.positive}  平淡 ${summary.sentiment.neutral}  批评 ${summary.sentiment.negative}`
+      : `Praise ${summary.sentiment.positive}  Plain ${summary.sentiment.neutral}  Criticism ${summary.sentiment.negative}`,
+    ...(summary.gaps || []).slice(0, 8).map((gap) => (
+      zh ? `竞品出现了、你没有：${gap.prompt}` : `A competitor showed up and you did not: ${gap.prompt}`
+    )),
+  );
+  return lines;
+}
+
+function isCjk(ch) {
+  const code = ch.codePointAt(0);
+  return (code >= 0x2e80 && code <= 0x9fff)
+    || (code >= 0x3000 && code <= 0x303f)
+    || (code >= 0xf900 && code <= 0xfaff)
+    || (code >= 0xff00 && code <= 0xffef)
+    || (code >= 0x20000 && code <= 0x2fa1f);
+}
+
+function splitRuns(text) {
+  const runs = [];
+  for (const ch of String(text)) {
+    const cjk = isCjk(ch);
+    const last = runs.at(-1);
+    if (last && last.cjk === cjk) last.text += ch;
+    else runs.push({ cjk, text: ch });
+  }
+  return runs;
+}
+
+function bindFonts(doc, fonts) {
+  const names = { latin: "", cjk: "" };
+  if (fonts.latin) {
+    doc.registerFont("pdf-latin", fonts.latin);
+    names.latin = "pdf-latin";
+  }
+  if (fonts.cjk) {
+    doc.registerFont("pdf-cjk", fonts.cjk);
+    names.cjk = "pdf-cjk";
+  }
+  if (!names.latin) names.latin = names.cjk;
+  if (!names.cjk) names.cjk = names.latin;
+  return names;
+}
+
+function writeLine(doc, line, faces) {
+  const runs = splitRuns(line);
+  if (!runs.length) {
+    doc.text("");
+    return;
+  }
+  runs.forEach((run, index) => {
+    const face = run.cjk ? faces.cjk : faces.latin;
+    if (face) doc.font(face);
+    doc.text(run.text, { continued: index < runs.length - 1 });
+  });
+}
+
 export async function toPdf(project, summary) {
   const { default: PDFDocument } = await import("pdfkit");
-  const { existsSync } = await import("node:fs");
-  const font = [process.env.PDF_FONT, "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"]
-    .find((item) => item && existsSync(item));
-  const name = project.reportName || project.brand || "澄见";
-  const lines = [
-    `${name}  示例监测`,
-    `可见度 ${summary.visibility}%`,
-    `声量份额 ${summary.share}%`,
-    `夸奖 ${summary.sentiment.positive}  平淡 ${summary.sentiment.neutral}  批评 ${summary.sentiment.negative}`,
-    ...summary.gaps.slice(0, 8).map((gap) => `竞品出现了、你没有：${gap.prompt}`),
-  ];
+  const fonts = pdfFonts();
+  const lines = pdfLines(project, summary);
+  const name = project.reportName || project.brand || "chengjian";
   const chunks = [];
   const doc = new PDFDocument({ margin: 50 });
-  if (font) doc.font(font);
+  const faces = bindFonts(doc, fonts);
   doc.on("data", (chunk) => chunks.push(chunk));
   const done = new Promise((resolve) => doc.on("end", resolve));
-  doc.fontSize(18).text(lines[0]);
+  doc.fontSize(18);
+  writeLine(doc, lines[0], faces);
   doc.moveDown();
   doc.fontSize(12);
-  for (const line of lines.slice(1)) doc.text(line).moveDown(0.4);
+  for (const line of lines.slice(1)) {
+    writeLine(doc, line, faces);
+    doc.moveDown(0.4);
+  }
   doc.end();
   await done;
   return { filename: `${name}.pdf`, body: Buffer.concat(chunks) };
@@ -324,20 +424,20 @@ export async function runProject({ store, project, providers, fetchImpl, now = n
   const view = quotaView(project);
   const blocked = overQuotaMessage(view, zh ? "zh" : "en");
   if (blocked) {
-    project.notices = [blocked, ...(project.notices || [])].slice(0, 6);
+    pushNotice(project, blocked);
     await store.saveProject(project);
     return { ok: false, error: "quota", message: blocked, project };
   }
   if (!project.prompts.length) {
     const message = zh ? "还没有问题，所以没有开始查。" : "There are no questions yet, so nothing was checked.";
-    project.notices = [message, ...(project.notices || [])].slice(0, 6);
+    pushNotice(project, message);
     await store.saveProject(project);
     return { ok: false, error: "empty", message, project };
   }
   const selected = (project.engines || []).map((id) => providers.find((item) => item.id === id)).filter(Boolean);
   if (!selected.length) {
     const message = zh ? "还没有接上可以问的 AI。接上之后，选择里才会出现。" : "No AI is connected yet. It shows up in the list after it is connected.";
-    project.notices = [message, ...(project.notices || [])].slice(0, 6);
+    pushNotice(project, message);
     await store.saveProject(project);
     return { ok: false, error: "no-engine", message, project };
   }
@@ -347,7 +447,7 @@ export async function runProject({ store, project, providers, fetchImpl, now = n
     const message = zh
       ? `这个月还剩 ${left} 个额度，这一轮要查 ${need} 次，不够，所以没有开始。`
       : `${left} credits are left this month. This round needs ${need}, so it did not start.`;
-    project.notices = [message, ...(project.notices || [])].slice(0, 6);
+    pushNotice(project, message);
     await store.saveProject(project);
     return { ok: false, error: "quota", message, project };
   }
@@ -404,7 +504,7 @@ export async function runDue({ store, providers, fetchImpl, now = new Date(), ca
       const message = project.language === "en"
         ? "Today's monitoring limit is full, so this project was not checked."
         : "今天的监测次数已经到顶，这个项目这次没有查。";
-      project.notices = [message, ...(project.notices || [])].slice(0, 6);
+      pushNotice(project, message);
       await store.saveProject(project);
       results.push({ id: project.id, ok: false, message });
       continue;

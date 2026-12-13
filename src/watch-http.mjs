@@ -13,6 +13,7 @@ import {
   runProject,
   setEngines,
   setFrequency,
+  pushNotice,
   summarize,
   toCsv,
   toPdf,
@@ -253,7 +254,7 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
         project.plan = next;
         if (!planById(next).frequencies.includes(project.frequency)) project.frequency = "daily";
       }
-      if (message) project.notices = [message, ...(project.notices || [])].slice(0, 6);
+      if (message) pushNotice(project, message);
       await store.saveProject(project);
       if (String(req.headers.accept || "").includes("application/json")) {
         jsonSend(res, message && op !== "profile" ? 400 : 200, { ok: !message || op === "profile", message, token: project.token });
@@ -275,7 +276,7 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
           project.adviceWeek = project.tipWeek;
           await store.saveProject(project);
         } else if (!advice.ok) {
-          project.notices = [advice.message, ...(project.notices || [])].slice(0, 6);
+          pushNotice(project, advice.message);
           project.adviceWeek = project.tipWeek;
           await store.saveProject(project);
         }

@@ -55,14 +55,26 @@ function quotaBox(project, lang) {
   const view = quotaView(project);
   const zh = lang !== "en";
   const names = (project.engineNames || view.engines).join(zh ? "、" : ", ") || (zh ? "还没选" : "none yet");
+  const seen = new Set();
+  const notices = [];
+  for (const item of project.notices || []) {
+    const text = String(item || "").trim();
+    if (!text || seen.has(text)) continue;
+    seen.add(text);
+    notices.push(text);
+  }
   return `<section class="price-card">
     <h2>${zh ? "这一档的额度" : "Credits on this plan"}</h2>
     <p>${zh ? "已经放了" : "Questions in the list"} <strong>${view.prompts}</strong> / ${view.promptCap}</p>
     <p>${zh ? "还剩" : "Credits left"} <strong>${money(Math.max(0, view.remaining))}</strong> / ${money(view.credits)}</p>
     <p>${zh ? "选中的 AI" : "AIs selected"}：${escapeText(names)}</p>
     <p>${escapeText(periodLabel(project, lang))} · ${escapeText(planById(project.plan).name[zh ? "zh" : "en"])}</p>
-    ${(project.notices || []).map((item) => `<p class="form-error">${escapeText(item)}</p>`).join("")}
+    ${notices.map((item) => `<p class="form-error">${escapeText(item)}</p>`).join("")}
   </section>`;
+}
+
+function hasResults(summary) {
+  return Boolean(summary && summary.asked);
 }
 
 export function sampleProject() {
@@ -105,7 +117,6 @@ export function sampleProject() {
 export function renderWatchHome({ lang = "zh" }) {
   const zh = lang !== "en";
   const body = `<section class="wrap section">
-    <p class="stamp">${zh ? "示例流程" : "A guided start"}</p>
     <h1>${zh ? "建一个监测项目" : "Start a monitoring project"}</h1>
     <p>${zh ? "不用注册。做完会给你一条只有你知道的链接。新用户先试用 7 天。" : "No account. You get a private link. New projects start with a 7-day trial."}</p>
     ${steps(lang, 1)}
@@ -155,8 +166,9 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
       ${planById(project.plan).frequencies.includes("weekly") ? `<label>${zh ? "多久查一次" : "How often"}<select name="frequency"><option value="daily"${project.frequency !== "weekly" ? " selected" : ""}>${zh ? "每天" : "Daily"}</option><option value="weekly"${project.frequency === "weekly" ? " selected" : ""}>${zh ? "每周" : "Weekly"}</option></select></label>` : `<p>${zh ? "这一档每天查。" : "This plan checks daily."}</p>`}
       <button class="btn btn-primary" type="submit">${zh ? "保存" : "Save"}</button>
     </form>`}
-    <h2>${zh ? "可见度指数" : "Visibility index"} ${summary ? `${summary.visibility}%` : ""}</h2>
-    <p>${zh ? "声量份额" : "Share of voice"} ${summary ? `${summary.share}%` : "0%"}</p>
+    <h2>${zh ? "可见度指数" : "Visibility index"}</h2>
+    <p>${hasResults(summary) ? `${summary.visibility}%` : (zh ? "还没有结果" : "No results yet")}</p>
+    <p>${zh ? "声量份额" : "Share of voice"} ${hasResults(summary) ? `${summary.share}%` : (zh ? "还没有结果" : "No results yet")}</p>
     <h2>${zh ? "来源域名" : "Cited domains"}</h2>
     <ul>${(summary?.domainRanks || []).map((item) => `<li>${escapeText(item.host)} · ${item.count} · ${item.kind === "yours" ? (zh ? "你的网站" : "your site") : (zh ? "其他网站" : "another site")}</li>`).join("") || `<li>${zh ? "还没有。" : "None yet."}</li>`}</ul>
     <p><a href="/#diagnose">${zh ? "看这个网站能不能被 AI 读到" : "See whether an AI can read this site"}</a></p>
@@ -205,8 +217,10 @@ export function renderTrends({ lang = "zh", project, summary }) {
   const body = `<section class="wrap section">
     ${project.sample ? `<p class="stamp">${zh ? "示例" : "Sample"}</p>` : ""}
     <h1>${escapeText(project.reportName || project.brand)} · ${zh ? "趋势" : "Trend"}</h1>
-    <p>${zh ? "可见度" : "Visibility"} ${summary.visibility}% · ${zh ? "声量份额" : "Share of voice"} ${summary.share}%</p>
-    <p>${zh ? "提到品牌的话里，夸" : "In sentences that name the brand, praise"} ${summary.sentiment.positive} · ${zh ? "平淡" : "plain"} ${summary.sentiment.neutral} · ${zh ? "批" : "criticism"} ${summary.sentiment.negative}</p>
+    ${hasResults(summary)
+      ? `<p>${zh ? "可见度" : "Visibility"} ${summary.visibility}% · ${zh ? "声量份额" : "Share of voice"} ${summary.share}%</p>
+    <p>${zh ? "提到品牌的话里，夸" : "In sentences that name the brand, praise"} ${summary.sentiment.positive} · ${zh ? "平淡" : "plain"} ${summary.sentiment.neutral} · ${zh ? "批" : "criticism"} ${summary.sentiment.negative}</p>`
+      : `<p>${zh ? "还没有结果" : "No results yet"}</p>`}
     <ul>${rows}</ul>
     <p><a href="${project.sample ? (zh ? "/watch/sample" : "/en/watch/sample") : `/w/${encodeURIComponent(project.token)}`}">${zh ? "回到项目" : "Back to the project"}</a></p>
   </section>`;

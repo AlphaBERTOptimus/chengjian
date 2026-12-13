@@ -244,6 +244,7 @@ export function planLines(plan, lang = "zh") {
     ];
   const lines = zh
     ? [
+      `免费试用 ${BILLING.trialDays} 天`,
       `选 4 家 AI、每天查：${money(cap4)} 个问题`,
       `每月 ${money(plan.credits)} 个额度`,
       "1 个额度 = 1 个问题在 1 家 AI 上查 1 次",
@@ -253,6 +254,7 @@ export function planLines(plan, lang = "zh") {
       ...shared,
     ]
     : [
+      `${BILLING.trialDays}-day free trial`,
       `${money(cap4)} questions with 4 AIs, checked daily`,
       `${money(plan.credits)} credits a month`,
       "1 credit = 1 question checked once on 1 AI",

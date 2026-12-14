@@ -1,8 +1,6 @@
 import { copy } from "./copy.mjs";
 import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
-import { PLATFORM_TILES } from "../platforms.mjs";
-
 const ICON_ART = {
   geo: {
     bg: ["#c8f23d", "#c8f23d"],
@@ -89,19 +87,42 @@ function heroHeading(title, mark) {
   return `${escapeText(title.slice(0, at))}<span class="hero-you">${escapeText(mark)}</span>${escapeText(title.slice(at + mark.length))}`;
 }
 
+const HOME_AI_GROUPS = [
+  {
+    label: { zh: "国内", en: "In China" },
+    items: [
+      { file: "deepseek.svg", name: { zh: "DeepSeek", en: "DeepSeek" } },
+      { file: "doubao.png", name: { zh: "豆包", en: "Doubao" } },
+      { file: "qwen.svg", name: { zh: "通义千问", en: "Qwen" } },
+      { name: { zh: "智谱 GLM", en: "Zhipu GLM" } },
+    ],
+  },
+  {
+    label: { zh: "国外", en: "Abroad" },
+    items: [
+      { file: "openai.svg", name: { zh: "ChatGPT", en: "ChatGPT" } },
+      { file: "perplexity.svg", name: { zh: "Perplexity", en: "Perplexity" } },
+      { file: "gemini.svg", name: { zh: "Gemini", en: "Gemini" } },
+    ],
+  },
+];
+
+function platformTile(item, lang) {
+  const name = item.name[lang] || item.name.en;
+  const mark = item.file
+    ? `<img class="platform-logo" src="/assets/logos/${item.file}" alt="" width="28" height="28">`
+    : `<span class="platform-badge">${escapeText(lang === "en" ? "GLM" : "智谱")}</span>`;
+  return `<li class="platform-tile">${mark}<span class="platform-name">${escapeText(name)}</span></li>`;
+}
+
 function platformWall(text, lang) {
-  const tiles = PLATFORM_TILES.map((tile) => {
-    const name = tile.name[lang] || tile.name.en;
-    const label = tile.wordmark ? "" : `<span class="platform-name">${escapeText(name)}</span>`;
-    return `
-    <li class="platform-tile${tile.wordmark ? " platform-tile--wordmark" : ""}">
-      <img class="platform-logo" src="/assets/logos/${tile.file}" alt="${escapeText(tile.wordmark ? name : "")}" width="28" height="28">
-      ${label}
-    </li>`;
-  }).join("");
+  const groups = HOME_AI_GROUPS.map((group) => `<div class="platform-group">
+      <h3>${escapeText(group.label[lang] || group.label.en)}</h3>
+      <ul class="platform-grid">${group.items.map((item) => platformTile(item, lang)).join("")}</ul>
+    </div>`).join("");
   return `<aside class="platform-wall" data-component="platform-wall">
     <h2>${escapeText(text.wallTitle)}</h2>
-    <ul class="platform-grid">${tiles}</ul>
+    <div class="platform-groups">${groups}</div>
   </aside>`;
 }
 

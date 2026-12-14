@@ -843,16 +843,31 @@ check(
   wallStart > 0
     && wall.includes('src="/assets/logos/openai.svg"')
     && wall.includes('src="/assets/logos/doubao.png"')
+    && wall.includes('src="/assets/logos/qwen.svg"')
+    && wall.includes('src="/assets/logos/deepseek.svg"')
+    && wall.includes('src="/assets/logos/perplexity.svg"')
+    && wall.includes('src="/assets/logos/gemini.svg"')
     && wall.includes("豆包")
+    && wall.includes("通义千问")
+    && wall.includes("智谱 GLM")
+    && wall.includes("ChatGPT")
+    && wall.includes(">国内<")
+    && wall.includes(">国外<")
     && wall.includes("覆盖这些 AI 搜索和大模型")
     && !wall.includes("Bytespider")
+    && !wall.includes("Grok")
+    && !wall.includes("NAVER")
+    && !wall.includes("Cohere")
+    && !wall.includes("Common Crawl")
+    && !wall.includes("grok.svg")
     && !wall.includes("没有启用联网搜索")
     && !wall.includes("robots.txt")
     && !wall.includes("名称和商标归各自所有者")
     && !/src="https?:/.test(wall)
     && !wall.includes("style="),
 );
-check("english wall denies affiliation", en.text.includes("Covers these AI search tools and models") && en.text.includes("Doubao") && !en.text.includes("Bytespider") && !en.text.includes("do not turn on web search") && !en.text.includes("Names and marks belong to their owners"));
+const enWall = en.text.slice(en.text.indexOf('data-component="platform-wall"'), en.text.indexOf('id="home-sample"'));
+check("english wall denies affiliation", enWall.includes("Covers these AI search tools and models") && enWall.includes("Doubao") && enWall.includes("In China") && enWall.includes("Abroad") && enWall.includes("Zhipu GLM") && enWall.includes("ChatGPT") && !enWall.includes("Bytespider") && !enWall.includes("Grok") && !enWall.includes("Common Crawl") && !en.text.includes("do not turn on web search") && !en.text.includes("Names and marks belong to their owners"));
 const toolsPage = await get("/tools");
 const enTools = await get("/en/tools");
 const promptCard = cardHtml(toolsPage.text, "prompts");

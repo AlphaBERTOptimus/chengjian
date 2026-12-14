@@ -252,6 +252,37 @@ function homeSample(lang) {
   </section>`;
 }
 
+function numberedItems(items) {
+  return items.map((item, index) => {
+    const title = Array.isArray(item) ? item[0] : item;
+    const detail = Array.isArray(item) ? item[1] : "";
+    return `<li class="limit-item"><span class="step-index">${String(index + 1).padStart(2, "0")}</span><span><strong>${escapeText(title)}</strong>${detail ? ` ${escapeText(detail)}` : ""}</span></li>`;
+  }).join("");
+}
+
+function homeLimits(text) {
+  const refuse = text.refuseItems?.length
+    ? `<aside class="limit-refuse"><h3>${escapeText(text.refuseTitle)}</h3><ul>${text.refuseItems.map((item) => `<li>${escapeText(item)}</li>`).join("")}</ul></aside>`
+    : "";
+  return `<section class="wrap section home-limits">
+    <div class="home-limits__grid">
+      <section id="scope">
+        <h2>${escapeText(text.scopeTitle)}</h2>
+        <p>${escapeText(text.scopeBody)}</p>
+        <ul class="limit-list">${numberedItems(text.scopeItems || [])}</ul>
+        <p>${escapeText(text.scopeNote)}</p>
+        <h3>${escapeText(text.checksTitle)}</h3>
+        <ul class="limit-list">${numberedItems(text.checkItems || [])}</ul>
+        ${refuse}
+      </section>
+      <section id="honesty">
+        <h2>${escapeText(text.honestyTitle)}</h2>
+        <ul class="limit-list">${numberedItems(text.honesty || [])}</ul>
+      </section>
+    </div>
+  </section>`;
+}
+
 function present(report, text) {
   if (!report) return "";
   return reportView({
@@ -548,7 +579,8 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       </form>
       <div data-tool-out></div>
     </section>` : ""}
-    ${onTools ? "" : `<section id="pricing" class="wrap section">
+    ${onTools ? "" : `${homeLimits(text)}
+    <section id="pricing" class="wrap section">
       <h2>${escapeText(text.pricingTitle)}</h2>
       ${pricingBoard({
         plans: text.plans.map((plan) => ({

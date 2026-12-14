@@ -127,6 +127,11 @@ p { margin: 0.6rem 0; }
 .step + .step { padding-left: 1.2rem; }
 .step-index { font-family: var(--mono); color: var(--muted); margin: 0 0 0.35rem; }
 .step h2 { font-size: 1.25rem; margin: 0 0 0.35rem; }
+.home-limits__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 2.5rem 3rem; align-items: start; }
+.limit-list { list-style: none; padding: 0; margin: 0.8rem 0 0; }
+.limit-item { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0.65rem; align-items: baseline; border-top: 1px solid var(--line); padding: 0.7rem 0; }
+.limit-refuse { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 0.8rem; }
+.limit-refuse ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
 .home-sample h2 { font-family: var(--serif); }
 .home-report { border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 1.1rem 1.15rem 1.2rem; }
 .home-report__top { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
@@ -330,7 +335,7 @@ fieldset.tool-planned { border: 0; margin: 0; padding: 0; min-inline-size: 0; co
 }
 @media (max-width: 899px) {
   .header-check { display: none; }
-  .hero-grid, .steps { grid-template-columns: 1fr; }
+  .hero-grid, .steps, .home-limits__grid { grid-template-columns: 1fr; }
   .hero-form-row { flex-direction: column; align-items: stretch; }
   .step + .step { padding-left: 0; margin-top: 1rem; }
   .pricing { grid-template-columns: 1fr; }

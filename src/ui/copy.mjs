@@ -52,6 +52,7 @@ export function copy(lang) {
     },
     nav: [
       { href: zh ? "/#home-sample" : "/en/#home-sample", label: zh ? "示例报告" : "Sample" },
+      { href: zh ? "/#scope" : "/en/#scope", label: zh ? "范围" : "Scope" },
       { href: zh ? "/#pricing" : "/en/#pricing", label: zh ? "价格" : "Pricing" },
       { href: zh ? "/tools" : "/en/tools", label: zh ? "更多免费工具" : "Free tools" },
       { href: zh ? "/watch" : "/en/watch", label: zh ? "监测" : "Monitoring" },

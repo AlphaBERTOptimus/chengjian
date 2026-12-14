@@ -30,6 +30,8 @@ const files = {
   "/favicon.ico": ["src/ui/favicon.ico", "image/x-icon"],
   "/apple-touch-icon.png": ["src/ui/apple-touch-icon.png", "image/png"],
   "/og.png": ["src/ui/og.png", "image/png"],
+  "/assets/fonts/noto-serif-sc-600-sc.woff2": ["src/ui/fonts/noto-serif-sc-600-sc.woff2", "font/woff2"],
+  "/assets/fonts/noto-serif-sc-600-latin.woff2": ["src/ui/fonts/noto-serif-sc-600-latin.woff2", "font/woff2"],
 };
 
 function logEvent(event) {
@@ -164,9 +166,9 @@ function toolMessage(body, lang) {
 }
 
 function toolHtml({ lang, title, message, back }) {
-  const home = lang === "en" ? "/en/" : "/";
+  const home = lang === "en" ? "/en/tools" : "/tools";
   const backHref = back ? `${home}${back}` : home;
-  const backLabel = lang === "en" ? "Back to the page" : "返回首页";
+  const backLabel = lang === "en" ? "Back to the tools" : "返回工具页";
   return `<!DOCTYPE html>
 <html lang="${lang === "en" ? "en" : "zh-Hans"}">
 <head>
@@ -281,6 +283,24 @@ const server = createServer(async (req, res) => {
       const lang = path === "/en" || path.startsWith("/en/") ? "en" : "zh";
       const nonce = randomBytes(16).toString("base64");
       const html = renderDoc({ lang, nonce, path, crawlerTool: crawlerToolEnabled() });
+      send(res, 200, html, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": csp(nonce),
+        "Cache-Control": "no-cache",
+      });
+      return;
+    }
+    if (req.method === "GET" && (path === "/tools" || path === "/tools/" || path === "/en/tools" || path === "/en/tools/")) {
+      const lang = path.startsWith("/en") ? "en" : "zh";
+      const nonce = randomBytes(16).toString("base64");
+      const html = renderPage({
+        lang,
+        nonce,
+        page: "tools",
+        providers: publicProviders(process.env),
+        citationProviders: publicCitationProviders(process.env),
+        crawlerTool: crawlerToolEnabled(),
+      });
       send(res, 200, html, {
         "Content-Type": "text/html; charset=utf-8",
         "Content-Security-Policy": csp(nonce),

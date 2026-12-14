@@ -716,7 +716,7 @@ const nativeGeo = await fetch(`http://127.0.0.1:${port}/api/geo`, {
   body: "brand=&questions=hi&lang=zh",
 });
 const nativeText = await nativeGeo.text();
-check("native same-origin form is an html page", nativeGeo.status === 400 && String(nativeGeo.headers.get("content-type") || "").includes("text/html") && nativeText.includes("返回首页") && nativeText.includes("填写的内容没法用") && !nativeText.trim().startsWith("{"));
+check("native same-origin form is an html page", nativeGeo.status === 400 && String(nativeGeo.headers.get("content-type") || "").includes("text/html") && nativeText.includes("返回工具页") && nativeText.includes("填写的内容没法用") && !nativeText.trim().startsWith("{"));
 const crossGeo = await fetch(`http://127.0.0.1:${port}/api/geo`, {
   method: "POST",
   headers: {
@@ -769,7 +769,7 @@ const llms = await get("/llms.txt");
 const health = await get("/health");
 check("home 200", home.status === 200 && home.text.includes("网站诊断与行动计划"));
 check("submit is blocked before the module runs", home.text.includes('addEventListener("submit"') && home.text.includes('type="module"') && home.text.includes("nonce="));
-check("home asks for a url first", home.text.includes("看清网站问题") && home.text.includes("把修改落到页面。") && home.text.includes("开始免费检测") && home.text.includes("看看 ChatGPT、Perplexity、Gemini、DeepSeek 这些 AI 会不会推荐你的品牌") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("公开页面检查不承诺排名") && !home.text.includes("这些产品的标志") && !home.text.includes("没有启用联网搜索") && !home.text.includes("这次构建里跑出来的结果"));
+check("home asks for a url first", home.text.includes("客户问 AI 买什么") && home.text.includes("hero-you") && home.text.includes('id="diagnose"') && home.text.includes('action="/api/check"') && home.text.includes("开始免费检测") && home.text.includes("贴上你的网址，约 30 秒") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("公开页面检查不承诺排名") && !home.text.includes("这些产品的标志") && !home.text.includes("没有启用联网搜索") && !home.text.includes("这次构建里跑出来的结果"));
 check("english page", en.status === 200 && en.text.includes("Site diagnosis and action plan"));
 check("json-ld types", home.text.includes("Organization") && home.text.includes("FAQPage") && home.text.includes("WebApplication"));
 check("no founder bio", !home.text.includes("Flora Huang") && !home.text.includes("谁做的这个工具") && !home.text.includes("个人项目") && !en.text.includes("Flora Huang") && !en.text.includes("Who made this"));
@@ -823,13 +823,11 @@ check("apple touch icon is served", touch.status === 200 && touch.type.includes(
 const logo = await get("/assets/logos/openai.svg");
 check("brand logo is served locally", logo.status === 200 && logo.type.includes("svg") && logo.text.includes("<svg"));
 check("scope mentions the readiness score", home.text.includes("不是排名预测") && en.text.includes("not a ranking prediction"));
+check("the mobile check button is ready", home.text.includes('data-sticky-check') && home.text.includes('href="#diagnose"') && en.text.includes("Free check") && css.includes("safe-area-inset-bottom") && css.includes(".sticky-check") && readFileSync(join(root, "src/ui/site.js"), "utf8").includes('input[name="url"]'));
 check("english headings are not chinese", headingText.every((item) => !/[\u4e00-\u9fff]/.test(item)));
-check("footer asks the confirmed AIs and keeps the email", home.text.includes("问问 AI 怎么看澄见") && home.text.includes("https://chatgpt.com/?q=") && home.text.includes("https://www.perplexity.ai/search?q=") && home.text.includes("https://claude.ai/new?q=") && home.text.includes("https://www.google.com/search?udm=50&amp;q=") && home.text.includes("https://grok.com/?q=") && home.text.includes("shadow_hh7@163.com") && home.text.includes("关于澄见") && home.text.includes("免费 GEO 工具") && !home.text.includes("gemini.google.com"));
-check("scope is plain language", home.text.includes("网页标题和简介写清楚没有") && home.text.includes("网站地图是否完整") && !home.text.includes("JSON-LD 的 JSON"));
-const canAt = home.text.indexOf('id="can-do"');
-const limitAt = home.text.indexOf('id="honesty"');
-check("can-do section before limits", canAt > 0 && limitAt > canAt && home.text.includes("能做什么") && home.text.includes("这次诊断不能说明什么"));
-check("english can-do before limits", en.text.indexOf('id="can-do"') > 0 && en.text.indexOf('id="can-do"') < en.text.indexOf('id="honesty"') && en.text.includes("What this check can do") && en.text.includes("What this check cannot say"));
+const footer = home.text.slice(home.text.indexOf("<footer"));
+check("footer asks the confirmed AIs and drops the contact line", footer.includes("问问 AI 怎么看澄见") && footer.includes("https://chatgpt.com/?q=") && footer.includes("https://www.perplexity.ai/search?q=") && footer.includes("https://claude.ai/new?q=") && footer.includes("https://www.google.com/search?udm=50&amp;q=") && footer.includes("https://grok.com/?q=") && footer.includes("关于澄见") && footer.includes("免费 GEO 工具") && footer.includes("更多免费工具") && !footer.includes("联系我们") && !footer.includes("shadow_hh7@163.com") && !home.text.includes("gemini.google.com") && !home.text.includes("联系我们"));
+check("scope is plain language", !home.text.includes("JSON-LD 的 JSON") && home.text.includes("不是排名预测"));
 function cardHtml(html, id) {
   const marker = `data-feature="${id}"`;
   const at = html.indexOf(marker);
@@ -838,7 +836,7 @@ function cardHtml(html, id) {
   return at > 0 ? html.slice(open, close) : "";
 }
 const wallStart = home.text.indexOf('data-component="platform-wall"');
-const wall = home.text.slice(wallStart, home.text.indexOf('id="result"'));
+const wall = home.text.slice(wallStart, home.text.indexOf('id="home-sample"'));
 check(
   "hero crawler wall uses local logos",
   wallStart > 0
@@ -854,18 +852,20 @@ check(
     && !wall.includes("style="),
 );
 check("english wall denies affiliation", en.text.includes("Covers these AI search tools and models") && en.text.includes("Doubao") && !en.text.includes("Bytespider") && !en.text.includes("do not turn on web search") && !en.text.includes("Names and marks belong to their owners"));
-const promptCard = cardHtml(home.text, "prompts");
-check("crawler tool is removed from the page", !home.text.includes("AI爬虫抓取检测") && !home.text.includes('id="crawler-form"') && !home.text.includes('id="crawlers"') && !en.text.includes("AI crawler check") && !en.text.includes('id="crawler-form"') && !llms.text.includes("AI爬虫抓取检测"));
-check("mention card opens monitoring", cardHtml(home.text, "brand").includes('href="#monitor"') && cardHtml(home.text, "brand").includes("AI品牌词查询") && !cardHtml(home.text, "brand").includes("计划中"));
-check("eight tools are linked", ["geo", "brand", "cite", "fakebot", "prompts", "intent", "sentiment"].every((id) => cardHtml(home.text, id).includes("立即体验") && cardHtml(home.text, id).includes("href=")));
-const geoForm = home.text.slice(home.text.indexOf('id="geo-form"'), home.text.indexOf('id="cite-form"'));
-const botForm = home.text.slice(home.text.indexOf('id="bot-form"'), home.text.indexOf('id="prompt-form"'));
-check("tools stay open without a key on the page", !home.text.includes("计划中") && !en.text.includes("计划中") && !home.text.includes("暂未开放：等待配置接口") && home.text.includes('id="monitor-form"') && home.text.includes('id="geo-form"') && home.text.includes('id="cite-form"') && home.text.includes('id="prompt-form"') && home.text.includes('id="intent-form"') && home.text.includes('id="sentiment-form"') && !geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled"));
+const toolsPage = await get("/tools");
+const enTools = await get("/en/tools");
+const promptCard = cardHtml(toolsPage.text, "prompts");
+check("crawler tool is removed from the page", !home.text.includes("AI爬虫抓取检测") && !home.text.includes('id="crawler-form"') && !toolsPage.text.includes('id="crawler-form"') && !toolsPage.text.includes('id="crawlers"') && !en.text.includes("AI crawler check") && !enTools.text.includes('id="crawler-form"') && !llms.text.includes("AI爬虫抓取检测"));
+check("mention card opens monitoring", cardHtml(toolsPage.text, "brand").includes('href="#monitor"') && cardHtml(toolsPage.text, "brand").includes("AI品牌词查询") && !cardHtml(toolsPage.text, "brand").includes("计划中"));
+check("eight tools are linked", toolsPage.status === 200 && ["geo", "brand", "cite", "fakebot", "prompts", "intent", "sentiment"].every((id) => cardHtml(toolsPage.text, id).includes("立即体验") && cardHtml(toolsPage.text, id).includes("href=")));
+const geoForm = toolsPage.text.slice(toolsPage.text.indexOf('id="geo-form"'), toolsPage.text.indexOf('id="cite-form"'));
+const botForm = toolsPage.text.slice(toolsPage.text.indexOf('id="bot-form"'), toolsPage.text.indexOf('id="prompt-form"'));
+check("tools stay open without a key on the page", !toolsPage.text.includes("计划中") && !enTools.text.includes("计划中") && !toolsPage.text.includes("暂未开放：等待配置接口") && toolsPage.text.includes('id="monitor-form"') && toolsPage.text.includes('id="geo-form"') && toolsPage.text.includes('id="cite-form"') && toolsPage.text.includes('id="prompt-form"') && toolsPage.text.includes('id="intent-form"') && toolsPage.text.includes('id="sentiment-form"') && !geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled") && !home.text.includes('id="monitor-form"') && home.text.includes("更多免费工具"));
 check("buy panel keeps the mail", home.text.includes("申请购买") && home.text.includes("mailto:shadow_hh7@163.com") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("pages do not say the price is unset", !home.text.includes("待定") && !en.text.includes("待定") && !llms.text.includes("待定") && !home.text.includes("计划中") && !en.text.includes("计划中"));
 check("priced plans use the buy mail", home.text.includes("¥980") && home.text.includes("¥199") && home.text.includes("¥1,269") && home.text.includes("¥3,679") && home.text.includes("¥9,989") && home.text.includes("$29") && home.text.includes("$1,489") && home.text.includes("轻量版") && home.text.includes("标准版") && home.text.includes("进阶版") && home.text.includes("企业版") && home.text.includes("按次诊断") && !home.text.includes("专业版") && !home.text.includes("终极提升版") && !home.text.includes("待定") && !home.text.includes("不限额度") && home.text.includes("申请购买") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && home.text.includes("用邮件客户端打开") && home.text.includes(encodeURIComponent("澄见购买申请：标准版")) && en.text.includes("Copy the email") && en.text.includes("Open in a mail app") && home.text.includes("16 个问题") && home.text.includes("2,000") && home.text.includes("15,000") && home.text.includes("50,000") && home.text.includes("124,000") && home.text.includes("每天查") && en.text.includes("2,000 credits a month") && en.text.includes("$29") && en.text.includes("/ month") && home.text.includes("推荐") && home.text.includes("查看完整功能对照") && home.text.includes("包含轻量版全部") && home.text.includes("声量份额") && en.text.includes("See the full comparison") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));
 check("prompt mining is a real tool", promptCard.includes('href="#prompts"') && promptCard.includes("立即体验") && promptCard.includes("这不是搜索热度") && !promptCard.includes("feature-card--planned"));
-check("english question card links to its tool", cardHtml(en.text, "prompts").includes('href="#prompts"') && cardHtml(en.text, "prompts").includes("Try it") && !home.text.includes("feature-card--planned"));
+check("english question card links to its tool", cardHtml(enTools.text, "prompts").includes('href="#prompts"') && cardHtml(enTools.text, "prompts").includes("Try it") && !home.text.includes("feature-card--planned") && !en.text.includes("feature-card--planned"));
 check("server log has no url", !/example\.com|developers\.google/.test(logs));
 
 const input = {

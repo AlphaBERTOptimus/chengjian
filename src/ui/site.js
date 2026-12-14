@@ -417,6 +417,23 @@ document.addEventListener("click", (event) => {
   document.getElementById("monitor")?.scrollIntoView();
 });
 
+const sticky = document.querySelector("[data-sticky-check]");
+const urlField = form?.querySelector('input[name="url"]');
+if (sticky && urlField) {
+  const placeSticky = () => {
+    const narrow = window.matchMedia("(max-width: 899px)").matches;
+    const gone = urlField.getBoundingClientRect().bottom < 8;
+    sticky.classList.toggle("is-on", narrow && gone);
+    document.body.classList.toggle("has-sticky", narrow && gone);
+  };
+  window.addEventListener("scroll", placeSticky, { passive: true });
+  window.addEventListener("resize", placeSticky);
+  sticky.addEventListener("click", () => {
+    window.setTimeout(() => urlField.focus(), 0);
+  });
+  placeSticky();
+}
+
 form?.addEventListener("submit", (event) => {
   event.preventDefault();
   form.dataset.handled = "1";

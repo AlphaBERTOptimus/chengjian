@@ -57,6 +57,8 @@ export function sitemapXml(site) {
   <url><loc>${site}/en/faq</loc></url>
   <url><loc>${site}/compare</loc></url>
   <url><loc>${site}/en/compare</loc></url>
+  <url><loc>${site}/tools</loc></url>
+  <url><loc>${site}/en/tools</loc></url>
 </urlset>
 `;
 }
@@ -72,9 +74,11 @@ export function llmsTxt(site) {
 
 ## 页面
 
-- [中文](${site}/): 诊断表单、范围、价格和问答
+- [中文](${site}/): 免费检测、示例报告、价格和问答
 - [English](${site}/en/): English version
-- [虚构示例](${site}/sample): 晨曦鲍鱼饭，不是客户，没有真实抓取
+- [免费工具](${site}/tools): 品牌、引用、问题和情感这些免费工具
+- [Free tools](${site}/en/tools): the same tools in English
+- [虚构示例](${site}/sample): 远帆照明，不是客户，没有真实抓取
 - [关于澄见](${site}/about): 给外贸公司看品牌会不会被提到，以及网页该改哪一句
 - [联系](${site}/contact): 邮箱和复制按钮
 - [什么是 GEO](${site}/geo)

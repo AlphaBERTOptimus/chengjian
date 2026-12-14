@@ -1,8 +1,6 @@
 import { copy } from "./copy.mjs";
 import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
-import { PLATFORM_TILES } from "../platforms.mjs";
-
 const ICON_ART = {
   geo: {
     bg: ["#c8f23d", "#c8f23d"],
@@ -83,25 +81,48 @@ export function brandMark(className, height, fill = "#d7eb32") {
 
 const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">`;
 
-function heroHeading(title) {
-  const mark = title.startsWith("看清") ? "看清网站问题" : title.startsWith("See the problem") ? "See the problem" : "";
-  if (!mark) return escapeText(title);
-  return `<span class="hero-mark">${escapeText(mark)}</span>${escapeText(title.slice(mark.length))}`;
+function heroHeading(title, mark) {
+  const at = mark ? String(title).indexOf(mark) : -1;
+  if (at < 0) return escapeText(title);
+  return `${escapeText(title.slice(0, at))}<span class="hero-you">${escapeText(mark)}</span>${escapeText(title.slice(at + mark.length))}`;
+}
+
+const HOME_AI_GROUPS = [
+  {
+    label: { zh: "国内", en: "In China" },
+    items: [
+      { file: "deepseek.svg", name: { zh: "DeepSeek", en: "DeepSeek" } },
+      { file: "doubao.png", name: { zh: "豆包", en: "Doubao" } },
+      { file: "qwen.svg", name: { zh: "通义千问", en: "Qwen" } },
+      { name: { zh: "智谱 GLM", en: "Zhipu GLM" } },
+    ],
+  },
+  {
+    label: { zh: "国外", en: "Abroad" },
+    items: [
+      { file: "openai.svg", name: { zh: "ChatGPT", en: "ChatGPT" } },
+      { file: "perplexity.svg", name: { zh: "Perplexity", en: "Perplexity" } },
+      { file: "gemini.svg", name: { zh: "Gemini", en: "Gemini" } },
+    ],
+  },
+];
+
+function platformTile(item, lang) {
+  const name = item.name[lang] || item.name.en;
+  const mark = item.file
+    ? `<img class="platform-logo" src="/assets/logos/${item.file}" alt="" width="28" height="28">`
+    : `<span class="platform-badge">${escapeText(lang === "en" ? "GLM" : "智谱")}</span>`;
+  return `<li class="platform-tile">${mark}<span class="platform-name">${escapeText(name)}</span></li>`;
 }
 
 function platformWall(text, lang) {
-  const tiles = PLATFORM_TILES.map((tile) => {
-    const name = tile.name[lang] || tile.name.en;
-    const label = tile.wordmark ? "" : `<span class="platform-name">${escapeText(name)}</span>`;
-    return `
-    <li class="platform-tile${tile.wordmark ? " platform-tile--wordmark" : ""}">
-      <img class="platform-logo" src="/assets/logos/${tile.file}" alt="${escapeText(tile.wordmark ? name : "")}" width="28" height="28">
-      ${label}
-    </li>`;
-  }).join("");
+  const groups = HOME_AI_GROUPS.map((group) => `<div class="platform-group">
+      <h3>${escapeText(group.label[lang] || group.label.en)}</h3>
+      <ul class="platform-grid">${group.items.map((item) => platformTile(item, lang)).join("")}</ul>
+    </div>`).join("");
   return `<aside class="platform-wall" data-component="platform-wall">
     <h2>${escapeText(text.wallTitle)}</h2>
-    <ul class="platform-grid">${tiles}</ul>
+    <div class="platform-groups">${groups}</div>
   </aside>`;
 }
 
@@ -112,10 +133,10 @@ function demoRows(rows) {
 function demoCard(lang, id) {
   const zh = lang !== "en";
   const tag = zh ? "示例" : "Sample";
-  const brand = zh ? "晨曦鲍鱼饭" : "Chenxi Abalone Rice";
+  const brand = zh ? "远帆照明" : "Yuanfan Lighting";
   let body = "";
   if (id === "geo") {
-    body = `<p class="demo-kicker">${escapeText(zh ? "客人问：广州哪家鲍鱼饭好吃" : "A guest asks: where to eat good abalone rice in Guangzhou")}</p>${demoRows([
+    body = `<p class="demo-kicker">${escapeText(zh ? "买家问：靠谱的中国 LED 灯具供应商有哪些" : "A buyer asks: Best LED lighting manufacturers in China for wholesale")}</p>${demoRows([
       ["ChatGPT", zh ? "出现 4/5 · 第 1 个提到" : "Shown 4/5 · mentioned 1st", "m80"],
       ["DeepSeek", zh ? "出现 3/5 · 第 2 个提到" : "Shown 3/5 · mentioned 2nd", "m60"],
       [zh ? "豆包" : "Doubao", zh ? "出现 2/5 · 第 3 个提到" : "Shown 2/5 · mentioned 3rd", "m40"],
@@ -130,9 +151,9 @@ function demoCard(lang, id) {
     ])}`;
   } else if (id === "cite") {
     body = `<p class="demo-kicker">${escapeText(zh ? "回答里引用的网页" : "Pages cited in the answer")}</p>${demoRows([
-      ["chenxi-abalone.example/menu", zh ? "你的网站" : "Your site"],
-      ["guangzhou-eats.example/abalone-rice", zh ? "别人的网站" : "Someone else's site"],
-      ["haiwan-abalone.example", zh ? "别人的网站" : "Someone else's site"],
+      ["yuanfan-lighting.example/products", zh ? "你的网站" : "Your site"],
+      ["trade-notes.example/led-factories", zh ? "别人的网站" : "Someone else's site"],
+      ["haijia-lighting.example", zh ? "别人的网站" : "Someone else's site"],
     ])}`;
   } else if (id === "fakebot") {
     body = demoRows([
@@ -141,15 +162,15 @@ function demoCard(lang, id) {
     ]);
   } else if (id === "prompts") {
     const questions = zh
-      ? ["广州哪家鲍鱼饭好吃", "鲍鱼饭外卖推荐", "鲍鱼饭一份多少钱", "晨曦鲍鱼饭和海湾鲍鱼饭差在哪", "鲍鱼煲仔饭可以加热吗"]
-      : ["Where is good abalone rice in Guangzhou", "Abalone rice for takeaway", "How much is one serving", "Chenxi versus Haiwan abalone rice", "Can the claypot rice be reheated"];
+      ? ["靠谱的中国 LED 灯具供应商有哪些", "LED 灯具最小起订量一般是多少", "远帆照明有哪些认证", "远帆照明和海岬照明差在哪", "LED 灯具交期怎么问"]
+      : ["Best LED lighting manufacturers in China for wholesale", "What is a typical minimum order for LED lighting", "Which certificates does Yuanfan Lighting hold", "Yuanfan Lighting versus Haijia Lighting", "How to ask about the lead time"];
     body = `<ol class="demo-questions">${questions.map((item) => `<li>${escapeText(item)}</li>`).join("")}</ol>`;
   } else if (id === "intent") {
     body = demoRows(zh
-      ? [["鲍鱼饭一份多少钱", "想下单"], ["晨曦和海湾哪家更好吃", "在比较"], ["晨曦鲍鱼饭官网", "找官网"]]
-      : [["How much is one serving", "Ready to order"], ["Chenxi or Haiwan, which tastes better", "Comparing"], ["Chenxi Abalone Rice site", "Looking for the site"]]);
+      ? [["LED 灯具最小起订量是多少", "想下单"], ["远帆照明和海岬照明怎么选", "在比较"], ["远帆照明官网", "找官网"]]
+      : [["What is the minimum order for LED lighting", "Ready to order"], ["Yuanfan Lighting or Haijia Lighting", "Comparing"], ["Yuanfan Lighting site", "Looking for the site"]]);
   } else if (id === "sentiment") {
-    body = `<p class="demo-kicker">${escapeText(brand)}</p><div class="mix" aria-hidden="true"><span class="pos"></span><span class="mid"></span><span class="neg"></span></div><p class="demo-mix-label">${escapeText(zh ? "夸奖 62% · 平平带过 28% · 批评 10%" : "Praise 62% · passing note 28% · criticism 10%")}</p><p class="demo-quote">${escapeText(zh ? "「鲍鱼很入味，就是等位久。」夸奖" : "“The abalone is flavorful, but the wait is long.” Praise")}</p>`;
+    body = `<p class="demo-kicker">${escapeText(brand)}</p><div class="mix" aria-hidden="true"><span class="pos"></span><span class="mid"></span><span class="neg"></span></div><p class="demo-mix-label">${escapeText(zh ? "夸奖 62% · 平平带过 28% · 批评 10%" : "Praise 62% · passing note 28% · criticism 10%")}</p><p class="demo-quote">${escapeText(zh ? "「灯很稳，就是交期久。」夸奖" : "“The lamps are steady, but the lead time is long.” Praise")}</p>`;
   } else if (id === "score") {
     body = `<div class="demo-score"><div class="demo-ring"><span>72</span></div><div><p class="demo-kicker">${escapeText(zh ? "先改简介，再补买家常问的那几个问题" : "Rewrite the summary first, then add the questions buyers ask")}</p>${demoRows([[zh ? "标题" : "Title", "80", "m80"], [zh ? "简介" : "Summary", "45", "m45 gold"], [zh ? "能不能被读到" : "Can it be read", "90", "m90"]])}</div></div>`;
   } else if (id === "structure") {
@@ -168,22 +189,28 @@ function demoCard(lang, id) {
   return `<figure class="demo-card" data-demo="${escapeText(id)}"><span class="demo-tag">${escapeText(tag)}</span>${body}</figure>`;
 }
 
+function featureHref(item, lang) {
+  const home = lang === "en" ? "/en/" : "/";
+  if (!item.href || item.href === "#diagnose") return `${home}#diagnose`;
+  return item.href;
+}
+
 function featureShowcases(text, lang, crawlerTool) {
   const rows = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => `<article class="feature-row reveal">
       <div class="feature-row__copy">
         ${featureIcon(item.id)}
         <h2>${escapeText(item.title)}</h2>
         <p>${escapeText(item.detail)}</p>
-        <p><a class="feature-cta" href="${escapeText(item.href || "#diagnose")}">${escapeText(text.featureTry)}</a></p>
+        <p><a class="feature-cta" href="${escapeText(featureHref(item, lang))}">${escapeText(text.featureTry)}</a></p>
       </div>
       ${demoCard(lang, item.id)}
     </article>`).join("");
   return `<div class="showcases" data-component="showcases">${rows}</div>`;
 }
 
-function featureGrid(text, crawlerTool) {
+function featureGrid(text, lang, crawlerTool) {
   const cards = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => {
-    const cta = `<a class="feature-cta" href="${escapeText(item.href || "#diagnose")}">${escapeText(text.featureTry)}</a>`;
+    const cta = `<a class="feature-cta" href="${escapeText(featureHref(item, lang))}">${escapeText(text.featureTry)}</a>`;
     return `<li class="feature-card" data-feature="${escapeText(item.id)}">
       ${featureIcon(item.id)}
       <h3>${escapeText(item.title)}</h3>
@@ -192,6 +219,89 @@ function featureGrid(text, crawlerTool) {
     </li>`;
   }).join("");
   return `<ul class="feature-grid" data-component="feature-grid">${cards}</ul>`;
+}
+
+function heroPreview(lang) {
+  const zh = lang !== "en";
+  const rows = zh
+    ? [["ChatGPT", "第 2 提到"], ["Perplexity", "第 1 提到"], ["Gemini", "没提到"], ["DeepSeek", "第 1 提到"]]
+    : [["ChatGPT", "Mentioned 2nd"], ["Perplexity", "Mentioned 1st"], ["Gemini", "Not mentioned"], ["DeepSeek", "Mentioned 1st"]];
+  return `<aside class="hero-preview">
+    <p class="hero-preview__tag"><span class="stamp">${zh ? "示例" : "Sample"}</span> ${escapeText(zh ? "远帆照明" : "Yuanfan Lighting")}</p>
+    <p class="hero-preview__ask">${escapeText(zh ? "买家问：靠谱的中国 LED 灯具供应商有哪些" : "A buyer asks: Best LED lighting manufacturers in China for wholesale")}</p>
+    <ul>${rows.map(([name, value]) => `<li><span>${escapeText(name)}</span><strong>${escapeText(value)}</strong></li>`).join("")}</ul>
+    <p class="hero-preview__fix"><span>${zh ? "先改这一条" : "Change this first"}</span> ${escapeText(zh ? "产品页没写认证和最小起订量。" : "The product page does not name the certificates or the minimum order.")}</p>
+  </aside>`;
+}
+
+function homeSample(lang) {
+  const zh = lang !== "en";
+  const findings = zh
+    ? [
+      ["产品页没写认证和最小起订量。", "海外买家比的是认证和起订量。AI 答不出，询盘会去海岬照明、北礁照明。", "在产品页写上你们有的认证，以及最小起订量。", ""],
+      ["英文页没写工厂在哪，也没写出口了多久。", "买家不知道你们是不是能出货的工厂。", "写上工厂所在的城市，以及出口过哪些市场。", ""],
+      ["询盘页 AI 读不到。", "买家问供应商时，AI 用不上你们的询盘说明。", "把询盘页里的关键句写成页面上的文字。", "把这条转给做网站的同事"],
+    ]
+    : [
+      ["The product page does not name the certificates or the minimum order.", "Overseas buyers compare certificates and the minimum order. If an AI cannot answer, the inquiry goes to Haijia Lighting or Beijiao Lighting.", "On the product page, name the certificates you hold and the minimum order.", ""],
+      ["The English page does not say where the factory is, or how long you have exported.", "A buyer cannot tell whether you are a factory that can ship.", "Name the city of the factory, and the markets you have exported to.", ""],
+      ["An AI cannot read the inquiry page.", "When a buyer asks for a supplier, an AI cannot use your inquiry notes.", "Put the key sentences from the inquiry page into the page text.", "Pass this to the person who edits the site"],
+    ];
+  const cards = findings.map(([problem, impact, fix, hand]) => `<article class="home-finding">
+      <h3>${zh ? "问题是什么" : "What is wrong"}</h3>
+      <p>${escapeText(problem)}</p>
+      <h3>${zh ? "对生意的影响" : "What it does to the business"}</h3>
+      <p>${escapeText(impact)}</p>
+      <h3>${zh ? "怎么改" : "What to change"}</h3>
+      <p>${escapeText(fix)}</p>
+      ${hand ? `<p class="home-finding__hand">${escapeText(hand)}</p>` : ""}
+    </article>`).join("");
+  return `<section id="home-sample" class="wrap section home-sample">
+    <p class="kicker">${zh ? "示例报告" : "Sample report"}</p>
+    <h2>${zh ? "一份报告，只回答三件事" : "One report, three answers"}</h2>
+    <p>${zh ? "远帆照明是编出来的，不是真实客户。海岬照明、北礁照明也是编的。" : "Yuanfan Lighting is invented. Haijia Lighting and Beijiao Lighting are invented too."}</p>
+    <div class="home-report">
+      <header class="home-report__top">
+        <div>
+          <p class="stamp">${zh ? "示例" : "Sample"}</p>
+          <h3>${escapeText(zh ? "远帆照明 · 网站诊断" : "Yuanfan Lighting · site check")}</h3>
+        </div>
+        <div class="home-score"><span>72</span><small>/ 100</small></div>
+      </header>
+      <div class="home-findings">${cards}</div>
+    </div>
+  </section>`;
+}
+
+function numberedItems(items) {
+  return items.map((item, index) => {
+    const title = Array.isArray(item) ? item[0] : item;
+    const detail = Array.isArray(item) ? item[1] : "";
+    return `<li class="limit-item"><span class="step-index">${String(index + 1).padStart(2, "0")}</span><span><strong>${escapeText(title)}</strong>${detail ? ` ${escapeText(detail)}` : ""}</span></li>`;
+  }).join("");
+}
+
+function homeLimits(text) {
+  const refuse = text.refuseItems?.length
+    ? `<aside class="limit-refuse"><h3>${escapeText(text.refuseTitle)}</h3><ul>${text.refuseItems.map((item) => `<li>${escapeText(item)}</li>`).join("")}</ul></aside>`
+    : "";
+  return `<section class="wrap section home-limits">
+    <div class="home-limits__grid">
+      <section id="scope">
+        <h2>${escapeText(text.scopeTitle)}</h2>
+        <p>${escapeText(text.scopeBody)}</p>
+        <ul class="limit-list">${numberedItems(text.scopeItems || [])}</ul>
+        <p>${escapeText(text.scopeNote)}</p>
+        <h3>${escapeText(text.checksTitle)}</h3>
+        <ul class="limit-list">${numberedItems(text.checkItems || [])}</ul>
+        ${refuse}
+      </section>
+      <section id="honesty">
+        <h2>${escapeText(text.honestyTitle)}</h2>
+        <ul class="limit-list">${numberedItems(text.honesty || [])}</ul>
+      </section>
+    </div>
+  </section>`;
 }
 
 function present(report, text) {
@@ -222,14 +332,17 @@ function fields(open, inner) {
   return open ? inner : `<fieldset class="tool-planned" disabled>${inner}</fieldset>`;
 }
 
-export function renderPage({ lang, nonce, report = null, error = "", sample = null, providers = [], citationProviders = [], crawlerTool = false }) {
+export function renderPage({ lang, nonce, report = null, error = "", sample = null, providers = [], citationProviders = [], crawlerTool = false, page = "home" }) {
   const text = copy(lang);
   const site = origin();
   const home = lang === "en" ? "/en/" : "/";
   const other = lang === "en" ? "/" : "/en/";
   const sampleHref = lang === "en" ? "/en/sample" : "/sample";
   const otherSample = lang === "en" ? "/sample" : "/en/sample";
-  const here = sample ? (lang === "en" ? "/en/sample" : "/sample") : home;
+  const onTools = page === "tools";
+  const here = onTools
+    ? (lang === "en" ? "/en/tools" : "/tools")
+    : (sample ? (lang === "en" ? "/en/sample" : "/sample") : home);
   const onSample = Boolean(sample);
   const link = (hash) => (hash.startsWith("/") ? hash : (onSample ? `${home}${hash}` : hash));
   const ui = {
@@ -273,13 +386,15 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <div data-phase-panel="after" hidden>${present(sample.after, text)}</div>`
     : "";
 
-  const pageTitle = onSample
+  const pageTitle = onTools
+    ? (lang === "en" ? "Free tools · Chengjian" : "免费工具 · 澄见")
+    : onSample
     ? (lang === "en" ? "Sample report · Chengjian" : "示例报告 · 澄见")
     : text.meta.title;
   const pageDescription = onSample
     ? (lang === "en"
-      ? "A sample page diagnosis for Chenxi Abalone Rice."
-      : "一份示例：晨曦鲍鱼饭的网页该怎么改。")
+      ? "A sample page diagnosis for Yuanfan Lighting."
+      : "一份示例：远帆照明的网页该怎么改。")
     : text.meta.description;
   const ogImage = onSample ? "" : `<meta property="og:image" content="${site}/og.png">
   <meta property="og:image:width" content="1200">
@@ -294,9 +409,9 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <title>${escapeText(pageTitle)}</title>
   <meta name="description" content="${escapeText(pageDescription)}">
   <link rel="canonical" href="${site}${here}">
-  <link rel="alternate" hreflang="zh-Hans" href="${site}${onSample ? "/sample" : "/"}">
-  <link rel="alternate" hreflang="en" href="${site}${onSample ? "/en/sample" : "/en/"}">
-  <link rel="alternate" hreflang="x-default" href="${site}${onSample ? "/sample" : "/"}">
+  <link rel="alternate" hreflang="zh-Hans" href="${site}${onTools ? "/tools" : onSample ? "/sample" : "/"}">
+  <link rel="alternate" hreflang="en" href="${site}${onTools ? "/en/tools" : onSample ? "/en/sample" : "/en/"}">
+  <link rel="alternate" hreflang="x-default" href="${site}${onTools ? "/tools" : onSample ? "/sample" : "/"}">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#0d1014">
   <meta property="og:type" content="website">
@@ -325,54 +440,56 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <nav class="nav" id="site-nav" aria-label="${lang === "en" ? "Sections" : "页内"}">
         ${text.nav.map((item) => `<a href="${link(item.href)}">${escapeText(item.label)}</a>`).join("")}
       </nav>
-      <a class="lang" href="${onSample ? otherSample : other}">${lang === "en" ? "中文" : "EN"}</a>
+      <a class="lang" href="${onTools ? (lang === "en" ? "/tools" : "/en/tools") : onSample ? otherSample : other}">${lang === "en" ? "中文" : "EN"}</a>
+      <a class="btn btn-primary header-check" href="${home}#diagnose">${escapeText(lang === "en" ? "Free check" : "免费检测")}</a>
     </div>
   </header>
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
+    ${onTools ? "" : `<section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="kicker">${escapeText(text.hero.eyebrow)}</p>
-        <h1 id="hero-title">${heroHeading(text.hero.title)}</h1>
+        <h1 id="hero-title">${heroHeading(text.hero.title, text.hero.mark)}</h1>
         <p class="lede promise">${escapeText(text.hero.promise)}</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#diagnose">${escapeText(text.form.submit)}</a>
-        </div>
+        <form id="diagnose" class="check-form hero-check" method="post" action="/api/check" accept-charset="utf-8">
+          <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+          <div class="hero-form-row">
+            <label class="hero-url">${escapeText(text.form.url)}
+              <input name="url" type="url" required inputmode="url" autocomplete="url" placeholder="${escapeText(lang === "en" ? "https://your-site.com/" : "https://你的网站.com/")}" maxlength="2000">
+            </label>
+            <button class="btn btn-primary" type="submit">${escapeText(text.form.submit)}</button>
+          </div>
+          <details class="content-step">
+            <summary>${lang === "en" ? "Content suggestions (optional)" : "内容建议（可选）"}</summary>
+            <label>${escapeText(text.form.description)}
+              <textarea name="description" maxlength="600" rows="4" placeholder="${escapeText(text.form.descriptionHint)}"></textarea>
+            </label>
+            <label>${escapeText(text.form.audience)}
+              <input name="audience" maxlength="200" placeholder="${escapeText(text.form.audienceHint)}">
+            </label>
+            <label>${escapeText(text.form.questions)}
+              <textarea name="questions" rows="4" placeholder="${escapeText(text.form.questionsHint)}"></textarea>
+            </label>
+            <p>${escapeText(text.hero.lede)}</p>
+          </details>
+          <p class="hero-notes">${escapeText(text.hero.notes)}</p>
+          <p class="hero-links"><a href="#home-sample">${escapeText(text.form.sample)}</a></p>
+          ${errorHtml}
+        </form>
       </div>
-      <figure class="hero-shot">
-        <div class="shot-frame"><img src="/assets/shots/diagnosis-score.png" alt="" width="960" height="540"></div>
-      </figure>
+      ${heroPreview(lang)}
       </div>
+    </section>
+    <section class="steps wrap" aria-label="${lang === "en" ? "Three steps" : "三步"}">
+      ${text.homeSteps.map(([index, title, body]) => `<article class="step"><p class="step-index">${escapeText(index)}</p><h2>${escapeText(title)}</h2><p>${escapeText(body)}</p></article>`).join("")}
     </section>
     <div class="logo-band wrap">
       ${platformWall(text, lang === "en" ? "en" : "zh")}
-    </div>
-    <form id="diagnose" class="check-form check-form--lead wrap" method="post" action="/api/check" accept-charset="utf-8">
-      <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
-      <label>${escapeText(text.form.url)}
-        <input name="url" type="url" required inputmode="url" autocomplete="url" placeholder="${escapeText(text.form.urlHint)}" maxlength="2000">
-      </label>
-      <button class="btn btn-primary" type="submit">${escapeText(text.form.submit)}</button>
-      <details class="content-step">
-        <summary>${lang === "en" ? "Content suggestions (optional)" : "内容建议（可选）"}</summary>
-        <label>${escapeText(text.form.description)}
-          <textarea name="description" maxlength="600" rows="4" placeholder="${escapeText(text.form.descriptionHint)}"></textarea>
-        </label>
-        <label>${escapeText(text.form.audience)}
-          <input name="audience" maxlength="200" placeholder="${escapeText(text.form.audienceHint)}">
-        </label>
-        <label>${escapeText(text.form.questions)}
-          <textarea name="questions" rows="4" placeholder="${escapeText(text.form.questionsHint)}"></textarea>
-        </label>
-        <p>${escapeText(text.hero.lede)}</p>
-      </details>
-      <p class="quota">${escapeText(text.quota)}</p>
-      <p class="hero-links"><a href="${sampleHref}">${escapeText(text.form.sample)}</a></p>
-      ${errorHtml}
-    </form>
-    <div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : ""}</div>
+    </div>`}
+    ${onTools ? "" : `<div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : ""}</div>
     ${sampleHtml ? `<section id="sample" class="wrap section">${sampleHtml}</section>` : ""}
-    <section id="can-do" class="section">
+    ${homeSample(lang)}`}
+    ${onTools ? `<section id="can-do" class="section">
       <div class="wrap">
         <h2>${escapeText(text.featuresTitle)}</h2>
         <p>${escapeText(text.featuresLead)}</p>
@@ -381,7 +498,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
         ${featureShowcases(text, lang, crawlerTool)}
       </div>
       <div class="wrap">
-        ${featureGrid(text, crawlerTool)}
+        ${featureGrid(text, lang, crawlerTool)}
       </div>
     </section>
     <section id="monitor" class="wrap section">
@@ -482,20 +599,8 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
         <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
       </form>
       <div data-tool-out></div>
-    </section>
-    <section id="scope" class="wrap section">
-      <h2>${escapeText(text.scopeTitle)}</h2>
-      <p>${escapeText(text.scopeBody)}</p>
-      <ul class="legend">${(text.scopeItems || []).map((item) => `<li>${escapeText(item)}</li>`).join("")}</ul>
-      <p>${escapeText(text.scopeNote)}</p>
-      <h3>${escapeText(text.checksTitle)}</h3>
-      <ul class="legend">${text.checkItems.map(([name, detail]) => `<li><strong>${escapeText(name)}</strong> ${escapeText(detail)}</li>`).join("")}</ul>
-      <aside class="scope-block" data-component="out-of-scope">
-        <h3>${escapeText(text.refuseTitle)}</h3>
-        ${text.refuseGloss ? `<p>${escapeText(text.refuseGloss)}</p>` : ""}
-        <ul>${text.refuseItems.map((item) => `<li>${escapeText(item)}</li>`).join("")}</ul>
-      </aside>
-    </section>
+    </section>` : ""}
+    ${onTools ? "" : `${homeLimits(text)}
     <section id="pricing" class="wrap section">
       <h2>${escapeText(text.pricingTitle)}</h2>
       ${pricingBoard({
@@ -526,12 +631,9 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="faq" class="wrap section">
       <h2>${escapeText(text.faqTitle)}</h2>
       ${text.faq.map((item) => `<details><summary>${escapeText(item.q)}</summary><p>${escapeText(item.a)}</p></details>`).join("")}
-    </section>
-    <section id="honesty" class="wrap section">
-      <h2>${escapeText(text.honestyTitle)}</h2>
-      ${text.honesty.map((paragraph) => `<p>${escapeText(paragraph)}</p>`).join("")}
-    </section>
+    </section>`}
   </main>
+  ${onTools ? "" : `<a class="sticky-check" data-sticky-check href="#diagnose">${escapeText(lang === "en" ? "Free check" : "免费检测")}</a>`}
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
   <script type="application/json" id="ui-strings">${JSON.stringify(ui).replace(/</g, "\\u003c")}</script>
   <script nonce="${escapeText(nonce)}">
@@ -605,7 +707,7 @@ const DOCS = {
   },
   contact: {
     zh: {
-      title: "联系我们",
+      title: "写邮件给澄见",
       description: "发邮件写下品牌、网址和想查的问题。",
       blocks: [
         { p: "想问怎么用，把品牌、网址和问题发到下面的邮箱。" },
@@ -810,10 +912,16 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
     : `What does Chengjian (${site}) do? Is it a fit for a foreign-trade company that wants to know how its brand shows up in AI search?`;
   const q = encodeURIComponent(prompt);
   const ask = ASK_AIS.map((item) => `<a href="${escapeText(item.href(q))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeText(item.name)}"><img src="/assets/logos/${item.file}" alt="" width="22" height="22"></a>`).join("");
-  const tools = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => `<li><a href="${home}${escapeText(item.href || "#diagnose")}">${escapeText(item.title)}</a></li>`).join("");
+  const toolsPage = zh ? "/tools" : "/en/tools";
+  const tools = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => {
+    const href = item.href && item.href.startsWith("#") && item.href !== "#diagnose"
+      ? `${toolsPage}${item.href}`
+      : `${home}#diagnose`;
+    return `<li><a href="${escapeText(href)}">${escapeText(item.title)}</a></li>`;
+  }).join("");
   const company = [
     [zh ? "关于澄见" : "About", `${home === "/en/" ? "/en/about" : "/about"}`],
-    [zh ? "联系我们" : "Contact", `${home === "/en/" ? "/en/contact" : "/contact"}`],
+    [zh ? "澄见怎么用" : "How to use Chengjian", zh ? "/how" : "/en/how"],
     [zh ? "价格" : "Pricing", `${home}#pricing`],
     [zh ? "示例报告" : "Sample report", sampleHref],
   ];
@@ -840,7 +948,7 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
       <div>
         <h2>${zh ? "免费 GEO 工具" : "Free GEO tools"}</h2>
         <ul class="footer-links">
-          <li><a href="${home}#can-do">${zh ? "所有免费工具" : "All free tools"}</a></li>
+          <li><a href="${toolsPage}">${zh ? "更多免费工具" : "More free tools"}</a></li>
           ${tools}
         </ul>
       </div>
@@ -850,7 +958,7 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
       </div>
     </div>
     <div class="footer-base">
-      <p>© 2026 澄见 · <a href="mailto:shadow_hh7@163.com">shadow_hh7@163.com</a> · <a href="${escapeText(otherHere(here, lang))}">${zh ? "English" : "中文"}</a></p>
+      <p>© 2026 澄见 · <a href="${escapeText(otherHere(here, lang))}">${zh ? "English" : "中文"}</a></p>
     </div>
     </div>
   </footer>`;

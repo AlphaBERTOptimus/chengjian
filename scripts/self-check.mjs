@@ -253,9 +253,9 @@ const geoDeep = await runGeo({
 });
 check("deepseek geo reports appearance and average place", geoDeep.providers[0].questions[0].probability === "3/3" && geoDeep.providers[0].questions[0].averageOrder === 1 && geoDeep.methodNote.includes("本次结果来自 DeepSeek") && !JSON.stringify(geoDeep).includes("secret-key"));
 const citedDeep = await runCitations({
-  input: { domain: "chenxi-abalone.example", questions: ["鲍鱼饭"], providers: ["deepseek"], lang: "zh" },
+  input: { domain: "yuanfan-lighting.example", questions: ["LED 灯具"], providers: ["deepseek"], lang: "zh" },
   providers: [{ ...deepseek, kind: "deepseek-mentions" }],
-  fetchImpl: async () => chatReply(JSON.stringify({ urls: ["https://chenxi-abalone.example/a", "https://other.test/b", "https://gone.test/c"] })),
+  fetchImpl: async () => chatReply(JSON.stringify({ urls: ["https://yuanfan-lighting.example/a", "https://other.test/b", "https://gone.test/c"] })),
   fetchPage: async (url) => !String(url).includes("gone.test"),
 });
 check("deepseek citations keep only pages that open", citedDeep.methodNote.includes("AI 回答里提到的网页") && citedDeep.providers[0].questions[0].urls.length === 2 && citedDeep.providers[0].questions[0].urls.some((item) => item.yours) && citedDeep.providers[0].questions[0].urls.every((item) => !item.url.includes("gone.test")));
@@ -477,7 +477,7 @@ function visibleText(value) {
   return String(value).replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
 }
 const reportBanned = ["HTTP", "robots", "sitemap", "example.invalid", "字节", "假装", "user-agent", "JSON", "状态码", "服务器", "浏览器里", "API", "接口", "密钥", "采样", "构建", "联网搜索", "不承诺排名", "待定", "预约咨询", "免费初诊", "计划中"];
-check("sample is labeled fictional", html.includes("示例") && html.includes("晨曦鲍鱼饭") && html.includes("鲍鱼煲仔饭") && html.includes("问题是什么") && html.includes("对生意的影响") && html.includes("怎么改") && html.includes("先改这三处"));
+check("sample is labeled fictional", html.includes("示例") && html.includes("远帆照明") && html.includes("最小起订量") && html.includes("问题是什么") && html.includes("对生意的影响") && html.includes("怎么改") && html.includes("先改这三处"));
 check("sample report hides fetch logs", !reportBanned.some((word) => visibleText(html).includes(word)));
 check("sample includes an unverified item", html.includes("待验证"));
 check("sample leads with the report", html.includes("优先处理") && html.includes('data-component="finding-board"') && !html.includes("没有取得") && !html.includes("取得的内容页") && !html.includes("example.invalid"));
@@ -716,7 +716,7 @@ const nativeGeo = await fetch(`http://127.0.0.1:${port}/api/geo`, {
   body: "brand=&questions=hi&lang=zh",
 });
 const nativeText = await nativeGeo.text();
-check("native same-origin form is an html page", nativeGeo.status === 400 && String(nativeGeo.headers.get("content-type") || "").includes("text/html") && nativeText.includes("返回首页") && nativeText.includes("填写的内容没法用") && !nativeText.trim().startsWith("{"));
+check("native same-origin form is an html page", nativeGeo.status === 400 && String(nativeGeo.headers.get("content-type") || "").includes("text/html") && nativeText.includes("返回工具页") && nativeText.includes("填写的内容没法用") && !nativeText.trim().startsWith("{"));
 const crossGeo = await fetch(`http://127.0.0.1:${port}/api/geo`, {
   method: "POST",
   headers: {
@@ -769,7 +769,7 @@ const llms = await get("/llms.txt");
 const health = await get("/health");
 check("home 200", home.status === 200 && home.text.includes("网站诊断与行动计划"));
 check("submit is blocked before the module runs", home.text.includes('addEventListener("submit"') && home.text.includes('type="module"') && home.text.includes("nonce="));
-check("home asks for a url first", home.text.includes("看清网站问题") && home.text.includes("把修改落到页面。") && home.text.includes("开始免费检测") && home.text.includes("看看 ChatGPT、Perplexity、Gemini、DeepSeek 这些 AI 会不会推荐你的品牌") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("公开页面检查不承诺排名") && !home.text.includes("这些产品的标志") && !home.text.includes("没有启用联网搜索") && !home.text.includes("这次构建里跑出来的结果"));
+check("home asks for a url first", home.text.includes("客户问 AI 买什么") && home.text.includes("hero-you") && home.text.includes('id="diagnose"') && home.text.includes('action="/api/check"') && home.text.includes("开始免费检测") && home.text.includes("贴上你的网址，约 30 秒") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("公开页面检查不承诺排名") && !home.text.includes("这些产品的标志") && !home.text.includes("没有启用联网搜索") && !home.text.includes("这次构建里跑出来的结果"));
 check("english page", en.status === 200 && en.text.includes("Site diagnosis and action plan"));
 check("json-ld types", home.text.includes("Organization") && home.text.includes("FAQPage") && home.text.includes("WebApplication"));
 check("no founder bio", !home.text.includes("Flora Huang") && !home.text.includes("谁做的这个工具") && !home.text.includes("个人项目") && !en.text.includes("Flora Huang") && !en.text.includes("Who made this"));
@@ -802,7 +802,7 @@ check("404 links home", missingPage.status === 404 && missingPage.text.includes(
 const englishMissing = await get("/en/no-such-page");
 check("english 404 is english", englishMissing.status === 404 && englishMissing.text.includes("This page is not here") && englishMissing.text.includes('href="/en/"') && !englishMissing.text.includes("没有这个页面"));
 const englishSample = await get("/en/sample");
-check("english sample has its own title", englishSample.status === 200 && englishSample.text.includes("<title>Sample report · Chengjian</title>") && englishSample.text.includes("A sample page diagnosis for Chenxi Abalone Rice."));
+check("english sample has its own title", englishSample.status === 200 && englishSample.text.includes("<title>Sample report · Chengjian</title>") && englishSample.text.includes("A sample page diagnosis for Yuanfan Lighting."));
 check("english sample hides fetch logs", !reportBanned.some((word) => visibleText(englishSample.text).includes(word)));
 const samplePage = await get("/sample");
 check("chinese sample hides fetch logs", samplePage.status === 200 && !reportBanned.some((word) => visibleText(samplePage.text).includes(word)));
@@ -823,13 +823,12 @@ check("apple touch icon is served", touch.status === 200 && touch.type.includes(
 const logo = await get("/assets/logos/openai.svg");
 check("brand logo is served locally", logo.status === 200 && logo.type.includes("svg") && logo.text.includes("<svg"));
 check("scope mentions the readiness score", home.text.includes("不是排名预测") && en.text.includes("not a ranking prediction"));
+check("the mobile check button is ready", home.text.includes('data-sticky-check') && home.text.includes('href="#diagnose"') && en.text.includes("Free check") && css.includes("safe-area-inset-bottom") && css.includes(".sticky-check") && readFileSync(join(root, "src/ui/site.js"), "utf8").includes('input[name="url"]'));
 check("english headings are not chinese", headingText.every((item) => !/[\u4e00-\u9fff]/.test(item)));
-check("footer asks the confirmed AIs and keeps the email", home.text.includes("问问 AI 怎么看澄见") && home.text.includes("https://chatgpt.com/?q=") && home.text.includes("https://www.perplexity.ai/search?q=") && home.text.includes("https://claude.ai/new?q=") && home.text.includes("https://www.google.com/search?udm=50&amp;q=") && home.text.includes("https://grok.com/?q=") && home.text.includes("shadow_hh7@163.com") && home.text.includes("关于澄见") && home.text.includes("免费 GEO 工具") && !home.text.includes("gemini.google.com"));
-check("scope is plain language", home.text.includes("网页标题和简介写清楚没有") && home.text.includes("网站地图是否完整") && !home.text.includes("JSON-LD 的 JSON"));
-const canAt = home.text.indexOf('id="can-do"');
-const limitAt = home.text.indexOf('id="honesty"');
-check("can-do section before limits", canAt > 0 && limitAt > canAt && home.text.includes("能做什么") && home.text.includes("这次诊断不能说明什么"));
-check("english can-do before limits", en.text.indexOf('id="can-do"') > 0 && en.text.indexOf('id="can-do"') < en.text.indexOf('id="honesty"') && en.text.includes("What this check can do") && en.text.includes("What this check cannot say"));
+const footer = home.text.slice(home.text.indexOf("<footer"));
+check("footer asks the confirmed AIs and drops the contact line", footer.includes("问问 AI 怎么看澄见") && footer.includes("https://chatgpt.com/?q=") && footer.includes("https://www.perplexity.ai/search?q=") && footer.includes("https://claude.ai/new?q=") && footer.includes("https://www.google.com/search?udm=50&amp;q=") && footer.includes("https://grok.com/?q=") && footer.includes("关于澄见") && footer.includes("免费 GEO 工具") && footer.includes("更多免费工具") && !footer.includes("联系我们") && !footer.includes("shadow_hh7@163.com") && !home.text.includes("gemini.google.com") && !home.text.includes("联系我们"));
+check("scope is plain language", home.text.includes("网页标题和简介写清楚没有") && home.text.includes("网站地图是否完整") && en.text.includes("Whether the page title and short summary are clear") && en.text.includes("Whether the site map is present and readable") && !home.text.includes("JSON-LD 的 JSON"));
+check("honesty section is back on the homepage", home.text.includes('id="scope"') && home.text.includes('id="honesty"') && home.text.includes("这次诊断不能说明什么") && home.text.includes("结果里的三种判断") && home.text.includes("已经看到的") && home.text.includes("可以改的建议") && home.text.includes("待验证") && home.text.indexOf('id="home-sample"') < home.text.indexOf('id="scope"') && home.text.indexOf('id="honesty"') < home.text.indexOf('id="pricing"') && en.text.includes('id="honesty"') && en.text.includes("What this check cannot say") && en.text.includes("Three kinds of judgment") && en.text.includes("What we could see") && home.text.includes("范围") && home.text.includes('href="/#scope"'));
 function cardHtml(html, id) {
   const marker = `data-feature="${id}"`;
   const at = html.indexOf(marker);
@@ -838,34 +837,51 @@ function cardHtml(html, id) {
   return at > 0 ? html.slice(open, close) : "";
 }
 const wallStart = home.text.indexOf('data-component="platform-wall"');
-const wall = home.text.slice(wallStart, home.text.indexOf('id="result"'));
+const wall = home.text.slice(wallStart, home.text.indexOf('id="home-sample"'));
 check(
   "hero crawler wall uses local logos",
   wallStart > 0
     && wall.includes('src="/assets/logos/openai.svg"')
     && wall.includes('src="/assets/logos/doubao.png"')
+    && wall.includes('src="/assets/logos/qwen.svg"')
+    && wall.includes('src="/assets/logos/deepseek.svg"')
+    && wall.includes('src="/assets/logos/perplexity.svg"')
+    && wall.includes('src="/assets/logos/gemini.svg"')
     && wall.includes("豆包")
+    && wall.includes("通义千问")
+    && wall.includes("智谱 GLM")
+    && wall.includes("ChatGPT")
+    && wall.includes(">国内<")
+    && wall.includes(">国外<")
     && wall.includes("覆盖这些 AI 搜索和大模型")
     && !wall.includes("Bytespider")
+    && !wall.includes("Grok")
+    && !wall.includes("NAVER")
+    && !wall.includes("Cohere")
+    && !wall.includes("Common Crawl")
+    && !wall.includes("grok.svg")
     && !wall.includes("没有启用联网搜索")
     && !wall.includes("robots.txt")
     && !wall.includes("名称和商标归各自所有者")
     && !/src="https?:/.test(wall)
     && !wall.includes("style="),
 );
-check("english wall denies affiliation", en.text.includes("Covers these AI search tools and models") && en.text.includes("Doubao") && !en.text.includes("Bytespider") && !en.text.includes("do not turn on web search") && !en.text.includes("Names and marks belong to their owners"));
-const promptCard = cardHtml(home.text, "prompts");
-check("crawler tool is removed from the page", !home.text.includes("AI爬虫抓取检测") && !home.text.includes('id="crawler-form"') && !home.text.includes('id="crawlers"') && !en.text.includes("AI crawler check") && !en.text.includes('id="crawler-form"') && !llms.text.includes("AI爬虫抓取检测"));
-check("mention card opens monitoring", cardHtml(home.text, "brand").includes('href="#monitor"') && cardHtml(home.text, "brand").includes("AI品牌词查询") && !cardHtml(home.text, "brand").includes("计划中"));
-check("eight tools are linked", ["geo", "brand", "cite", "fakebot", "prompts", "intent", "sentiment"].every((id) => cardHtml(home.text, id).includes("立即体验") && cardHtml(home.text, id).includes("href=")));
-const geoForm = home.text.slice(home.text.indexOf('id="geo-form"'), home.text.indexOf('id="cite-form"'));
-const botForm = home.text.slice(home.text.indexOf('id="bot-form"'), home.text.indexOf('id="prompt-form"'));
-check("tools stay open without a key on the page", !home.text.includes("计划中") && !en.text.includes("计划中") && !home.text.includes("暂未开放：等待配置接口") && home.text.includes('id="monitor-form"') && home.text.includes('id="geo-form"') && home.text.includes('id="cite-form"') && home.text.includes('id="prompt-form"') && home.text.includes('id="intent-form"') && home.text.includes('id="sentiment-form"') && !geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled"));
+const enWall = en.text.slice(en.text.indexOf('data-component="platform-wall"'), en.text.indexOf('id="home-sample"'));
+check("english wall denies affiliation", enWall.includes("Covers these AI search tools and models") && enWall.includes("Doubao") && enWall.includes("In China") && enWall.includes("Abroad") && enWall.includes("Zhipu GLM") && enWall.includes("ChatGPT") && !enWall.includes("Bytespider") && !enWall.includes("Grok") && !enWall.includes("Common Crawl") && !en.text.includes("do not turn on web search") && !en.text.includes("Names and marks belong to their owners"));
+const toolsPage = await get("/tools");
+const enTools = await get("/en/tools");
+const promptCard = cardHtml(toolsPage.text, "prompts");
+check("crawler tool is removed from the page", !home.text.includes("AI爬虫抓取检测") && !home.text.includes('id="crawler-form"') && !toolsPage.text.includes('id="crawler-form"') && !toolsPage.text.includes('id="crawlers"') && !en.text.includes("AI crawler check") && !enTools.text.includes('id="crawler-form"') && !llms.text.includes("AI爬虫抓取检测"));
+check("mention card opens monitoring", cardHtml(toolsPage.text, "brand").includes('href="#monitor"') && cardHtml(toolsPage.text, "brand").includes("AI品牌词查询") && !cardHtml(toolsPage.text, "brand").includes("计划中"));
+check("eight tools are linked", toolsPage.status === 200 && ["geo", "brand", "cite", "fakebot", "prompts", "intent", "sentiment"].every((id) => cardHtml(toolsPage.text, id).includes("立即体验") && cardHtml(toolsPage.text, id).includes("href=")));
+const geoForm = toolsPage.text.slice(toolsPage.text.indexOf('id="geo-form"'), toolsPage.text.indexOf('id="cite-form"'));
+const botForm = toolsPage.text.slice(toolsPage.text.indexOf('id="bot-form"'), toolsPage.text.indexOf('id="prompt-form"'));
+check("tools stay open without a key on the page", !toolsPage.text.includes("计划中") && !enTools.text.includes("计划中") && !toolsPage.text.includes("暂未开放：等待配置接口") && toolsPage.text.includes('id="monitor-form"') && toolsPage.text.includes('id="geo-form"') && toolsPage.text.includes('id="cite-form"') && toolsPage.text.includes('id="prompt-form"') && toolsPage.text.includes('id="intent-form"') && toolsPage.text.includes('id="sentiment-form"') && !geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled") && !home.text.includes('id="monitor-form"') && home.text.includes("更多免费工具"));
 check("buy panel keeps the mail", home.text.includes("申请购买") && home.text.includes("mailto:shadow_hh7@163.com") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("pages do not say the price is unset", !home.text.includes("待定") && !en.text.includes("待定") && !llms.text.includes("待定") && !home.text.includes("计划中") && !en.text.includes("计划中"));
 check("priced plans use the buy mail", home.text.includes("¥980") && home.text.includes("¥199") && home.text.includes("¥1,269") && home.text.includes("¥3,679") && home.text.includes("¥9,989") && home.text.includes("$29") && home.text.includes("$1,489") && home.text.includes("轻量版") && home.text.includes("标准版") && home.text.includes("进阶版") && home.text.includes("企业版") && home.text.includes("按次诊断") && !home.text.includes("专业版") && !home.text.includes("终极提升版") && !home.text.includes("待定") && !home.text.includes("不限额度") && home.text.includes("申请购买") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && home.text.includes("用邮件客户端打开") && home.text.includes(encodeURIComponent("澄见购买申请：标准版")) && en.text.includes("Copy the email") && en.text.includes("Open in a mail app") && home.text.includes("16 个问题") && home.text.includes("2,000") && home.text.includes("15,000") && home.text.includes("50,000") && home.text.includes("124,000") && home.text.includes("每天查") && en.text.includes("2,000 credits a month") && en.text.includes("$29") && en.text.includes("/ month") && home.text.includes("推荐") && home.text.includes("查看完整功能对照") && home.text.includes("包含轻量版全部") && home.text.includes("声量份额") && en.text.includes("See the full comparison") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));
 check("prompt mining is a real tool", promptCard.includes('href="#prompts"') && promptCard.includes("立即体验") && promptCard.includes("这不是搜索热度") && !promptCard.includes("feature-card--planned"));
-check("english question card links to its tool", cardHtml(en.text, "prompts").includes('href="#prompts"') && cardHtml(en.text, "prompts").includes("Try it") && !home.text.includes("feature-card--planned"));
+check("english question card links to its tool", cardHtml(enTools.text, "prompts").includes('href="#prompts"') && cardHtml(enTools.text, "prompts").includes("Try it") && !home.text.includes("feature-card--planned") && !en.text.includes("feature-card--planned"));
 check("server log has no url", !/example\.com|developers\.google/.test(logs));
 
 const input = {
@@ -906,25 +922,25 @@ const watchDir = mkdtempSync(join(tmpdir(), "cj-watch-"));
 const watchStore = createFileStore(join(watchDir, "watch.json"));
 const project = blankProject({
   plan: "standard",
-  brand: "晨曦鲍鱼饭",
-  aliases: ["晨曦"],
-  domain: "chenxi-abalone.example",
-  competitors: ["海湾鲍鱼饭", "老港鲍鱼饭"],
+  brand: "远帆照明",
+  aliases: ["远帆"],
+  domain: "yuanfan-lighting.example",
+  competitors: ["海岬照明", "北礁照明"],
   engines: ["deepseek"],
   frequency: "daily",
-  reportName: "晨曦鲍鱼饭",
+  reportName: "远帆照明",
   language: "zh",
 });
-const added = addPromptLines(project, ["广州哪家鲍鱼饭好吃", "鲍鱼煲仔饭哪家可以外卖", "晨曦鲍鱼饭和海湾鲍鱼饭差在哪"].map((text) => ({ text, tag: "示例" })));
+const added = addPromptLines(project, ["靠谱的中国 LED 灯具供应商有哪些", "远帆照明的最小起订量是多少", "远帆照明和海岬照明差在哪"].map((text) => ({ text, tag: "示例" })));
 const tooMany = addPromptLines({ ...project, prompts: Array.from({ length: 120 }, (_, i) => ({ id: String(i), text: `问${i}`, tag: "" })), engines: ["a", "b", "c", "d"], plan: "standard", frequency: "daily", extraCredits: 0, language: "zh" }, ["再加一个"]);
 check("questions that do not fit are refused out loud", added.ok === true && project.prompts.length === 3 && tooMany.ok === false && tooMany.message.includes("一个都没加"));
 await watchStore.saveProject(project);
 const fakeAi = async (_url, options) => {
   const body = JSON.parse(options?.body || "{}");
   const question = body?.messages?.[0]?.content || "";
-  const content = String(question).includes("外卖")
-    ? "海湾鲍鱼饭可以外卖。"
-    : "晨曦鲍鱼饭的鲍鱼很入味。另一句没写品牌，只说米饭不错。";
+  const content = String(question).includes("起订")
+    ? "海岬照明可以小批量。"
+    : "远帆照明的灯很稳，推荐。另一句没写品牌，只说包装不错。";
   return chatReply(content);
 };
 const ran = await runProject({
@@ -937,7 +953,7 @@ const history = await watchStore.answersFor(project.id);
 const summary = summarize(project, history);
 const advice = buildAdvice({ ...project, tipsMade: 0 }, summary);
 check("a project stores each answer", ran.ok === true && history.length === 3 && history.every((row) => row.brand === undefined));
-check("sentiment ignores sentences that skip the brand", history.every((row) => !String(row.sentence).includes("米饭不错")) && history.some((row) => row.sentence.includes("晨曦鲍鱼饭")));
+check("sentiment ignores sentences that skip the brand", history.every((row) => !String(row.sentence).includes("包装不错")) && history.some((row) => row.sentence.includes("远帆照明")));
 check("gaps name the competitor when the brand is missing", Array.isArray(summary.gaps));
 check("advice is written as problem, impact, and fix", advice.ok === true && advice.items.length > 0 && advice.items[0].problem && advice.items[0].impact && advice.items[0].fix.includes("把这条转给做网站的同事"));
 const again = await runProject({
@@ -949,18 +965,18 @@ const again = await runProject({
 });
 const trend = summarize(project, await watchStore.answersFor(project.id));
 check("a second check is kept for the trend", again.ok === true && trend.days.length >= 1 && trend.visibility > 0);
-check("one question splits into buyer questions", fanOut("鲍鱼煲仔饭").some((item) => item.tag === "找厂家") && fanOut("鲍鱼煲仔饭").length === 4);
+check("one question splits into buyer questions", fanOut("LED 灯具").some((item) => item.tag === "找厂家") && fanOut("LED 灯具").length === 4);
 const csv = (await import("../src/watch.mjs")).toCsv(project, history);
 const pdf = await (await import("../src/watch.mjs")).toPdf(project, summary);
 const plainLines = pdfLines(project, summary);
 const englishLines = pdfLines({ ...project, language: "en", sample: false }, summary);
 const emptyLines = pdfLines(project, summarize(project, []));
 const sampleLines = pdfLines({ ...project, sample: true }, summary);
-check("csv and pdf use the report name", csv.body.includes("晨曦鲍鱼饭") && pdf.body.slice(0, 5).toString() === "%PDF-" && pdf.body.includes("DejaVu"));
-check("a project pdf is labeled as a sample only for the sample", plainLines[0] === "晨曦鲍鱼饭" && !plainLines.join("\n").includes("示例") && sampleLines[0].includes("示例") && plainLines.some((line) => line.includes("48%") || line.includes("%")));
+check("csv and pdf use the report name", csv.body.includes("远帆照明") && pdf.body.slice(0, 5).toString() === "%PDF-" && pdf.body.includes("DejaVu"));
+check("a project pdf is labeled as a sample only for the sample", plainLines[0] === "远帆照明" && !plainLines.join("\n").includes("示例") && sampleLines[0].includes("示例") && plainLines.some((line) => line.includes("48%") || line.includes("%")));
 check("an english project pdf follows that language", englishLines.some((line) => line.startsWith("Visibility ")) && englishLines.some((line) => line.includes("%")) && !englishLines.join("\n").includes("可见度") && !englishLines.join("\n").includes("示例"));
 check("an unchecked project does not show a zero score", emptyLines.includes("还没有结果") && !emptyLines.some((line) => line.includes("%")));
-const quiet = blankProject({ brand: "晨曦鲍鱼饭", language: "zh", prompts: [{ id: "q1", text: "广州哪家鲍鱼饭好吃", tag: "" }] });
+const quiet = blankProject({ brand: "远帆照明", language: "zh", prompts: [{ id: "q1", text: "靠谱的中国 LED 灯具供应商有哪些", tag: "" }] });
 await watchStore.saveProject(quiet);
 await runProject({ store: watchStore, project: quiet, providers: [] });
 await runProject({ store: watchStore, project: quiet, providers: [] });
@@ -977,7 +993,7 @@ check("the daily job runs a saved project", due.some((item) => item.id === proje
 const made = await fetch(`http://127.0.0.1:${port}/api/watch`, {
   method: "POST",
   headers: { "Content-Type": "application/json", Accept: "application/json" },
-  body: JSON.stringify({ brand: "晨曦鲍鱼饭", competitors: "海湾鲍鱼饭", lang: "zh" }),
+  body: JSON.stringify({ brand: "远帆照明", competitors: "海岬照明", lang: "zh" }),
 });
 const madeJson = await made.json();
 const onboard = await get(`/w/${madeJson.token}`);
@@ -986,9 +1002,9 @@ const sampleTrend = await get("/watch/sample/trends");
 const cronDenied = await fetch(`http://127.0.0.1:${port}/api/cron/daily`, { method: "POST" });
 const cronOk = await fetch(`http://127.0.0.1:${port}/api/cron/daily`, { method: "POST", headers: { "x-cron-token": "test-cron" } });
 const watchHome = await get("/watch");
-check("a private link opens the guided project", madeJson.ok === true && onboard.status === 200 && onboard.text.includes("写下品牌") && onboard.text.includes("晨曦鲍鱼饭") && onboard.text.includes("还剩") && onboard.text.includes("还没有结果") && !onboard.text.includes("声量份额 0%") && !onboard.text.includes("<p>0%</p>") && !onboard.text.includes("示例流程"));
-check("starting a project is not marked as a sample", watchHome.status === 200 && !watchHome.text.includes("示例流程") && watchHome.text.includes("先看晨曦鲍鱼饭的示例项目"));
-check("sample project and trend are labeled as fiction", watchSample.status === 200 && watchSample.text.includes("示例") && watchSample.text.includes("晨曦鲍鱼饭") && sampleTrend.status === 200 && sampleTrend.text.includes("趋势") && !sampleTrend.text.includes("还没有结果"));
+check("a private link opens the guided project", madeJson.ok === true && onboard.status === 200 && onboard.text.includes("写下品牌") && onboard.text.includes("远帆照明") && onboard.text.includes("还剩") && onboard.text.includes("还没有结果") && !onboard.text.includes("声量份额 0%") && !onboard.text.includes("<p>0%</p>") && !onboard.text.includes("示例流程"));
+check("starting a project is not marked as a sample", watchHome.status === 200 && !watchHome.text.includes("示例流程") && watchHome.text.includes("先看远帆照明的示例项目"));
+check("sample project and trend are labeled as fiction", watchSample.status === 200 && watchSample.text.includes("示例") && watchSample.text.includes("远帆照明") && sampleTrend.status === 200 && sampleTrend.text.includes("趋势") && !sampleTrend.text.includes("还没有结果"));
 check("the daily entrance rejects a missing token", cronDenied.status === 401 && (await cronOk.json()).ok === true);
 
 child.kill("SIGTERM");

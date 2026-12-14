@@ -51,12 +51,11 @@ export function copy(lang) {
         : "See whether ChatGPT, Perplexity, Gemini, and DeepSeek mention your brand, what to change, and how.",
     },
     nav: [
-      { href: "#diagnose", label: zh ? "诊断" : "Check" },
+      { href: zh ? "/#home-sample" : "/en/#home-sample", label: zh ? "示例报告" : "Sample" },
+      { href: zh ? "/#scope" : "/en/#scope", label: zh ? "范围" : "Scope" },
+      { href: zh ? "/#pricing" : "/en/#pricing", label: zh ? "价格" : "Pricing" },
+      { href: zh ? "/tools" : "/en/tools", label: zh ? "更多免费工具" : "Free tools" },
       { href: zh ? "/watch" : "/en/watch", label: zh ? "监测" : "Monitoring" },
-      { href: "#can-do", label: zh ? "能做什么" : "What it does" },
-      { href: "#scope", label: zh ? "范围" : "Scope" },
-      { href: "#pricing", label: zh ? "价格" : "Pricing" },
-      { href: "#faq", label: zh ? "问答" : "FAQ" },
     ],
     wallTitle: zh ? "覆盖这些 AI 搜索和大模型" : "Covers these AI search tools and models",
     wallCaption: "",
@@ -152,15 +151,28 @@ export function copy(lang) {
     menu: zh ? "菜单" : "Menu",
     skip: zh ? "跳到诊断" : "Skip to the check",
     hero: {
-      eyebrow: "澄见",
-      title: zh ? "看清网站问题，把修改落到页面。" : "See the problem, and put the edit on the page.",
+      eyebrow: zh ? "给外贸老板的 AI 搜索检查" : "An AI search check for people who export",
+      title: zh ? "客户问 AI 买什么，AI 会说起你吗？" : "When a buyer asks an AI what to buy, does it say your name?",
+      mark: zh ? "你" : "your",
       lede: zh
         ? "想要修改建议时，再写你们是做什么的、卖给谁、买家常问什么。"
         : "Add what you sell, who buys it, and what buyers ask, when you want edit suggestions.",
       promise: zh
-        ? "看看 ChatGPT、Perplexity、Gemini、DeepSeek 这些 AI 会不会推荐你的品牌，哪里要改，怎么改。"
-        : "See whether ChatGPT, Perplexity, Gemini, and DeepSeek would recommend your brand, what to change, and how.",
+        ? "贴上你的网址，约 30 秒，看到 ChatGPT、Perplexity、Gemini、DeepSeek 有没有提到你的品牌，以及页面上先改哪一句。"
+        : "Paste your URL. In about 30 seconds, see whether ChatGPT, Perplexity, Gemini, and DeepSeek mention your brand, and which sentence to change first.",
+      notes: zh ? "免费 · 不用注册 · 不会存你的网址和报告" : "Free · no account · the URL and the report are not saved",
     },
+    homeSteps: zh
+      ? [
+          ["01", "贴网址", "不用注册，也不用提前准备。"],
+          ["02", "看 AI 怎么说你", "有没有被提到，排第几，说得好不好。"],
+          ["03", "照着改", "每条都写成：问题是什么、对生意的影响、怎么改。"],
+        ]
+      : [
+          ["01", "Paste the URL", "No account, and nothing to prepare first."],
+          ["02", "See what the AI says", "Whether you were mentioned, where you placed, and whether it was praise."],
+          ["03", "Follow the edit", "Each point says what is wrong, what it does to the business, and what to change."],
+        ],
     steps: zh
       ? ["写下网址和事实", "读取公开页面", "生成行动卡", "你自己改页面", "再测一次"]
       : ["Write the URL and the facts", "Read public pages", "Write the action cards", "You edit the site", "Check again"],
@@ -170,7 +182,7 @@ export function copy(lang) {
       audience: zh ? "卖给谁（选填）" : "Who buys it (optional)",
       questions: zh ? "买家常问什么（选填）" : "What buyers ask (optional)",
       urlHint: "https://example.com/",
-      descriptionHint: zh ? "用你能负责的事实写，例如：在广州做鲍鱼煲仔饭，可以堂食和外卖。" : "Facts you can stand behind. Example: abalone claypot rice in Guangzhou, for dine-in and takeaway.",
+      descriptionHint: zh ? "用你能负责的事实写，例如：广东的 LED 灯具工厂，做出口，有认证。" : "Facts you can stand behind. Example: an LED lighting factory in Guangdong that exports and holds certificates.",
       audienceHint: zh ? "例如：海外工程采购" : "Example: overseas project buyers",
       questionsHint: zh ? "每行一个问题，最多 5 个" : "One question per line, up to 5",
       submit: zh ? "开始免费检测" : "Start the free check",
@@ -260,18 +272,18 @@ export function copy(lang) {
     faq: zh
       ? [
           ["这个工具做什么？", "你给一个公开网址。它告诉你标题和简介写清楚没有、AI 能不能读到，并写成你可以自己改的步骤。改页面的是你。"],
-          ["它不做什么？", "不告诉你现在排第几。监测会按你选的频率再查，免费的那一次检查不会自己再跑。"],
+          ["它不做什么？", "不告诉你现在排第几。分数不是排名预测。监测会按你选的频率再查，免费的那一次检查不会自己再跑。"],
           ["为什么有的结果被锁住？", `免费结果先展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整改法。其余只显示问题名称。完整报告还不能在线解锁，也不会跳到付款。`],
           ["会保存我的网址和页面吗？", "不保存网址、页面和报告。问 AI 时，品牌名和问题会发给你选的那一家，我们这边不留底。"],
-          ["示例是客户案例吗？", "不是。晨曦鲍鱼饭是编出来演示报告的，不是真实客户。"],
+          ["示例是客户案例吗？", "不是。远帆照明是编出来演示报告的，不是真实客户。"],
           ["免费检查和四档监测有什么区别？", `免费检测可以直接用。新项目先试用 7 天。轻量版 $${money(PLANS[0].priceUsd)} / 月（¥${money(PLANS[0].priceCny)}）：16 个问题、每月 2,000 个额度、每天查、每周 3 条建议、1 个项目。标准版 $${money(PLANS[1].priceUsd)} / 月（¥${money(PLANS[1].priceCny)}）：120 个问题、每月 15,000 个额度。进阶版 $${money(PLANS[2].priceUsd)} / 月（¥${money(PLANS[2].priceCny)}）：403 个问题、每月 50,000 个额度，可以每天或每周查。企业版 $${money(PLANS[3].priceUsd)} / 月（¥${money(PLANS[3].priceCny)}）：1,000 个问题、每月 124,000 个额度。年付都省 15%。另有按次诊断 ¥${money(ONCE.priceCny)}（$${money(ONCE.priceUsd)}），只查一次，不算在四档里。没有在线付款，用「申请购买」发邮件。`],
         ].map(([q, a]) => ({ q, a }))
       : [
           ["What does the tool do?", "You give a public URL. It tells you whether the title and summary are clear, whether an AI can read the page, and what you can edit yourself."],
-          ["What does it not do?", "It does not say what rank you have. A saved monitoring project checks again on the schedule you pick. The free one-time check does not repeat by itself."],
+          ["What does it not do?", "It does not say what rank you have. The score is not a ranking prediction. A saved monitoring project checks again on the schedule you pick. The free one-time check does not repeat by itself."],
           ["Why are some results locked?", `The free result opens ${LIMITS.maxUnlocked} items first, and one of them includes the full edit. The rest show only the issue name. The full report cannot be unlocked online, and nothing goes to a checkout.`],
           ["Do you store the URL or the page?", "No. The URL, the page, and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and we do not keep a copy."],
-          ["Is the sample a real client?", "No. Chenxi Abalone Rice is invented to show a report. It is not a real customer."],
+          ["Is the sample a real client?", "No. Yuanfan Lighting is invented to show a report. It is not a real customer."],
           ["What is the difference between the free check and the four plans?", `The free check is ready to use. New projects start with a 7-day trial. Lite is $${PLANS[0].priceUsd} a month (¥${money(PLANS[0].priceCny)}): 16 questions, 2,000 credits, daily, 3 suggestions a week, 1 project. Standard is $${PLANS[1].priceUsd} a month (¥${money(PLANS[1].priceCny)}): 120 questions, 15,000 credits. Premium is $${PLANS[2].priceUsd} a month (¥${money(PLANS[2].priceCny)}): 403 questions, 50,000 credits, daily or weekly. Enterprise is $${PLANS[3].priceUsd} a month (¥${money(PLANS[3].priceCny)}): 1,000 questions, 124,000 credits. Yearly billing is 15% less. A one-time diagnosis is ¥${money(ONCE.priceCny)} ($${ONCE.priceUsd}) and is not one of the four plans. There is no online payment. Use Request to buy.`],
         ].map(([q, a]) => ({ q, a })),
     monitorTitle: zh ? "AI品牌词查询" : "Brand-term check",

@@ -3,20 +3,20 @@ import { buildBotMatrix, computeScore } from "./score.mjs";
 
 const FACTS = {
   zh: {
-    description: "在广州做鲍鱼煲仔饭和鲍汁捞饭，可以堂食，也可以外卖。",
-    audience: "在广州想吃鲍鱼饭的人",
-    questions: ["广州哪家鲍鱼饭好吃？", "晨曦鲍鱼饭可以外卖吗？"],
+    description: "广东的 LED 灯具工厂，做出口。产品页还要写上认证和最小起订量。",
+    audience: "海外采购商找中国 LED 灯具工厂",
+    questions: ["靠谱的中国 LED 灯具供应商有哪些？", "远帆照明的最小起订量是多少？"],
   },
   en: {
-    description: "Serves abalone claypot rice and rice with abalone sauce in Guangzhou, for dine-in and takeaway.",
-    audience: "People in Guangzhou looking for abalone rice",
-    questions: ["Where is good abalone rice in Guangzhou?", "Does Chenxi Abalone Rice offer takeaway?"],
+    description: "An LED lighting factory in Guangdong that exports. The product page still needs the certificates and the minimum order.",
+    audience: "Overseas buyers looking for an LED lighting factory in China",
+    questions: ["Best LED lighting manufacturers in China for wholesale?", "What is the minimum order at Yuanfan Lighting?"],
   },
 };
 
 function inputFor(lang) {
   return {
-    url: "https://chenxi-abalone.example/",
+    url: "https://yuanfan-lighting.example/",
     ...FACTS[lang],
     lang,
   };
@@ -51,11 +51,11 @@ export function sampleModels(lang) {
     fetched: lang === "en" ? "What this sample looked at" : "这份示例看过的内容",
     lockedHint: lang === "en" ? "Evidence, the edit task, and the draft are in the full report." : "证据、修改任务和草稿在完整报告里。",
   };
-  const page = "https://chenxi-abalone.example/";
+  const page = "https://yuanfan-lighting.example/";
   const banner = lang === "en" ? "Sample" : "示例";
   const intro = lang === "en"
-    ? "Chenxi Abalone Rice sells abalone claypot rice and rice with abalone sauce. The page does not yet say the dishes or that you can eat in or take them away, so an AI recommending restaurants may leave it out."
-    : "晨曦鲍鱼饭卖鲍鱼煲仔饭和鲍汁捞饭。这一页还没有把菜品和能不能堂食、外卖写清楚，AI 在推荐餐厅时可能漏掉它。";
+    ? "Yuanfan Lighting is an invented LED lighting factory that exports. The product page does not yet name the certificates or the minimum order, so an AI answering an overseas buyer may leave it out."
+    : "远帆照明是编出来的 LED 灯具出口工厂。产品页还没写认证和最小起订量，AI 在回答海外买家时可能漏掉它。";
   const progress = [
     { label: lang === "en" ? "Write the URL and the facts" : "写下网址和事实", state: "done" },
     { label: lang === "en" ? "Read public pages" : "读取公开页面", state: "done" },
@@ -73,19 +73,19 @@ export function sampleModels(lang) {
     claimsSearchPerformance: false,
     claimsAiMonitoring: false,
     reminder: lang === "en"
-      ? "Start with the summary: name the two dishes, and say guests can dine in or take them away."
-      : "先改简介，写上鲍鱼煲仔饭和鲍汁捞饭，并写一句可以堂食或外卖。",
+      ? "Start with the product page: name the certificates you hold, and write the minimum order."
+      : "先改产品页，写上你们有的认证，以及最小起订量。",
     fetched: [
       { role: "home", url: page, status: 200, bytes: 4200 },
-      { role: "robots", url: "https://chenxi-abalone.example/robots.txt", status: 200, bytes: 80 },
+      { role: "robots", url: "https://yuanfan-lighting.example/robots.txt", status: 200, bytes: 80 },
     ],
     botMatrix: buildBotMatrix("User-agent: GPTBot\nDisallow: /\n", lang),
     coverage: {
       pages: [{ role: lang === "en" ? "Page checked" : "所查页面", url: page, status: 200 }],
-      files: [{ role: "robots.txt", url: "https://chenxi-abalone.example/robots.txt", status: 200 }],
+      files: [{ role: "robots.txt", url: "https://yuanfan-lighting.example/robots.txt", status: 200 }],
       missed: [{
         role: "sitemap",
-        url: "https://chenxi-abalone.example/sitemap.xml",
+        url: "https://yuanfan-lighting.example/sitemap.xml",
         reason: lang === "en" ? "Fictional timeout. The file was not read." : "虚构的超时，没有读到。",
       }],
     },
@@ -94,7 +94,7 @@ export function sampleModels(lang) {
   const before = {
     ...shared,
     kicker: lang === "en" ? "Sample" : "示例",
-    title: lang === "en" ? "Chenxi Abalone Rice" : "晨曦鲍鱼饭",
+    title: lang === "en" ? "Yuanfan Lighting" : "远帆照明",
     passes: [
       { code: "title-ok", label: passLabel("title-ok", lang) },
       { code: "h1-ok", label: passLabel("h1-ok", lang) },
@@ -104,7 +104,7 @@ export function sampleModels(lang) {
       card("meta-missing", lang, {
         page,
         location: lang === "en" ? "Fictional head" : "虚构页面 head",
-        excerpt: lang === "en" ? "The page title is Chenxi Abalone Rice. There is no short summary." : "网页标题是晨曦鲍鱼饭，没有一句简介。",
+        excerpt: lang === "en" ? "The page title is Yuanfan Lighting. There is no short summary." : "网页标题是远帆照明，没有一句简介。",
       }, true),
       card("audience-gap", lang, {
         page,
@@ -112,18 +112,18 @@ export function sampleModels(lang) {
         excerpt: FACTS[lang].audience,
       }, true),
       card("robots-blocks", lang, {
-        page: "https://chenxi-abalone.example/robots.txt",
+        page: "https://yuanfan-lighting.example/robots.txt",
         location: lang === "en" ? "Fictional line 4" : "虚构第 4 行",
         excerpt: lang === "en" ? "Fictional rule, not read from a real file:\nUser-agent: GPTBot\nDisallow: /" : "虚构规则，没有读取真实文件：\nUser-agent: GPTBot\nDisallow: /",
         blocked: [{ bot: "GPTBot", line: 4, text: "Disallow: /" }],
       }, true),
       card("llms-missing", lang, {
-        page: "https://chenxi-abalone.example/llms.txt",
+        page: "https://yuanfan-lighting.example/llms.txt",
         location: "/llms.txt",
         excerpt: lang === "en" ? "Fictional 404. Not a real response." : "虚构的 404，不是真实响应。",
       }, true),
       card("sitemap-unread", lang, {
-        page: "https://chenxi-abalone.example/sitemap.xml",
+        page: "https://yuanfan-lighting.example/sitemap.xml",
         location: "/sitemap.xml",
         excerpt: lang === "en" ? "Fictional timeout. The file was not read, so this sample does not call it missing." : "虚构的超时。文件没有读到，所以示例不把它写成缺失。",
       }, false),
@@ -133,41 +133,41 @@ export function sampleModels(lang) {
   const zh = lang !== "en";
   const [summary, audience, blocked] = before.findings;
   Object.assign(summary, zh ? {
-    plainProblem: "网页没有一句简介，看不出你们卖鲍鱼煲仔饭。",
-    plainImpact: "AI 推荐广州鲍鱼饭时可能漏掉你们。",
-    plainFix: "在首页加一句，写清鲍鱼煲仔饭、鲍汁捞饭，以及可以堂食和外卖。",
-    plainDraft: "晨曦鲍鱼饭在广州做鲍鱼煲仔饭和鲍汁捞饭，可以堂食，也可以外卖。",
+    plainProblem: "产品页没写认证和最小起订量。",
+    plainImpact: "海外买家比的是认证和起订量。AI 答不出，询盘会去写了的工厂。",
+    plainFix: "在产品页写上你们有的认证，以及最小起订量。",
+    plainDraft: "远帆照明是广东的 LED 灯具工厂，做出口。产品有认证，最小起订量写在这一页。",
   } : {
-    plainProblem: "The page has no one-line summary, so it is unclear that you sell abalone claypot rice.",
-    plainImpact: "An AI recommending abalone rice in Guangzhou may leave you out.",
-    plainFix: "Add one sentence: the two dishes, and that guests can dine in or take them away.",
-    plainDraft: "Chenxi Abalone Rice in Guangzhou serves abalone claypot rice and rice with abalone sauce, for dine-in and takeaway.",
+    plainProblem: "The product page does not name the certificates or the minimum order.",
+    plainImpact: "Overseas buyers compare certificates and the minimum order. If an AI cannot answer, the inquiry goes to a factory that wrote them down.",
+    plainFix: "On the product page, name the certificates you hold and the minimum order.",
+    plainDraft: "Yuanfan Lighting is an LED lighting factory in Guangdong that exports. The certificates and the minimum order are on this page.",
   });
   Object.assign(audience, zh ? {
-    plainProblem: "页面上没有写你们在广州，卖给想吃鲍鱼饭的人。",
-    plainImpact: "AI 不知道该把你们推荐给谁。",
-    plainFix: "写上「在广州想吃鲍鱼饭的人」，用客人自己的说法。",
+    plainProblem: "英文页没写工厂在哪，也没写出口了多久。",
+    plainImpact: "买家不知道你们是不是能出货的工厂。",
+    plainFix: "写上工厂所在的城市，以及出口过哪些市场。",
   } : {
-    plainProblem: "The page does not say you are in Guangzhou, selling to people who want abalone rice.",
-    plainImpact: "An AI does not know which guests to recommend you to.",
-    plainFix: "Write “people in Guangzhou looking for abalone rice,” in a guest’s own words.",
+    plainProblem: "The English page does not say where the factory is, or how long you have exported.",
+    plainImpact: "A buyer cannot tell whether you are a factory that can ship.",
+    plainFix: "Name the city of the factory, and the markets you have exported to.",
   });
   Object.assign(blocked, zh ? {
-    plainProblem: "有的 AI 被挡在网站外面，读不到菜单。",
-    plainImpact: "客人问「广州哪家鲍鱼饭好吃」时，这些 AI 可能看不到你们。",
-    plainFix: "请同事允许这些 AI 读取菜单页。",
+    plainProblem: "询盘页 AI 读不到。",
+    plainImpact: "买家问「靠谱的中国 LED 灯具供应商有哪些」时，这些 AI 用不上你们的询盘说明。",
+    plainFix: "把这条转给做网站的同事：把询盘页里的关键句写成页面上的文字。",
     plainColleague: "请不要把常见的 AI 访问挡在整站外面。",
   } : {
-    plainProblem: "Some AIs are kept out of the site and cannot read the menu.",
-    plainImpact: "When a guest asks where to eat abalone rice in Guangzhou, those AIs may never see you.",
-    plainFix: "Ask your colleague to let these AIs read the menu page.",
+    plainProblem: "An AI cannot read the inquiry page.",
+    plainImpact: "When a buyer asks for LED lighting manufacturers in China, those AIs cannot use your inquiry notes.",
+    plainFix: "Pass this to the person who edits the site: put the key sentences from the inquiry page into the page text.",
     plainColleague: "Do not keep common AI visits out of the whole site.",
   });
 
   const after = {
     ...shared,
     kicker: lang === "en" ? "Sample" : "示例",
-    title: lang === "en" ? "Chenxi Abalone Rice" : "晨曦鲍鱼饭",
+    title: lang === "en" ? "Yuanfan Lighting" : "远帆照明",
     recheckTitle: lang === "en" ? "After another check" : "再测一次之后",
     recheckNote: lang === "en"
       ? "After you edit, check the same address again and compare what changed."

@@ -63,7 +63,7 @@ npm test
 真假爬虫识别不需要这些密钥。IP 段来自 OpenAI 的 `gptbot.json`、`searchbot.json`、`chatgpt-user.json`，Google 的 `googlebot.json` 和 `special-crawlers.json`，Bing 的 `bingbot.json`，Perplexity 的 `perplexitybot.json` 和 `perplexity-user.json`。首页上的爬虫抓取检测默认不显示；只有 `ENABLE_CRAWLER_TOOL=1` 时，`/api/crawlers` 和对应表单才重新打开。
 
 `MONITOR_DAILY_CALLS` 默认 200，是品牌词、出现次数、引用页、提示词、意图和情感共用的每天调用上限。每个 IP 每 10 分钟最多 2 次。不联网的 Kimi 对话用 `api.moonshot.cn`；引用页用文档里的 `api.moonshot.ai`。
-- `/sample` 里的晨曦鲍鱼饭是虚构示例，不是客户，复测对照也是编的。
+- `/sample` 里的远帆照明是虚构示例，不是客户，复测对照也是编的。
 
 ## 额度
 

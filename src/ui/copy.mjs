@@ -182,7 +182,7 @@ export function copy(lang) {
       audience: zh ? "卖给谁（选填）" : "Who buys it (optional)",
       questions: zh ? "买家常问什么（选填）" : "What buyers ask (optional)",
       urlHint: "https://example.com/",
-      descriptionHint: zh ? "用你能负责的事实写，例如：在广州做鲍鱼煲仔饭，可以堂食和外卖。" : "Facts you can stand behind. Example: abalone claypot rice in Guangzhou, for dine-in and takeaway.",
+      descriptionHint: zh ? "用你能负责的事实写，例如：广东的 LED 灯具工厂，做出口，有认证。" : "Facts you can stand behind. Example: an LED lighting factory in Guangdong that exports and holds certificates.",
       audienceHint: zh ? "例如：海外工程采购" : "Example: overseas project buyers",
       questionsHint: zh ? "每行一个问题，最多 5 个" : "One question per line, up to 5",
       submit: zh ? "开始免费检测" : "Start the free check",
@@ -275,7 +275,7 @@ export function copy(lang) {
           ["它不做什么？", "不告诉你现在排第几。分数不是排名预测。监测会按你选的频率再查，免费的那一次检查不会自己再跑。"],
           ["为什么有的结果被锁住？", `免费结果先展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整改法。其余只显示问题名称。完整报告还不能在线解锁，也不会跳到付款。`],
           ["会保存我的网址和页面吗？", "不保存网址、页面和报告。问 AI 时，品牌名和问题会发给你选的那一家，我们这边不留底。"],
-          ["示例是客户案例吗？", "不是。晨曦鲍鱼饭是编出来演示报告的，不是真实客户。"],
+          ["示例是客户案例吗？", "不是。远帆照明是编出来演示报告的，不是真实客户。"],
           ["免费检查和四档监测有什么区别？", `免费检测可以直接用。新项目先试用 7 天。轻量版 $${money(PLANS[0].priceUsd)} / 月（¥${money(PLANS[0].priceCny)}）：16 个问题、每月 2,000 个额度、每天查、每周 3 条建议、1 个项目。标准版 $${money(PLANS[1].priceUsd)} / 月（¥${money(PLANS[1].priceCny)}）：120 个问题、每月 15,000 个额度。进阶版 $${money(PLANS[2].priceUsd)} / 月（¥${money(PLANS[2].priceCny)}）：403 个问题、每月 50,000 个额度，可以每天或每周查。企业版 $${money(PLANS[3].priceUsd)} / 月（¥${money(PLANS[3].priceCny)}）：1,000 个问题、每月 124,000 个额度。年付都省 15%。另有按次诊断 ¥${money(ONCE.priceCny)}（$${money(ONCE.priceUsd)}），只查一次，不算在四档里。没有在线付款，用「申请购买」发邮件。`],
         ].map(([q, a]) => ({ q, a }))
       : [
@@ -283,7 +283,7 @@ export function copy(lang) {
           ["What does it not do?", "It does not say what rank you have. The score is not a ranking prediction. A saved monitoring project checks again on the schedule you pick. The free one-time check does not repeat by itself."],
           ["Why are some results locked?", `The free result opens ${LIMITS.maxUnlocked} items first, and one of them includes the full edit. The rest show only the issue name. The full report cannot be unlocked online, and nothing goes to a checkout.`],
           ["Do you store the URL or the page?", "No. The URL, the page, and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and we do not keep a copy."],
-          ["Is the sample a real client?", "No. Chenxi Abalone Rice is invented to show a report. It is not a real customer."],
+          ["Is the sample a real client?", "No. Yuanfan Lighting is invented to show a report. It is not a real customer."],
           ["What is the difference between the free check and the four plans?", `The free check is ready to use. New projects start with a 7-day trial. Lite is $${PLANS[0].priceUsd} a month (¥${money(PLANS[0].priceCny)}): 16 questions, 2,000 credits, daily, 3 suggestions a week, 1 project. Standard is $${PLANS[1].priceUsd} a month (¥${money(PLANS[1].priceCny)}): 120 questions, 15,000 credits. Premium is $${PLANS[2].priceUsd} a month (¥${money(PLANS[2].priceCny)}): 403 questions, 50,000 credits, daily or weekly. Enterprise is $${PLANS[3].priceUsd} a month (¥${money(PLANS[3].priceCny)}): 1,000 questions, 124,000 credits. Yearly billing is 15% less. A one-time diagnosis is ¥${money(ONCE.priceCny)} ($${ONCE.priceUsd}) and is not one of the four plans. There is no online payment. Use Request to buy.`],
         ].map(([q, a]) => ({ q, a })),
     monitorTitle: zh ? "AI品牌词查询" : "Brand-term check",

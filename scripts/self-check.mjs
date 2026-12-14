@@ -253,9 +253,9 @@ const geoDeep = await runGeo({
 });
 check("deepseek geo reports appearance and average place", geoDeep.providers[0].questions[0].probability === "3/3" && geoDeep.providers[0].questions[0].averageOrder === 1 && geoDeep.methodNote.includes("本次结果来自 DeepSeek") && !JSON.stringify(geoDeep).includes("secret-key"));
 const citedDeep = await runCitations({
-  input: { domain: "chenxi-abalone.example", questions: ["鲍鱼饭"], providers: ["deepseek"], lang: "zh" },
+  input: { domain: "yuanfan-lighting.example", questions: ["LED 灯具"], providers: ["deepseek"], lang: "zh" },
   providers: [{ ...deepseek, kind: "deepseek-mentions" }],
-  fetchImpl: async () => chatReply(JSON.stringify({ urls: ["https://chenxi-abalone.example/a", "https://other.test/b", "https://gone.test/c"] })),
+  fetchImpl: async () => chatReply(JSON.stringify({ urls: ["https://yuanfan-lighting.example/a", "https://other.test/b", "https://gone.test/c"] })),
   fetchPage: async (url) => !String(url).includes("gone.test"),
 });
 check("deepseek citations keep only pages that open", citedDeep.methodNote.includes("AI 回答里提到的网页") && citedDeep.providers[0].questions[0].urls.length === 2 && citedDeep.providers[0].questions[0].urls.some((item) => item.yours) && citedDeep.providers[0].questions[0].urls.every((item) => !item.url.includes("gone.test")));
@@ -477,7 +477,7 @@ function visibleText(value) {
   return String(value).replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
 }
 const reportBanned = ["HTTP", "robots", "sitemap", "example.invalid", "字节", "假装", "user-agent", "JSON", "状态码", "服务器", "浏览器里", "API", "接口", "密钥", "采样", "构建", "联网搜索", "不承诺排名", "待定", "预约咨询", "免费初诊", "计划中"];
-check("sample is labeled fictional", html.includes("示例") && html.includes("晨曦鲍鱼饭") && html.includes("鲍鱼煲仔饭") && html.includes("问题是什么") && html.includes("对生意的影响") && html.includes("怎么改") && html.includes("先改这三处"));
+check("sample is labeled fictional", html.includes("示例") && html.includes("远帆照明") && html.includes("最小起订量") && html.includes("问题是什么") && html.includes("对生意的影响") && html.includes("怎么改") && html.includes("先改这三处"));
 check("sample report hides fetch logs", !reportBanned.some((word) => visibleText(html).includes(word)));
 check("sample includes an unverified item", html.includes("待验证"));
 check("sample leads with the report", html.includes("优先处理") && html.includes('data-component="finding-board"') && !html.includes("没有取得") && !html.includes("取得的内容页") && !html.includes("example.invalid"));
@@ -802,7 +802,7 @@ check("404 links home", missingPage.status === 404 && missingPage.text.includes(
 const englishMissing = await get("/en/no-such-page");
 check("english 404 is english", englishMissing.status === 404 && englishMissing.text.includes("This page is not here") && englishMissing.text.includes('href="/en/"') && !englishMissing.text.includes("没有这个页面"));
 const englishSample = await get("/en/sample");
-check("english sample has its own title", englishSample.status === 200 && englishSample.text.includes("<title>Sample report · Chengjian</title>") && englishSample.text.includes("A sample page diagnosis for Chenxi Abalone Rice."));
+check("english sample has its own title", englishSample.status === 200 && englishSample.text.includes("<title>Sample report · Chengjian</title>") && englishSample.text.includes("A sample page diagnosis for Yuanfan Lighting."));
 check("english sample hides fetch logs", !reportBanned.some((word) => visibleText(englishSample.text).includes(word)));
 const samplePage = await get("/sample");
 check("chinese sample hides fetch logs", samplePage.status === 200 && !reportBanned.some((word) => visibleText(samplePage.text).includes(word)));
@@ -922,25 +922,25 @@ const watchDir = mkdtempSync(join(tmpdir(), "cj-watch-"));
 const watchStore = createFileStore(join(watchDir, "watch.json"));
 const project = blankProject({
   plan: "standard",
-  brand: "晨曦鲍鱼饭",
-  aliases: ["晨曦"],
-  domain: "chenxi-abalone.example",
-  competitors: ["海湾鲍鱼饭", "老港鲍鱼饭"],
+  brand: "远帆照明",
+  aliases: ["远帆"],
+  domain: "yuanfan-lighting.example",
+  competitors: ["海岬照明", "北礁照明"],
   engines: ["deepseek"],
   frequency: "daily",
-  reportName: "晨曦鲍鱼饭",
+  reportName: "远帆照明",
   language: "zh",
 });
-const added = addPromptLines(project, ["广州哪家鲍鱼饭好吃", "鲍鱼煲仔饭哪家可以外卖", "晨曦鲍鱼饭和海湾鲍鱼饭差在哪"].map((text) => ({ text, tag: "示例" })));
+const added = addPromptLines(project, ["靠谱的中国 LED 灯具供应商有哪些", "远帆照明的最小起订量是多少", "远帆照明和海岬照明差在哪"].map((text) => ({ text, tag: "示例" })));
 const tooMany = addPromptLines({ ...project, prompts: Array.from({ length: 120 }, (_, i) => ({ id: String(i), text: `问${i}`, tag: "" })), engines: ["a", "b", "c", "d"], plan: "standard", frequency: "daily", extraCredits: 0, language: "zh" }, ["再加一个"]);
 check("questions that do not fit are refused out loud", added.ok === true && project.prompts.length === 3 && tooMany.ok === false && tooMany.message.includes("一个都没加"));
 await watchStore.saveProject(project);
 const fakeAi = async (_url, options) => {
   const body = JSON.parse(options?.body || "{}");
   const question = body?.messages?.[0]?.content || "";
-  const content = String(question).includes("外卖")
-    ? "海湾鲍鱼饭可以外卖。"
-    : "晨曦鲍鱼饭的鲍鱼很入味。另一句没写品牌，只说米饭不错。";
+  const content = String(question).includes("起订")
+    ? "海岬照明可以小批量。"
+    : "远帆照明的灯很稳，推荐。另一句没写品牌，只说包装不错。";
   return chatReply(content);
 };
 const ran = await runProject({
@@ -953,7 +953,7 @@ const history = await watchStore.answersFor(project.id);
 const summary = summarize(project, history);
 const advice = buildAdvice({ ...project, tipsMade: 0 }, summary);
 check("a project stores each answer", ran.ok === true && history.length === 3 && history.every((row) => row.brand === undefined));
-check("sentiment ignores sentences that skip the brand", history.every((row) => !String(row.sentence).includes("米饭不错")) && history.some((row) => row.sentence.includes("晨曦鲍鱼饭")));
+check("sentiment ignores sentences that skip the brand", history.every((row) => !String(row.sentence).includes("包装不错")) && history.some((row) => row.sentence.includes("远帆照明")));
 check("gaps name the competitor when the brand is missing", Array.isArray(summary.gaps));
 check("advice is written as problem, impact, and fix", advice.ok === true && advice.items.length > 0 && advice.items[0].problem && advice.items[0].impact && advice.items[0].fix.includes("把这条转给做网站的同事"));
 const again = await runProject({
@@ -965,18 +965,18 @@ const again = await runProject({
 });
 const trend = summarize(project, await watchStore.answersFor(project.id));
 check("a second check is kept for the trend", again.ok === true && trend.days.length >= 1 && trend.visibility > 0);
-check("one question splits into buyer questions", fanOut("鲍鱼煲仔饭").some((item) => item.tag === "找厂家") && fanOut("鲍鱼煲仔饭").length === 4);
+check("one question splits into buyer questions", fanOut("LED 灯具").some((item) => item.tag === "找厂家") && fanOut("LED 灯具").length === 4);
 const csv = (await import("../src/watch.mjs")).toCsv(project, history);
 const pdf = await (await import("../src/watch.mjs")).toPdf(project, summary);
 const plainLines = pdfLines(project, summary);
 const englishLines = pdfLines({ ...project, language: "en", sample: false }, summary);
 const emptyLines = pdfLines(project, summarize(project, []));
 const sampleLines = pdfLines({ ...project, sample: true }, summary);
-check("csv and pdf use the report name", csv.body.includes("晨曦鲍鱼饭") && pdf.body.slice(0, 5).toString() === "%PDF-" && pdf.body.includes("DejaVu"));
-check("a project pdf is labeled as a sample only for the sample", plainLines[0] === "晨曦鲍鱼饭" && !plainLines.join("\n").includes("示例") && sampleLines[0].includes("示例") && plainLines.some((line) => line.includes("48%") || line.includes("%")));
+check("csv and pdf use the report name", csv.body.includes("远帆照明") && pdf.body.slice(0, 5).toString() === "%PDF-" && pdf.body.includes("DejaVu"));
+check("a project pdf is labeled as a sample only for the sample", plainLines[0] === "远帆照明" && !plainLines.join("\n").includes("示例") && sampleLines[0].includes("示例") && plainLines.some((line) => line.includes("48%") || line.includes("%")));
 check("an english project pdf follows that language", englishLines.some((line) => line.startsWith("Visibility ")) && englishLines.some((line) => line.includes("%")) && !englishLines.join("\n").includes("可见度") && !englishLines.join("\n").includes("示例"));
 check("an unchecked project does not show a zero score", emptyLines.includes("还没有结果") && !emptyLines.some((line) => line.includes("%")));
-const quiet = blankProject({ brand: "晨曦鲍鱼饭", language: "zh", prompts: [{ id: "q1", text: "广州哪家鲍鱼饭好吃", tag: "" }] });
+const quiet = blankProject({ brand: "远帆照明", language: "zh", prompts: [{ id: "q1", text: "靠谱的中国 LED 灯具供应商有哪些", tag: "" }] });
 await watchStore.saveProject(quiet);
 await runProject({ store: watchStore, project: quiet, providers: [] });
 await runProject({ store: watchStore, project: quiet, providers: [] });
@@ -993,7 +993,7 @@ check("the daily job runs a saved project", due.some((item) => item.id === proje
 const made = await fetch(`http://127.0.0.1:${port}/api/watch`, {
   method: "POST",
   headers: { "Content-Type": "application/json", Accept: "application/json" },
-  body: JSON.stringify({ brand: "晨曦鲍鱼饭", competitors: "海湾鲍鱼饭", lang: "zh" }),
+  body: JSON.stringify({ brand: "远帆照明", competitors: "海岬照明", lang: "zh" }),
 });
 const madeJson = await made.json();
 const onboard = await get(`/w/${madeJson.token}`);
@@ -1002,9 +1002,9 @@ const sampleTrend = await get("/watch/sample/trends");
 const cronDenied = await fetch(`http://127.0.0.1:${port}/api/cron/daily`, { method: "POST" });
 const cronOk = await fetch(`http://127.0.0.1:${port}/api/cron/daily`, { method: "POST", headers: { "x-cron-token": "test-cron" } });
 const watchHome = await get("/watch");
-check("a private link opens the guided project", madeJson.ok === true && onboard.status === 200 && onboard.text.includes("写下品牌") && onboard.text.includes("晨曦鲍鱼饭") && onboard.text.includes("还剩") && onboard.text.includes("还没有结果") && !onboard.text.includes("声量份额 0%") && !onboard.text.includes("<p>0%</p>") && !onboard.text.includes("示例流程"));
-check("starting a project is not marked as a sample", watchHome.status === 200 && !watchHome.text.includes("示例流程") && watchHome.text.includes("先看晨曦鲍鱼饭的示例项目"));
-check("sample project and trend are labeled as fiction", watchSample.status === 200 && watchSample.text.includes("示例") && watchSample.text.includes("晨曦鲍鱼饭") && sampleTrend.status === 200 && sampleTrend.text.includes("趋势") && !sampleTrend.text.includes("还没有结果"));
+check("a private link opens the guided project", madeJson.ok === true && onboard.status === 200 && onboard.text.includes("写下品牌") && onboard.text.includes("远帆照明") && onboard.text.includes("还剩") && onboard.text.includes("还没有结果") && !onboard.text.includes("声量份额 0%") && !onboard.text.includes("<p>0%</p>") && !onboard.text.includes("示例流程"));
+check("starting a project is not marked as a sample", watchHome.status === 200 && !watchHome.text.includes("示例流程") && watchHome.text.includes("先看远帆照明的示例项目"));
+check("sample project and trend are labeled as fiction", watchSample.status === 200 && watchSample.text.includes("示例") && watchSample.text.includes("远帆照明") && sampleTrend.status === 200 && sampleTrend.text.includes("趋势") && !sampleTrend.text.includes("还没有结果"));
 check("the daily entrance rejects a missing token", cronDenied.status === 401 && (await cronOk.json()).ok === true);
 
 child.kill("SIGTERM");

@@ -133,10 +133,10 @@ function demoRows(rows) {
 function demoCard(lang, id) {
   const zh = lang !== "en";
   const tag = zh ? "示例" : "Sample";
-  const brand = zh ? "晨曦鲍鱼饭" : "Chenxi Abalone Rice";
+  const brand = zh ? "远帆照明" : "Yuanfan Lighting";
   let body = "";
   if (id === "geo") {
-    body = `<p class="demo-kicker">${escapeText(zh ? "客人问：广州哪家鲍鱼饭好吃" : "A guest asks: where to eat good abalone rice in Guangzhou")}</p>${demoRows([
+    body = `<p class="demo-kicker">${escapeText(zh ? "买家问：靠谱的中国 LED 灯具供应商有哪些" : "A buyer asks: Best LED lighting manufacturers in China for wholesale")}</p>${demoRows([
       ["ChatGPT", zh ? "出现 4/5 · 第 1 个提到" : "Shown 4/5 · mentioned 1st", "m80"],
       ["DeepSeek", zh ? "出现 3/5 · 第 2 个提到" : "Shown 3/5 · mentioned 2nd", "m60"],
       [zh ? "豆包" : "Doubao", zh ? "出现 2/5 · 第 3 个提到" : "Shown 2/5 · mentioned 3rd", "m40"],
@@ -151,9 +151,9 @@ function demoCard(lang, id) {
     ])}`;
   } else if (id === "cite") {
     body = `<p class="demo-kicker">${escapeText(zh ? "回答里引用的网页" : "Pages cited in the answer")}</p>${demoRows([
-      ["chenxi-abalone.example/menu", zh ? "你的网站" : "Your site"],
-      ["guangzhou-eats.example/abalone-rice", zh ? "别人的网站" : "Someone else's site"],
-      ["haiwan-abalone.example", zh ? "别人的网站" : "Someone else's site"],
+      ["yuanfan-lighting.example/products", zh ? "你的网站" : "Your site"],
+      ["trade-notes.example/led-factories", zh ? "别人的网站" : "Someone else's site"],
+      ["haijia-lighting.example", zh ? "别人的网站" : "Someone else's site"],
     ])}`;
   } else if (id === "fakebot") {
     body = demoRows([
@@ -162,15 +162,15 @@ function demoCard(lang, id) {
     ]);
   } else if (id === "prompts") {
     const questions = zh
-      ? ["广州哪家鲍鱼饭好吃", "鲍鱼饭外卖推荐", "鲍鱼饭一份多少钱", "晨曦鲍鱼饭和海湾鲍鱼饭差在哪", "鲍鱼煲仔饭可以加热吗"]
-      : ["Where is good abalone rice in Guangzhou", "Abalone rice for takeaway", "How much is one serving", "Chenxi versus Haiwan abalone rice", "Can the claypot rice be reheated"];
+      ? ["靠谱的中国 LED 灯具供应商有哪些", "LED 灯具最小起订量一般是多少", "远帆照明有哪些认证", "远帆照明和海岬照明差在哪", "LED 灯具交期怎么问"]
+      : ["Best LED lighting manufacturers in China for wholesale", "What is a typical minimum order for LED lighting", "Which certificates does Yuanfan Lighting hold", "Yuanfan Lighting versus Haijia Lighting", "How to ask about the lead time"];
     body = `<ol class="demo-questions">${questions.map((item) => `<li>${escapeText(item)}</li>`).join("")}</ol>`;
   } else if (id === "intent") {
     body = demoRows(zh
-      ? [["鲍鱼饭一份多少钱", "想下单"], ["晨曦和海湾哪家更好吃", "在比较"], ["晨曦鲍鱼饭官网", "找官网"]]
-      : [["How much is one serving", "Ready to order"], ["Chenxi or Haiwan, which tastes better", "Comparing"], ["Chenxi Abalone Rice site", "Looking for the site"]]);
+      ? [["LED 灯具最小起订量是多少", "想下单"], ["远帆照明和海岬照明怎么选", "在比较"], ["远帆照明官网", "找官网"]]
+      : [["What is the minimum order for LED lighting", "Ready to order"], ["Yuanfan Lighting or Haijia Lighting", "Comparing"], ["Yuanfan Lighting site", "Looking for the site"]]);
   } else if (id === "sentiment") {
-    body = `<p class="demo-kicker">${escapeText(brand)}</p><div class="mix" aria-hidden="true"><span class="pos"></span><span class="mid"></span><span class="neg"></span></div><p class="demo-mix-label">${escapeText(zh ? "夸奖 62% · 平平带过 28% · 批评 10%" : "Praise 62% · passing note 28% · criticism 10%")}</p><p class="demo-quote">${escapeText(zh ? "「鲍鱼很入味，就是等位久。」夸奖" : "“The abalone is flavorful, but the wait is long.” Praise")}</p>`;
+    body = `<p class="demo-kicker">${escapeText(brand)}</p><div class="mix" aria-hidden="true"><span class="pos"></span><span class="mid"></span><span class="neg"></span></div><p class="demo-mix-label">${escapeText(zh ? "夸奖 62% · 平平带过 28% · 批评 10%" : "Praise 62% · passing note 28% · criticism 10%")}</p><p class="demo-quote">${escapeText(zh ? "「灯很稳，就是交期久。」夸奖" : "“The lamps are steady, but the lead time is long.” Praise")}</p>`;
   } else if (id === "score") {
     body = `<div class="demo-score"><div class="demo-ring"><span>72</span></div><div><p class="demo-kicker">${escapeText(zh ? "先改简介，再补买家常问的那几个问题" : "Rewrite the summary first, then add the questions buyers ask")}</p>${demoRows([[zh ? "标题" : "Title", "80", "m80"], [zh ? "简介" : "Summary", "45", "m45 gold"], [zh ? "能不能被读到" : "Can it be read", "90", "m90"]])}</div></div>`;
   } else if (id === "structure") {
@@ -227,10 +227,10 @@ function heroPreview(lang) {
     ? [["ChatGPT", "第 2 提到"], ["Perplexity", "第 1 提到"], ["Gemini", "没提到"], ["DeepSeek", "第 1 提到"]]
     : [["ChatGPT", "Mentioned 2nd"], ["Perplexity", "Mentioned 1st"], ["Gemini", "Not mentioned"], ["DeepSeek", "Mentioned 1st"]];
   return `<aside class="hero-preview">
-    <p class="hero-preview__tag"><span class="stamp">${zh ? "示例" : "Sample"}</span> ${escapeText(zh ? "晨曦鲍鱼饭" : "Chenxi Abalone Rice")}</p>
-    <p class="hero-preview__ask">${escapeText(zh ? "买家问：广州哪家鲍鱼饭好吃" : "A buyer asks: where is the abalone rice good in Guangzhou")}</p>
+    <p class="hero-preview__tag"><span class="stamp">${zh ? "示例" : "Sample"}</span> ${escapeText(zh ? "远帆照明" : "Yuanfan Lighting")}</p>
+    <p class="hero-preview__ask">${escapeText(zh ? "买家问：靠谱的中国 LED 灯具供应商有哪些" : "A buyer asks: Best LED lighting manufacturers in China for wholesale")}</p>
     <ul>${rows.map(([name, value]) => `<li><span>${escapeText(name)}</span><strong>${escapeText(value)}</strong></li>`).join("")}</ul>
-    <p class="hero-preview__fix"><span>${zh ? "先改这一条" : "Change this first"}</span> ${escapeText(zh ? "页面虽然在卖，AI 看不出你卖什么。" : "The page is selling, but an AI cannot tell what you sell.")}</p>
+    <p class="hero-preview__fix"><span>${zh ? "先改这一条" : "Change this first"}</span> ${escapeText(zh ? "产品页没写认证和最小起订量。" : "The product page does not name the certificates or the minimum order.")}</p>
   </aside>`;
 }
 
@@ -238,14 +238,14 @@ function homeSample(lang) {
   const zh = lang !== "en";
   const findings = zh
     ? [
-      ["简介太短，看不出你卖什么。", "买家问「哪家鲍鱼饭好吃」时，AI 更可能先说海湾鲍鱼饭、老港鲍鱼饭。", "第一段写清广州、鲍鱼煲仔饭、可以堂食和外卖。", ""],
-      ["买家常问的价格、等位和外卖，页面上没有。", "AI 答不出这些，询盘会去写得更全的店。", "用买家的原话，把这三问写在页面上。", ""],
-      ["网站地图打不开，新页面不容易被找到。", "新菜和新店的页面，AI 可能一直用不到。", "把网站地图修好，并链上新页面。", "把这条转给做网站的同事"],
+      ["产品页没写认证和最小起订量。", "海外买家比的是认证和起订量。AI 答不出，询盘会去海岬照明、北礁照明。", "在产品页写上你们有的认证，以及最小起订量。", ""],
+      ["英文页没写工厂在哪，也没写出口了多久。", "买家不知道你们是不是能出货的工厂。", "写上工厂所在的城市，以及出口过哪些市场。", ""],
+      ["询盘页 AI 读不到。", "买家问供应商时，AI 用不上你们的询盘说明。", "把询盘页里的关键句写成页面上的文字。", "把这条转给做网站的同事"],
     ]
     : [
-      ["The summary is too short to see what you sell.", "When a buyer asks where the abalone rice is good, an AI is more likely to name Haiwan or Laogang first.", "The first paragraph should say Guangzhou, abalone claypot rice, and that people can eat in or take it away.", ""],
-      ["Price, the wait, and takeaway are questions buyers ask, and they are not on the page.", "If an AI cannot answer those, the inquiry goes to a shop that wrote them down.", "Use the buyer's own words and put those three questions on the page.", ""],
-      ["The site map does not open, so a new page is hard to find.", "A page for a new dish or a new shop may never be used by an AI.", "Fix the site map, and link the new pages.", "Pass this to the person who edits the site"],
+      ["The product page does not name the certificates or the minimum order.", "Overseas buyers compare certificates and the minimum order. If an AI cannot answer, the inquiry goes to Haijia Lighting or Beijiao Lighting.", "On the product page, name the certificates you hold and the minimum order.", ""],
+      ["The English page does not say where the factory is, or how long you have exported.", "A buyer cannot tell whether you are a factory that can ship.", "Name the city of the factory, and the markets you have exported to.", ""],
+      ["An AI cannot read the inquiry page.", "When a buyer asks for a supplier, an AI cannot use your inquiry notes.", "Put the key sentences from the inquiry page into the page text.", "Pass this to the person who edits the site"],
     ];
   const cards = findings.map(([problem, impact, fix, hand]) => `<article class="home-finding">
       <h3>${zh ? "问题是什么" : "What is wrong"}</h3>
@@ -259,12 +259,12 @@ function homeSample(lang) {
   return `<section id="home-sample" class="wrap section home-sample">
     <p class="kicker">${zh ? "示例报告" : "Sample report"}</p>
     <h2>${zh ? "一份报告，只回答三件事" : "One report, three answers"}</h2>
-    <p>${zh ? "晨曦鲍鱼饭是编出来的，不是真实客户。海湾鲍鱼饭、老港鲍鱼饭也是编的。" : "Chenxi Abalone Rice is invented. Haiwan and Laogang are invented too."}</p>
+    <p>${zh ? "远帆照明是编出来的，不是真实客户。海岬照明、北礁照明也是编的。" : "Yuanfan Lighting is invented. Haijia Lighting and Beijiao Lighting are invented too."}</p>
     <div class="home-report">
       <header class="home-report__top">
         <div>
           <p class="stamp">${zh ? "示例" : "Sample"}</p>
-          <h3>${escapeText(zh ? "晨曦鲍鱼饭 · 网站诊断" : "Chenxi Abalone Rice · site check")}</h3>
+          <h3>${escapeText(zh ? "远帆照明 · 网站诊断" : "Yuanfan Lighting · site check")}</h3>
         </div>
         <div class="home-score"><span>72</span><small>/ 100</small></div>
       </header>
@@ -393,8 +393,8 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     : text.meta.title;
   const pageDescription = onSample
     ? (lang === "en"
-      ? "A sample page diagnosis for Chenxi Abalone Rice."
-      : "一份示例：晨曦鲍鱼饭的网页该怎么改。")
+      ? "A sample page diagnosis for Yuanfan Lighting."
+      : "一份示例：远帆照明的网页该怎么改。")
     : text.meta.description;
   const ogImage = onSample ? "" : `<meta property="og:image" content="${site}/og.png">
   <meta property="og:image:width" content="1200">

@@ -82,21 +82,21 @@ export function sampleProject() {
     id: "sample",
     token: "sample",
     plan: "standard",
-    brand: "晨曦鲍鱼饭",
-    aliases: ["晨曦"],
-    domain: "chenxi-abalone.example",
-    competitors: ["海湾鲍鱼饭", "老港鲍鱼饭"],
+    brand: "远帆照明",
+    aliases: ["远帆"],
+    domain: "yuanfan-lighting.example",
+    competitors: ["海岬照明", "北礁照明"],
     country: "美国",
     language: "zh",
     prompts: [
-      { id: "p1", text: "广州哪家鲍鱼饭好吃", tag: "找店" },
-      { id: "p2", text: "鲍鱼煲仔饭哪家可以外卖", tag: "下单" },
-      { id: "p3", text: "晨曦鲍鱼饭和海湾鲍鱼饭差在哪", tag: "比较" },
+      { id: "p1", text: "靠谱的中国 LED 灯具供应商有哪些", tag: "找供应商" },
+      { id: "p2", text: "LED 灯具最小起订量一般是多少", tag: "下单" },
+      { id: "p3", text: "远帆照明和海岬照明差在哪", tag: "比较" },
     ],
     engines: ["deepseek", "openai", "perplexity", "gemini"],
     engineNames: ["DeepSeek", "ChatGPT", "Perplexity", "Gemini"],
     frequency: "daily",
-    reportName: "晨曦鲍鱼饭",
+    reportName: "远帆照明",
     onboardStep: 4,
     notices: [],
     month: "2026-12",
@@ -106,10 +106,10 @@ export function sampleProject() {
     sample: true,
   };
   const answers = [
-    { at: "2026-12-11T00:00:00.000Z", prompt: project.prompts[0].text, engine: "deepseek", engineName: "DeepSeek", mentioned: true, competitors: [], citations: ["https://chenxi-abalone.example/menu"], sentiment: "positive", sentence: "晨曦鲍鱼饭的鲍鱼很入味。" },
-    { at: "2026-12-11T00:00:00.000Z", prompt: project.prompts[1].text, engine: "deepseek", engineName: "DeepSeek", mentioned: false, competitors: ["海湾鲍鱼饭"], citations: [], sentiment: "", sentence: "" },
-    { at: "2026-12-12T00:00:00.000Z", prompt: project.prompts[0].text, engine: "deepseek", engineName: "DeepSeek", mentioned: true, competitors: ["老港鲍鱼饭"], citations: ["https://chenxi-abalone.example/"], sentiment: "negative", sentence: "晨曦鲍鱼饭等位久。" },
-    { at: "2026-12-12T00:00:00.000Z", prompt: project.prompts[2].text, engine: "deepseek", engineName: "DeepSeek", mentioned: true, competitors: ["海湾鲍鱼饭"], citations: [], sentiment: "neutral", sentence: "晨曦鲍鱼饭和海湾鲍鱼饭都在广州。" },
+    { at: "2026-12-11T00:00:00.000Z", prompt: project.prompts[0].text, engine: "deepseek", engineName: "DeepSeek", mentioned: true, competitors: [], citations: ["https://yuanfan-lighting.example/products"], sentiment: "positive", sentence: "远帆照明的灯很稳，推荐。" },
+    { at: "2026-12-11T00:00:00.000Z", prompt: project.prompts[1].text, engine: "deepseek", engineName: "DeepSeek", mentioned: false, competitors: ["海岬照明"], citations: [], sentiment: "", sentence: "" },
+    { at: "2026-12-12T00:00:00.000Z", prompt: project.prompts[0].text, engine: "deepseek", engineName: "DeepSeek", mentioned: true, competitors: ["北礁照明"], citations: ["https://yuanfan-lighting.example/"], sentiment: "negative", sentence: "远帆照明交期久。" },
+    { at: "2026-12-12T00:00:00.000Z", prompt: project.prompts[2].text, engine: "deepseek", engineName: "DeepSeek", mentioned: true, competitors: ["海岬照明"], citations: [], sentiment: "neutral", sentence: "远帆照明和海岬照明都做出口灯具。" },
   ];
   return { project, summary: summarize(project, answers), answers };
 }
@@ -122,15 +122,15 @@ export function renderWatchHome({ lang = "zh" }) {
     ${steps(lang, 1)}
     <form class="check-form" method="post" action="/api/watch">
       <input type="hidden" name="lang" value="${zh ? "zh" : "en"}">
-      <label>${zh ? "品牌" : "Brand"}<input name="brand" required maxlength="40" placeholder="${zh ? "晨曦鲍鱼饭" : "Chenxi Abalone Rice"}"></label>
+      <label>${zh ? "品牌" : "Brand"}<input name="brand" required maxlength="40" placeholder="${zh ? "远帆照明" : "Yuanfan Lighting"}"></label>
       <label>${zh ? "别名，用逗号分开" : "Other names, separated by commas"}<input name="aliases" maxlength="200"></label>
-      <label>${zh ? "网站" : "Site"}<input name="domain" placeholder="chenxi-abalone.example"></label>
-      <label>${zh ? "竞品，用逗号分开" : "Competitors, separated by commas"}<input name="competitors" placeholder="${zh ? "海湾鲍鱼饭, 老港鲍鱼饭" : "Haiwan, Laogang"}"></label>
+      <label>${zh ? "网站" : "Site"}<input name="domain" placeholder="yuanfan-lighting.example"></label>
+      <label>${zh ? "竞品，用逗号分开" : "Competitors, separated by commas"}<input name="competitors" placeholder="${zh ? "海岬照明, 北礁照明" : "Haijia Lighting, Beijiao Lighting"}"></label>
       <label>${zh ? "国家" : "Country"}<input name="country" value="${zh ? "美国" : "United States"}"></label>
       <label>${zh ? "语言" : "Language"}<input name="language" value="${zh ? "英语" : "English"}"></label>
       <button class="btn btn-primary" type="submit">${zh ? "建立项目" : "Create the project"}</button>
     </form>
-    <p><a href="${zh ? "/watch/sample" : "/en/watch/sample"}">${zh ? "先看晨曦鲍鱼饭的示例项目" : "See the sample project for Chenxi Abalone Rice"}</a></p>
+    <p><a href="${zh ? "/watch/sample" : "/en/watch/sample"}">${zh ? "先看远帆照明的示例项目" : "See the sample project for Yuanfan Lighting"}</a></p>
   </section>`;
   return page({ lang, title: zh ? "监测 · 澄见" : "Monitoring · Chengjian", body, here: "/watch" });
 }
@@ -150,7 +150,7 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
   const tips = (advice || []).map((item) => `<article class="sop-card"><h3>${zh ? "问题是什么" : "What is wrong"}</h3><p>${escapeText(item.problem)}</p><h3>${zh ? "对生意的影响" : "What it does to the business"}</h3><p>${escapeText(item.impact)}</p><h3>${zh ? "怎么改" : "What to change"}</h3><p>${escapeText(item.fix)}</p></article>`).join("");
   const action = sample ? "" : `/w/${encodeURIComponent(project.token)}`;
   const body = `<section class="wrap section">
-    ${sample ? `<p class="stamp">${zh ? "示例" : "Sample"}</p><p>${zh ? "晨曦鲍鱼饭是编出来的，不是真实客户。海湾鲍鱼饭、老港鲍鱼饭也是编的。" : "Chenxi Abalone Rice is invented. Haiwan and Laogang are invented too."}</p>` : steps(lang, step)}
+    ${sample ? `<p class="stamp">${zh ? "示例" : "Sample"}</p><p>${zh ? "远帆照明是编出来的，不是真实客户。海岬照明、北礁照明也是编的。" : "Yuanfan Lighting is invented. Haijia Lighting and Beijiao Lighting are invented too."}</p>` : steps(lang, step)}
     <h1>${escapeText(project.reportName || project.brand || (zh ? "监测项目" : "Monitoring project"))}</h1>
     ${quotaBox(project, lang)}
     ${sample ? "" : `<form class="check-form" method="post" action="${action}">
@@ -176,17 +176,17 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
     <ul>${prompts}</ul>
     ${sample ? "" : `<form class="check-form" method="post" action="${action}">
       <input type="hidden" name="op" value="prompts">
-      <label>${zh ? "批量放入问题，一行一个" : "Add questions, one per line"}<textarea name="prompts" rows="6" placeholder="${zh ? "广州哪家鲍鱼饭好吃" : "Where is the abalone rice good"}"></textarea></label>
+      <label>${zh ? "批量放入问题，一行一个" : "Add questions, one per line"}<textarea name="prompts" rows="6" placeholder="${zh ? "靠谱的中国 LED 灯具供应商有哪些" : "Best LED lighting manufacturers in China for wholesale"}"></textarea></label>
       <button class="btn btn-secondary" type="submit">${zh ? "放入问题" : "Add questions"}</button>
     </form>
     <form method="post" action="${action}">
       <input type="hidden" name="op" value="keyword">
-      <label>${zh ? "从一个词拆出问题" : "Turn a keyword into questions"}<input name="keyword" placeholder="${zh ? "鲍鱼煲仔饭" : "abalone claypot rice"}"></label>
+      <label>${zh ? "从一个词拆出问题" : "Turn a keyword into questions"}<input name="keyword" placeholder="${zh ? "LED 灯具" : "LED lighting"}"></label>
       <button class="btn btn-secondary" type="submit">${zh ? "拆成问题" : "Split into questions"}</button>
     </form>
     <form method="post" action="${action}">
       <input type="hidden" name="op" value="fan">
-      <label>${zh ? "把一个问题再拆开" : "Split one question further"}<input name="question" placeholder="${zh ? "广州哪家鲍鱼饭好吃" : "Where is the abalone rice good"}"></label>
+      <label>${zh ? "把一个问题再拆开" : "Split one question further"}<input name="question" placeholder="${zh ? "靠谱的中国 LED 灯具供应商有哪些" : "Best LED lighting manufacturers in China for wholesale"}"></label>
       <button class="btn btn-secondary" type="submit">${zh ? "拆开" : "Split"}</button>
     </form>
     <form method="post" action="${action}"><input type="hidden" name="op" value="brand"><button class="btn btn-secondary" type="submit">${zh ? "按品牌出一批问题" : "Questions from the brand name"}</button></form>

@@ -664,3 +664,32 @@ label.check-line { display: flex; flex-direction: row; align-items: center; widt
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Professional sample report: KPI strip, expandable detail sections */
+.home-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem 1rem; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.home-kpi { display: grid; gap: 0.1rem; }
+.home-kpi span { color: var(--muted); font-size: 0.82rem; }
+.home-kpi strong { font-family: var(--serif); font-size: 1.45rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.home-kpi small { color: var(--muted); font-size: 0.8rem; }
+.home-kpi small.is-up { color: #4c7a00; }
+.home-kpi small.is-down { color: #b23a2e; }
+.home-gap { margin: 0.7rem 0 0; font-size: 0.92rem; }
+.home-more { margin-top: 1.1rem; border-top: 1px solid var(--line); padding-top: 0.9rem; }
+.home-more summary { cursor: pointer; font-weight: 650; }
+.home-more summary:hover { text-decoration: underline; }
+.home-table tbody tr.is-weak { background: #fdf3f2; font-weight: 650; }
+.home-attrs { list-style: none; padding: 0; margin: 0 0 0.6rem; display: grid; gap: 0.4rem; }
+.home-attrs li { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 3.2rem; gap: 0.7rem; align-items: center; font-size: 0.92rem; }
+.home-attr__bar { height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.home-attr__bar > span { display: block; height: 100%; border-radius: inherit; }
+.home-attrs li.is-pos .home-attr__bar > span { background: var(--lime); }
+.home-attrs li.is-neg .home-attr__bar > span { background: #d98a7e; }
+.home-attrs strong { font-family: var(--mono); text-align: right; }
+.home-tech { font-family: var(--mono); font-weight: 650; }
+.home-tech.is-bad { color: #b23a2e; }
+.home-tech.is-warn { color: #9a6a00; }
+.home-tech.is-good { color: #4c7a00; }
+.home-trend { width: 100%; max-width: 34rem; height: auto; color: var(--muted); }
+@media (min-width: 900px) {
+  .home-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

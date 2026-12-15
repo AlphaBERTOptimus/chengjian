@@ -37,7 +37,10 @@ async function readJson(response) {
   }
 }
 
-export async function askEngine({ provider, question, fetchImpl = fetch, timeoutMs = 20_000 }) {
+export async function askEngine({ provider, question, context = "", fetchImpl = fetch, timeoutMs = 20_000 }) {
+  const messages = context
+    ? [{ role: "system", content: context }, { role: "user", content: question }]
+    : [{ role: "user", content: question }];
   if (provider.id === "gemini") {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(provider.model)}:generateContent?key=${encodeURIComponent(provider.key)}`;
     const controller = new AbortController();
@@ -48,6 +51,7 @@ export async function askEngine({ provider, question, fetchImpl = fetch, timeout
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: question }] }],
+          ...(context ? { systemInstruction: { parts: [{ text: context }] } } : {}),
           tools: [{ google_search: {} }],
         }),
         signal: controller.signal,
@@ -74,7 +78,7 @@ export async function askEngine({ provider, question, fetchImpl = fetch, timeout
           "Content-Type": "application/json",
           Authorization: `Bearer ${provider.key}`,
         },
-        body: JSON.stringify({ model: provider.model, messages: [{ role: "user", content: question }] }),
+        body: JSON.stringify({ model: provider.model, messages }),
         signal: controller.signal,
       });
       const body = await readJson(response);
@@ -90,7 +94,7 @@ export async function askEngine({ provider, question, fetchImpl = fetch, timeout
 
   const result = await postChatCompletion({
     provider,
-    messages: [{ role: "user", content: question }],
+    messages,
     fetchImpl,
     timeoutMs,
   });

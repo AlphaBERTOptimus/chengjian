@@ -306,6 +306,8 @@ monitorForm?.addEventListener("submit", async (event) => {
         competitors: String(data.get("competitors") || ""),
         domain: String(data.get("domain") || "").trim(),
         questions: String(data.get("questions") || ""),
+        country: String(data.get("country") || "").trim(),
+        language: String(data.get("language") || "").trim(),
         providers,
         sentiment: monitorForm.querySelector("input[name=sentiment]")?.checked === true,
         lang: data.get("lang") === "en" ? "en" : "zh",

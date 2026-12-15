@@ -1,5 +1,6 @@
-# Static-capable Node service. Applying this file on Render creates a service.
-# This repository was not deployed.
+# Node Web Service. Applying this file on Render creates a service.
+# 生产必须接 Postgres：先在 Render 建 Postgres，把连接串填到 DATABASE_URL。
+# 没填 DATABASE_URL 时数据写本地 JSON 文件，重启/重新部署会丢，账号和订单不能这样跑。
 services:
   - type: web
     name: chengjian-site-diagnosis
@@ -12,4 +13,91 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: SITE_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      # 对公转账人工确认的管理员口令；不填则确认接口一律拒绝。
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: MANUAL_PAYMENT_INSTRUCTIONS
+        sync: false
+      # 美元 Creem（默认渠道；webhook 地址：$SITE_URL/api/webhooks/creem）
+      - key: CREEM_API_KEY
+        sync: false
+      - key: CREEM_WEBHOOK_SECRET
+        sync: false
+      - key: CREEM_API_BASE
+        sync: false
+      - key: CREEM_PRODUCT_LITE_MONTHLY
+        sync: false
+      - key: CREEM_PRODUCT_LITE_YEARLY
+        sync: false
+      - key: CREEM_PRODUCT_STANDARD_MONTHLY
+        sync: false
+      - key: CREEM_PRODUCT_STANDARD_YEARLY
+        sync: false
+      - key: CREEM_PRODUCT_PREMIUM_MONTHLY
+        sync: false
+      - key: CREEM_PRODUCT_PREMIUM_YEARLY
+        sync: false
+      - key: CREEM_PRODUCT_ENTERPRISE_MONTHLY
+        sync: false
+      - key: CREEM_PRODUCT_ENTERPRISE_YEARLY
+        sync: false
+      - key: CREEM_PRODUCT_ONCE
+        sync: false
+      # 美元 Stripe（可选渠道；webhook 地址：$SITE_URL/api/webhooks/stripe）
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      # 手机号验证码登录（短信签名/模板审核通过后再填；不填则短信登录返回未配置）
+      - key: SMS_PROVIDER
+        sync: false
+      - key: ALIYUN_SMS_ACCESS_KEY_ID
+        sync: false
+      - key: ALIYUN_SMS_ACCESS_KEY_SECRET
+        sync: false
+      - key: ALIYUN_SMS_SIGN_NAME
+        sync: false
+      - key: ALIYUN_SMS_TEMPLATE_CODE
+        sync: false
+      - key: TENCENT_SMS_SECRET_ID
+        sync: false
+      - key: TENCENT_SMS_SECRET_KEY
+        sync: false
+      - key: TENCENT_SMS_SDK_APP_ID
+        sync: false
+      - key: TENCENT_SMS_SIGN_NAME
+        sync: false
+      - key: TENCENT_SMS_TEMPLATE_ID
+        sync: false
+      # 账号邮件（邮箱验证/找回密码，Resend；域名 DNS 验证通过后再填，
+      # 不填则明确返回未开通，注册/登录/付费不受影响）
+      - key: MAIL_PROVIDER
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_REPLY_TO
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      # 人民币微信支付 / 支付宝：商户资质下来、签名接入后再填，现在填了也不会开通。
+      - key: WECHAT_PAY_MCH_ID
+        sync: false
+      - key: WECHAT_PAY_API_V3_KEY
+        sync: false
+      - key: WECHAT_PAY_CERT_SERIAL
+        sync: false
+      - key: WECHAT_PAY_PRIVATE_KEY
+        sync: false
+      - key: ALIPAY_APP_ID
+        sync: false
+      - key: ALIPAY_PRIVATE_KEY
+        sync: false
+      - key: ALIPAY_PUBLIC_KEY
         sync: false

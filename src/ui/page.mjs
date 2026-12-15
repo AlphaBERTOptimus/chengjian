@@ -518,6 +518,12 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
         <label>${escapeText(text.monitor.domain)}
           <input name="domain" maxlength="200" placeholder="example.com" inputmode="url">
         </label>
+        <label>${escapeText(text.monitor.country)}
+          <input name="country" maxlength="60" placeholder="${lang === "en" ? "Germany" : "德国"}">
+        </label>
+        <label>${escapeText(text.monitor.language)}
+          <input name="language" maxlength="40" placeholder="${lang === "en" ? "German" : "德语"}">
+        </label>
         <label>${escapeText(text.monitor.questions)}
           <textarea name="questions" required rows="3" maxlength="400" placeholder="${escapeText(text.monitor.questionsHint)}"></textarea>
         </label>
@@ -821,6 +827,237 @@ const DOCS = {
       ],
     },
   },
+  methodology: {
+    zh: {
+      title: "方法论：我们怎么测",
+      description: "澄见每个 AI 的采集方式、采样次数、国家与语言如何注入、指标定义、额度权重和局限性。",
+      blocks: [
+        { p: "这页讲清报告里的数字是怎么来的。测的不是你在 ChatGPT 网页里看到的原样，而是通过各家官方 API 以目标国买家身份提问得到的结果；两者会有差异，差异本身也写在下面。" },
+        { h: "问哪些 AI，怎么问", items: [
+          "共 7 家：ChatGPT、Perplexity、Gemini、DeepSeek、Kimi、豆包、通义千问。实际能选哪几家，取决于我们为哪几家配好了接口；没配好的不会出现在选择里。",
+          "联网搜索型：Perplexity、Gemini（Google 搜索 grounding），以及模型名带 search 的 ChatGPT。这类回答会联网并带引用来源。",
+          "模型记忆型：普通 ChatGPT、DeepSeek、Kimi、豆包、通义千问。这类回答来自模型训练记忆，不联网、没有引用，反映的是 AI「记住的你」，不是它上网查到的你。",
+          "我们不提供 Google AI Overviews、AI Mode、Bing、Claude、Grok 的监测。外贸买家在 Google 上看到的 AI 摘要不在本报告范围内。",
+        ] },
+        { h: "国家与语言如何注入", p: "项目里填的目标国家和语言会以买家身份注入提问（系统提示：你是在该国采购的买家，考虑运费、认证、起订量、交期，并用该语言回答），问题原文不改。报告会保存每次提问的国家、语言和注入文本，原始答案里可查。这是身份注入，不是当地 IP 实测：同一问题在当地真实用户界面里的答案可能不同。" },
+        { h: "采样次数", p: "付费监测每个问题在每家 AI 上每轮采样 3 次，报告的百分比是这 3 次（及历史轮次）的聚合，并标注样本量。单次回答波动很大，只看一次容易误判。免费工具每个问题只问一次，结果页会标明。" },
+        { h: "指标定义", items: [
+          "可见度：提到品牌的回答占全部回答的比例。",
+          "声量份额：品牌提及次数占全部被监测品牌（你加竞品）提及次数的比例。同一条回答里出现 3 个竞品，竞品提及记 3 次。",
+          "平均提及位置：只统计提到品牌的回答，品牌第一次出现时在被监测品牌（你加竞品）中的名次取平均，1 表示最先被提到；没被提到的回答不计入，也不会算成最后一名。报告头条、按 AI 拆分、竞品对照和趋势都给这个数并标注样本量。",
+          "情感：优先用一个便宜的模型对提到品牌的那句话做正/中/负判定，判定句必须能在原文里对上；没有可用模型、模型调用失败或超过每轮判定上限时，回退到外贸/B2B 词表关键词判定（靠谱、交期短、reliable 等为正面；不靠谱、交期久、poor quality 等为负面）。每条结果都标注是模型判定还是词表判定，原始句子一并展示。模型判定也会误判反讽和上下文，请结合原句看。情感判定不另收额度。",
+          "引用页面：联网型 AI 回答里引用的具体页面（URL 级），按被引次数排列，标出是你的网站、竞品网站还是第三方，并给出平均引用位置、首次/最近被引日期和每个问题引用了哪些页面。竞品网站按项目里登记的竞品域名识别，没登记的按第三方算。模型记忆型 AI 没有引用，这个指标对它们不适用，不会算成零分。",
+        ] },
+        { h: "额度怎么算", items: [
+          "额度按 AI 加权：DeepSeek、Kimi、豆包、通义千问每组 1 个；Gemini、普通 ChatGPT 每组 2 个；Perplexity 每组 3 个；联网版 ChatGPT 每组 4 个。",
+          "一组 = 1 个问题在 1 家 AI 上采样 3 次，按权重的 2 倍收费（深采折扣：采样 3 次不收 3 倍）。整组都没有取得回答时不收费。",
+          "定价页「每天可放的问题」按 DeepSeek + Gemini + Perplexity 三家、每天查、每题采样 3 次估算；选更贵的 AI 或更多家，问题数相应减少。",
+        ] },
+        { h: "数据导出与计划中功能", items: [
+          "报告可导出 CSV（含每条原始答案）和 PDF；标准版起可取报告数据 JSON，每月次数以定价页为准。",
+          "CSV 可导入 Looker Studio 等看板工具；我们不提供 Looker Studio 官方连接器。",
+          "MCP 接入、AI 爬虫分类与引荐归因在计划中，尚未开放，定价页会标明。访客埋点目前只计数访问次数。",
+        ] },
+        { h: "局限性", items: [
+          "API 回答与用户端界面回答不完全一致：模型版本、系统提示、地区和个性化都会影响结果。",
+          "模型记忆型 AI 的答案更新慢，新品牌或刚改的网站可能很久不被提及，这不代表联网搜索里也找不到你。",
+          "样本量有限时百分比波动大；请结合样本量看趋势，不要拿单日数字下结论。",
+          "我们不保证 AI 一定提及、引用或推荐你的品牌，也不保证排名、流量或询盘结果。",
+        ] },
+      ],
+    },
+    en: {
+      title: "Methodology: how we measure",
+      description: "How Chengjian collects answers from each AI, sampling, country and language injection, metric definitions, credit weights, and limitations.",
+      blocks: [
+        { p: "This page explains where the numbers in a report come from. We do not reproduce exactly what you see in the ChatGPT web UI. We ask through each provider's official API as a buyer in your target country, and the differences are spelled out below." },
+        { h: "Which AIs, and how we ask", items: [
+          "Seven AIs: ChatGPT, Perplexity, Gemini, DeepSeek, Kimi, Doubao, and Qwen. Which ones you can pick depends on which APIs we have configured; unconfigured AIs do not appear in the list.",
+          "Search-backed: Perplexity, Gemini (Google Search grounding), and ChatGPT when the model name includes search. These answers use live web search and cite sources.",
+          "Model-memory: regular ChatGPT, DeepSeek, Kimi, Doubao, and Qwen. These answers come from training memory, without live search or citations. They show what the AI remembers about you, not what it finds online.",
+          "We do not monitor Google AI Overviews, AI Mode, Bing, Claude, or Grok. The AI summary a buyer sees on Google is outside this report.",
+        ] },
+        { h: "Country and language injection", p: "The target country and language in your project are injected as buyer context (a system instruction: you are a buyer sourcing in that country, consider shipping, certification, minimum order, and lead time, and answer in that language). Your question text is unchanged. Each stored answer keeps the country, language, and injected context, visible in the raw answers. This is identity injection, not a local-IP measurement: a real user in that country may see a different answer." },
+        { h: "Sampling", p: "Paid monitoring samples each question 3 times per AI per run. Percentages aggregate those samples (and past runs) and show the sample size. A single answer is noisy. The free tool asks once, and says so on the result." },
+        { h: "Metric definitions", items: [
+          "Visibility: the share of answers that mention your brand.",
+          "Share of voice: your brand mentions divided by all tracked-brand mentions (you plus competitors). Three competitors in one answer count as three competitor mentions.",
+          "Average mention position: over answers that mention your brand only, the average rank of your brand's first mention among tracked brands (you plus competitors); 1 means named first. Answers that never mention you are excluded, not counted as last place. The headline, per-AI split, competitor comparison, and trend all show it with its sample size.",
+          "Sentiment: a low-cost model judges the sentence that names your brand as positive, neutral, or negative, and the judged sentence must appear verbatim in the answer. When no model is configured, the call fails, or the per-run judging cap is hit, we fall back to keyword matching with a B2B / foreign-trade lexicon (reliable, short lead time, and similar count as praise; unreliable, poor quality, and similar count as criticism). Every result is labeled model-judged or lexicon-judged, with the original sentence shown. Model judging can still misread irony or context. Sentiment judging costs no extra credits.",
+          "Cited pages: the exact pages (URL level) cited by search-backed AIs, ranked by citation count and marked as your site, a competitor site, or a third party, with average citation position, first/last cited dates, and which pages each question cited. Competitor sites are recognized from competitor domains registered on the project; unregistered ones count as third party. Model-memory AIs produce no citations, so this metric does not apply to them and is never scored as zero.",
+        ] },
+        { h: "How credits work", items: [
+          "Credits are weighted by AI: DeepSeek, Kimi, Doubao, and Qwen cost 1 per group; Gemini and regular ChatGPT cost 2; Perplexity costs 3; search-backed ChatGPT costs 4.",
+          "One group is one question sampled 3 times on one AI, charged at 2x the weight (a deep-sampling discount: 3 samples do not cost 3x). A group with no successful answer is not charged.",
+          "The published questions-per-day numbers assume DeepSeek + Gemini + Perplexity, checked daily with 3 samples per question. Pricier or more AIs mean fewer questions.",
+        ] },
+        { h: "Exports and planned features", items: [
+          "Reports export as CSV (including every raw answer) and PDF. Standard and above can fetch report data as JSON, up to the monthly count on the pricing page.",
+          "The CSV can be imported into Looker Studio or another board. We do not provide an official Looker Studio connector.",
+          "An MCP connection, AI-crawler classification, and referral attribution are planned and not open yet; the pricing page labels them as such. The visit tag currently only counts visits.",
+        ] },
+        { h: "Limitations", items: [
+          "API answers differ from consumer-UI answers: model version, system prompts, region, and personalization all matter.",
+          "Model-memory AIs update slowly. A new brand or a recently edited site may go unmentioned for a long time, which does not mean live search cannot find you.",
+          "With small samples, percentages swing. Read trends together with the sample size; do not decide on one day's number.",
+          "We do not guarantee that an AI will mention, cite, or recommend your brand, or guarantee rankings, traffic, or inquiries.",
+        ] },
+      ],
+    },
+  },
+  privacy: {
+    zh: {
+      title: "隐私政策",
+      description: "澄见收集哪些信息、为什么收集、保存多久，以及如何联系我们删除。",
+      blocks: [
+        { p: "生效日期：2026 年 12 月 15 日。本政策适用于澄见网站、免费检测、账号、监测项目和付费服务。支持邮箱：shadow_hh7@163.com。" },
+        { h: "我们收集什么", items: [
+          "账号信息：注册邮箱（用于登录、邮箱验证、找回密码和账号安全通知，不用于营销邮件）、经加盐哈希保存的密码，以及你绑定或用于登录的手机号（仅用于发送登录验证码和账号安全通知，不用于营销短信）；我们不保存明文密码，验证码和验证/重置链接的令牌只保存哈希。",
+          "你主动提交的内容：品牌、网址、监测问题、项目设置，以及为生成报告而抓取的公开网页内容。",
+          "使用与订单信息：检测和监测记录、额度用量、所选档位、订单金额、币种、支付渠道和支付状态。",
+          "必要的技术信息：登录会话 Cookie、请求时间、IP 地址和浏览器信息，用于登录、安全和排查故障。",
+        ] },
+        { h: "为什么使用这些信息", items: [
+          "完成检测、生成报告、运行持续监测并保存你账号下的项目和结果。",
+          "开通、续期或取消付费权益，处理订单、退款和客服请求。",
+          "防止滥用、未授权访问和重复开通权益，并改进服务的稳定性。",
+        ] },
+        { h: "免费检测与账号保存", p: "未登录的免费检测只为完成当次检测处理你提交的网址和公开页面，不把报告保存到账号中。注册或登录后，你创建或认领的项目、监测结果和订单会保存在账号下，直到你要求删除或依法需要保留。" },
+        { h: "支付信息", p: "美元付款由 Creem 作为销售方处理；人民币付款在开通后由相应支付机构处理。我们不收集或保存完整银行卡号。支付机构会按其隐私政策处理付款、税务和风控所需的信息，并向我们返回订单状态等必要结果。" },
+        { h: "第三方服务", p: "为完成检测和监测，我们可能把你提交的品牌、问题和公开网址发送给 AI 服务提供商，并访问你提交的公开网页。账号邮件（邮箱验证、找回密码）由邮件服务商（如 Resend）发送，它会处理你的邮箱地址和邮件内容；短信验证码由短信服务商发送。我们只向托管、数据库、支付、邮件、短信等服务商提供运行服务所必需的信息，不出售你的个人信息。" },
+        { h: "保存与删除", p: "账号和项目数据在账号存续期间保存。订单和财务记录会按税务、会计和争议处理需要保留。你可通过支持邮箱要求访问、更正或删除账号数据；我们核实身份后处理，依法必须保留的记录除外。" },
+        { h: "Cookie", p: "我们使用必要的登录会话 Cookie 保持登录状态。它不用于跨站广告追踪。退出登录后，该会话失效。" },
+        { h: "变更与联系", p: "本政策更新时会修改本页生效日期；重大变更会通过网站或账号邮箱通知。隐私问题请发邮件至 shadow_hh7@163.com。" },
+      ],
+    },
+    en: {
+      title: "Privacy Policy",
+      description: "What Chengjian collects, why, how long it is kept, and how to request deletion.",
+      blocks: [
+        { p: "Effective December 15, 2026. This policy covers the Chengjian website, free checks, accounts, monitoring projects, and paid services. Support: shadow_hh7@163.com." },
+        { h: "What we collect", items: [
+          "Account information: your registration email (used for sign-in, email verification, password recovery, and account-security notices, never marketing email), a salted hash of your password, and any phone number you bind or sign in with (used only to text sign-in codes and account-security notices, never marketing texts). We do not store plaintext passwords, and sign-in codes and verification/reset-link tokens are stored only as hashes.",
+          "Content you submit: brand names, URLs, monitoring questions, project settings, and public web-page content fetched to produce a report.",
+          "Usage and order information: check and monitoring records, credit usage, selected plan, order amount, currency, payment channel, and payment status.",
+          "Necessary technical information: login-session cookies, request times, IP address, and browser information for sign-in, security, and troubleshooting.",
+        ] },
+        { h: "Why we use it", items: [
+          "To run checks, produce reports, operate monitoring, and save projects and results under your account.",
+          "To activate, renew, or cancel paid entitlements and handle orders, refunds, and support requests.",
+          "To prevent abuse, unauthorized access, and duplicate entitlement activation, and to improve reliability.",
+        ] },
+        { h: "Free checks and account storage", p: "A free check without sign-in processes the submitted URL and public pages only to complete that check and does not save the report to an account. After you register or sign in, projects you create or claim, monitoring results, and orders are saved under your account until you request deletion or retention is legally required." },
+        { h: "Payment information", p: "USD payments are processed by Creem as merchant of record. RMB payments, when available, are processed by the relevant payment provider. We do not collect or store full card numbers. Payment providers process payment, tax, and risk information under their own privacy policies and return necessary results such as order status to us." },
+        { h: "Third-party services", p: "To run checks and monitoring, we may send the brand, questions, and public URLs you submit to AI service providers and access the public pages you submit. Account email (verification, password recovery) is sent by an email provider such as Resend, which processes your email address and the message content; texted codes are sent by an SMS provider. We provide hosting, database, payment, email, SMS, and similar providers only the information needed to operate the service. We do not sell personal information." },
+        { h: "Retention and deletion", p: "Account and project data are kept while the account remains active. Order and financial records are retained as needed for tax, accounting, and dispute handling. Email support to request access, correction, or deletion; after verifying identity, we will process the request except for records we must legally retain." },
+        { h: "Cookies", p: "We use a necessary login-session cookie to keep you signed in. It is not used for cross-site advertising tracking and becomes invalid after sign-out." },
+        { h: "Changes and contact", p: "Updates will change the effective date on this page. Material changes will be announced on the website or by account email. Privacy questions: shadow_hh7@163.com." },
+      ],
+    },
+  },
+  terms: {
+    zh: {
+      title: "服务条款",
+      description: "使用澄见账号、检测、监测和付费服务的规则。",
+      blocks: [
+        { p: "生效日期：2026 年 12 月 15 日。注册账号、购买服务或继续使用澄见，即表示你同意本条款。支持邮箱：shadow_hh7@163.com。" },
+        { h: "服务内容", p: "澄见提供网站与品牌在 AI 搜索和回答中的可见度检测、诊断报告和持续监测。检测结果来自公开网页和第三方 AI 在特定时间的回答，可能随模型、地区、问题表述和网页变化而不同。" },
+        { h: "账号", items: [
+          "你应提供可用的邮箱并妥善保管密码；账号下发生的活动由你负责，发现未授权使用应立即联系我们。",
+          "旧项目链接属于访问凭证，不要公开分享；注册后认领项目可降低链接丢失或泄露的影响。",
+        ] },
+        { h: "合理使用", items: [
+          "只提交你拥有或已获授权检测的网站、品牌和内容。",
+          "不得绕过额度、付费权益、访问控制或速率限制，不得干扰服务、抓取非公开数据或把服务用于违法、欺诈、侵权用途。",
+          "报告中的建议需要你结合自身业务判断；我们不保证 AI 一定提及、引用或推荐你的品牌，也不保证排名、流量或销售结果。",
+        ] },
+        { h: "价格、试用与订阅", items: [
+          "价格、额度、计费周期和币种以购买时网站及结账页面显示为准。年付价格按页面标示计算。",
+          "如提供免费试用，试用在标示期限后结束；除结账页另有明确说明外，试用不会自动扣款。",
+          "美元订阅通过 Creem 结账并按所选周期自动续费，直到取消。人民币订阅在未开通自动扣款前按预付周期提供，到期后需主动续费。",
+          "取消订阅后，付费权益通常保留到当前已付周期结束，之后降级或停止。价格调整只适用于调整后的新周期，并会提前在网站或通过邮箱通知。",
+        ] },
+        { h: "退款", p: "退款规则见《退款说明》。重复扣款、误扣或服务未交付时，请先联系支持邮箱处理。" },
+        { h: "服务可用性与责任", p: "第三方 AI、目标网站、网络和支付机构可能影响结果或可用性。我们会合理维护服务，但不承诺不间断或无错误。在法律允许范围内，我们对间接、附带或利润损失不承担责任；本条款不限制依法不能限制的责任。" },
+        { h: "暂停与终止", p: "如账号违反本条款、欠费、欺诈或危及服务安全，我们可暂停或终止相关账号或项目，并通过账号邮箱说明原因（紧急安全情形除外）。" },
+        { h: "条款变更与联系", p: "条款更新时会修改本页生效日期；重大变更会通过网站或账号邮箱通知。继续使用即表示接受更新。问题请发邮件至 shadow_hh7@163.com。" },
+      ],
+    },
+    en: {
+      title: "Terms of Service",
+      description: "Rules for Chengjian accounts, checks, monitoring, and paid services.",
+      blocks: [
+        { p: "Effective December 15, 2026. By registering, purchasing, or continuing to use Chengjian, you agree to these terms. Support: shadow_hh7@163.com." },
+        { h: "The service", p: "Chengjian provides visibility checks, diagnostic reports, and ongoing monitoring for websites and brands in AI search and answers. Results come from public web pages and third-party AI responses at a particular time and may vary by model, region, question wording, and page changes." },
+        { h: "Accounts", items: [
+          "Provide a working email and keep your password secure. You are responsible for activity under your account and should contact us promptly about unauthorized use.",
+          "Legacy project links are access credentials. Do not share them publicly; claiming a project under an account reduces the impact of a lost or leaked link.",
+        ] },
+        { h: "Acceptable use", items: [
+          "Submit only websites, brands, and content you own or are authorized to check.",
+          "Do not bypass credits, paid entitlements, access controls, or rate limits; interfere with the service; access non-public data; or use the service for unlawful, fraudulent, or infringing purposes.",
+          "Apply report recommendations using your own business judgment. We do not guarantee that an AI will mention, cite, or recommend your brand, or guarantee rankings, traffic, or sales.",
+        ] },
+        { h: "Pricing, trials, and subscriptions", items: [
+          "Prices, credits, billing periods, and currencies are those shown on the website and checkout page at purchase. Annual prices are calculated as displayed.",
+          "If a free trial is offered, it ends after the stated period. Unless checkout clearly states otherwise, a trial does not automatically charge you.",
+          "USD subscriptions are billed through Creem and renew automatically for the selected period until cancelled. RMB subscriptions, until automatic debit is available, are prepaid for the selected period and require manual renewal after expiry.",
+          "After cancellation, paid access normally continues until the end of the current paid period, then downgrades or stops. Price changes apply only to later periods and will be announced in advance on the website or by email.",
+        ] },
+        { h: "Refunds", p: "See the Refund Policy. For duplicate charges, incorrect charges, or undelivered service, contact support first." },
+        { h: "Availability and liability", p: "Third-party AI services, target websites, networks, and payment providers may affect results or availability. We maintain the service reasonably but do not promise uninterrupted or error-free operation. To the extent permitted by law, we are not liable for indirect, incidental, or lost-profit damages. Nothing here limits liability that cannot legally be limited." },
+        { h: "Suspension and termination", p: "We may suspend or terminate an account or project for breach of these terms, non-payment, fraud, or risks to service security, with notice to the account email except in urgent security cases." },
+        { h: "Changes and contact", p: "Updates will change the effective date on this page. Material changes will be announced on the website or by account email. Continued use means acceptance. Questions: shadow_hh7@163.com." },
+      ],
+    },
+  },
+  refund: {
+    zh: {
+      title: "退款说明",
+      description: "澄见订阅、按次诊断、重复扣款和取消续费的退款规则。",
+      blocks: [
+        { p: "生效日期：2026 年 12 月 15 日。退款申请请发邮件至 shadow_hh7@163.com，并附订单号、购买邮箱和退款原因。我们核实后通过原支付渠道处理；到账时间取决于支付机构和银行。" },
+        { h: "订阅取消", p: "你可以随时取消自动续费。取消不会立即收回当前已付周期的权益，服务保留到周期结束；已使用周期一般不按剩余天数部分退款。" },
+        { h: "可申请退款的情形", items: [
+          "重复扣款、金额错误或未经授权的扣款，经核实后退还错误部分。",
+          "付款后因我们的原因未能开通权益或交付服务，且无法在合理时间内修复。",
+          "首次订阅付款后 14 天内尚未使用付费额度、未运行付费监测，可申请全额退款。",
+          "按次诊断尚未开始或因我们的原因未能交付，可申请全额退款。",
+        ] },
+        { h: "一般不退款的情形", items: [
+          "已经使用付费额度、运行监测或收到按次诊断报告后，仅因结果未达到预期申请退款。",
+          "忘记取消续费但新周期已经开始并已使用服务；如新周期尚未使用，请在扣款后 7 天内联系我们，我们会核实处理。",
+          "因提交网址、品牌或问题错误，或目标网站阻止访问，导致报告内容受限；我们会先协助重跑或修正。",
+        ] },
+        { h: "按次抵扣", p: "按次诊断付款后 7 天内购买订阅，首期价格可抵扣按次金额（同币种、只抵一次、不超过首期价）。抵扣后订阅退款按实际支付金额处理，已抵扣的按次金额不另行退现；按次诊断已退款的，不再享有抵扣。" },
+        { h: "拒付与争议", p: "如对扣款有疑问，请先联系我们。直接拒付可能导致账号权益暂停，直到争议解决。经核实属于误扣的款项，我们会主动退款。" },
+        { h: "法定权利", p: "本说明不限制你依法享有的消费者权利。美元订单由 Creem 作为销售方处理退款，人民币订单通过原收款渠道处理。" },
+      ],
+    },
+    en: {
+      title: "Refund Policy",
+      description: "Refunds for Chengjian subscriptions, one-time diagnoses, duplicate charges, and cancellations.",
+      blocks: [
+        { p: "Effective December 15, 2026. Email refund requests to shadow_hh7@163.com with the order ID, purchase email, and reason. Approved refunds are returned through the original payment channel; timing depends on the payment provider and bank." },
+        { h: "Cancelling a subscription", p: "You may cancel automatic renewal at any time. Cancellation does not immediately remove access for the current paid period; service continues until that period ends. Used periods are generally not partially refunded for remaining days." },
+        { h: "When a refund may be approved", items: [
+          "Duplicate, incorrect, or unauthorized charges, after verification, for the incorrect amount.",
+          "Payment was taken but, due to our error, entitlement was not activated or the service was not delivered and cannot be fixed within a reasonable time.",
+          "A first subscription payment within 14 days, provided no paid credits have been used and no paid monitoring has run.",
+          "A one-time diagnosis that has not started or could not be delivered due to our error.",
+        ] },
+        { h: "Generally non-refundable", items: [
+          "Paid credits have been used, monitoring has run, or a one-time report has been delivered, and the request is based only on results not meeting expectations.",
+          "Renewal was not cancelled, the new period has begun, and the service has been used. If the new period is unused, contact us within 7 days of the charge and we will review it.",
+          "Report limitations caused by an incorrect URL, brand, or question, or by the target website blocking access. We will first help rerun or correct the check.",
+        ] },
+        { h: "One-time fee credit", p: "If you buy a subscription within 7 days of paying for a one-time diagnosis, the one-time fee is credited against the first period (same currency, once only, capped at the first period price). Refunds of a credited subscription are based on the amount actually paid; the credited amount is not refunded separately in cash. A refunded one-time diagnosis no longer carries a credit." },
+        { h: "Chargebacks and disputes", p: "Contact us first if a charge looks wrong. A chargeback may suspend account entitlements until the dispute is resolved. Verified incorrect charges will be refunded proactively." },
+        { h: "Statutory rights", p: "This policy does not limit consumer rights provided by law. USD refunds are processed by Creem as merchant of record; RMB refunds use the original payment channel." },
+      ],
+    },
+  },
+
 };
 
 export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", crawlerTool = false } = {}) {
@@ -842,7 +1079,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   const faq = id === "faq"
     ? text.faq.map((item) => `<details><summary>${escapeText(item.q)}</summary><p>${escapeText(item.a)}</p></details>`).join("")
     : "";
-  const contact = id === "contact" ? contactPanel(text) : "";
+  const contact = ["contact", "privacy", "terms", "refund"].includes(id) ? contactPanel(text) : "";
   const link = (hash) => (hash.startsWith("/") ? hash : `${home}${hash}`);
   return `<!DOCTYPE html>
 <html lang="${text.lang}">
@@ -924,6 +1161,11 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
     [zh ? "澄见怎么用" : "How to use Chengjian", zh ? "/how" : "/en/how"],
     [zh ? "价格" : "Pricing", `${home}#pricing`],
     [zh ? "示例报告" : "Sample report", sampleHref],
+    [zh ? "方法论" : "Methodology", zh ? "/methodology" : "/en/methodology"],
+    [zh ? "隐私政策" : "Privacy Policy", zh ? "/privacy" : "/en/privacy"],
+    [zh ? "服务条款" : "Terms of Service", zh ? "/terms" : "/en/terms"],
+    [zh ? "退款说明" : "Refund Policy", zh ? "/refund" : "/en/refund"],
+    [zh ? "联系支持" : "Contact support", zh ? "/contact" : "/en/contact"],
   ];
   const resources = [
     [zh ? "什么是 GEO？" : "What is GEO?", zh ? "/geo" : "/en/geo"],

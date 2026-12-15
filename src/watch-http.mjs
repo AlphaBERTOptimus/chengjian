@@ -1,5 +1,5 @@
 import { enabledProviders } from "./monitor.mjs";
-import { planById } from "./plans.mjs";
+import { effectivePlanId, expiredMessage, planById } from "./plans.mjs";
 import { newToken } from "./store.mjs";
 import {
   addPromptLines,
@@ -29,7 +29,7 @@ function langOf(value, path) {
   return "zh";
 }
 
-export function createWatchRoutes({ store, send, readBody, parsePayload, sameOrigin, jsonSend, htmlHeaders, cronSecret, watchCap }) {
+export function createWatchRoutes({ store, send, readBody, parsePayload, sameOrigin, jsonSend, htmlHeaders, cronSecret, watchCap, currentUser = async () => null }) {
   return async function handle(req, res, path) {
     const providers = () => enabledProviders(process.env);
     const url = new URL(req.url || "/", "http://localhost");
@@ -40,9 +40,9 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
     }
     if (req.method === "GET" && (path === "/watch/sample" || path === "/en/watch/sample")) {
       const lang = path.startsWith("/en") ? "en" : "zh";
-      const { project, summary } = sampleProject();
+      const { project, summary, answers } = sampleProject();
       const advice = buildAdvice({ ...project, tipsMade: 0, plan: "standard" }, summary).items;
-      send(res, 200, renderProject({ lang, project, providers: providers(), summary, advice }), htmlHeaders());
+      send(res, 200, renderProject({ lang, project, providers: providers(), summary, advice, answers }), htmlHeaders());
       return true;
     }
     if (req.method === "GET" && (path === "/watch/sample/trends" || path === "/en/watch/sample/trends")) {
@@ -64,13 +64,13 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
         jsonSend(res, 404, { ok: false });
         return true;
       }
-      const plan = planById(project.plan || "trial");
+      const plan = planById(effectivePlanId(project));
       if (!plan.analyticsPerMonth) {
-        jsonSend(res, 403, { ok: false, message: "这一档没有访客统计。" });
+        jsonSend(res, 403, { ok: false, message: "这一档没有访客埋点计数。" });
         return true;
       }
       if ((project.analyticsUsed || 0) >= plan.analyticsPerMonth) {
-        jsonSend(res, 429, { ok: false, message: "这个月的访客统计次数已经用完。" });
+        jsonSend(res, 429, { ok: false, message: "这个月的访客埋点计数次数已经用完。" });
         return true;
       }
       project.analyticsUsed = (project.analyticsUsed || 0) + 1;
@@ -90,7 +90,9 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
         jsonSend(res, 400, { ok: false, error: "bad-input" });
         return true;
       }
+      const owner = await currentUser(req).catch(() => null);
       const project = blankProject({
+        ownerId: owner?.id || null,
         brand,
         aliases: list(payload.aliases).slice(0, 12),
         domain: String(payload.domain || "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, ""),
@@ -133,9 +135,9 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
         jsonSend(res, 401, { ok: false, message: "链接不对。" });
         return true;
       }
-      const plan = planById(project.plan || "trial");
+      const plan = planById(effectivePlanId(project));
       if (!plan.mcpPerMonth) {
-        jsonSend(res, 403, { ok: false, message: "这一档不能给别的软件取数。" });
+        jsonSend(res, 403, { ok: false, message: "这一档不能取报告数据 JSON。MCP 接入计划中，尚未开放。" });
         return true;
       }
       if ((project.mcpUsed || 0) >= plan.mcpPerMonth) {
@@ -145,7 +147,7 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
       project.mcpUsed = (project.mcpUsed || 0) + 1;
       await store.saveProject(project);
       const answers = await store.answersFor(project.id);
-      jsonSend(res, 200, { ok: true, brand: project.brand, summary: summarize(project, answers) });
+      jsonSend(res, 200, { ok: true, brand: project.brand, summary: summarize(project, answers), note: "JSON summary feed. A standard MCP connection is planned and not open yet." });
       return true;
     }
 
@@ -178,13 +180,13 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
       return true;
     }
     if (req.method === "GET" && (tail === "/looker.csv" || tail === "/data.json")) {
-      const plan = planById(project.plan || "trial");
+      const plan = planById(effectivePlanId(project));
       if (!plan.looker && tail === "/looker.csv") {
-        jsonSend(res, 403, { ok: false, message: "这一档不能接到 Looker Studio。" });
+        jsonSend(res, 403, { ok: false, message: "这一档不能导出可导入 Looker Studio 的 CSV。" });
         return true;
       }
       if (!plan.apiPerMonth && tail === "/data.json") {
-        jsonSend(res, 403, { ok: false, message: "这一档不能给别的软件取数。" });
+        jsonSend(res, 403, { ok: false, message: "这一档不能取报告数据 JSON。MCP 接入计划中，尚未开放。" });
         return true;
       }
       if (tail === "/data.json") {
@@ -250,9 +252,10 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
         res.end();
         return true;
       } else if (op === "plan") {
-        const next = ["lite", "standard", "premium", "trial"].includes(payload.plan) ? payload.plan : project.plan;
-        project.plan = next;
-        if (!planById(next).frequencies.includes(project.frequency)) project.frequency = "daily";
+        // 档位只能由支付成功回调（或对公转账人工确认）变更，不能自助切换。
+        message = project.language === "en"
+          ? "Plans change after payment, not here. Sign in and pick a plan on your account page."
+          : "档位不能在这里改。登录后在账户页选档付款，支付确认后自动开通。";
       }
       if (message) pushNotice(project, message);
       await store.saveProject(project);
@@ -287,6 +290,7 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
         providers: providers(),
         summary,
         advice: adviceItems,
+        answers,
       }), htmlHeaders());
       return true;
     }

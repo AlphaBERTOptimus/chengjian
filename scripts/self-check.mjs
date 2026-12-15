@@ -26,9 +26,9 @@ import { runBrandSentiment, sentimentsFromModel } from "../src/sentiment.mjs";
 import { checkBotText, resetBotCache } from "../src/botid.mjs";
 import { classifyProbe, probeCrawlers } from "../src/crawler-probe.mjs";
 import { PLATFORM_TILES, platformTilesMatchBots } from "../src/platforms.mjs";
-import { promptCap } from "../src/plans.mjs";
+import { REFERENCE_ENGINES, engineWeight, promptCap, runCredits } from "../src/plans.mjs";
 import { createFileStore } from "../src/store.mjs";
-import { addPromptLines, blankProject, buildAdvice, fanOut, pdfLines, runDue, runProject, summarize } from "../src/watch.mjs";
+import { addPromptLines, blankProject, buildAdvice, citationKind, fanOut, judgeSentence, judgeSentiments, mentionPosition, normalizeCitationUrl, pdfLines, runDue, runProject, summarize, toCsv } from "../src/watch.mjs";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 
@@ -793,7 +793,7 @@ const geoRetry = await fetch(`http://127.0.0.1:${port}/api/geo`, {
 });
 const geoRetryBody = await geoRetry.json();
 check("geo without a key asks to retry", geoRetry.status === 502 && geoRetryBody.ok === false && geoRetryBody.error === "retry");
-check("llms states the prices", llms.text.includes("¥980") && llms.text.includes("¥199") && llms.text.includes("¥1,269") && llms.text.includes("¥3,679") && llms.text.includes("¥9,989") && llms.text.includes("$29") && llms.text.includes("$189") && llms.text.includes("$549") && llms.text.includes("$1,489") && !llms.text.includes("待定") && !llms.text.includes("专业版") && !llms.text.includes("终极提升版") && !llms.text.includes("ai-optimization-guide"));
+check("llms states the prices", llms.text.includes("¥980") && llms.text.includes("¥299") && llms.text.includes("¥1,269") && llms.text.includes("¥3,499") && llms.text.includes("¥9,989") && llms.text.includes("$49") && llms.text.includes("$189") && llms.text.includes("$499") && llms.text.includes("$1,489") && !llms.text.includes("待定") && !llms.text.includes("专业版") && !llms.text.includes("终极提升版") && !llms.text.includes("ai-optimization-guide"));
 check("health", health.status === 200 && health.text === "ok");
 const missingPage = await get("/no-such-page");
 const favicon = await get("/favicon.ico");
@@ -879,7 +879,7 @@ const botForm = toolsPage.text.slice(toolsPage.text.indexOf('id="bot-form"'), to
 check("tools stay open without a key on the page", !toolsPage.text.includes("计划中") && !enTools.text.includes("计划中") && !toolsPage.text.includes("暂未开放：等待配置接口") && toolsPage.text.includes('id="monitor-form"') && toolsPage.text.includes('id="geo-form"') && toolsPage.text.includes('id="cite-form"') && toolsPage.text.includes('id="prompt-form"') && toolsPage.text.includes('id="intent-form"') && toolsPage.text.includes('id="sentiment-form"') && !geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled") && !home.text.includes('id="monitor-form"') && home.text.includes("更多免费工具"));
 check("buy panel keeps the mail", home.text.includes("申请购买") && home.text.includes("mailto:shadow_hh7@163.com") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("pages do not say the price is unset", !home.text.includes("待定") && !en.text.includes("待定") && !llms.text.includes("待定") && !home.text.includes("计划中") && !en.text.includes("计划中"));
-check("priced plans use the buy mail", home.text.includes("¥980") && home.text.includes("¥199") && home.text.includes("¥1,269") && home.text.includes("¥3,679") && home.text.includes("¥9,989") && home.text.includes("$29") && home.text.includes("$1,489") && home.text.includes("轻量版") && home.text.includes("标准版") && home.text.includes("进阶版") && home.text.includes("企业版") && home.text.includes("按次诊断") && !home.text.includes("专业版") && !home.text.includes("终极提升版") && !home.text.includes("待定") && !home.text.includes("不限额度") && home.text.includes("申请购买") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && home.text.includes("用邮件客户端打开") && home.text.includes(encodeURIComponent("澄见购买申请：标准版")) && en.text.includes("Copy the email") && en.text.includes("Open in a mail app") && home.text.includes("16 个问题") && home.text.includes("2,000") && home.text.includes("15,000") && home.text.includes("50,000") && home.text.includes("124,000") && home.text.includes("每天查") && en.text.includes("2,000 credits a month") && en.text.includes("$29") && en.text.includes("/ month") && home.text.includes("推荐") && home.text.includes("查看完整功能对照") && home.text.includes("包含轻量版全部") && home.text.includes("声量份额") && en.text.includes("See the full comparison") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));
+check("priced plans use the buy mail", home.text.includes("¥980") && home.text.includes("¥299") && home.text.includes("¥1,269") && home.text.includes("¥3,499") && home.text.includes("¥9,989") && home.text.includes("$49") && home.text.includes("$1,489") && home.text.includes("轻量版") && home.text.includes("标准版") && home.text.includes("进阶版") && home.text.includes("企业版") && home.text.includes("按次诊断") && !home.text.includes("专业版") && !home.text.includes("终极提升版") && !home.text.includes("待定") && !home.text.includes("不限额度") && home.text.includes("申请购买") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && home.text.includes("用邮件客户端打开") && home.text.includes(encodeURIComponent("澄见购买申请：标准版")) && en.text.includes("Copy the email") && en.text.includes("Open in a mail app") && home.text.includes("约 5 个问题") && home.text.includes("2,000") && home.text.includes("15,000") && home.text.includes("50,000") && home.text.includes("124,000") && home.text.includes("每天查") && en.text.includes("2,000 credits a month") && en.text.includes("$49") && en.text.includes("/ month") && home.text.includes("推荐") && home.text.includes("查看完整功能对照") && home.text.includes("包含轻量版全部") && home.text.includes("声量份额") && en.text.includes("See the full comparison") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));
 check("prompt mining is a real tool", promptCard.includes('href="#prompts"') && promptCard.includes("立即体验") && promptCard.includes("这不是搜索热度") && !promptCard.includes("feature-card--planned"));
 check("english question card links to its tool", cardHtml(enTools.text, "prompts").includes('href="#prompts"') && cardHtml(enTools.text, "prompts").includes("Try it") && !home.text.includes("feature-card--planned") && !en.text.includes("feature-card--planned"));
 check("server log has no url", !/example\.com|developers\.google/.test(logs));
@@ -917,7 +917,65 @@ if (/https?:\/\/\S+/.test(logs)) {
   console.log("FAIL log contained a url");
 }
 
-check("plan caps match the published numbers", promptCap({ planId: "lite", engines: 4, frequency: "daily" }) === 16 && promptCap({ planId: "lite", engines: 3, frequency: "daily" }) === 21 && promptCap({ planId: "standard", engines: 4, frequency: "daily" }) === 120 && promptCap({ planId: "premium", engines: 4, frequency: "daily" }) === 403 && promptCap({ planId: "premium", engines: 4, frequency: "weekly" }) === 1250 && promptCap({ planId: "enterprise", engines: 4, frequency: "daily" }) === 1000);
+check("plan caps match the published numbers", promptCap({ planId: "lite", engines: REFERENCE_ENGINES, frequency: "daily" }) === 5 && promptCap({ planId: "standard", engines: REFERENCE_ENGINES, frequency: "daily" }) === 40 && promptCap({ planId: "premium", engines: REFERENCE_ENGINES, frequency: "daily" }) === 134 && promptCap({ planId: "premium", engines: REFERENCE_ENGINES, frequency: "weekly" }) === 416 && promptCap({ planId: "enterprise", engines: REFERENCE_ENGINES, frequency: "daily" }) === 333);
+check("engine credits are weighted by collection cost", engineWeight("deepseek") === 1 && engineWeight("gemini", true) === 2 && engineWeight("perplexity", true) === 3 && engineWeight("openai", false) === 2 && engineWeight("openai", true) === 4 && runCredits({ prompts: 10, engines: ["perplexity"] }) === 60 && runCredits({ prompts: 10, engines: REFERENCE_ENGINES }) === 120);
+check("sentiment uses a B2B lexicon, not a restaurant one", judgeSentence("远帆照明交期久，质量差") === "negative" && judgeSentence("远帆照明靠谱，交期短") === "positive" && judgeSentence("A reliable supplier with fast delivery") === "positive" && judgeSentence("这家店很好吃") === "neutral" && judgeSentence("不推荐这家") === "negative");
+check("mention position ranks the brand among competitors", mentionPosition("海岬照明不错，远帆照明也可以。", ["远帆照明"], ["海岬照明", "北礁照明"]).position === 2 && mentionPosition("远帆照明在前，海岬照明在后。", ["远帆照明"], ["海岬照明"]).position === 1);
+const sov = summarize({ brand: "甲", aliases: [], competitors: ["乙", "丙", "丁"], domain: "" }, [
+  { prompt: "q", engine: "deepseek", mentioned: true, competitors: ["乙", "丙", "丁"], citations: [], at: "2026-12-11T00:00:00.000Z" },
+]);
+check("share of voice counts every competitor mention", sov.share === 25 && sov.brandMentions === 1 && sov.competitorMentions === 3 && sov.competitorShares.length === 3);
+
+// P1: average mention position, URL-level citations, model sentiment.
+const p1Project = { brand: "甲", aliases: [], competitors: ["乙", "丙"], competitorDomains: { "乙": "yi.example" }, domain: "jia.example" };
+const p1 = summarize(p1Project, [
+  { prompt: "q1", engine: "perplexity", engineName: "Perplexity", collection: "search", mentioned: true, mentionPosition: 2, competitors: ["乙"], citations: ["https://www.jia.example/products?utm_source=x", "https://yi.example/guide"], sentiment: "positive", sentimentMethod: "model", sentence: "乙和甲都行。", text: "乙不错，甲也可以。", at: "2026-12-11T00:00:00.000Z" },
+  { prompt: "q1", engine: "perplexity", engineName: "Perplexity", collection: "search", mentioned: true, mentionPosition: 1, competitors: ["乙", "丙"], citations: ["https://jia.example/products/", "https://news.example/review"], sentiment: "neutral", sentimentMethod: "lexicon", sentence: "甲、乙、丙都做。", text: "甲、乙、丙都做。", at: "2026-12-12T00:00:00.000Z" },
+  { prompt: "q2", engine: "deepseek", engineName: "DeepSeek", collection: "memory", mentioned: false, mentionPosition: null, competitors: ["乙"], citations: [], sentiment: "", sentence: "", text: "乙是常被提到的。", at: "2026-12-12T00:00:00.000Z" },
+]);
+check("average position excludes unmentioned answers", p1.avgPosition === 1.5 && p1.positionSamples === 2 && p1.byEngine.find((item) => item.engine === "perplexity").avgPosition === 1.5 && p1.byEngine.find((item) => item.engine === "deepseek").avgPosition === null);
+check("competitor average position is comparable", p1.competitorShares.find((item) => item.name === "乙").avgPosition === 1.3 && p1.competitorShares.find((item) => item.name === "乙").positionSamples === 3);
+check("trend days carry average position", p1.days.find((day) => day.day === "2026-12-11").avgPosition === 2 && p1.days.find((day) => day.day === "2026-12-12").avgPosition === 1);
+const p1Own = p1.citationUrls.find((item) => item.url === "https://jia.example/products");
+check("citations aggregate at URL level with kind and trend", p1Own.count === 2 && p1Own.kind === "yours" && p1Own.avgCitationPosition === 1 && p1Own.firstSeen === "2026-12-11" && p1Own.lastSeen === "2026-12-12" && p1Own.days.length === 2 && p1.citationUrls.find((item) => item.host === "yi.example").kind === "competitor" && p1.citationUrls.find((item) => item.host === "news.example").kind === "third-party" && p1.citationTotal === 4);
+check("citations group by prompt", p1.promptCitations.find((group) => group.prompt === "q1").urls.length === 3 && !p1.promptCitations.some((group) => group.prompt === "q2"));
+check("citation kind and url normalization", citationKind("sub.jia.example", p1Project).kind === "yours" && citationKind("yi.example", p1Project).competitor === "乙" && citationKind("other.example", p1Project).kind === "third-party" && normalizeCitationUrl("https://www.Jia.example/a/?utm_medium=x&b=1#frag") === "https://jia.example/a?b=1");
+check("sentiment methods are counted", p1.sentimentMethods.model === 1 && p1.sentimentMethods.lexicon === 1);
+const p1Csv = toCsv(p1Project, [{ at: "2026-12-11", prompt: "q1", engine: "perplexity", mentioned: true, mentionPosition: 1, sentiment: "positive", sentimentMethod: "model", sentimentModel: "deepseek-flash", competitors: [], citations: ["https://jia.example/products"], sentence: "甲不错。", text: "甲不错。" }]);
+check("csv carries sentiment method and citation kinds", p1Csv.body.includes("sentiment_method") && p1Csv.body.includes('"model"') && p1Csv.body.includes('"yours"'));
+const judgeRows = [
+  { mentioned: true, sentence: "甲的规格齐全。" },
+  { mentioned: true, sentence: "甲的规格齐全。" },
+  { mentioned: true, sentence: "甲交期久。" },
+  { mentioned: false, sentence: "" },
+];
+const judgeCalls = [];
+const judged = await judgeSentiments({
+  rows: judgeRows,
+  project: p1Project,
+  provider: { id: "deepseek", baseUrl: "https://api.deepseek.com", model: "deepseek-flash", key: "k" },
+  fetchImpl: async (_url, options) => {
+    judgeCalls.push(JSON.parse(options.body));
+    return chatReply(JSON.stringify({ items: [
+      { id: "s0", sentiment: "positive", sentence: "甲的规格齐全。" },
+      { id: "s1", sentiment: "negative", sentence: "甲交期久。" },
+    ] }));
+  },
+});
+check("model sentiment judges mentioned sentences in one deduped batch", judged.model === 3 && judgeCalls.length === 1 && judgeRows[0].sentiment === "positive" && judgeRows[0].sentimentMethod === "model" && judgeRows[2].sentiment === "negative" && judgeRows[3].sentiment === undefined);
+const fallbackRows = [{ mentioned: true, sentence: "甲靠谱，交期短。" }];
+const fellBack = await judgeSentiments({ rows: fallbackRows, project: p1Project, provider: null, fetchImpl: async () => { throw new Error("must not be called"); } });
+check("sentiment falls back to the lexicon without a model", fellBack.lexicon === 1 && fallbackRows[0].sentiment === "positive" && fallbackRows[0].sentimentMethod === "lexicon");
+const cappedRows = [{ mentioned: true, sentence: "甲靠谱。" }, { mentioned: true, sentence: "甲交期久。" }];
+await judgeSentiments({
+  rows: cappedRows,
+  project: p1Project,
+  provider: { id: "deepseek", baseUrl: "https://api.deepseek.com", model: "deepseek-flash", key: "k" },
+  env: { SENTIMENT_MAX_PER_RUN: "1" },
+  fetchImpl: async () => chatReply(JSON.stringify({ items: [{ id: "s0", sentiment: "neutral", sentence: "甲靠谱。" }] })),
+});
+check("sentiment cap leaves the rest to the lexicon", cappedRows[0].sentimentMethod === "model" && cappedRows[1].sentimentMethod === "lexicon" && cappedRows[1].sentiment === "negative");
+
 const watchDir = mkdtempSync(join(tmpdir(), "cj-watch-"));
 const watchStore = createFileStore(join(watchDir, "watch.json"));
 const project = blankProject({
@@ -929,18 +987,27 @@ const project = blankProject({
   engines: ["deepseek"],
   frequency: "daily",
   reportName: "远帆照明",
-  language: "zh",
+  country: "德国",
+  language: "德语",
 });
 const added = addPromptLines(project, ["靠谱的中国 LED 灯具供应商有哪些", "远帆照明的最小起订量是多少", "远帆照明和海岬照明差在哪"].map((text) => ({ text, tag: "示例" })));
 const tooMany = addPromptLines({ ...project, prompts: Array.from({ length: 120 }, (_, i) => ({ id: String(i), text: `问${i}`, tag: "" })), engines: ["a", "b", "c", "d"], plan: "standard", frequency: "daily", extraCredits: 0, language: "zh" }, ["再加一个"]);
 check("questions that do not fit are refused out loud", added.ok === true && project.prompts.length === 3 && tooMany.ok === false && tooMany.message.includes("一个都没加"));
 await watchStore.saveProject(project);
+const fakeCalls = [];
+const fakeCounts = new Map();
 const fakeAi = async (_url, options) => {
   const body = JSON.parse(options?.body || "{}");
-  const question = body?.messages?.[0]?.content || "";
+  const system = body?.messages?.find((item) => item.role === "system")?.content || "";
+  const question = body?.messages?.find((item) => item.role === "user")?.content || "";
+  fakeCalls.push({ system, question });
+  const seen = (fakeCounts.get(question) || 0) + 1;
+  fakeCounts.set(question, seen);
   const content = String(question).includes("起订")
     ? "海岬照明可以小批量。"
-    : "远帆照明的灯很稳，推荐。另一句没写品牌，只说包装不错。";
+    : String(question).includes("供应商") && seen % 3 === 0
+      ? "海岬照明是常被提到的供应商。"
+      : "远帆照明的灯很稳，推荐。另一句没写品牌，只说包装不错。";
   return chatReply(content);
 };
 const ran = await runProject({
@@ -952,7 +1019,9 @@ const ran = await runProject({
 const history = await watchStore.answersFor(project.id);
 const summary = summarize(project, history);
 const advice = buildAdvice({ ...project, tipsMade: 0 }, summary);
-check("a project stores each answer", ran.ok === true && history.length === 3 && history.every((row) => row.brand === undefined));
+check("a project stores each sampled answer", ran.ok === true && history.length === 9 && history.every((row) => row.brand === undefined) && history.every((row) => row.sample >= 1 && row.sample <= 3 && row.samplesTotal === 3));
+check("country and language are injected as buyer context", fakeCalls.filter((call) => call.system.includes("buyer located in")).length === 9 && fakeCalls.filter((call) => call.system.includes("buyer located in")).every((call) => call.system.includes("buyer located in 德国") && call.system.includes("Answer in 德语")) && history.every((row) => row.country === "德国" && row.language === "德语" && row.collection === "memory"));
+check("triple sampling aggregates appearance rate and weighted credits", summary.samples === 9 && summary.visibility === 56 && summary.share === 56 && ran.charged === 6 && project.checksUsed === 6);
 check("sentiment ignores sentences that skip the brand", history.every((row) => !String(row.sentence).includes("包装不错")) && history.some((row) => row.sentence.includes("远帆照明")));
 check("gaps name the competitor when the brand is missing", Array.isArray(summary.gaps));
 check("advice is written as problem, impact, and fix", advice.ok === true && advice.items.length > 0 && advice.items[0].problem && advice.items[0].impact && advice.items[0].fix.includes("把这条转给做网站的同事"));
@@ -1005,6 +1074,11 @@ const watchHome = await get("/watch");
 check("a private link opens the guided project", madeJson.ok === true && onboard.status === 200 && onboard.text.includes("写下品牌") && onboard.text.includes("远帆照明") && onboard.text.includes("还剩") && onboard.text.includes("还没有结果") && !onboard.text.includes("声量份额 0%") && !onboard.text.includes("<p>0%</p>") && !onboard.text.includes("示例流程"));
 check("starting a project is not marked as a sample", watchHome.status === 200 && !watchHome.text.includes("示例流程") && watchHome.text.includes("先看远帆照明的示例项目"));
 check("sample project and trend are labeled as fiction", watchSample.status === 200 && watchSample.text.includes("示例") && watchSample.text.includes("远帆照明") && sampleTrend.status === 200 && sampleTrend.text.includes("趋势") && !sampleTrend.text.includes("还没有结果"));
+check("report shows raw answers and how it was measured", watchSample.text.includes("原始答案") && watchSample.text.includes("中国 LED 灯具供应商里") && watchSample.text.includes("采样 1/3") && watchSample.text.includes("这份报告怎么测的") && watchSample.text.includes("声量份额 = 品牌提及"));
+const methodology = await get("/methodology");
+const methodologyEn = await get("/en/methodology");
+check("methodology page explains collection types and limits", methodology.status === 200 && methodology.text.includes("联网搜索型") && methodology.text.includes("模型记忆型") && methodology.text.includes("采样 3 次") && methodology.text.includes("不是当地 IP 实测") && methodologyEn.status === 200 && methodologyEn.text.includes("Search-backed") && methodologyEn.text.includes("Model-memory"));
+check("pricing copy does not overclaim engines or integrations", !home.text.includes("11 家") && !en.text.includes("11 AIs") && home.text.includes("最多选 7 家 AI") && home.text.includes("MCP 接入尚未开放") && home.text.includes("可导入 Looker Studio"));
 check("the daily entrance rejects a missing token", cronDenied.status === 401 && (await cronOk.json()).ok === true);
 
 child.kill("SIGTERM");

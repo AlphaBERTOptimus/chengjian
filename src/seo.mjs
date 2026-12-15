@@ -57,6 +57,14 @@ export function sitemapXml(site) {
   <url><loc>${site}/en/faq</loc></url>
   <url><loc>${site}/compare</loc></url>
   <url><loc>${site}/en/compare</loc></url>
+  <url><loc>${site}/methodology</loc></url>
+  <url><loc>${site}/en/methodology</loc></url>
+  <url><loc>${site}/privacy</loc></url>
+  <url><loc>${site}/en/privacy</loc></url>
+  <url><loc>${site}/terms</loc></url>
+  <url><loc>${site}/en/terms</loc></url>
+  <url><loc>${site}/refund</loc></url>
+  <url><loc>${site}/en/refund</loc></url>
   <url><loc>${site}/tools</loc></url>
   <url><loc>${site}/en/tools</loc></url>
 </urlset>

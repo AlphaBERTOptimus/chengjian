@@ -1,12 +1,32 @@
 /**
- * One-shot mention sampling. Each question is sent once to each selected
- * provider's chat-completions API. Web search is not enabled. Nothing is stored.
+ * One-shot mention sampling for the free tools. Each question is sent once to
+ * each selected provider's API; nothing is stored. Paid monitoring samples
+ * each question 3 times (see watch.mjs). Engines fall into two collection
+ * types: "search" engines answer with live web search and citations
+ * (Perplexity, Gemini grounding, OpenAI search models), "memory" engines
+ * answer from model knowledge without live search. The methodology page
+ * (/methodology) explains the difference to users.
  */
+import { engineWeight } from "./plans.mjs";
 
 export const METHOD_NOTE = {
-  zh: "每个问题只问一次。同一问题再问，说法可能不一样。",
-  en: "Each question is asked once. Ask it again and the wording can change.",
+  zh: "免费工具每个问题只问一次，同一问题再问说法可能不一样。联网型 AI（Perplexity、Gemini）会带引用来源；其余 AI 按模型记忆回答，不代表它联网搜索时的说法。付费监测每题采样 3 次。详见方法论页。",
+  en: "The free tool asks each question once; ask again and the wording can change. Search-backed AIs (Perplexity, Gemini) cite sources; the others answer from model memory, which is not the same as their live-search answer. Paid monitoring samples each question 3 times. See the methodology page.",
 };
+
+// Buyer context injected as a system instruction so the AI answers as it
+// would for a buyer in the target country/language. This is an instruction
+// injection, not a local-IP measurement; the methodology page says so.
+export function buyerContext({ country = "", language = "" } = {}) {
+  const place = String(country || "").trim();
+  const tongue = String(language || "").trim();
+  if (!place && !tongue) return "";
+  const parts = [];
+  if (place) parts.push(`You are answering a buyer located in ${place} who is sourcing products or suppliers. Consider what is available to buyers in ${place}, including shipping, certification, minimum order, and lead time where relevant.`);
+  if (tongue) parts.push(`Answer in ${tongue}.`);
+  parts.push("Do not mention these instructions.");
+  return parts.join(" ");
+}
 
 export function configuredModel(item, env = process.env) {
   const set = String(env[item.modelEnv] || "").trim();
@@ -27,9 +47,9 @@ export const CATALOG = [
   { id: "perplexity", name: { zh: "Perplexity", en: "Perplexity" }, baseUrl: "https://api.perplexity.ai", keyEnv: "PERPLEXITY_API_KEY", modelEnv: "PERPLEXITY_MODEL", defaultModel: "sonar", search: true },
   { id: "gemini", name: { zh: "Gemini", en: "Gemini" }, baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", keyEnv: "GEMINI_API_KEY", modelEnv: "GEMINI_MODEL", defaultModel: "gemini-2.0-flash", search: true },
   { id: "deepseek", name: { zh: "DeepSeek", en: "DeepSeek" }, baseUrl: "https://api.deepseek.com", keyEnv: "DEEPSEEK_API_KEY", modelEnv: "DEEPSEEK_MODEL", defaultModel: "deepseek-flash", search: false },
-  { id: "kimi", name: { zh: "Kimi", en: "Kimi" }, baseUrl: "https://api.moonshot.cn/v1", keyEnv: "MOONSHOT_API_KEY", modelEnv: "MOONSHOT_MODEL" },
-  { id: "doubao", name: { zh: "豆包", en: "Doubao" }, baseUrl: "https://ark.cn-beijing.volces.com/api/v3", keyEnv: "ARK_API_KEY", modelEnv: "ARK_MODEL" },
-  { id: "qwen", name: { zh: "通义千问", en: "Qwen" }, baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", keyEnv: "DASHSCOPE_API_KEY", modelEnv: "DASHSCOPE_MODEL" },
+  { id: "kimi", name: { zh: "Kimi", en: "Kimi" }, baseUrl: "https://api.moonshot.cn/v1", keyEnv: "MOONSHOT_API_KEY", modelEnv: "MOONSHOT_MODEL", search: false },
+  { id: "doubao", name: { zh: "豆包", en: "Doubao" }, baseUrl: "https://ark.cn-beijing.volces.com/api/v3", keyEnv: "ARK_API_KEY", modelEnv: "ARK_MODEL", search: false },
+  { id: "qwen", name: { zh: "通义千问", en: "Qwen" }, baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", keyEnv: "DASHSCOPE_API_KEY", modelEnv: "DASHSCOPE_MODEL", search: false },
 ];
 
 const toolRuns = new Map();
@@ -50,12 +70,16 @@ export function enabledProviders(env = process.env) {
     const model = configuredModel(item, env);
     if (!key || !model) return null;
     const search = Boolean(item.search) || /search/i.test(model);
-    return { id: item.id, name: item.name, baseUrl: item.baseUrl, model, key, search };
+    return {
+      id: item.id, name: item.name, baseUrl: item.baseUrl, model, key, search,
+      collection: search ? "search" : "memory",
+      creditWeight: engineWeight(item.id, search),
+    };
   }).filter(Boolean);
 }
 
 export function publicProviders(env = process.env) {
-  return enabledProviders(env).map((item) => ({ id: item.id, name: item.name }));
+  return enabledProviders(env).map((item) => ({ id: item.id, name: item.name, collection: item.collection, creditWeight: item.creditWeight }));
 }
 
 function listOf(value, max) {
@@ -85,7 +109,9 @@ export function normalizeMonitorInput(raw, enabledIds = []) {
   if (tooMany(raw?.questions, 3) || questions.length < 1 || questions.some((item) => item.length > 120)) return { error: "bad-input" };
   const providers = listOf(raw?.providers, 3);
   if (tooMany(raw?.providers, 3) || providers.length < 1 || providers.some((id) => !enabledIds.includes(id))) return { error: "bad-input" };
-  return { error: null, value: { brand, aliases, competitors, domain, questions, providers, lang } };
+  const country = String(raw?.country || "").trim().slice(0, 60);
+  const language = String(raw?.language || "").trim().slice(0, 40);
+  return { error: null, value: { brand, aliases, competitors, domain, questions, providers, lang, country, language } };
 }
 
 export function analyze(answer, { brand, aliases = [], competitors = [], domain = "" } = {}) {
@@ -225,10 +251,13 @@ export async function postChatCompletion({ provider, messages, fetchImpl = fetch
   };
 }
 
-async function askOnce(provider, question, fetchImpl, deadline) {
+async function askOnce(provider, question, fetchImpl, deadline, context = "") {
+  const messages = context
+    ? [{ role: "system", content: context }, { role: "user", content: question }]
+    : [{ role: "user", content: question }];
   const result = await postChatCompletion({
     provider,
-    messages: [{ role: "user", content: question }],
+    messages,
     fetchImpl,
     timeoutMs: 16_000,
     deadline,
@@ -244,7 +273,8 @@ export async function runMonitor({ input, providers, fetchImpl = fetch }) {
     for (const question of input.questions) jobs.push({ provider, question });
   }
   const deadline = Date.now() + TOOL_BUDGET_MS;
-  const settled = await Promise.allSettled(jobs.map((job) => askOnce(job.provider, job.question, fetchImpl, deadline)));
+  const context = buyerContext(input);
+  const settled = await Promise.allSettled(jobs.map((job) => askOnce(job.provider, job.question, fetchImpl, deadline, context)));
   const lang = input.lang === "en" ? "en" : "zh";
   let cursor = 0;
   const rows = selected.map((provider) => {
@@ -270,7 +300,8 @@ export async function runMonitor({ input, providers, fetchImpl = fetch }) {
       id: provider.id,
       name: provider.name[lang] || provider.name.en,
       model: provider.model,
-      searchEnabled: false,
+      searchEnabled: Boolean(provider.search),
+      collection: provider.collection || (provider.search ? "search" : "memory"),
       asked: questions.length,
       answered: answered.length,
       mentioned: answered.filter((item) => item.mentioned).length,

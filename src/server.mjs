@@ -20,6 +20,7 @@ import { sampleModels } from "./sample.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
 import { openStore } from "./store.mjs";
 import { createWatchRoutes } from "./watch-http.mjs";
+import { createAccountRoutes, sessionUser } from "./account-http.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const files = {
@@ -227,6 +228,17 @@ function replyTool(req, res, status, body, { lang = "zh", title, back }) {
 
 const watchStore = await openStore(process.env, root);
 const watchCap = Number(process.env.WATCH_DAILY_CAP || 200);
+const htmlHeaders = () => ({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+const handleAccount = createAccountRoutes({
+  store: watchStore,
+  send,
+  readBody,
+  parsePayload,
+  sameOrigin,
+  jsonSend,
+  htmlHeaders,
+  clientIp,
+});
 const handleWatch = createWatchRoutes({
   store: watchStore,
   send,
@@ -234,15 +246,17 @@ const handleWatch = createWatchRoutes({
   parsePayload,
   sameOrigin,
   jsonSend,
-  htmlHeaders: () => ({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }),
+  htmlHeaders,
   cronSecret: String(process.env.CRON_SECRET || ""),
   watchCap,
+  currentUser: (req) => sessionUser(watchStore, req),
 });
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || "/", "http://localhost");
   const path = url.pathname;
   try {
+    if (await handleAccount(req, res, path)) return;
     if (await handleWatch(req, res, path)) return;
     if (req.method === "GET" && path === "/health") {
       send(res, 200, "ok", { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });

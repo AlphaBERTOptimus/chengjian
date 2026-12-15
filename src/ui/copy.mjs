@@ -56,6 +56,7 @@ export function copy(lang) {
       { href: zh ? "/#pricing" : "/en/#pricing", label: zh ? "价格" : "Pricing" },
       { href: zh ? "/tools" : "/en/tools", label: zh ? "更多免费工具" : "Free tools" },
       { href: zh ? "/watch" : "/en/watch", label: zh ? "监测" : "Monitoring" },
+      { href: zh ? "/login" : "/en/login", label: zh ? "登录" : "Sign in" },
     ],
     wallTitle: zh ? "覆盖这些 AI 搜索和大模型" : "Covers these AI search tools and models",
     wallCaption: "",
@@ -244,8 +245,8 @@ export function copy(lang) {
         ],
     pricingTitle: zh ? "价格" : "Pricing",
     pricingNote: zh
-      ? "现在不能在线付款。免费检测可以直接做。邮件里只帮你看怎么用、哪里出错，不替你无限改稿。"
-      : "There is no online payment. The free check is ready to use. Email support covers how to use it and what went wrong, not unlimited rewriting.",
+      ? "登录后在账户页选档付款：美元默认走 Creem（由 Creem 作为销售方收款），人民币可对公转账（微信支付 / 支付宝开通后会在账户页出现）。渠道没配置好时页面会明确提示，不会扣款。也可以先发邮件申请。免费检测可以直接做。额度按 AI 加权（中文 AI 1、联网 AI 2–4），每题问 3 次按 2 倍计；采集方式见方法论页。"
+      : "Sign in and pay on your account page: USD through Creem by default (Creem is the seller of record), CNY by bank transfer (WeChat Pay / Alipay will appear there once open). If a channel is not configured, the page says so and nothing is charged. You can also apply by email. The free check is ready to use. Credits are weighted by AI (Chinese AIs 1, search-backed AIs 2-4); 3 samples count as 2x. See the methodology page for how we collect answers.",
     buyLabel: zh ? "申请购买" : "Request to buy",
     plans: PLANS.map((plan) => {
       const card = planCard(plan, zh ? "zh" : "en");
@@ -273,18 +274,18 @@ export function copy(lang) {
       ? [
           ["这个工具做什么？", "你给一个公开网址。它告诉你标题和简介写清楚没有、AI 能不能读到，并写成你可以自己改的步骤。改页面的是你。"],
           ["它不做什么？", "不告诉你现在排第几。分数不是排名预测。监测会按你选的频率再查，免费的那一次检查不会自己再跑。"],
-          ["为什么有的结果被锁住？", `免费结果先展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整改法。其余只显示问题名称。完整报告还不能在线解锁，也不会跳到付款。`],
-          ["会保存我的网址和页面吗？", "不保存网址、页面和报告。问 AI 时，品牌名和问题会发给你选的那一家，我们这边不留底。"],
+          ["为什么有的结果被锁住？", `免费结果先展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整改法。其余只显示问题名称。完整报告在付费档位里看。登录后可在账户页选档付款，支付确认后开通。`],
+          ["会保存我的网址和页面吗？", "免费检测不保存网址、页面和报告。监测项目会保存品牌、问题和结果，绑在你的账户或项目链接下。问 AI 时，品牌名和问题会发给你选的那一家。"],
           ["示例是客户案例吗？", "不是。远帆照明是编出来演示报告的，不是真实客户。"],
-          ["免费检查和四档监测有什么区别？", `免费检测可以直接用。新项目先试用 7 天。轻量版 $${money(PLANS[0].priceUsd)} / 月（¥${money(PLANS[0].priceCny)}）：16 个问题、每月 2,000 个额度、每天查、每周 3 条建议、1 个项目。标准版 $${money(PLANS[1].priceUsd)} / 月（¥${money(PLANS[1].priceCny)}）：120 个问题、每月 15,000 个额度。进阶版 $${money(PLANS[2].priceUsd)} / 月（¥${money(PLANS[2].priceCny)}）：403 个问题、每月 50,000 个额度，可以每天或每周查。企业版 $${money(PLANS[3].priceUsd)} / 月（¥${money(PLANS[3].priceCny)}）：1,000 个问题、每月 124,000 个额度。年付都省 15%。另有按次诊断 ¥${money(ONCE.priceCny)}（$${money(ONCE.priceUsd)}），只查一次，不算在四档里。没有在线付款，用「申请购买」发邮件。`],
+          ["免费检查和四档监测有什么区别？", `免费检测可以直接用。新项目先试用 7 天。轻量版 $${money(PLANS[0].priceUsd)} / 月（¥${money(PLANS[0].priceCny)}）：16 个问题、每月 2,000 个额度、每天查、每周 3 条建议、1 个项目。标准版 $${money(PLANS[1].priceUsd)} / 月（¥${money(PLANS[1].priceCny)}）：120 个问题、每月 15,000 个额度。进阶版 $${money(PLANS[2].priceUsd)} / 月（¥${money(PLANS[2].priceCny)}）：403 个问题、每月 50,000 个额度，可以每天或每周查。企业版 $${money(PLANS[3].priceUsd)} / 月（¥${money(PLANS[3].priceCny)}）：1,000 个问题、每月 124,000 个额度。年付都省 15%。另有按次诊断 ¥${money(ONCE.priceCny)}（$${money(ONCE.priceUsd)}），只查一次，不算在四档里。登录后在账户页付款，也可以发邮件申请。`],
         ].map(([q, a]) => ({ q, a }))
       : [
           ["What does the tool do?", "You give a public URL. It tells you whether the title and summary are clear, whether an AI can read the page, and what you can edit yourself."],
           ["What does it not do?", "It does not say what rank you have. The score is not a ranking prediction. A saved monitoring project checks again on the schedule you pick. The free one-time check does not repeat by itself."],
-          ["Why are some results locked?", `The free result opens ${LIMITS.maxUnlocked} items first, and one of them includes the full edit. The rest show only the issue name. The full report cannot be unlocked online, and nothing goes to a checkout.`],
-          ["Do you store the URL or the page?", "No. The URL, the page, and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and we do not keep a copy."],
+          ["Why are some results locked?", `The free result opens ${LIMITS.maxUnlocked} items first, and one of them includes the full edit. The rest show only the issue name. The full report is part of the paid plans. Sign in and pay on your account page; it opens once payment is confirmed.`],
+          ["Do you store the URL or the page?", "The free check does not save the URL, the page, or the report. A monitoring project saves the brand, questions, and results under your account or project link. When you ask an AI, the brand and the question go to the one you picked."],
           ["Is the sample a real client?", "No. Yuanfan Lighting is invented to show a report. It is not a real customer."],
-          ["What is the difference between the free check and the four plans?", `The free check is ready to use. New projects start with a 7-day trial. Lite is $${PLANS[0].priceUsd} a month (¥${money(PLANS[0].priceCny)}): 16 questions, 2,000 credits, daily, 3 suggestions a week, 1 project. Standard is $${PLANS[1].priceUsd} a month (¥${money(PLANS[1].priceCny)}): 120 questions, 15,000 credits. Premium is $${PLANS[2].priceUsd} a month (¥${money(PLANS[2].priceCny)}): 403 questions, 50,000 credits, daily or weekly. Enterprise is $${PLANS[3].priceUsd} a month (¥${money(PLANS[3].priceCny)}): 1,000 questions, 124,000 credits. Yearly billing is 15% less. A one-time diagnosis is ¥${money(ONCE.priceCny)} ($${ONCE.priceUsd}) and is not one of the four plans. There is no online payment. Use Request to buy.`],
+          ["What is the difference between the free check and the four plans?", `The free check is ready to use. New projects start with a 7-day trial. Lite is $${PLANS[0].priceUsd} a month (¥${money(PLANS[0].priceCny)}): 16 questions, 2,000 credits, daily, 3 suggestions a week, 1 project. Standard is $${PLANS[1].priceUsd} a month (¥${money(PLANS[1].priceCny)}): 120 questions, 15,000 credits. Premium is $${PLANS[2].priceUsd} a month (¥${money(PLANS[2].priceCny)}): 403 questions, 50,000 credits, daily or weekly. Enterprise is $${PLANS[3].priceUsd} a month (¥${money(PLANS[3].priceCny)}): 1,000 questions, 124,000 credits. Yearly billing is 15% less. A one-time diagnosis is ¥${money(ONCE.priceCny)} ($${ONCE.priceUsd}) and is not one of the four plans. Sign in to pay on your account page, or apply by email.`],
         ].map(([q, a]) => ({ q, a })),
     monitorTitle: zh ? "AI品牌词查询" : "Brand-term check",
     monitorLead: zh
@@ -298,7 +299,7 @@ export function copy(lang) {
       copyBody: zh ? "复制邮件内容" : "Copy the message",
       openMail: zh ? "用邮件客户端打开" : "Open in a mail app",
       copied: zh ? "已复制" : "Copied",
-      hint: zh ? "现在不能在线付款。把档位、网址和品牌发到这个邮箱即可。" : "There is no online payment. Send the plan, the URL, and the brand to this address.",
+      hint: zh ? "登录后可在账户页付款；也可以把档位、网址和品牌发到这个邮箱申请。" : "Sign in to pay on your account page, or send the plan, the URL, and the brand to this address.",
     },
     monitorLimit: zh ? "这段时间里的查询次数已用完。请稍后再试。" : "You have used the checks for this window. Try again later.",
     contactMail: `mailto:shadow_hh7@163.com?subject=${encodeURIComponent("澄见诊断申请")}&body=${encodeURIComponent("来源：网站\n品牌：\n网址：\n想查的问题：\n")}`,
@@ -309,6 +310,8 @@ export function copy(lang) {
       competitors: zh ? "竞品（最多 3 个）" : "Competitors (up to 3)",
       competitorsHint: zh ? "用逗号或换行分开" : "Commas or new lines",
       domain: zh ? "域名（可选）" : "Domain (optional)",
+      country: zh ? "目标国家（可选）" : "Target country (optional)",
+      language: zh ? "回答语言（可选）" : "Answer language (optional)",
       questions: zh ? "问题（1 到 3 个，每行一个）" : "Questions (1 to 3, one per line)",
       questionsHint: zh ? "每个问题最多 120 字" : "Each question up to 120 characters",
       providers: zh ? "问哪些 AI（最多 3 个）" : "Which AIs (up to 3)",

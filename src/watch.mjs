@@ -1,11 +1,14 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { askEngine } from "./ask-engine.mjs";
-import { buyerContext } from "./monitor.mjs";
+import { buyerContext, postChatCompletion } from "./monitor.mjs";
+import { ATTRIBUTE_IDS, INTENTS, checkFacts, classifyIntent, extractAttributes, intentLabel, normalizeFactCard, promptIntent } from "./geo-metrics.mjs";
+import { parseModelJson } from "./json-model.mjs";
 import { classifySentiment } from "./sentiment.mjs";
 import { BILLING, SAMPLING, checksInPeriod, effectivePlanId, engineWeight, expiredMessage, overQuotaMessage, planById, promptCap, quotaView, runCredits } from "./plans.mjs";
 import { newId, newToken } from "./store.mjs";
 
+const INTENT_IDS_OK = (id) => INTENTS.some((item) => item.id === id);
 const BUNDLED_LATIN = fileURLToPath(new URL("./ui/fonts/DejaVuSans.ttf", import.meta.url));
 const BUNDLED_CJK = fileURLToPath(new URL("./ui/fonts/DroidSansFallbackFull.ttf", import.meta.url));
 
@@ -170,6 +173,9 @@ export function blankProject(fields = {}) {
     aliases: [],
     domain: "",
     competitors: [],
+    competitorDomains: {},
+    factCard: normalizeFactCard({}),
+    siteAudit: null,
     country: "美国",
     language: "英语",
     prompts: [],
@@ -240,7 +246,7 @@ export function addPromptLines(project, lines, tag = "导入") {
     const lineTag = String(line?.tag || tag || "").trim();
     if (!text || seen.has(text)) continue;
     seen.add(text);
-    incoming.push({ text, tag: lineTag });
+    incoming.push({ text, tag: lineTag, intent: INTENT_IDS_OK(line?.intent) ? line.intent : classifyIntent(text, lineTag) });
   }
   const have = new Set(project.prompts.map((item) => item.text));
   const fresh = incoming.filter((item) => !have.has(item.text));
@@ -254,7 +260,7 @@ export function addPromptLines(project, lines, tag = "导入") {
       : `These ${fresh.length} questions do not fit. This plan can take ${room} more. None were added.`;
     return { ok: false, message, project };
   }
-  for (const item of fresh) project.prompts.push({ id: newId(), text: item.text, tag: item.tag || "导入" });
+  for (const item of fresh) project.prompts.push({ id: newId(), text: item.text, tag: item.tag || "导入", intent: item.intent, intentSource: "auto" });
   if (project.brand && project.competitors.length && project.prompts.length) project.onboardStep = Math.max(project.onboardStep || 1, 3);
   return { ok: true, message: "", project };
 }
@@ -300,6 +306,14 @@ export function summarize(project, answers) {
   const rivalPositions = new Map();
   let positionSum = 0;
   let positionSamples = 0;
+  let winCount = 0;
+  let top3Count = 0;
+  const rivalWin = new Map();
+  const byIntent = new Map();
+  const brandAttributeSentences = [];
+  const rivalAttributeSentences = new Map();
+  const modelAttributes = [];
+  let attributeModelRows = 0;
   const byEngine = new Map();
   const sentiment = { positive: 0, neutral: 0, negative: 0 };
   const sentimentMethods = { model: 0, lexicon: 0, unknown: 0 };
@@ -322,6 +336,8 @@ export function summarize(project, answers) {
     if (row.mentioned && Number.isFinite(brandPosition)) {
       positionSum += brandPosition;
       positionSamples += 1;
+      if (brandPosition === 1) winCount += 1;
+      if (brandPosition <= 3) top3Count += 1;
     }
     for (const rival of row.competitors || []) {
       const rivalPosition = positions.get(rival);
@@ -330,15 +346,53 @@ export function summarize(project, answers) {
       bucket.sum += rivalPosition;
       bucket.samples += 1;
       rivalPositions.set(rival, bucket);
+      const wins = rivalWin.get(rival) || { win: 0, top3: 0 };
+      if (rivalPosition === 1) wins.win += 1;
+      if (rivalPosition <= 3) wins.top3 += 1;
+      rivalWin.set(rival, wins);
+    }
+    // Buyer-funnel intent split (manual label wins, else auto-classified).
+    const { intent, intentSource } = promptIntent(row, project);
+    const intentBucket = byIntent.get(intent) || { intent, asked: 0, mentioned: 0, positionSum: 0, positionSamples: 0, win: 0, top3: 0, prompts: new Set(), manual: 0 };
+    intentBucket.asked += 1;
+    intentBucket.prompts.add(row.prompt);
+    if (intentSource === "manual") intentBucket.manual += 1;
+    if (row.mentioned) {
+      intentBucket.mentioned += 1;
+      if (Number.isFinite(brandPosition)) {
+        intentBucket.positionSum += brandPosition;
+        intentBucket.positionSamples += 1;
+        if (brandPosition === 1) intentBucket.win += 1;
+        if (brandPosition <= 3) intentBucket.top3 += 1;
+      }
+    }
+    byIntent.set(intent, intentBucket);
+    // Brand-perception attributes: model-extracted when stored on the row,
+    // lexicon extraction from brand sentences otherwise (labeled in UI).
+    if (row.mentioned && Array.isArray(row.attributes) && row.attributes.length) {
+      attributeModelRows += 1;
+      for (const item of row.attributes) {
+        if (ATTRIBUTE_IDS.includes(item.id)) modelAttributes.push({ ...item, sentence: row.sentence || "" });
+      }
+    } else if (row.mentioned) {
+      brandAttributeSentences.push(...brandSentences(row.text || row.sentence || "", names));
+    }
+    for (const rival of row.competitors || []) {
+      const list = rivalAttributeSentences.get(rival) || [];
+      list.push(...brandSentences(row.text || "", [rival]));
+      rivalAttributeSentences.set(rival, list);
     }
     const engineKey = row.engine || "";
-    const engineBucket = byEngine.get(engineKey) || { engine: engineKey, engineName: row.engineName || engineKey, collection: row.collection || "", asked: 0, mentioned: 0, rivalHits: 0, positionSum: 0, positionSamples: 0, citations: 0 };
+    const engineBucket = byEngine.get(engineKey) || { engine: engineKey, engineName: row.engineName || engineKey, collection: row.collection || "", asked: 0, mentioned: 0, rivalHits: 0, positionSum: 0, positionSamples: 0, citations: 0, win: 0, top3: 0, sentiment: { positive: 0, neutral: 0, negative: 0 } };
     engineBucket.asked += 1;
     if (row.mentioned) engineBucket.mentioned += 1;
     if (row.mentioned && Number.isFinite(brandPosition)) {
       engineBucket.positionSum += brandPosition;
       engineBucket.positionSamples += 1;
+      if (brandPosition === 1) engineBucket.win += 1;
+      if (brandPosition <= 3) engineBucket.top3 += 1;
     }
+    if (row.mentioned && row.sentiment && engineBucket.sentiment[row.sentiment] != null) engineBucket.sentiment[row.sentiment] += 1;
     engineBucket.citations += (row.citations || []).length;
     engineBucket.rivalHits += (row.competitors || []).length;
     byEngine.set(engineKey, engineBucket);
@@ -356,7 +410,7 @@ export function summarize(project, answers) {
     for (const name of row.competitors || []) bucket.rivals.add(name);
     byPrompt.set(row.prompt, bucket);
     const day = String(row.at || "").slice(0, 10);
-    const point = byDay.get(day) || { day, asked: 0, mentioned: 0, positive: 0, negative: 0, brandHits: 0, rivalHits: 0, positionSum: 0, positionSamples: 0 };
+    const point = byDay.get(day) || { day, asked: 0, mentioned: 0, positive: 0, negative: 0, brandHits: 0, rivalHits: 0, positionSum: 0, positionSamples: 0, win: 0, top3: 0 };
     point.asked += 1;
     if (row.mentioned) {
       point.mentioned += 1;
@@ -364,6 +418,8 @@ export function summarize(project, answers) {
       if (Number.isFinite(brandPosition)) {
         point.positionSum += brandPosition;
         point.positionSamples += 1;
+        if (brandPosition === 1) point.win += 1;
+        if (brandPosition <= 3) point.top3 += 1;
       }
       if (row.sentiment === "positive") point.positive += 1;
       if (row.sentiment === "negative") point.negative += 1;
@@ -446,6 +502,8 @@ export function summarize(project, answers) {
     visibility: point.asked ? Math.round((point.mentioned / point.asked) * 100) : 0,
     share: (point.brandHits + point.rivalHits) ? Math.round((point.brandHits / (point.brandHits + point.rivalHits)) * 100) : 0,
     avgPosition: averagePosition(point.positionSum, point.positionSamples),
+    winRate: point.asked ? Math.round((point.win / point.asked) * 100) : 0,
+    top3Rate: point.asked ? Math.round((point.top3 / point.asked) * 100) : 0,
   }));
   const allMentions = brandHits + rivalHits;
   return {
@@ -462,6 +520,8 @@ export function summarize(project, answers) {
           share: allMentions ? Math.round((mentions / allMentions) * 100) : 0,
           avgPosition: averagePosition(placed.sum, placed.samples),
           positionSamples: placed.samples,
+          winRate: total ? Math.round(((rivalWin.get(name)?.win || 0) / total) * 100) : 0,
+          top3Rate: total ? Math.round(((rivalWin.get(name)?.top3 || 0) / total) * 100) : 0,
         };
       })
       .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name)),
@@ -471,12 +531,59 @@ export function summarize(project, answers) {
         visibility: item.asked ? Math.round((item.mentioned / item.asked) * 100) : 0,
         share: (item.mentioned + item.rivalHits) ? Math.round((item.mentioned / (item.mentioned + item.rivalHits)) * 100) : 0,
         avgPosition: averagePosition(item.positionSum, item.positionSamples),
+        winRate: item.asked ? Math.round((item.win / item.asked) * 100) : 0,
+        top3Rate: item.asked ? Math.round((item.top3 / item.asked) * 100) : 0,
       }))
       .sort((a, b) => a.engineName.localeCompare(b.engineName)),
     visibility: total ? Math.round((mentioned / total) * 100) : 0,
     share: allMentions ? Math.round((brandHits / allMentions) * 100) : 0,
     avgPosition: averagePosition(positionSum, positionSamples),
     positionSamples,
+    // Win rate / top-3 rate: share of ALL sampled answers where the brand
+    // is named first / within the first three tracked brands (Peec-style
+    // denominator), sample size is `asked`.
+    winRate: total ? Math.round((winCount / total) * 100) : 0,
+    top3Rate: total ? Math.round((top3Count / total) * 100) : 0,
+    winCount,
+    top3Count,
+    byIntent: INTENTS.map((def) => {
+      const bucket = byIntent.get(def.id);
+      if (!bucket) return { intent: def.id, label: def, asked: 0, prompts: 0, mentioned: 0, visibility: null, avgPosition: null, positionSamples: 0, winRate: null, top3Rate: null, manual: 0 };
+      return {
+        intent: def.id, label: def, asked: bucket.asked, prompts: bucket.prompts.size,
+        mentioned: bucket.mentioned,
+        visibility: bucket.asked ? Math.round((bucket.mentioned / bucket.asked) * 100) : null,
+        avgPosition: averagePosition(bucket.positionSum, bucket.positionSamples),
+        positionSamples: bucket.positionSamples,
+        winRate: bucket.asked ? Math.round((bucket.win / bucket.asked) * 100) : null,
+        top3Rate: bucket.asked ? Math.round((bucket.top3 / bucket.asked) * 100) : null,
+        manual: bucket.manual,
+      };
+    }),
+    weakestIntent: (() => {
+      const rows = INTENTS.map((def) => byIntent.get(def.id)).filter((bucket) => bucket && bucket.asked);
+      if (!rows.length) return null;
+      const weakest = [...rows].sort((a, b) => (a.mentioned / a.asked) - (b.mentioned / b.asked) || b.asked - a.asked)[0];
+      return { intent: weakest.intent, visibility: Math.round((weakest.mentioned / weakest.asked) * 100), asked: weakest.asked };
+    })(),
+    attributes: (() => {
+      const merged = new Map();
+      for (const item of extractAttributes(brandAttributeSentences)) merged.set(item.id, { ...item, method: attributeModelRows ? "mixed" : "lexicon" });
+      for (const item of modelAttributes) {
+        const bucket = merged.get(item.id) || { id: item.id, positive: 0, negative: 0, examples: [], method: "mixed" };
+        if (item.polarity === "negative") bucket.negative += 1; else bucket.positive += 1;
+        if (item.sentence && bucket.examples.length < 3 && !bucket.examples.includes(item.sentence)) bucket.examples.push(item.sentence);
+        merged.set(item.id, bucket);
+      }
+      return [...merged.values()].map((item) => ({ ...item, total: item.positive + item.negative }))
+        .sort((a, b) => b.total - a.total || a.id.localeCompare(b.id));
+    })(),
+    attributeMethod: attributeModelRows ? (brandAttributeSentences.length ? "mixed" : "model") : "lexicon",
+    competitorAttributes: [...rivalAttributeSentences.entries()]
+      .map(([name, sentences]) => ({ name, attributes: extractAttributes(sentences) }))
+      .filter((item) => item.attributes.length),
+    factCheck: checkFacts(project, answers),
+    siteAudit: project.siteAudit || null,
     citationTotal,
     citationUrls,
     promptCitations,
@@ -529,17 +636,18 @@ export function buildAdvice(project, summary) {
 }
 
 export function toCsv(project, answers) {
-  const header = ["date", "question", "ai", "collection", "model", "sample", "country", "language", "mentioned", "mention_position", "sentiment", "sentiment_method", "sentiment_model", "competitors", "citations", "citation_kinds", "sentence", "answer"];
+  const header = ["date", "question", "intent", "ai", "collection", "model", "sample", "country", "language", "mentioned", "mention_position", "sentiment", "sentiment_method", "sentiment_model", "attributes", "competitors", "citations", "citation_kinds", "sentence", "answer"];
   const lines = [header.join(",")];
   const cell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
   for (const row of answers) {
     const cited = (row.citations || []).map((raw) => normalizeCitationUrl(raw)).filter(Boolean);
     lines.push([
-      row.at, row.prompt, row.engine, row.collection || "", row.model || "",
+      row.at, row.prompt, promptIntent(row, project).intent, row.engine, row.collection || "", row.model || "",
       row.sample ? `${row.sample}/${row.samplesTotal || SAMPLING.samplesPerCheck}` : "",
       row.country || "", row.language || "",
       row.mentioned ? "yes" : "no", row.mentionPosition ?? "", row.sentiment || "",
       row.sentimentMethod || "", row.sentimentModel || "",
+      (row.attributes || []).map((item) => `${item.id}:${item.polarity}`).join("|"),
       (row.competitors || []).join("|"), cited.join("|"),
       cited.map((url) => citationKind(new URL(url).hostname, project).kind).join("|"),
       row.sentence || "",
@@ -597,6 +705,31 @@ export function pdfLines(project, summary) {
     zh
       ? `平均提及位置 ${summary.avgPosition ?? "—"}（只算被提到的 ${summary.positionSamples ?? 0} 条回答，1 为最先被提到）`
       : `Average mention position ${summary.avgPosition ?? "—"} (over the ${summary.positionSamples ?? 0} answers that mention the brand; 1 is named first)`,
+    zh
+      ? `首位提及率 ${summary.winRate ?? 0}% · 前三提及率 ${summary.top3Rate ?? 0}%（占全部 ${summary.asked} 条回答）`
+      : `First-mention rate ${summary.winRate ?? 0}% · Top-3 rate ${summary.top3Rate ?? 0}% (of all ${summary.asked} answers)`,
+    ...((summary.byIntent || []).filter((item) => item.asked).map((item) => (
+      zh
+        ? `意图·${item.label.zh}：可见度 ${item.visibility}%（${item.mentioned}/${item.asked}）· 平均位置 ${item.avgPosition ?? "—"}`
+        : `Intent ${item.label.en}: visibility ${item.visibility}% (${item.mentioned}/${item.asked}), avg position ${item.avgPosition ?? "—"}`
+    ))),
+    ...(summary.weakestIntent ? [zh
+      ? `最弱意图：${intentLabel(summary.weakestIntent.intent, "zh")}（可见度 ${summary.weakestIntent.visibility}%，n=${summary.weakestIntent.asked}）`
+      : `Weakest intent: ${intentLabel(summary.weakestIntent.intent, "en")} (visibility ${summary.weakestIntent.visibility}%, n=${summary.weakestIntent.asked})`] : []),
+    ...((summary.attributes || []).slice(0, 6).map((item) => (
+      zh ? `品牌感知·${item.id}：正面 ${item.positive} · 负面 ${item.negative}` : `Perception ${item.id}: positive ${item.positive}, negative ${item.negative}`
+    ))),
+    summary.factCheck?.enabled
+      ? (zh
+        ? `事实准确率 ${summary.factCheck.accuracy ?? "—"}%（核对 ${summary.factCheck.checked} 条说法，误述 ${summary.factCheck.misstatements.length} 条）`
+        : `Fact accuracy ${summary.factCheck.accuracy ?? "—"}% (${summary.factCheck.checked} claims checked, ${summary.factCheck.misstatements.length} misstated)`)
+      : (zh ? "事实准确率未启用（未填写品牌事实卡）" : "Fact accuracy not enabled (no brand fact card)"),
+    ...((summary.factCheck?.misstatements || []).slice(0, 5).map((item) => (
+      zh ? `误述：AI 说「${item.stated}」，事实卡为「${item.correct}」——${item.sentence}` : `Misstatement: AI said "${item.stated}", fact card says "${item.correct}" — ${item.sentence}`
+    ))),
+    ...(summary.siteAudit ? [zh
+      ? `网站技术诊断 ${summary.siteAudit.score ?? "—"}/100（${String(summary.siteAudit.at || "").slice(0, 10)} 查 ${summary.siteAudit.url || ""}）`
+      : `Site technical audit ${summary.siteAudit.score ?? "—"}/100 (${String(summary.siteAudit.at || "").slice(0, 10)}, ${summary.siteAudit.url || ""})`] : []),
     zh
       ? `夸奖 ${summary.sentiment.positive}  平淡 ${summary.sentiment.neutral}  批评 ${summary.sentiment.negative}（模型判定 ${summary.sentimentMethods?.model ?? 0} 条，词表判定 ${summary.sentimentMethods?.lexicon ?? 0} 条）`
       : `Praise ${summary.sentiment.positive}  Plain ${summary.sentiment.neutral}  Criticism ${summary.sentiment.negative} (${summary.sentimentMethods?.model ?? 0} judged by model, ${summary.sentimentMethods?.lexicon ?? 0} by lexicon)`,
@@ -747,6 +880,50 @@ export async function judgeSentiments({ rows, project, provider, fetchImpl, env 
   return { model: modelCount, lexicon: targets.length - modelCount };
 }
 
+// Attribute extraction shares the sentiment channel and per-run cap: the
+// same deduplicated brand sentences, batched, on the cheapest configured
+// engine. No provider or a failed call leaves rows without model
+// attributes and summarize() falls back to the lexicon, labeled as such.
+export async function judgeAttributes({ rows, project, provider, fetchImpl, env = process.env }) {
+  const targets = rows.filter((row) => row.mentioned && row.sentence);
+  if (!provider || !targets.length) return { model: 0 };
+  const cap = Math.max(0, Number(env.SENTIMENT_MAX_PER_RUN) || SENTIMENT_MAX_PER_RUN);
+  const unique = [...new Map(targets.map((row) => [row.sentence, row.sentence])).keys()].slice(0, cap);
+  const judged = new Map();
+  for (let start = 0; start < unique.length; start += SENTIMENT_BATCH) {
+    const batch = unique.slice(start, start + SENTIMENT_BATCH);
+    let items = [];
+    try {
+      const result = await postChatCompletion({
+        provider,
+        messages: [
+          { role: "system", content: `Return only JSON {"items":[{"id":"...","attributes":[{"id":"${ATTRIBUTE_IDS.join("|")}","polarity":"positive|negative"}]}]}. For each excerpt, list only attributes the excerpt actually describes about the named brand. Empty list when none.` },
+          { role: "user", content: JSON.stringify(batch.map((sentence, index) => ({ id: `s${start + index}`, excerpt: sentence }))) },
+        ],
+        fetchImpl, maxTokens: 900, timeoutMs: 14_000,
+      });
+      if (result.ok) items = parseModelJson(result.content).items || [];
+    } catch { items = []; }
+    for (const item of items) {
+      const sentence = batch[Number(String(item?.id || "").slice(1)) - start];
+      if (!sentence || !Array.isArray(item.attributes)) continue;
+      const clean = item.attributes
+        .filter((attr) => ATTRIBUTE_IDS.includes(attr?.id) && ["positive", "negative"].includes(attr?.polarity))
+        .slice(0, 4);
+      judged.set(sentence, clean);
+    }
+  }
+  let model = 0;
+  for (const row of targets) {
+    const attributes = judged.get(row.sentence);
+    if (!attributes) continue;
+    row.attributes = attributes;
+    row.attributeMethod = "model";
+    model += 1;
+  }
+  return { model };
+}
+
 export async function runProject({ store, project, providers, fetchImpl, now = new Date(), sentimentProvider }) {
   rollCounters(project, now);
   const zh = project.language !== "en";
@@ -820,6 +997,8 @@ export async function runProject({ store, project, providers, fetchImpl, now = n
           country: project.country || "",
           language: project.language || "",
           tag: prompt.tag || "",
+          intent: promptIntent(prompt, project).intent,
+          intentSource: promptIntent(prompt, project).intentSource,
           engine: provider.id,
           engineName: provider.name?.zh || provider.name?.en || provider.id,
           model: provider.model || "",
@@ -849,6 +1028,7 @@ export async function runProject({ store, project, providers, fetchImpl, now = n
   // forces the lexicon, undefined auto-picks the cheapest configured engine.
   const judge = sentimentProvider === undefined ? pickSentimentProvider(providers) : sentimentProvider;
   await judgeSentiments({ rows, project, provider: judge, fetchImpl });
+  await judgeAttributes({ rows, project, provider: judge, fetchImpl });
   await store.addAnswers(rows);
   project.checksUsed = (project.checksUsed || 0) + charged;
   project.run = { id: runId, total, done: rows.length, status: "done" };

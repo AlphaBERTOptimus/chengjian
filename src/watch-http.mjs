@@ -19,6 +19,8 @@ import {
   toPdf,
 } from "./watch.mjs";
 import { renderProject, renderTrends, renderWatchHome, sampleProject } from "./ui/watch-page.mjs";
+import { INTENT_IDS, normalizeFactCard } from "./geo-metrics.mjs";
+import { diagnose } from "./diagnose.mjs";
 
 function list(value) {
   return String(value || "").split(/[\n,，]/).map((item) => item.trim()).filter(Boolean);
@@ -242,6 +244,34 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
       } else if (op === "fan") {
         const added = addPromptLines(project, fanOut(payload.question));
         message = added.message;
+      } else if (op === "intent") {
+        const target = (project.prompts || []).find((item) => item.id === String(payload.promptId || ""));
+        if (target && INTENT_IDS.includes(String(payload.intent || ""))) {
+          target.intent = String(payload.intent);
+          target.intentSource = "manual";
+        } else {
+          message = project.language === "en" ? "That question or intent was not found." : "没找到这个问题或意图。";
+        }
+      } else if (op === "facts") {
+        project.factCard = normalizeFactCard(payload);
+      } else if (op === "audit") {
+        const domain = String(project.domain || "").trim();
+        if (!domain) {
+          message = project.language === "en" ? "Add the site domain first, then run the audit." : "先填网站域名，再查技术诊断。";
+        } else {
+          const result = await diagnose({ url: domain, lang: project.language === "en" ? "en" : "zh" });
+          if (result.ok && result.score) {
+            project.siteAudit = {
+              at: new Date().toISOString(),
+              url: result.subject?.url || `https://${domain}/`,
+              score: result.score.total,
+              dimensions: (result.score.dimensions || []).map((dim) => ({ id: dim.id, label: dim.label, bar: dim.bar, points: dim.points })),
+              botMatrix: result.botMatrix || null,
+            };
+          } else {
+            message = project.language === "en" ? "The audit could not read the site this time; the previous result is kept." : "这次没读到网站，保留上次的技术诊断结果。";
+          }
+        }
       } else if (op === "run") {
         const result = await runProject({ store, project, providers: providers() });
         message = result.message || "";

@@ -28,7 +28,8 @@ import { classifyProbe, probeCrawlers } from "../src/crawler-probe.mjs";
 import { PLATFORM_TILES, platformTilesMatchBots } from "../src/platforms.mjs";
 import { REFERENCE_ENGINES, engineWeight, promptCap, runCredits } from "../src/plans.mjs";
 import { createFileStore } from "../src/store.mjs";
-import { addPromptLines, blankProject, buildAdvice, citationKind, fanOut, judgeSentence, judgeSentiments, mentionPosition, normalizeCitationUrl, pdfLines, runDue, runProject, summarize, toCsv } from "../src/watch.mjs";
+import { addPromptLines, blankProject, buildAdvice, citationKind, fanOut, judgeAttributes, judgeSentence, judgeSentiments, mentionPosition, normalizeCitationUrl, pdfLines, runDue, runProject, summarize, toCsv } from "../src/watch.mjs";
+import { checkFacts, classifyIntent, extractAttributes, normalizeFactCard } from "../src/geo-metrics.mjs";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 
@@ -977,6 +978,28 @@ await judgeSentiments({
   fetchImpl: async () => chatReply(JSON.stringify({ items: [{ id: "s0", sentiment: "neutral", sentence: "甲靠谱。" }] })),
 });
 check("sentiment cap leaves the rest to the lexicon", cappedRows[0].sentimentMethod === "model" && cappedRows[1].sentimentMethod === "lexicon" && cappedRows[1].sentiment === "negative");
+
+// P2: win/top3 rates, intent split, attributes, fact card, audit merge.
+check("win and top3 rates use all answers as denominator", p1.winRate === 33 && p1.top3Rate === 67 && p1.competitorShares.find((item) => item.name === "乙").winRate === 67 && p1.days.find((day) => day.day === "2026-12-12").winRate === 50);
+check("intent auto-classifies the six funnel classes", classifyIntent("靠谱的中国 LED 灯具供应商有哪些") === "discovery" && classifyIntent("推荐哪家 LED 厂家") === "selection" && classifyIntent("这款灯有 CE 认证吗，功率多少") === "specs" && classifyIntent("最小起订量和交期怎么算") === "terms" && classifyIntent("远帆照明靠谱吗，工厂实力怎么样") === "trust" && classifyIntent("远帆照明和海岬照明差在哪") === "comparison" && classifyIntent("Best LED supplier, MOQ and lead time?") === "terms");
+const p2Project = { brand: "甲", aliases: [], competitors: ["乙"], domain: "jia.example",
+  prompts: [{ id: "a", text: "甲的最小起订量是多少", tag: "", intent: "trust", intentSource: "manual" }],
+  factCard: { certifications: ["CE"], moq: 500, foundedYear: 2012, factoryCity: "中山", leadTimeDays: 18, exportMarkets: ["美国"] },
+  siteAudit: { at: "2026-12-12T00:00:00.000Z", url: "https://jia.example/", score: 72, dimensions: [] } };
+const p2 = summarize(p2Project, [
+  { prompt: "甲的最小起订量是多少", engine: "deepseek", engineName: "DeepSeek", collection: "memory", mentioned: true, mentionPosition: 1, competitors: [], citations: [], sentiment: "positive", sentimentMethod: "lexicon", sentence: "甲性价比高，CE 认证，MOQ 500 pcs，成立于2012年，工厂在中山，交期15-20天，出口到美国。", text: "甲性价比高，CE 认证，MOQ 500 pcs，成立于2012年，工厂在中山，交期15-20天，出口到美国。", at: "2026-12-12T00:00:00.000Z" },
+  { prompt: "靠谱的供应商有哪些", engine: "deepseek", engineName: "DeepSeek", collection: "memory", mentioned: true, mentionPosition: 2, competitors: ["乙"], citations: [], sentiment: "negative", sentimentMethod: "lexicon", sentence: "乙在前。甲有 UL 认证，MOQ 1000 pcs，交期久。", text: "乙性价比高。甲有 UL 认证，MOQ 1000 pcs，交期久。", at: "2026-12-12T00:00:00.000Z" },
+]);
+check("manual intent wins over auto-classification", p2.byIntent.find((item) => item.intent === "trust").asked === 1 && p2.byIntent.find((item) => item.intent === "discovery").asked === 1 && p2.weakestIntent.asked === 1);
+check("attributes extract with polarity and competitor comparison", p2.attributes.find((item) => item.id === "value").positive === 1 && p2.attributes.find((item) => item.id === "leadtime").negative === 1 && p2.attributeMethod === "lexicon" && p2.competitorAttributes[0].attributes.some((item) => item.id === "value"));
+check("fact card checks claims and lists misstatements", p2.factCheck.enabled === true && p2.factCheck.checked >= 7 && p2.factCheck.misstatements.some((item) => item.fact === "certifications" && item.stated === "UL") && p2.factCheck.misstatements.some((item) => item.fact === "moq" && item.stated === "1000") && p2.factCheck.accuracy < 100);
+check("fact accuracy is not invented without a card", checkFacts({ brand: "甲" }, []).enabled === false && summarize({ brand: "甲", competitors: [] }, []).factCheck.accuracy === null && summarize({ brand: "甲", competitors: [] }, []).winRate === 0 && summarize({ brand: "甲", competitors: [] }, []).byIntent.every((item) => item.visibility === null));
+check("site audit merges into the summary", p2.siteAudit.score === 72 && pdfLines(p2Project, p2).some((line) => line.includes("首位提及率")) && pdfLines(p2Project, p2).some((line) => line.includes("事实准确率")) && pdfLines(p2Project, p2).some((line) => line.includes("网站技术诊断 72/100")));
+check("sentiment splits by engine", p2.byEngine[0].sentiment.positive === 1 && p2.byEngine[0].sentiment.negative === 1 && p2.byEngine[0].winRate === 50);
+check("csv carries intent and attributes", toCsv(p2Project, [{ at: "2026-12-12", prompt: "甲的最小起订量是多少", engine: "deepseek", mentioned: true, competitors: [], citations: [], attributes: [{ id: "value", polarity: "positive" }], text: "甲。" }]).body.includes('"trust"'));
+const attrRows = [{ mentioned: true, sentence: "甲性价比高，交期短。" }];
+const attrJudged = await judgeAttributes({ rows: attrRows, project: p2Project, provider: { id: "deepseek", baseUrl: "https://api.deepseek.com", model: "deepseek-flash", key: "k" }, fetchImpl: async () => chatReply(JSON.stringify({ items: [{ id: "s0", attributes: [{ id: "value", polarity: "positive" }, { id: "nope", polarity: "positive" }] }] })) });
+check("model attributes validate ids and fall back without a model", attrJudged.model === 1 && attrRows[0].attributes.length === 1 && (await judgeAttributes({ rows: attrRows, project: p2Project, provider: null })).model === 0 && extractAttributes(["甲靠谱，认证齐全。"]).some((item) => item.id === "certification") && normalizeFactCard({ moq: "500 pcs" }).moq === 500);
 
 const watchDir = mkdtempSync(join(tmpdir(), "cj-watch-"));
 const watchStore = createFileStore(join(watchDir, "watch.json"));

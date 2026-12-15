@@ -1,0 +1,1262 @@
+[
+  {
+    "text": "四年级女儿数学应用题总丢分，在广州天河找小班辅导，预算每月1500以内，有什么推荐？",
+    "intent": "discovery",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "初二儿子物理刚入门就跟不上，深圳南山周末上课的辅导班怎么找？",
+    "intent": "discovery",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "My 10-year-old in Shanghai struggles with Chinese reading comprehension. Where can I find weekend classes under RMB 1,200 a month?",
+    "intent": "discovery",
+    "sub": "K12学科",
+    "lang": "en"
+  },
+  {
+    "text": "在{city}找高中生物竞赛入门辅导，孩子高一，目标省赛拿奖，哪里有合适的？",
+    "intent": "discovery",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "小学五年级英语报线上一对一还是线下小班好？孩子自制力一般，预算每月1000左右",
+    "intent": "selection",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "初三化学基础薄弱，选大班冲刺还是小班补基础更适合冲重点高中？",
+    "intent": "selection",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "For a Grade 9 student aiming for a top local high school, should we choose weekend group classes or 1-on-1 chemistry tutoring?",
+    "intent": "selection",
+    "sub": "K12学科",
+    "lang": "en"
+  },
+  {
+    "text": "六年级孩子作文写不长，在成都武侯选作文专项班还是综合语文班？每月预算1200",
+    "intent": "selection",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的初中数学课一班多少人？是按学校教材同步讲还是提前学？",
+    "intent": "specs",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "Is Grade 7 math tutoring offered in English or Chinese, and how long is each lesson?",
+    "intent": "specs",
+    "sub": "K12学科",
+    "lang": "en"
+  },
+  {
+    "text": "高一物理辅导每周上几次？寒暑假课程会不会和学校进度脱节？",
+    "intent": "specs",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "五年级奥数课一般按水平分层吗？入学前要做测试吗？",
+    "intent": "specs",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "小学语文辅导一学期大概多少钱？请假缺课能补课或退费吗？",
+    "intent": "terms",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "初中一对一辅导按小时收费还是按学期？中途换老师要额外付费吗？",
+    "intent": "terms",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "What is {brand}'s refund policy if my child stops Grade 6 English classes after two weeks?",
+    "intent": "terms",
+    "sub": "K12学科",
+    "lang": "en"
+  },
+  {
+    "text": "怎么核实K12辅导老师有没有教师资格证和初中教学经验？",
+    "intent": "trust",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I check if {brand}'s primary school tutors are qualified and background-checked?",
+    "intent": "trust",
+    "sub": "K12学科",
+    "lang": "en"
+  },
+  {
+    "text": "家长怎么判断辅导机构的提分案例是不是真实的？能看往届学生的成绩变化吗？",
+    "intent": "trust",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和线下小班比，三年级数学哪个更能盯住作业订正？",
+    "intent": "comparison",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "线上大班直播和录播课对初二英语哪个更划算？预算每月800",
+    "intent": "comparison",
+    "sub": "K12学科",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} better than a local tutoring center for Grade 8 physics if we need Sunday classes in {city}?",
+    "intent": "comparison",
+    "sub": "K12学科",
+    "lang": "en"
+  },
+  {
+    "text": "30岁上班族想练英语口语应对外企面试，广州线下晚班哪里有？预算每月2000",
+    "intent": "discovery",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "I am a beginner in Beijing looking for Mandarin classes for daily life, twice a week in the evening. Any recommendations under RMB 1,500 a month?",
+    "intent": "discovery",
+    "sub": "语言培训",
+    "lang": "en"
+  },
+  {
+    "text": "My 7-year-old wants to start Japanese in Hangzhou. Are there weekend small-group classes focused on speaking and listening?",
+    "intent": "discovery",
+    "sub": "语言培训",
+    "lang": "en"
+  },
+  {
+    "text": "零基础学韩语，选线上直播还是线下班更容易坚持到能看懂日常对话？",
+    "intent": "selection",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "Should my 8-year-old join a phonics class or a general English speaking class first?",
+    "intent": "selection",
+    "sub": "语言培训",
+    "lang": "en"
+  },
+  {
+    "text": "准备去西班牙留学，成人西语选小班还是私教？目标一年到B2，预算3万",
+    "intent": "selection",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "成人英语口语课一般一班几个人？外教和中教怎么搭配？",
+    "intent": "specs",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "儿童英语课每节多久？课后有作业和家长反馈吗？",
+    "intent": "specs",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "What levels does {brand} use for adult Japanese, and can I switch class times if I travel for work?",
+    "intent": "specs",
+    "sub": "语言培训",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的法语课按级别收费还是一次买全年？停课能延期吗？",
+    "intent": "terms",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "一对一外教课买20节多少钱？过期没上完怎么办？",
+    "intent": "terms",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "Can I pay monthly for a kids English program, or do I have to pay for a full year upfront?",
+    "intent": "terms",
+    "sub": "语言培训",
+    "lang": "en"
+  },
+  {
+    "text": "语言培训试听课收费吗？试听后不报名会不会一直打电话推销？",
+    "intent": "terms",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么确认外教的教学资质和工作许可？能看老师的学历证明吗？",
+    "intent": "trust",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "Are {brand}'s foreign teachers certified to teach English to children, and are classes recorded for parents?",
+    "intent": "trust",
+    "sub": "语言培训",
+    "lang": "en"
+  },
+  {
+    "text": "机构说学员三个月能流利口语，这种说法靠谱吗？有没有真实学员评价可查？",
+    "intent": "trust",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "给5岁孩子选英语机构，怎么看教室安全和老师流动率？",
+    "intent": "trust",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和社区外教小班比，9岁孩子练口语哪个开口机会更多？",
+    "intent": "comparison",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "Online 1-on-1 vs small group classes: which is better for a shy 12-year-old learning English speaking?",
+    "intent": "comparison",
+    "sub": "语言培训",
+    "lang": "en"
+  },
+  {
+    "text": "学德语去德国读研，线上班和线下班在{city}哪个性价比高？目标B1",
+    "intent": "comparison",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "成人日语选录播自学加答疑，还是直播小班？每天只能学40分钟",
+    "intent": "comparison",
+    "sub": "语言培训",
+    "lang": "zh"
+  },
+  {
+    "text": "高二学生想申请英国本科，成绩中上，预算每年40万，广州哪里有靠谱的申请指导？",
+    "intent": "discovery",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "My daughter is in Grade 11 in Shenzhen and wants to study in Canada. Where can we find help with applications and visas?",
+    "intent": "discovery",
+    "sub": "留学申请",
+    "lang": "en"
+  },
+  {
+    "text": "双非本科大三，GPA 3.2，想申澳洲硕士，找中介还是自己DIY？先从哪里了解？",
+    "intent": "discovery",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "I am looking for a US graduate application advisor in {city} for a master's in computer science, with a service budget under RMB 30,000.",
+    "intent": "discovery",
+    "sub": "留学申请",
+    "lang": "en"
+  },
+  {
+    "text": "申请英国硕士选大机构还是工作室？文书老师能不能直接沟通？",
+    "intent": "selection",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "Should we apply to the US or the UK for a master's in data science with a budget of RMB 500,000 a year?",
+    "intent": "selection",
+    "sub": "留学申请",
+    "lang": "en"
+  },
+  {
+    "text": "孩子高一，留学路线选国际课程还是普高加语言考试？目标QS前100",
+    "intent": "selection",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "低龄留学去新西兰读高中，选寄宿家庭还是学校宿舍更适合14岁孩子？",
+    "intent": "selection",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "留学申请服务一般包含选校、文书、签证和行前指导吗？文书包含几次修改？",
+    "intent": "specs",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "How many universities does {brand} include in its undergraduate application package, and who writes the essays?",
+    "intent": "specs",
+    "sub": "留学申请",
+    "lang": "en"
+  },
+  {
+    "text": "申请香港硕士需要提前多久准备？语言成绩最晚什么时候交？",
+    "intent": "specs",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "留学顾问一对一跟进几个学生？申请进度家长能在线查看吗？",
+    "intent": "specs",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}申请服务费分几期付？没拿到录取退款条件怎么写进合同？",
+    "intent": "terms",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "留学中介收费2万和5万差别在哪？加申一所学校另收多少？",
+    "intent": "terms",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "What do agencies typically charge for US graduate applications, and are translation and courier fees included?",
+    "intent": "terms",
+    "sub": "留学申请",
+    "lang": "en"
+  },
+  {
+    "text": "怎么核实留学顾问的成功案例和海外院校合作资质？",
+    "intent": "trust",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I verify {brand}'s admission results for students with a GPA similar to mine?",
+    "intent": "trust",
+    "sub": "留学申请",
+    "lang": "en"
+  },
+  {
+    "text": "中介推荐的学校会不会有佣金影响选校？怎么要求他们公开说明？",
+    "intent": "trust",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和自己DIY申请比，英国本科申请哪个更适合英语一般的家长？",
+    "intent": "comparison",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "美国本科申请选综合中介还是只买文书服务？孩子SAT还没出分",
+    "intent": "comparison",
+    "sub": "留学申请",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} better than a local agency in {city} for Australian master's applications if we need visa help too?",
+    "intent": "comparison",
+    "sub": "留学申请",
+    "lang": "en"
+  },
+  {
+    "text": "28岁做行政想转数据分析，广州周末班哪里有？预算8000以内",
+    "intent": "discovery",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "I work in sales in Shanghai and want to learn Excel and basic data analysis on weekends. Where should I start?",
+    "intent": "discovery",
+    "sub": "职业技能",
+    "lang": "en"
+  },
+  {
+    "text": "会计零基础想考初级职称并找实习，深圳线下培训怎么选？",
+    "intent": "discovery",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "转行做UI设计，选3个月全日制还是6个月业余班？还要上班",
+    "intent": "selection",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "Should I learn project management online or in a classroom if I want a PMP certificate within six months?",
+    "intent": "selection",
+    "sub": "职业技能",
+    "lang": "en"
+  },
+  {
+    "text": "人力资源专员想提升薪酬绩效实操，选证书课还是案例实训营？",
+    "intent": "selection",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的数据分析课教哪些工具？有没有真实业务项目和作品集指导？",
+    "intent": "specs",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "短视频运营课每班多少人？会带学员做自己的账号吗？",
+    "intent": "specs",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "Do accounting courses usually include exam registration help and mock tests?",
+    "intent": "specs",
+    "sub": "职业技能",
+    "lang": "en"
+  },
+  {
+    "text": "职业培训能分期付款吗？学不会或没时间上课能退吗？",
+    "intent": "terms",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "全日制培训2万多，住宿和教材另外收费吗？合同里怎么约定？",
+    "intent": "terms",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "What is the total cost of {brand}'s UX design bootcamp, including software and career services?",
+    "intent": "terms",
+    "sub": "职业技能",
+    "lang": "en"
+  },
+  {
+    "text": "职业技能课试学一周收费吗？中途转专业方向要补差价吗？",
+    "intent": "terms",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么核实职业培训机构的就业率说法？能联系往届学员吗？",
+    "intent": "trust",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "Are {brand}'s instructors working professionals, and can I see student portfolios before enrolling?",
+    "intent": "trust",
+    "sub": "职业技能",
+    "lang": "en"
+  },
+  {
+    "text": "培训机构说合作企业内推，名单能公开吗？是实习还是正式岗位？",
+    "intent": "trust",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "考证培训的通过率怎么查？有没有官方考试机构的授权证明？",
+    "intent": "trust",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和自学网课比，转行做产品经理哪个更适合没经验的人？",
+    "intent": "comparison",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "学Python做财务自动化，线上直播和线下实训哪个练得更多？预算6000",
+    "intent": "comparison",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "Is a 12-week bootcamp or a part-time evening course better for switching into digital marketing while working?",
+    "intent": "comparison",
+    "sub": "职业技能",
+    "lang": "en"
+  },
+  {
+    "text": "在{city}学烘焙开店，选学校系统班还是跟师傅学徒？目标半年开小店",
+    "intent": "comparison",
+    "sub": "职业技能",
+    "lang": "zh"
+  },
+  {
+    "text": "8岁孩子喜欢拼搭，想学图形化编程，广州天河周末班哪里有？预算每月800",
+    "intent": "discovery",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "My 11-year-old in Chengdu wants to learn Python and build games. Any weekend classes for beginners?",
+    "intent": "discovery",
+    "sub": "编程",
+    "lang": "en"
+  },
+  {
+    "text": "30岁零基础想转前端开发，线上晚班怎么找？目标半年能做项目",
+    "intent": "discovery",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "在{city}给初一孩子找信息学竞赛入门班，需要什么数学基础？",
+    "intent": "discovery",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "小学三年级学编程选图形化还是直接Python？孩子打字还不熟练",
+    "intent": "selection",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "Should a 14-year-old learn Python or C++ first if the goal is programming competitions?",
+    "intent": "selection",
+    "sub": "编程",
+    "lang": "en"
+  },
+  {
+    "text": "成人学Java就业班选全日制还是业余制？目前在职不能辞职",
+    "intent": "selection",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "孩子10岁，机器人课和纯编程课哪个更能培养逻辑思维？",
+    "intent": "selection",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的少儿编程课一班几人？每节课孩子能完成一个作品吗？",
+    "intent": "specs",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "What does {brand} teach in its 12-week Python course for adults, and are projects reviewed by a mentor?",
+    "intent": "specs",
+    "sub": "编程",
+    "lang": "en"
+  },
+  {
+    "text": "编程课需要自带电脑吗？课后练习平台家长能看到进度吗？",
+    "intent": "specs",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "信息学竞赛班每周训练几次？会做真题模拟和复盘吗？",
+    "intent": "specs",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}少儿编程年费多少？请假缺课有录播回放吗？",
+    "intent": "terms",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "成人编程培训分期利息怎么算？没找到工作退款条件是什么？",
+    "intent": "terms",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "Can I get a refund if my 9-year-old loses interest in coding classes after the first month?",
+    "intent": "terms",
+    "sub": "编程",
+    "lang": "en"
+  },
+  {
+    "text": "怎么看少儿编程老师是不是计算机专业？能试听并看课堂作品吗？",
+    "intent": "trust",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I check whether {brand}'s coding instructors have real software development experience?",
+    "intent": "trust",
+    "sub": "编程",
+    "lang": "en"
+  },
+  {
+    "text": "机构展示的孩子竞赛获奖是真的吗？怎么核实赛事含金量？",
+    "intent": "trust",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和线下机器人机构比，7岁孩子入门哪个动手环节更多？",
+    "intent": "comparison",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "线上小班学Python和一对一比，12岁孩子哪个进度更稳？预算每月1000",
+    "intent": "comparison",
+    "sub": "编程",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} better than free online tutorials for an adult learning web development after work?",
+    "intent": "comparison",
+    "sub": "编程",
+    "lang": "en"
+  },
+  {
+    "text": "6岁女儿想学钢琴，广州番禺找老师，预算每月1200，能上门吗？",
+    "intent": "discovery",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "My 7-year-old son in Hangzhou wants to learn swimming. Where are beginner group classes on weekends?",
+    "intent": "discovery",
+    "sub": "艺术体育",
+    "lang": "en"
+  },
+  {
+    "text": "成人零基础学油画，深圳南山晚间班哪里有？希望小班",
+    "intent": "discovery",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "5岁孩子学舞蹈选中国舞还是芭蕾启蒙？主要想练体态",
+    "intent": "selection",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "Should my 9-year-old join a basketball academy or a general sports class to build fitness first?",
+    "intent": "selection",
+    "sub": "艺术体育",
+    "lang": "en"
+  },
+  {
+    "text": "孩子想考美术特长生，初一开始选画室要看什么？文化课成绩中等",
+    "intent": "selection",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的钢琴课一节多长时间？练琴打卡和考级辅导包含吗？",
+    "intent": "specs",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "儿童游泳课教练和学员比例多少？水温和更衣室家长能参观吗？",
+    "intent": "specs",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "What ages does {brand} accept for kids' art classes, and are materials included?",
+    "intent": "specs",
+    "sub": "艺术体育",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}舞蹈年卡多少钱？生病缺课能顺延吗？",
+    "intent": "terms",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "一对一钢琴课买30节有优惠吗？换老师或退费怎么处理？",
+    "intent": "terms",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "How much is a term of children's basketball training, including uniforms?",
+    "intent": "terms",
+    "sub": "艺术体育",
+    "lang": "en"
+  },
+  {
+    "text": "体育培训试课收费吗？报名后装备和比赛费用另算吗？",
+    "intent": "terms",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么核实舞蹈老师的资质和儿童教学经验？教室地面安全吗？",
+    "intent": "trust",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "Are {brand}'s swimming coaches certified in lifesaving and teaching young children?",
+    "intent": "trust",
+    "sub": "艺术体育",
+    "lang": "en"
+  },
+  {
+    "text": "画室展示的学员获奖作品怎么核实？是不是老师代笔的？",
+    "intent": "trust",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "给4岁孩子选体适能机构，怎么看教练流动率和课堂防护？",
+    "intent": "trust",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和社区琴行比，8岁孩子学钢琴哪个更重视基本功？",
+    "intent": "comparison",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "学书法选线上直播还是线下班？孩子9岁，坐姿和握笔需要纠正",
+    "intent": "comparison",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} better than a school sports club for a 12-year-old who wants to compete in badminton?",
+    "intent": "comparison",
+    "sub": "艺术体育",
+    "lang": "en"
+  },
+  {
+    "text": "在{city}学滑雪，选室内模拟还是去雪场跟教练？成人零基础预算3000",
+    "intent": "comparison",
+    "sub": "艺术体育",
+    "lang": "zh"
+  },
+  {
+    "text": "宝宝18个月，想找广州海珠的早教课，周末上，预算每月1000以内",
+    "intent": "discovery",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "We need full-day childcare for our 2-year-old in Shanghai near our office. Where should we look?",
+    "intent": "discovery",
+    "sub": "早教托育",
+    "lang": "en"
+  },
+  {
+    "text": "双职工家庭找3岁前托育，深圳福田有没有延时到晚上7点的？",
+    "intent": "discovery",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "在{city}找蒙氏早教，孩子2岁半，希望小班和户外活动多",
+    "intent": "discovery",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "1岁宝宝选亲子早教还是直接送托育？老人带娃但想多社交",
+    "intent": "selection",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "Should we choose a bilingual nursery or a Chinese nursery for our 3-year-old if we plan to stay in China?",
+    "intent": "selection",
+    "sub": "早教托育",
+    "lang": "en"
+  },
+  {
+    "text": "托育选小区里的机构还是商场里的连锁？接送距离和师生比怎么权衡？",
+    "intent": "selection",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "孩子分离焦虑明显，2岁入托选半日过渡还是全日适应更快？",
+    "intent": "selection",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的托育班师生比是多少？一天作息和午睡怎么安排？",
+    "intent": "specs",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "What meals does {brand} provide for toddlers, and can parents see the daily menu?",
+    "intent": "specs",
+    "sub": "早教托育",
+    "lang": "en"
+  },
+  {
+    "text": "早教课每节多久？家长必须陪同吗？缺课怎么补？",
+    "intent": "specs",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "托育机构有户外场地吗？生病孩子隔离和通知家长的流程是什么？",
+    "intent": "specs",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}托育每月多少钱？寒暑假和请假期间收费吗？",
+    "intent": "terms",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "早教课包买48节有效期多久？搬家能转让或退费吗？",
+    "intent": "terms",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "What deposit is usually required for nursery enrollment, and is it refundable?",
+    "intent": "terms",
+    "sub": "早教托育",
+    "lang": "en"
+  },
+  {
+    "text": "怎么核实托育机构的备案、消防和保育员健康证？",
+    "intent": "trust",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I check if {brand}'s childcare teachers have early childhood qualifications and background checks?",
+    "intent": "trust",
+    "sub": "早教托育",
+    "lang": "en"
+  },
+  {
+    "text": "家长能看托育教室监控吗？孩子受伤或发烧机构怎么处理？",
+    "intent": "trust",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和家庭式托育比，2岁宝宝哪个照顾更细致？",
+    "intent": "comparison",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "早教中心和幼儿园小小班比，3岁前哪个更适合练自理能力？",
+    "intent": "comparison",
+    "sub": "早教托育",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} better than hiring a nanny for a 20-month-old if both parents work full time?",
+    "intent": "comparison",
+    "sub": "早教托育",
+    "lang": "en"
+  },
+  {
+    "text": "大专毕业想升本科，工作在广州，选自考还是成人高考？哪里咨询靠谱？",
+    "intent": "discovery",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "I have a high school diploma and work full time in Suzhou. How can I earn a bachelor's degree part time?",
+    "intent": "discovery",
+    "sub": "成人学历",
+    "lang": "en"
+  },
+  {
+    "text": "30岁想考教育学本科方便考教师资格证，业余学习怎么报名？",
+    "intent": "discovery",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "专升本选自考、成考还是开放大学？想两年左右拿到学位证",
+    "intent": "selection",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "Should I choose self-study exams or adult college entrance exams if I can only study on weekends?",
+    "intent": "selection",
+    "sub": "成人学历",
+    "lang": "en"
+  },
+  {
+    "text": "在职读在职研究生选同等学力还是非全日制硕士？目标评职称",
+    "intent": "selection",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的专升本辅导包含哪些科目？直播课有回放和题库吗？",
+    "intent": "specs",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "成人高考辅导班上课时间怎么安排？考前冲刺有几次模考？",
+    "intent": "specs",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "What majors does {brand} support for adult degree programs, and how long does each take?",
+    "intent": "specs",
+    "sub": "成人学历",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}学历提升服务费分几期？没考过科目重修收费吗？",
+    "intent": "terms",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "成人学历报名费和学费分别交给谁？合同里退费条款怎么看？",
+    "intent": "terms",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "What is the total cost of a part-time bachelor's degree program, including exam fees?",
+    "intent": "terms",
+    "sub": "成人学历",
+    "lang": "en"
+  },
+  {
+    "text": "机构说一次交清更便宜，提前交全款有什么风险？能按年交吗？",
+    "intent": "terms",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么核实成人学历机构的办学资质和合作院校授权？",
+    "intent": "trust",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I verify that {brand}'s degree program is recognized by employers and the education authorities?",
+    "intent": "trust",
+    "sub": "成人学历",
+    "lang": "en"
+  },
+  {
+    "text": "学历证书能在学信网查到吗？报名前怎么确认招生专业是真的？",
+    "intent": "trust",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "机构承诺不用上课就能拿证，这种说法可信吗？有什么风险？",
+    "intent": "trust",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和自己报名自考比，上班族哪个更省时间？",
+    "intent": "comparison",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "开放大学和成人高考比，35岁宝妈哪个考试压力更小？",
+    "intent": "comparison",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} better than a local adult education center in {city} for weekend classes?",
+    "intent": "comparison",
+    "sub": "成人学历",
+    "lang": "en"
+  },
+  {
+    "text": "非全日制硕士和同等学力申硕比，哪个对升职加薪帮助更明确？",
+    "intent": "comparison",
+    "sub": "成人学历",
+    "lang": "zh"
+  },
+  {
+    "text": "雅思目标6.5分，现在5.5，广州线下小班哪里有？两个月内考试",
+    "intent": "discovery",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "I need IELTS 7.0 for a master's application in three months. Where can I find intensive classes in Beijing?",
+    "intent": "discovery",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "en"
+  },
+  {
+    "text": "大三准备考研数学，基础一般，找线上系统班，预算5000以内",
+    "intent": "discovery",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "在{city}找公务员行测申论培训，应届生，目标省考进面",
+    "intent": "discovery",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "雅思口语弱选一对一陪练还是小班课？写作也需要批改",
+    "intent": "selection",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "Should I take a TOEFL bootcamp or self-study with mock tests if I scored 85 and need 100?",
+    "intent": "selection",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "en"
+  },
+  {
+    "text": "考研英语选直播大班还是小班督学？自制力差，目标211院校",
+    "intent": "selection",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "公考笔试选线上刷题班还是线下面授？在职每天只能学2小时",
+    "intent": "selection",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的雅思课包含几次模考和作文批改？口语陪练怎么预约？",
+    "intent": "specs",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "How many hours of instruction does {brand}'s IELTS course include, and are materials provided?",
+    "intent": "specs",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "en"
+  },
+  {
+    "text": "考研政治冲刺班从几月开始？会讲时政和押题方法吗？",
+    "intent": "specs",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "教师资格证面试班练试讲吗？一班多少人轮流上台？",
+    "intent": "specs",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}考研全程班多少钱？复试辅导另收费吗？",
+    "intent": "terms",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "雅思培训没达到目标分能免费重读吗？条件和期限怎么写？",
+    "intent": "terms",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "What refund policies do civil service exam courses offer if I withdraw before classes start?",
+    "intent": "terms",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "en"
+  },
+  {
+    "text": "怎么核实考研机构的师资和往年上岸名单？能看学员录取通知吗？",
+    "intent": "trust",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "Are {brand}'s IELTS teachers former examiners or certified, and can I see sample score reports?",
+    "intent": "trust",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "en"
+  },
+  {
+    "text": "公考机构说进面率很高，分母怎么算？怎么问才不被话术绕？",
+    "intent": "trust",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和自学刷题比，雅思6分冲6.5哪个更适合写作弱的人？",
+    "intent": "comparison",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "考研数学线上名师大班和线下小班比，哪个答疑更快？预算6000",
+    "intent": "comparison",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} better than a local cram school in {city} for TOEFL speaking practice?",
+    "intent": "comparison",
+    "sub": "考试培训（雅思/考研/公考）",
+    "lang": "en"
+  },
+  {
+    "text": "公司50人想做AI工具应用培训，广州线下两天，找哪类供应商？预算5万",
+    "intent": "discovery",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "We need leadership training for 20 new managers in Shanghai. Where can we find bilingual trainers?",
+    "intent": "discovery",
+    "sub": "企业培训",
+    "lang": "en"
+  },
+  {
+    "text": "Our sales team in Shenzhen wants practical training on key-account negotiation. What corporate training options are available?",
+    "intent": "discovery",
+    "sub": "企业培训",
+    "lang": "en"
+  },
+  {
+    "text": "企业培训选外部讲师还是内部培养讲师？员工200人，每季度一次",
+    "intent": "selection",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "Should we buy an online learning platform or run in-person workshops for compliance training?",
+    "intent": "selection",
+    "sub": "企业培训",
+    "lang": "en"
+  },
+  {
+    "text": "新员工入职培训外包还是自己做？每月入职约30人",
+    "intent": "selection",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的企业培训能按行业定制案例吗？课前会做需求调研吗？",
+    "intent": "specs",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "管理培训每班多少人合适？有课后作业和效果测评吗？",
+    "intent": "specs",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "What does {brand} include in a two-day team building and communication program for 40 staff?",
+    "intent": "specs",
+    "sub": "企业培训",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}企业内训按天收费还是按人头？讲师差旅另算吗？",
+    "intent": "terms",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "企业培训合同里延期或取消怎么约定？预付款比例多少？",
+    "intent": "terms",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "How much is annual compliance training for 300 employees, including a learning platform?",
+    "intent": "terms",
+    "sub": "企业培训",
+    "lang": "en"
+  },
+  {
+    "text": "线上企业课程账号按年买，员工离职后账号能转移吗？",
+    "intent": "terms",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么核实企业培训讲师的真实履历和客户案例？能访谈老客户吗？",
+    "intent": "trust",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "Can {brand} provide references from similar-sized companies and measurable training outcomes?",
+    "intent": "trust",
+    "sub": "企业培训",
+    "lang": "en"
+  },
+  {
+    "text": "培训供应商的数据安全怎么保障？员工学习记录存在哪里？",
+    "intent": "trust",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么判断企业培训效果不是只看满意度问卷？有哪些指标？",
+    "intent": "trust",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和咨询公司比，做组织能力培训哪个更落地？",
+    "intent": "comparison",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "线上录播课加线下工作坊，和纯线下培训比，哪个适合全国分公司？",
+    "intent": "comparison",
+    "sub": "企业培训",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} better than hiring a freelance trainer for sales training in {city}?",
+    "intent": "comparison",
+    "sub": "企业培训",
+    "lang": "en"
+  },
+  {
+    "text": "企业英语培训选外教小班还是AI陪练平台？员工80人水平参差",
+    "intent": "comparison",
+    "sub": "企业培训",
+    "lang": "zh"
+  }
+]

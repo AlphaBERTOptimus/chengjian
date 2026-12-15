@@ -20,6 +20,7 @@ import {
 } from "./watch.mjs";
 import { renderProject, renderTrends, renderWatchHome, sampleProject } from "./ui/watch-page.mjs";
 import { INTENT_IDS, normalizeFactCard } from "./geo-metrics.mjs";
+import { bankQuestionsByIds, fillQuestion } from "./question-bank.mjs";
 import { diagnose } from "./diagnose.mjs";
 
 function list(value) {
@@ -232,6 +233,33 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
       } else if (op === "prompts") {
         const added = addPromptLines(project, list(payload.prompts));
         message = added.message;
+      } else if (op === "bank") {
+        const ids = payload.bankIds == null ? [] : [].concat(payload.bankIds);
+        const picked = bankQuestionsByIds(ids);
+        if (!picked.length) {
+          message = project.language === "en" ? "No bank questions were selected." : "还没有勾选问题库里的问题。";
+        } else {
+          const lines = picked.map((item) => ({
+            text: fillQuestion(item, {
+              brand: project.brand,
+              city: String(payload.bankMarket || "").trim(),
+              market: String(payload.bankMarket || "").trim(),
+              budget: String(payload.bankBudget || "").trim(),
+              scenario: String(payload.bankScenario || "").trim(),
+            }),
+            tag: item.sub || "问题库",
+            intent: item.intent,
+          }));
+          const added = addPromptLines(project, lines);
+          // Bank questions keep their labeled intent, not the auto guess.
+          if (added.ok) {
+            for (const line of lines) {
+              const saved = project.prompts.find((item) => item.text === line.text);
+              if (saved) { saved.intent = line.intent; saved.intentSource = "bank"; }
+            }
+          }
+          message = added.message;
+        }
       } else if (op === "keyword") {
         const added = addPromptLines(project, promptsFromKeyword(payload.keyword));
         message = added.message;
@@ -321,6 +349,7 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
         summary,
         advice: adviceItems,
         answers,
+        bank: { industry: url.searchParams.get("bankIndustry") || "", intent: url.searchParams.get("bankIntent") || "", query: url.searchParams.get("bankQ") || "" },
       }), htmlHeaders());
       return true;
     }

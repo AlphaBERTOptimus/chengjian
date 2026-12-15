@@ -1,0 +1,1262 @@
+[
+  {
+    "text": "在{city}工作，预算600万想买三房，通勤到市中心40分钟内、近地铁的新盘有哪些值得看？",
+    "intent": "discovery",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} a good choice for a first new-build apartment in Shanghai, budget RMB 5 million, two bedrooms near a metro station?",
+    "intent": "selection",
+    "sub": "新房",
+    "lang": "en"
+  },
+  {
+    "text": "新房宣传的得房率和建筑面积怎么换算？89平三房实际套内大概多少，公摊多少算正常？",
+    "intent": "specs",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "买新房首付三成，公积金和商贷组合贷怎么算？认购定金交了之后反悔能退吗？",
+    "intent": "terms",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I verify that {brand} has all five presale certificates and that my deposit goes into a supervised escrow account?",
+    "intent": "trust",
+    "sub": "新房",
+    "lang": "en"
+  },
+  {
+    "text": "同预算下，番禺新房和海珠二手房怎么选？我在琶洲上班，孩子三年后上小学。",
+    "intent": "comparison",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "Which new developments near Suzhou Industrial Park suit a family budget of RMB 4 million needing three bedrooms and a good primary school nearby?",
+    "intent": "discovery",
+    "sub": "新房",
+    "lang": "en"
+  },
+  {
+    "text": "成都天府新区和双流怡心湖新盘，预算350万买四房，哪个板块配套落地更快、通勤到金融城更方便？",
+    "intent": "selection",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "What ceiling height, window glazing and delivery standard should I expect in a mid-range new apartment in Hangzhou, and how do I check them in the contract?",
+    "intent": "specs",
+    "sub": "新房",
+    "lang": "en"
+  },
+  {
+    "text": "精装新房交付时装修标准写得很模糊，合同里要把哪些品牌型号、保修期写清楚才不吃亏？",
+    "intent": "terms",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "样板间看着很大，交付会不会缩水？看新房时怎么核对户型图尺寸和不利因素公示？",
+    "intent": "trust",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} compare with local developers in Wuhan on delivery quality, property management fees and parking ratio?",
+    "intent": "comparison",
+    "sub": "新房",
+    "lang": "en"
+  },
+  {
+    "text": "{city}预算450万，父母要同住，想找四房两卫、楼下有菜市场和社区医院的新楼盘推荐吗？",
+    "intent": "discovery",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}在广州的两个新项目，一个近地铁小户型、一个大社区四房，刚需自住选哪个更稳妥？",
+    "intent": "selection",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "新房车位配比1比1.2够用吗？车位售价和月租差多少，买房时要不要一起买车位？",
+    "intent": "specs",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "What taxes and fees do I pay on top of the price for a new apartment in Shenzhen, including deed tax and the maintenance fund?",
+    "intent": "terms",
+    "sub": "新房",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}之前交付的楼盘口碑怎么样？有没有延期交房或精装维权的记录，在哪能查到？",
+    "intent": "trust",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "毛坯新房自己装修和开发商精装房，140平总成本差多少？上班族没时间盯装修选哪种？",
+    "intent": "comparison",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "We are moving to Chengdu for work with a RMB 3 million budget; which new-build areas give a 30-minute commute and space for a home office?",
+    "intent": "discovery",
+    "sub": "新房",
+    "lang": "en"
+  },
+  {
+    "text": "预算300万在长沙买新房，岳麓区和望城区怎么选？要三房、近地铁、以后好出租。",
+    "intent": "selection",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "新房容积率、绿化率、楼间距分别多少算舒服？高层低楼层采光怎么判断会不会被挡？",
+    "intent": "specs",
+    "sub": "新房",
+    "lang": "zh"
+  },
+  {
+    "text": "在北京朝阳上班，预算550万买二手两居，近地铁、房龄15年内、能落户，哪些小区值得看？",
+    "intent": "discovery",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "Should I buy a resale flat through {brand} in Guangzhou if my budget is RMB 4.5 million and I need to move in within two months?",
+    "intent": "selection",
+    "sub": "二手房",
+    "lang": "en"
+  },
+  {
+    "text": "二手房看房要查哪些硬伤？漏水、墙体裂缝、管道老化、噪音分别怎么现场判断？",
+    "intent": "specs",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "二手房交易税费怎么算？满五唯一和满二不唯一差多少，个税契税谁来承担能谈吗？",
+    "intent": "terms",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I check whether a resale apartment sold by {brand} has a mortgage, court seizure or multiple owners before paying a deposit?",
+    "intent": "trust",
+    "sub": "二手房",
+    "lang": "en"
+  },
+  {
+    "text": "同小区高楼层贵20万和低楼层带小院，二手房自住选哪个？家里有老人和小孩。",
+    "intent": "comparison",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "In {city}, where can I find a resale three-bedroom flat under RMB 6 million within walking distance of an international school?",
+    "intent": "discovery",
+    "sub": "二手房",
+    "lang": "en"
+  },
+  {
+    "text": "上海浦东预算700万，二手三房选金桥还是张江？通勤到陆家嘴、孩子上小学都要兼顾。",
+    "intent": "selection",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "What should I inspect in a 20-year-old resale flat in Shenzhen: lifts, plumbing, wiring, windows and the owners committee fund?",
+    "intent": "specs",
+    "sub": "二手房",
+    "lang": "en"
+  },
+  {
+    "text": "二手房贷款评估价低于成交价，首付要多补多少？签合同前怎么预估能贷多少钱？",
+    "intent": "terms",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "房东说房子没抵押、户口已迁出，怎么核实？户口迁不走有什么补救条款要写进合同？",
+    "intent": "trust",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} compare with smaller local agencies on resale listings, viewing quality and commission in Nanjing?",
+    "intent": "comparison",
+    "sub": "二手房",
+    "lang": "en"
+  },
+  {
+    "text": "{city}预算380万想买二手三房，房龄别太老、近菜市场和三甲医院，适合三代同住的片区有哪些？",
+    "intent": "discovery",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}推荐的两套二手房，一套学位好但房龄20年，一套次新但通勤远，孩子明年入学怎么选？",
+    "intent": "selection",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "二手房的得房率和装修折旧怎么估？住了10年的精装房，重新装修大概要预留多少钱？",
+    "intent": "specs",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "What deposit, agency fee and penalty clauses are normal in a resale purchase in Hangzhou, and what can I negotiate?",
+    "intent": "terms",
+    "sub": "二手房",
+    "lang": "en"
+  },
+  {
+    "text": "通过{brand}买二手房，资金监管怎么做才安全？房东急用钱要求提前付款能答应吗？",
+    "intent": "trust",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "老破小市中心和远郊次新大三房，总价都是400万，年轻夫妻第一套房选哪个更划算？",
+    "intent": "comparison",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "二手房交房时水电燃气、物业费、车位和家具家电怎么交割？尾款留多少合适？",
+    "intent": "terms",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "二手房产权人是夫妻一方，签约时配偶没到场，合同有效吗？要补哪些同意证明？",
+    "intent": "trust",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "同价位二手房，地铁口小两房和非地铁大三房，考虑以后置换和出租，哪个更容易出手？",
+    "intent": "comparison",
+    "sub": "二手房",
+    "lang": "zh"
+  },
+  {
+    "text": "在深圳南山科技园上班，预算4500元想租一居室，步行到地铁10分钟内，哪些小区性价比高？",
+    "intent": "discovery",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "Is renting through {brand} in Shanghai worth it if my budget is RMB 8,000 a month and I need a furnished one-bedroom near Jing'an?",
+    "intent": "selection",
+    "sub": "租房",
+    "lang": "en"
+  },
+  {
+    "text": "租房看房要检查哪些设施？空调、热水器、隔音、采光和水压，哪些问题入住后最难修？",
+    "intent": "specs",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "租房押一付三和押一付一有什么区别？房东要求年付打折，风险大不大，合同怎么写？",
+    "intent": "terms",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I verify that {brand} listings are real and that the person signing my lease actually owns the flat in Beijing?",
+    "intent": "trust",
+    "sub": "租房",
+    "lang": "en"
+  },
+  {
+    "text": "合租主卧带独卫和整租一居室差1500元，在杭州滨江上班的单身女生选哪个更舒服安全？",
+    "intent": "comparison",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "Where should a young couple rent in {city} for RMB 6,000 a month with a 30-minute commute and space to work from home?",
+    "intent": "discovery",
+    "sub": "租房",
+    "lang": "en"
+  },
+  {
+    "text": "广州天河预算6000元租两房，带娃家庭选近幼儿园的老小区还是远一点的新小区？",
+    "intent": "selection",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "What furnishing, heating and internet setup should I expect in a RMB 10,000-a-month rental in Chengdu, and what is usually negotiable?",
+    "intent": "specs",
+    "sub": "租房",
+    "lang": "en"
+  },
+  {
+    "text": "租房合同里维修责任怎么划分？家电坏了、马桶堵了、墙面发霉分别谁出钱？",
+    "intent": "terms",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "二房东转租的房子能租吗？怎么查他有没有转租权，房东不同意会不会被赶走？",
+    "intent": "trust",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} compare with landlord-direct rentals in Suzhou on fees, deposit handling and repair response?",
+    "intent": "comparison",
+    "sub": "租房",
+    "lang": "en"
+  },
+  {
+    "text": "{city}预算3500元，刚毕业想租近地铁的单间或合租，通勤到高新区半小时内去哪找靠谱房源？",
+    "intent": "discovery",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的两套出租房，一套近地铁但临街吵，一套安静但要骑车接驳，长期住选哪个？",
+    "intent": "selection",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "城中村农民房和公寓式租房，隔音、消防、快递外卖和停车差别大吗？预算有限怎么选？",
+    "intent": "specs",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "Can a landlord in Guangzhou raise rent or end my lease early, and what notice and compensation should the contract state?",
+    "intent": "terms",
+    "sub": "租房",
+    "lang": "en"
+  },
+  {
+    "text": "通过{brand}租房，中介费收一个月租金合理吗？有没有租客被乱扣押金的投诉，怎么避坑？",
+    "intent": "trust",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "长租一年月租便宜500元和短租三个月灵活，在成都找工作过渡期哪种更划算？",
+    "intent": "comparison",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "带宠物租房有什么要注意？预算5000元在武汉光谷想租两房，哪些小区对养猫狗友好？",
+    "intent": "discovery",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "公司在北京望京，预算9000元租两房给小家庭，选望京老小区还是来广营新小区？",
+    "intent": "selection",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "租房时甲醛和新装修味道怎么判断？刚装修完的出租房多久能住，检测费用谁承担？",
+    "intent": "specs",
+    "sub": "租房",
+    "lang": "zh"
+  },
+  {
+    "text": "孩子后年上小学，预算500万在广州海珠买学区房，学位不占用、近地铁的二手两房有哪些？",
+    "intent": "discovery",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "Should we buy a school-district flat through {brand} in Shanghai with a RMB 7 million budget, or rent near the school instead?",
+    "intent": "selection",
+    "sub": "学区房",
+    "lang": "en"
+  },
+  {
+    "text": "学区房老破小户型怎么改造才够住？50平两房带老人接送孩子，收纳和隔音要注意什么？",
+    "intent": "specs",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "买学区房学位占用怎么查？前房主孩子用过学位，要等几年才能再用，合同里怎么约定？",
+    "intent": "terms",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "How can {brand} prove a flat in Beijing is really in the catchment of the primary school we want, not just nearby?",
+    "intent": "trust",
+    "sub": "学区房",
+    "lang": "en"
+  },
+  {
+    "text": "重点小学学区老房和普通学校次新大三房，总价差150万，孩子5岁，到底值不值得为学区牺牲居住？",
+    "intent": "comparison",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "In {city}, which neighbourhoods offer a good public primary school and a three-bedroom home under RMB 5 million?",
+    "intent": "discovery",
+    "sub": "学区房",
+    "lang": "en"
+  },
+  {
+    "text": "成都锦江区和青羊区学区房，预算400万买三房，学校、通勤到天府广场、居住品质怎么权衡？",
+    "intent": "selection",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "What minimum size and layout work for a school-district flat in Shenzhen if grandparents will help with childcare?",
+    "intent": "specs",
+    "sub": "学区房",
+    "lang": "en"
+  },
+  {
+    "text": "学区房落户要提前多久？买房、过户、迁户口、报名的时间节点怎么排，错过一年怎么办？",
+    "intent": "terms",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "中介说对口重点小学，但教育局划片每年变，怎么核实最新划片和入学预警信息？",
+    "intent": "trust",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} compare with other agencies on verifying school places, occupancy history and resale liquidity in Hangzhou?",
+    "intent": "comparison",
+    "sub": "学区房",
+    "lang": "en"
+  },
+  {
+    "text": "{city}预算650万，双职工家庭想买带好初中学位的三房，通勤和学校都别太差，推荐哪些片区？",
+    "intent": "discovery",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}推荐的学区房一套学位稳但房龄25年，一套居住好但划片有调整风险，孩子明年入学选哪套？",
+    "intent": "selection",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "学区房看房除了学校，还要看哪些居住短板？停车、电梯、噪音、周边培训机构聚集影响大吗？",
+    "intent": "specs",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "What clauses should protect us if the school catchment changes or the previous owner's child still occupies the school place?",
+    "intent": "terms",
+    "sub": "学区房",
+    "lang": "en"
+  },
+  {
+    "text": "通过{brand}买学区房，怎么确认房东户口已迁出、学位未被占用？要留多少尾款到报名成功？",
+    "intent": "trust",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "买学区房自住六年再卖和租房陪读六年，总成本怎么算？不考虑房价涨跌，只算租金利息税费。",
+    "intent": "comparison",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "学区房交易中房东承诺配合落户和学位确认，违约责任怎么写才有约束力？",
+    "intent": "terms",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "学区房一房多卖、学位被冒用有哪些真实案例？签约前要查产权、户口和入学记录的哪些环节？",
+    "intent": "trust",
+    "sub": "学区房",
+    "lang": "zh"
+  },
+  {
+    "text": "If our budget covers only a primary-school or a middle-school catchment flat in Nanjing and our child is four, which stage should we prioritise?",
+    "intent": "comparison",
+    "sub": "学区房",
+    "lang": "en"
+  },
+  {
+    "text": "现在住89平三房，想换到广州番禺140平四房，预算差价200万，哪些改善盘适合二孩家庭？",
+    "intent": "discovery",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} good for selling our current flat and buying a larger one in Shanghai without a gap in housing?",
+    "intent": "selection",
+    "sub": "改善置换",
+    "lang": "en"
+  },
+  {
+    "text": "改善四房户型怎么看？双套房、横厅、阳台进深、储物间，哪些设计住起来真有用？",
+    "intent": "specs",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "置换买房先卖后买还是先买后卖？旧房贷款没还清，新房首付和贷款资格怎么安排？",
+    "intent": "terms",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} handle chain transactions in Beijing so we do not lose our deposit if our buyer pulls out?",
+    "intent": "trust",
+    "sub": "改善置换",
+    "lang": "en"
+  },
+  {
+    "text": "卖掉市中心小三房换远郊大四房，通勤多40分钟但多一间书房，孩子上初中后值得吗？",
+    "intent": "comparison",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "Where in {city} can a family upgrade from 90 to 140 square metres for an extra RMB 2 million near good schools?",
+    "intent": "discovery",
+    "sub": "改善置换",
+    "lang": "en"
+  },
+  {
+    "text": "深圳改善置换预算1200万，选南山次新四房还是宝安新房大户型？通勤到科技园和学位都要。",
+    "intent": "selection",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "What layout features matter most when upgrading to a four-bedroom home in Hangzhou for two children and visiting parents?",
+    "intent": "specs",
+    "sub": "改善置换",
+    "lang": "en"
+  },
+  {
+    "text": "置换时旧房卖价和新房买价的时间差怎么对冲？过桥资金、赎楼费用大概多少，风险在哪？",
+    "intent": "terms",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "中介承诺高价卖旧房、低价买新房，怎么判断是不是先套牢再压价？合同要分开签吗？",
+    "intent": "trust",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} compare with doing the sale and purchase separately on fees, timing and negotiation power in Chengdu?",
+    "intent": "comparison",
+    "sub": "改善置换",
+    "lang": "en"
+  },
+  {
+    "text": "{city}二孩家庭想从三房换四房，预算900万，近地铁、学校不差、小区有儿童活动区，推荐哪里？",
+    "intent": "discovery",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的置换方案是先锁定新房再卖旧房，定金和违约条款怎么谈才不被动？",
+    "intent": "selection",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "改善房的梯户比、车位、物业费和会所，哪些是真改善，哪些只是开发商营销噱头？",
+    "intent": "specs",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "What taxes and loan rules apply when we sell our only home and buy a bigger one in Guangzhou in the same year?",
+    "intent": "terms",
+    "sub": "改善置换",
+    "lang": "en"
+  },
+  {
+    "text": "通过{brand}置换，旧房买家贷款批不下来怎么办？连环单的退出机制和定金归属怎么约定？",
+    "intent": "trust",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "同预算改善，市中心140平高层和近郊180平叠墅，家里有老人小孩，居住成本和通勤怎么比？",
+    "intent": "comparison",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "父母要长期同住，预算800万在成都换四房两卫，近三甲医院和公园的改善小区有哪些？",
+    "intent": "discovery",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "旧房还没卖，看到心仪的改善新房要不要先交认购金？销售说只保留三天，怎么判断真假？",
+    "intent": "selection",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "改善置换看新房时，精装标准、隔音、层高和阳台封窗政策，哪些细节最影响入住体验？",
+    "intent": "specs",
+    "sub": "改善置换",
+    "lang": "zh"
+  },
+  {
+    "text": "父母65岁想在广州近郊买养老房，预算200万，一楼或电梯房、近医院和菜市场，推荐哪些片区？",
+    "intent": "discovery",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} a reliable option for buying a retirement flat for my parents in Kunming, budget RMB 1.5 million?",
+    "intent": "selection",
+    "sub": "养老房",
+    "lang": "en"
+  },
+  {
+    "text": "养老房户型要有哪些适老设计？卫生间扶手、无障碍门槛、夜灯、紧急呼叫，买房时怎么检查？",
+    "intent": "specs",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "给父母买养老房，产权写父母名字还是子女名字？贷款、继承和以后出售分别有什么影响？",
+    "intent": "terms",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I check whether {brand} retirement housing in Sanya really provides medical support, not just marketing?",
+    "intent": "trust",
+    "sub": "养老房",
+    "lang": "en"
+  },
+  {
+    "text": "市区老小区电梯房和郊区养老社区，总价都是180万，父母独居选哪个更安全方便？",
+    "intent": "comparison",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "In {city}, where can retired parents buy a quiet two-bedroom flat near a hospital and park for under RMB 2 million?",
+    "intent": "discovery",
+    "sub": "养老房",
+    "lang": "en"
+  },
+  {
+    "text": "成都周边养老房，预算150万，冬天不太冷、近高铁方便回市区，选都江堰还是崇州？",
+    "intent": "selection",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "What floor, orientation, lift access and bathroom layout suit a 70-year-old couple buying in Zhuhai?",
+    "intent": "specs",
+    "sub": "养老房",
+    "lang": "en"
+  },
+  {
+    "text": "养老社区的会员费、月服务费、医疗押金怎么收？不住或退住时能不能退，合同要看哪些条款？",
+    "intent": "terms",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "养老房宣传的医养结合、三甲医院绿色通道，怎么核实是真合作还是挂名？",
+    "intent": "trust",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} compare with ordinary residential compounds for elderly parents on care services and monthly costs in Nanjing?",
+    "intent": "comparison",
+    "sub": "养老房",
+    "lang": "en"
+  },
+  {
+    "text": "{city}预算250万给父母买两房，要低楼层或电梯、采光好、楼下能散步，哪些二手小区合适？",
+    "intent": "discovery",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}推荐的养老公寓产权只有40年，父母住20年后怎么办？和70年住宅比差在哪？",
+    "intent": "selection",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "养老房选楼层和朝向有什么讲究？潮湿、噪音、电梯等待、救护车进出通道要怎么看？",
+    "intent": "specs",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "What ongoing fees, care charges and exit terms should we check before buying retirement housing in Hainan?",
+    "intent": "terms",
+    "sub": "养老房",
+    "lang": "en"
+  },
+  {
+    "text": "通过{brand}买异地养老房，人不在当地，怎么核实产权、物业和实际入住率，不被样板间骗？",
+    "intent": "trust",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "买养老房自住和长租养老社区，父母70岁、预算200万，十年总成本和灵活性怎么比较？",
+    "intent": "comparison",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "养老房赠与、继承和遗嘱怎么安排？两个子女共同出资给父母买房，份额怎么写清楚？",
+    "intent": "terms",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "养老项目开发商跑路、服务停摆有哪些前兆？买之前查运营方资质和资金监管要看什么？",
+    "intent": "trust",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "海边养老房和内陆城市养老房，父母有高血压、怕潮湿，气候医疗和回子女家距离怎么权衡？",
+    "intent": "comparison",
+    "sub": "养老房",
+    "lang": "zh"
+  },
+  {
+    "text": "预算300万人民币想在泰国曼谷买公寓自住加出租，近地铁、外国人可持有产权的区域有哪些？",
+    "intent": "discovery",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} trustworthy for buying a condo in Bangkok with a budget of USD 200,000 for rental and occasional stays?",
+    "intent": "selection",
+    "sub": "海外置业",
+    "lang": "en"
+  },
+  {
+    "text": "海外公寓的户型面积怎么算？泰国、日本、澳洲的套内面积和公摊口径有什么不同？",
+    "intent": "specs",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "在迪拜买房首付、付款计划、过户费和每年物业费怎么算？远程签约和汇款要注意什么？",
+    "intent": "terms",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I verify {brand} listings in Dubai: title deed, developer escrow, service charges and actual rental demand?",
+    "intent": "trust",
+    "sub": "海外置业",
+    "lang": "en"
+  },
+  {
+    "text": "曼谷公寓和吉隆坡公寓，预算200万，出租回报、持有成本、转手难度和自住便利怎么比？",
+    "intent": "comparison",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "Where in Lisbon can a Chinese family buy a two-bedroom flat under EUR 450,000 near schools and public transport?",
+    "intent": "discovery",
+    "sub": "海外置业",
+    "lang": "en"
+  },
+  {
+    "text": "孩子可能去澳洲读书，预算500万在墨尔本买公寓还是联排？学区、通勤和出租空置怎么选？",
+    "intent": "selection",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "What strata fees, building defects and cladding issues should I check before buying an apartment in Sydney?",
+    "intent": "specs",
+    "sub": "海外置业",
+    "lang": "en"
+  },
+  {
+    "text": "日本买房的固定资产税、管理修缮费、出租所得税怎么算？非居民贷款能贷多少？",
+    "intent": "terms",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "海外中介承诺包租回报，怎么核实真实租金和空置率？包租合同到期后怎么办？",
+    "intent": "trust",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} compare with local agents in London on fees, legal support and after-sale property management?",
+    "intent": "comparison",
+    "sub": "海外置业",
+    "lang": "en"
+  },
+  {
+    "text": "{city}出发方便、预算400万，想买海外度假房每年住两个月、其余出租，哪些城市管理更省心？",
+    "intent": "discovery",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}推荐的海外楼盘是期房，付款分期很诱人，但交付延期和汇率波动风险怎么评估？",
+    "intent": "selection",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "海外买房看户型要注意什么？朝向、噪音、物业设施、停车位和短租限制分别怎么查？",
+    "intent": "specs",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "What purchase taxes, annual property taxes and capital gains rules apply to a foreign buyer in Toronto?",
+    "intent": "terms",
+    "sub": "海外置业",
+    "lang": "en"
+  },
+  {
+    "text": "通过{brand}海外置业，律师、验房、资金托管是不是独立第三方？怎么避免中介一手包办？",
+    "intent": "trust",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "海外置业自住、长租、短租三种用法，同一套房的收益、合规和管理成本差别有多大？",
+    "intent": "comparison",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "We want a holiday home in Spain under EUR 350,000 that can legally be rented out; which coastal areas should we shortlist?",
+    "intent": "discovery",
+    "sub": "海外置业",
+    "lang": "en"
+  },
+  {
+    "text": "预算250万在新加坡买小户型公寓，外国人额外印花税后还划算吗？自住和出租怎么算账？",
+    "intent": "selection",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "海外公寓的物业费为什么差很多？泳池健身房、门禁、维修基金对持有成本影响有多大？",
+    "intent": "specs",
+    "sub": "海外置业",
+    "lang": "zh"
+  },
+  {
+    "text": "预算800万想在广州买商铺收租，近地铁和社区底商，哪些区域空置率低、租客稳定？",
+    "intent": "discovery",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} a good adviser for buying a small retail unit in Shanghai with a budget of RMB 6 million?",
+    "intent": "selection",
+    "sub": "商业地产",
+    "lang": "en"
+  },
+  {
+    "text": "商铺看房要查哪些参数？面宽、层高、烟道、燃气、承重、招牌位，餐饮铺和零售铺要求差在哪？",
+    "intent": "specs",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "买商铺贷款首付和利率和住宅有什么不同？税费、契税、增值税和以后转手成本怎么算？",
+    "intent": "terms",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I verify {brand} claims about tenant leases and rental yield for a shop unit in Shenzhen?",
+    "intent": "trust",
+    "sub": "商业地产",
+    "lang": "en"
+  },
+  {
+    "text": "社区底商和购物中心铺位，总价都是500万，租金稳定性、管理费和转手难度怎么比较？",
+    "intent": "comparison",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "In {city}, where are small office units under RMB 5 million with stable tenants and reasonable management fees?",
+    "intent": "discovery",
+    "sub": "商业地产",
+    "lang": "en"
+  },
+  {
+    "text": "成都预算600万买写字楼小户型出租，选高新区还是天府新区？空置率和物业费怎么查？",
+    "intent": "selection",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "What ceiling height, power capacity, lift access and parking ratio matter for a small office in Hangzhou?",
+    "intent": "specs",
+    "sub": "商业地产",
+    "lang": "en"
+  },
+  {
+    "text": "商铺返租协议靠谱吗？开发商承诺前三年高租金，合同里租金来源和违约责任怎么看？",
+    "intent": "terms",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "商业地产宣传的回报率怎么验算？要看真实租约、租客经营状况和周边同类铺租金吗？",
+    "intent": "trust",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} compare with local commercial agents on due diligence, tenant checks and resale support in Wuhan?",
+    "intent": "comparison",
+    "sub": "商业地产",
+    "lang": "en"
+  },
+  {
+    "text": "{city}预算1000万想配置商业地产，商铺、写字楼、长租公寓整层，现金流和风险怎么分配？",
+    "intent": "discovery",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}推荐的商铺带租约出售，租客还有两年合同，买入后租金和续租风险怎么评估？",
+    "intent": "selection",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "写字楼公摊、得房率、空调计费和加班空调费怎么算？小公司自用买还是租更划算？",
+    "intent": "specs",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "What taxes, loan terms and resale costs should I budget for a commercial property purchase in Guangzhou?",
+    "intent": "terms",
+    "sub": "商业地产",
+    "lang": "en"
+  },
+  {
+    "text": "通过{brand}买商业地产，怎么查产权年限、抵押、违建和消防验收，避免买到不能经营的铺？",
+    "intent": "trust",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "住宅出租和商铺出租，投入500万，净租金、空置、维修和贷款成本逐项比较差多少？",
+    "intent": "comparison",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "商业地产持有期间房产税、土地使用税、物业费和维修基金每年大概多少？出租要交哪些税？",
+    "intent": "terms",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "商铺一铺多卖、重复抵押怎么防？签约前查不动产登记和开发商资金状况要看哪些材料？",
+    "intent": "trust",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "一楼临街铺和二楼商场铺，单价差一倍，客流、租金和以后转手哪个更稳？",
+    "intent": "comparison",
+    "sub": "商业地产",
+    "lang": "zh"
+  },
+  {
+    "text": "在上海徐汇上班，预算7000元想住长租公寓一居，近地铁、能做饭、隔音好，推荐哪些？",
+    "intent": "discovery",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} a good long-stay apartment for a young professional in Beijing, budget RMB 8,500 a month near Guomao?",
+    "intent": "selection",
+    "sub": "长租公寓",
+    "lang": "en"
+  },
+  {
+    "text": "长租公寓房间要看哪些配置？独立卫浴、厨房、洗衣、储物、空调和网络，哪些容易踩坑？",
+    "intent": "specs",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "长租公寓押金、服务费、水电费怎么收？提前退租违约金多少，合同里哪些条款要改？",
+    "intent": "terms",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I check {brand} apartment safety, fire exits, hidden fees and deposit refund record before signing?",
+    "intent": "trust",
+    "sub": "长租公寓",
+    "lang": "en"
+  },
+  {
+    "text": "长租公寓和普通小区整租，月租差800元，保洁、维修、公共空间和灵活性值不值？",
+    "intent": "comparison",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "Where in {city} can I find a serviced long-stay studio under RMB 6,500 a month with a gym and workspace?",
+    "intent": "discovery",
+    "sub": "长租公寓",
+    "lang": "en"
+  },
+  {
+    "text": "广州珠江新城预算9000元，长租公寓选品牌连锁还是酒店式公寓？住一年、经常出差。",
+    "intent": "selection",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "What soundproofing, kitchen facilities and laundry options should I expect in a long-stay apartment in Shenzhen?",
+    "intent": "specs",
+    "sub": "长租公寓",
+    "lang": "en"
+  },
+  {
+    "text": "长租公寓租金贷是什么？销售让我分期付房租，会不会影响征信，坚决要避开吗？",
+    "intent": "terms",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "长租公寓品牌暴雷、房东收房有哪些前兆？签约前怎么查运营方和房屋产权关系？",
+    "intent": "trust",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} compare with other long-stay brands in Hangzhou on price, location and lease flexibility?",
+    "intent": "comparison",
+    "sub": "长租公寓",
+    "lang": "en"
+  },
+  {
+    "text": "{city}预算5500元，情侣想住长租公寓两居或大一居，近地铁、能养猫、停车方便，有推荐吗？",
+    "intent": "discovery",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的长租公寓离公司近但房间小，另一家远两站地铁但有阳台，住两年选哪个？",
+    "intent": "selection",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "长租公寓的公共厨房、健身房、自习室实际好用吗？看房时怎么判断是不是摆设？",
+    "intent": "specs",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "What deposit, utility markups and early-termination fees are typical for long-stay apartments in Chengdu?",
+    "intent": "terms",
+    "sub": "长租公寓",
+    "lang": "en"
+  },
+  {
+    "text": "住{brand}长租公寓，押金退还慢、维修拖延怎么维权？入住时拍照留证要拍哪些地方？",
+    "intent": "trust",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "长租公寓月付贵但灵活，年付便宜但绑定久，工作不稳定的年轻人怎么选合同期限？",
+    "intent": "comparison",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "带娃家庭能住长租公寓吗？预算10000元在深圳南山要两居、近幼儿园、安全安静，哪些合适？",
+    "intent": "discovery",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "公司外派到成都一年，预算6000元住长租公寓，选市中心小户型还是高新区大户型？",
+    "intent": "selection",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "长租公寓水电费为什么比民用贵？商水商电每月多花多少，签约前怎么算清总成本？",
+    "intent": "specs",
+    "sub": "长租公寓",
+    "lang": "zh"
+  },
+  {
+    "text": "在广州买二手房，怎么找靠谱中介？预算500万、想看番禺三房，中介费一般收多少？",
+    "intent": "discovery",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "Should I use {brand} to sell my flat in Shanghai, and what commission and marketing plan should I expect?",
+    "intent": "selection",
+    "sub": "房产中介服务",
+    "lang": "en"
+  },
+  {
+    "text": "中介带看房时要提供哪些资料？户型图、产权、税费测算、学位和抵押信息缺一不可吗？",
+    "intent": "specs",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "房产中介费什么时候付、付多少？买卖没成、贷款没批，中介费能不能退，合同怎么写？",
+    "intent": "terms",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I verify {brand} agent credentials, licence and complaint record before signing an exclusive listing?",
+    "intent": "trust",
+    "sub": "房产中介服务",
+    "lang": "en"
+  },
+  {
+    "text": "大品牌中介和社区小中介，买二手房选哪个？房源真实性、谈判能力和收费差别大吗？",
+    "intent": "comparison",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "In {city}, how do I find an English-speaking property agent for buying a resale flat under RMB 6 million?",
+    "intent": "discovery",
+    "sub": "房产中介服务",
+    "lang": "en"
+  },
+  {
+    "text": "卖房选独家委托还是多家中介同时挂？房子在成都高新区三房，想三个月内卖掉。",
+    "intent": "selection",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "What listing photos, floor plans, pricing data and viewing reports should a good agent provide in Beijing?",
+    "intent": "specs",
+    "sub": "房产中介服务",
+    "lang": "en"
+  },
+  {
+    "text": "中介合同里的独家委托、跳单条款、违约金怎么看？不想被绑定太久能谈几个月？",
+    "intent": "terms",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "中介吃差价、隐瞒房屋缺陷怎么防？买卖双方见面谈价、资金监管能避开这些坑吗？",
+    "intent": "trust",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} compare with local agencies in Guangzhou on commission, buyer pool and transaction safety?",
+    "intent": "comparison",
+    "sub": "房产中介服务",
+    "lang": "en"
+  },
+  {
+    "text": "{city}第一次买房，想找中介全程陪跑贷款过户，服务流程和收费节点应该是什么样？",
+    "intent": "discovery",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}中介催我交意向金锁房，房东还没谈拢，意向金和定金有什么区别，能退吗？",
+    "intent": "selection",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "好的房产中介谈判时会做哪些事？摸清房东底价、付款条件、交房时间和家具清单怎么谈？",
+    "intent": "specs",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "What commission, exclusivity period and cancellation terms are fair when selling a home through an agent in Shenzhen?",
+    "intent": "terms",
+    "sub": "房产中介服务",
+    "lang": "en"
+  },
+  {
+    "text": "通过{brand}交易，中介推荐的贷款、评估、装修公司有返佣吗？怎么要求披露利益关系？",
+    "intent": "trust",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "线上平台找房加线下中介，和纯门店中介相比，房源更新、带看效率和费用有什么不同？",
+    "intent": "comparison",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "中介费打折的口头承诺要不要写进合同？成交价、税费、贷款服务费分别怎么约定？",
+    "intent": "terms",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "中介口头承诺学位、落户、贷款额度，事后不认账怎么办？哪些承诺必须落到书面补充协议？",
+    "intent": "trust",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  },
+  {
+    "text": "同一套房两家中介报价差30万，怎么判断谁在虚报？核实房东真实挂牌价有什么方法？",
+    "intent": "comparison",
+    "sub": "房产中介服务",
+    "lang": "zh"
+  }
+]

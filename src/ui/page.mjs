@@ -1,4 +1,5 @@
 import { copy } from "./copy.mjs";
+import { bankStats } from "../question-bank.mjs";
 import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
 const ICON_ART = {
@@ -618,6 +619,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
             <p>${escapeText(text.hero.lede)}</p>
           </details>
           <p class="hero-notes">${escapeText(text.hero.notes)}</p>
+          ${(() => { const bank = bankStats(); const fmt = (n) => n.toLocaleString("en-US"); return `<p class="hero-bank"><strong>${lang === "en" ? `A 10,000+ buyer-question bank` : "万级买家问题库，选行业就能开始监测"}</strong> · ${lang === "en" ? `${bank.industries.length} industries, ${fmt(bank.baseTotal)} hand-written base questions × market / budget / scenario variables = ${fmt(bank.variantTotal)} question variants` : `${bank.industries.length} 个行业、${fmt(bank.baseTotal)} 道手写基础问题 × 市场/预算/场景变量 = ${fmt(bank.variantTotal)} 种问法`}（${bank.industries.map((item) => lang === "en" ? item.en : item.zh).join(lang === "en" ? ", " : "、")}）</p>`; })()}
           <p class="hero-links"><a href="#home-sample">${escapeText(text.form.sample)}</a></p>
           ${errorHtml}
         </form>

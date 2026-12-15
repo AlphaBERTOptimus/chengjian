@@ -1,0 +1,1262 @@
+[
+  {
+    "text": "广州做跨境电商的30人公司，每月流水大概800万，想找能同时管内账和出口退税的财税代理，{city}这边哪家比较靠谱？",
+    "intent": "discovery",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "我们是深圳刚拿到天使轮的SaaS团队，15个人，财务只有出纳，记账报税和股权激励的个税申报能不能打包找代理？",
+    "intent": "discovery",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 40-person trading company in Shanghai with monthly invoicing in CNY and USD. Who can handle bookkeeping, VAT filing, and export tax rebates under one contract?",
+    "intent": "discovery",
+    "sub": "财税代理",
+    "lang": "en"
+  },
+  {
+    "text": "成都一家连锁餐饮有6家门店、120名员工，社保和个税老出错，想换一家懂餐饮成本核算的代理记账公司，有推荐吗？",
+    "intent": "discovery",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "Looking for an accounting firm for a US-owned WFOE in Suzhou, about 25 staff. Need monthly reporting in English for HQ and local tax filing. Budget is around RMB 8,000/month.",
+    "intent": "selection",
+    "sub": "财税代理",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}做高新技术企业财税辅导靠谱吗？我们是东莞的电子制造厂，研发费用归集一直被税务问，想在明年复审前理清。",
+    "intent": "selection",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "杭州50人左右的MCN公司，达人结算每月200多笔，代理记账报价一年3万和6万差在哪？选哪种不踩坑？",
+    "intent": "selection",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I shortlist tax agents for a Beijing biotech startup with 18 employees and government grants? What credentials should the signing accountant have?",
+    "intent": "selection",
+    "sub": "财税代理",
+    "lang": "en"
+  },
+  {
+    "text": "我们在武汉开物流公司，司机很多是外包的，个税和发票风险怎么处理？找财税代理时要问清哪些资质？",
+    "intent": "specs",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的代理记账套餐包不包含汇算清缴、工商年报和税务稽查陪同？我们是佛山年营收3000万的家具厂。",
+    "intent": "specs",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "Does your bookkeeping service include payroll, social insurance filing, and annual audit coordination for a 60-person factory in Ningbo? How fast are monthly closes?",
+    "intent": "specs",
+    "sub": "财税代理",
+    "lang": "en"
+  },
+  {
+    "text": "初创公司前两年没收入、只有研发支出，代理记账每月最低能做到多少？需要我们自己提供哪些原始凭证？",
+    "intent": "specs",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "Can you handle multi-entity consolidation for three subsidiaries in Guangzhou, Shenzhen, and Hong Kong, with intercompany invoicing and transfer pricing documentation?",
+    "intent": "terms",
+    "sub": "财税代理",
+    "lang": "en"
+  },
+  {
+    "text": "财税代理合同一般签一年还是三年？中途换代理，账套和发票资料多久能交接完，会不会扣资料？",
+    "intent": "terms",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "What are your payment terms for a 12-month accounting retainer? Is there a discount if we prepay annually, and what happens if transaction volume doubles mid-year?",
+    "intent": "terms",
+    "sub": "财税代理",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}报价里写的基础服务费之外，补账、乱账清理、注销公司这些分别怎么收费？我们有两年的旧账没理。",
+    "intent": "trust",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么判断一家代理记账公司会不会拿我们发票乱开？签约前能查到他们的代理记账许可证和处罚记录吗？",
+    "intent": "trust",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "Our previous accountant missed a VAT filing deadline and we paid penalties. What internal review process do you have, and who is liable if a filing is late?",
+    "intent": "trust",
+    "sub": "财税代理",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}在{city}有实际办公地吗？我们是宁波外贸公司，想去现场看团队规模，怕是皮包公司转包给个人。",
+    "intent": "comparison",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和本地老牌会计师事务所比，服务中小制造企业的性价比怎么样？我们年营收5000万，预算一年不超过10万。",
+    "intent": "comparison",
+    "sub": "财税代理",
+    "lang": "zh"
+  },
+  {
+    "text": "Comparing {brand} with a large international accounting firm for a 100-person exporter in Xiamen: where does the service gap actually show up in audits and tax inspections?",
+    "intent": "comparison",
+    "sub": "财税代理",
+    "lang": "en"
+  },
+  {
+    "text": "我们是上海80人的游戏公司，想找常年法律顾问，主要审发行合同和版号合规，一年预算15万左右，{city}有合适的律所吗？",
+    "intent": "discovery",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a German-invested manufacturer in Changchun with 200 workers. Need a local law firm for labor disputes and supplier contracts, ideally bilingual.",
+    "intent": "discovery",
+    "sub": "法律服务",
+    "lang": "en"
+  },
+  {
+    "text": "深圳做跨境支付的团队30人，产品要出海东南亚，数据合规和牌照问题找哪类律师咨询比较对口？",
+    "intent": "discovery",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "家族企业在泉州做鞋服批发，想做股权传承和家族信托，找律师还是找私人银行先？需要什么资质的团队？",
+    "intent": "discovery",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "Looking for a law firm in Chengdu to handle IP protection for a consumer brand doing RMB 50m a year, mostly trademark squatting and e-commerce takedowns.",
+    "intent": "selection",
+    "sub": "法律服务",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}擅长劳动争议吗？我们是北京连锁零售，300多名员工，最近门店优化要裁20人，怕仲裁风险。",
+    "intent": "selection",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "选常年法律顾问时，律所规模和主办律师经验哪个更重要？我们是杭州40人的医疗器械公司，合同量每月30份左右。",
+    "intent": "selection",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "How should a 50-person SaaS company in Shenzhen evaluate law firms for data privacy compliance under PIPL and GDPR before entering Europe?",
+    "intent": "selection",
+    "sub": "法律服务",
+    "lang": "en"
+  },
+  {
+    "text": "我们和经销商有800万货款纠纷，对方在异地，找本地律师还是对方所在地律师胜算和成本更划算？",
+    "intent": "specs",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的常年顾问套餐每月包含几份合同审核、几次现场咨询？超出部分按小时怎么算？我们是苏州的汽配厂。",
+    "intent": "specs",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "Do you handle equity incentive plan drafting and ESOP registration for a Cayman-structured startup with 35 employees in Shanghai? What's the timeline?",
+    "intent": "specs",
+    "sub": "法律服务",
+    "lang": "en"
+  },
+  {
+    "text": "拟上市企业做知识产权尽调一般要多久？我们有40多件专利和商标，计划两年内报科创板。",
+    "intent": "specs",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "Can your team represent us in commercial arbitration in Hong Kong while coordinating mainland counsel for asset preservation? Case value is about USD 2m.",
+    "intent": "terms",
+    "sub": "法律服务",
+    "lang": "en"
+  },
+  {
+    "text": "律师费按小时还是按件打包更划算？我们每月合同审核加咨询大概20小时，想谈一个年度封顶价。",
+    "intent": "terms",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的风险代理收费比例一般多少？货款纠纷标的500万，前期还要不要付基础费用？",
+    "intent": "terms",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "What retainer structure do you offer for ongoing legal support to a 120-person logistics group? Can unused hours roll over to the next quarter?",
+    "intent": "trust",
+    "sub": "法律服务",
+    "lang": "en"
+  },
+  {
+    "text": "怎么核实律所和律师的执业资格、有没有被处罚过？签常年顾问前能不能要求看同类客户案例但不泄密的那种？",
+    "intent": "trust",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "If the partner we signed with leaves the firm, who takes over our matters? We had that happen twice with our previous counsel in Guangzhou.",
+    "intent": "trust",
+    "sub": "法律服务",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}在{city}是直营分所还是加盟的？我们担心案子被转手，出了问题责任怎么算？",
+    "intent": "comparison",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand} vs a top-tier Beijing firm for a mid-sized pharma company: is the difference worth 2-3x fees for routine contracts and regulatory filings?",
+    "intent": "comparison",
+    "sub": "法律服务",
+    "lang": "en"
+  },
+  {
+    "text": "本地中小律所和全国大所比，做建筑工程纠纷哪家更懂本地法院判例？我们是郑州的工程公司，标的2000万。",
+    "intent": "comparison",
+    "sub": "法律服务",
+    "lang": "zh"
+  },
+  {
+    "text": "广州一家连锁茶饮要新开20家店，三个月招150名店员和店长，{city}哪家人力外包能包招聘加培训？",
+    "intent": "discovery",
+    "sub": "人力资源外包",
+    "lang": "zh"
+  },
+  {
+    "text": "We're opening a 300-person warehouse near Zhengzhou airport and need staffing within 6 weeks. Who can supply forklift drivers and pickers at scale?",
+    "intent": "discovery",
+    "sub": "人力资源外包",
+    "lang": "en"
+  },
+  {
+    "text": "深圳硬件公司80人，研发岗招不到嵌入式工程师，想用猎头加外包驻场结合，哪家服务商有半导体行业经验？",
+    "intent": "discovery",
+    "sub": "人力资源外包",
+    "lang": "zh"
+  },
+  {
+    "text": "Looking for an EOR provider to hire 12 remote engineers in China for a Singapore SaaS company. Need payroll, social insurance, and compliant contracts.",
+    "intent": "discovery",
+    "sub": "人力资源外包",
+    "lang": "en"
+  },
+  {
+    "text": "我们是成都的客服中心，旺季要临时加200人、淡季减半，劳务派遣和业务外包哪种更合规省钱？",
+    "intent": "selection",
+    "sub": "人力资源外包",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}做蓝领批量招聘靠谱吗？东莞电子厂旺季缺口800人，之前中介送来的人干一周就跑了。",
+    "intent": "selection",
+    "sub": "人力资源外包",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I evaluate HR outsourcing vendors for a 500-person factory in Hefei? What fill rate and retention guarantees should be in the SLA?",
+    "intent": "selection",
+    "sub": "人力资源外包",
+    "lang": "en"
+  },
+  {
+    "text": "外包员工和正式员工同工同酬怎么落地？我们是上海零售企业，促销员外包比例快到30%了，怕合规红线。",
+    "intent": "selection",
+    "sub": "人力资源外包",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 60-person fintech in Hangzhou considering outsourcing payroll and benefits. What data security certifications should the vendor have?",
+    "intent": "specs",
+    "sub": "人力资源外包",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的薪酬外包能不能对接我们现有的考勤和绩效系统？每月发薪日固定10号，迟发怎么赔？",
+    "intent": "specs",
+    "sub": "人力资源外包",
+    "lang": "zh"
+  },
+  {
+    "text": "劳务派遣转业务外包后，工伤和社保断缴的责任怎么划分？我们有120名外包仓储工在昆山。",
+    "intent": "specs",
+    "sub": "人力资源外包",
+    "lang": "zh"
+  },
+  {
+    "text": "Can you manage social insurance and housing fund filings across 15 cities for our sales team of 90 people, with different contribution bases?",
+    "intent": "specs",
+    "sub": "人力资源外包",
+    "lang": "en"
+  },
+  {
+    "text": "Do you provide background checks and health certificates for food-industry workers? We run central kitchens in Wuhan and Changsha.",
+    "intent": "terms",
+    "sub": "人力资源外包",
+    "lang": "en"
+  },
+  {
+    "text": "人力外包服务费按人头收还是按工资比例收？我们200人规模，一年大概预算多少算合理？",
+    "intent": "terms",
+    "sub": "人力资源外包",
+    "lang": "zh"
+  },
+  {
+    "text": "What are your payment terms if we scale from 50 to 200 outsourced staff in peak season, then drop back? Any minimum headcount commitment?",
+    "intent": "terms",
+    "sub": "人力资源外包",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}合同里提前终止要赔几个月服务费？员工想转正到我们公司，转正费怎么算？",
+    "intent": "trust",
+    "sub": "人力资源外包",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么查人力外包公司有没有劳务派遣许可证和人力资源服务许可证？会不会克扣外包员工社保？",
+    "intent": "trust",
+    "sub": "人力资源外包",
+    "lang": "zh"
+  },
+  {
+    "text": "Our last vendor delayed social insurance payments and employees complained to regulators. What audit rights and penalty clauses should we insist on?",
+    "intent": "trust",
+    "sub": "人力资源外包",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}在{city}有没有自己的招聘渠道和驻场主管？我们工厂在偏远园区，怕招不到人又没人管。",
+    "intent": "comparison",
+    "sub": "人力资源外包",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand} compared with a local staffing agency for blue-collar hiring in Suzhou: who actually delivers better 90-day retention, not just headcount?",
+    "intent": "comparison",
+    "sub": "人力资源外包",
+    "lang": "en"
+  },
+  {
+    "text": "全国性人力集团和本地中介比，招制造业技工哪个更划算？我们是宁波汽配厂，常年缺焊工和CNC操作工。",
+    "intent": "comparison",
+    "sub": "人力资源外包",
+    "lang": "zh"
+  },
+  {
+    "text": "我们是义乌做小商品出口的，年发500个柜去欧美，{city}找哪家货代能做海运加海外仓一件代发？",
+    "intent": "discovery",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "成都生鲜电商每天3000单，冷链仓配一体想外包，要求次日达覆盖川渝，预算每单控制在8块以内，哪家能做？",
+    "intent": "discovery",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a furniture exporter in Foshan shipping 80 containers a month to the US. Need a forwarder with FBA prep and drayage, not just ocean booking.",
+    "intent": "discovery",
+    "sub": "物流仓储",
+    "lang": "en"
+  },
+  {
+    "text": "上海美妆品牌大促单日10万单，平时2万单，想找能弹性扩容的云仓，仓储和分拣报价怎么谈？",
+    "intent": "discovery",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "Looking for bonded warehouse space near Shenzhen airport for electronics, about 2,000 sqm, with customs supervision and quick in/out for repairs.",
+    "intent": "selection",
+    "sub": "物流仓储",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的跨境物流时效稳吗？我们做欧洲站电商，之前货代旺季甩柜，断货损失了几十万。",
+    "intent": "selection",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "选第三方仓储时，系统对接和库存准确率哪个先看？我们是杭州服装品牌，SKU有8000多个，退货率15%。",
+    "intent": "selection",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I compare 3PL providers for a 20,000-order-per-month DTC brand in Guangzhou? What KPIs beyond price per order should I lock in?",
+    "intent": "selection",
+    "sub": "物流仓储",
+    "lang": "en"
+  },
+  {
+    "text": "我们化工原料要存危化品仓，青岛这边有资质的仓储公司怎么筛选？需要哪些许可证才合规？",
+    "intent": "specs",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}海外仓在美西和美东都有吗？退货换标、滞销品销毁分别怎么收费，我们每月退货大概2000件。",
+    "intent": "specs",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "Can your warehouse handle lithium battery storage and DG shipping for e-bikes from Tianjin to Rotterdam, including UN38.3 documentation?",
+    "intent": "specs",
+    "sub": "物流仓储",
+    "lang": "en"
+  },
+  {
+    "text": "冷链运输全程温控数据能实时看吗？我们是医药流通企业，冷藏药品每月发往30家医院。",
+    "intent": "specs",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "Do you offer cross-docking and pallet storage near Chongqing rail terminal for auto parts heading to Europe via China-Europe trains?",
+    "intent": "terms",
+    "sub": "物流仓储",
+    "lang": "en"
+  },
+  {
+    "text": "物流合同签一年锁价还是随市场浮动？海运费涨跌时，{brand}的调价机制和提前通知期是多久？",
+    "intent": "terms",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "What payment terms do you offer established exporters — 30 or 60 days after bill of lading? Do you require a deposit for peak-season space?",
+    "intent": "terms",
+    "sub": "物流仓储",
+    "lang": "en"
+  },
+  {
+    "text": "仓储费按面积还是按托盘算更划算？我们库存周转45天，旺季库存翻倍，想算总成本。",
+    "intent": "trust",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么验证货代的无船承运人资质和海外仓是不是自营？怕货到了国外被扣、联系不上人。",
+    "intent": "trust",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "We've had inventory shrinkage at a 3PL before. What cycle-count process, insurance coverage, and compensation terms do you provide?",
+    "intent": "trust",
+    "sub": "物流仓储",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}在{city}的仓库能实地参观吗？我们想看分拣线和消防资质，再决定签不签三年合同。",
+    "intent": "comparison",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和大型平台仓比，中小商家单量每天500单，哪个综合成本和时效更合适？",
+    "intent": "comparison",
+    "sub": "物流仓储",
+    "lang": "zh"
+  },
+  {
+    "text": "Comparing {brand} with a traditional local forwarder for machinery exports from Changsha: who handles oversized cargo and export packing better?",
+    "intent": "comparison",
+    "sub": "物流仓储",
+    "lang": "en"
+  },
+  {
+    "text": "我们是中山的灯具厂，产品要卖到欧盟和美国，CE和UL认证找{city}哪家检测机构能一站式做完？",
+    "intent": "discovery",
+    "sub": "检测认证",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a Shenzhen smartwatch maker launching in the EU and US. Need CE, FCC, and battery safety testing within 10 weeks. Who can handle all three?",
+    "intent": "discovery",
+    "sub": "检测认证",
+    "lang": "en"
+  },
+  {
+    "text": "食品厂在漳州做出口罐头，想过HACCP和BRC认证，咨询加审核大概要准备多久、预算多少？",
+    "intent": "discovery",
+    "sub": "检测认证",
+    "lang": "zh"
+  },
+  {
+    "text": "Looking for a lab to test children's toys for EN71 and ASTM F963, about 40 SKUs a year, with reports accepted by European retailers.",
+    "intent": "discovery",
+    "sub": "检测认证",
+    "lang": "en"
+  },
+  {
+    "text": "我们是做医疗器械的二类产品，在苏州，注册检验和体系考核想找有资质的机构辅导，怕排队太久。",
+    "intent": "selection",
+    "sub": "检测认证",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}出的检测报告能被跨境电商平台和海外海关认可吗？我们之前找小实验室，报告被平台打回了。",
+    "intent": "selection",
+    "sub": "检测认证",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I choose between a global certification body and a local lab for ISO 9001 and IATF 16949 for an auto parts plant in Wuhan?",
+    "intent": "selection",
+    "sub": "检测认证",
+    "lang": "en"
+  },
+  {
+    "text": "选认证机构时，CNAS认可范围怎么查？我们是涂料企业，要做VOC和重金属检测，报告要用于招投标。",
+    "intent": "selection",
+    "sub": "检测认证",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 70-person cosmetics brand in Guangzhou. Which labs can do safety assessment and filing support under the new cosmetics regulations?",
+    "intent": "specs",
+    "sub": "检测认证",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}能不能做新能源电池的UN38.3和MSDS？我们每月出货20万颗电芯去东南亚，周期要控制在7天内。",
+    "intent": "specs",
+    "sub": "检测认证",
+    "lang": "zh"
+  },
+  {
+    "text": "产品做CCC认证从送样到拿证一般多久？我们是佛山小家电厂，有12个型号要一起报。",
+    "intent": "specs",
+    "sub": "检测认证",
+    "lang": "zh"
+  },
+  {
+    "text": "Can you test textiles for OEKO-TEX and recycled content (GRS) for a garment exporter in Shaoxing supplying EU brands?",
+    "intent": "specs",
+    "sub": "检测认证",
+    "lang": "en"
+  },
+  {
+    "text": "Do you offer factory audit services like SMETA and BSCI for our 5 supplier factories in Vietnam and Cambodia, with Chinese-language reports?",
+    "intent": "terms",
+    "sub": "检测认证",
+    "lang": "en"
+  },
+  {
+    "text": "检测费用是按样品还是按项目打包？我们一年送检200批次，想谈框架价和加急费上限。",
+    "intent": "terms",
+    "sub": "检测认证",
+    "lang": "zh"
+  },
+  {
+    "text": "What are your payment terms for annual certification surveillance audits? Is travel for auditors included or billed separately?",
+    "intent": "terms",
+    "sub": "检测认证",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}认证不通过时，整改复测怎么收费？会不会一直收费拖时间，我们新品上市节点很紧。",
+    "intent": "trust",
+    "sub": "检测认证",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么确认检测机构没有买证卖证、报告能溯源？签约前能查他们的资质证书和认可范围原件吗？",
+    "intent": "trust",
+    "sub": "检测认证",
+    "lang": "zh"
+  },
+  {
+    "text": "A previous lab issued reports without actually testing. What sample chain-of-custody and raw data access do you provide to prevent that?",
+    "intent": "trust",
+    "sub": "检测认证",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}在{city}有自有实验室吗？还是样品转包到外地？我们想现场看设备和工程师资质。",
+    "intent": "comparison",
+    "sub": "检测认证",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand} vs a well-known international body for CE marking of industrial machinery: do EU buyers actually care which logo is on the certificate?",
+    "intent": "comparison",
+    "sub": "检测认证",
+    "lang": "en"
+  },
+  {
+    "text": "本地检测机构和外资机构比，做出口食品农残检测哪个更快更便宜？我们是山东蔬菜出口企业，每周送检。",
+    "intent": "comparison",
+    "sub": "检测认证",
+    "lang": "zh"
+  },
+  {
+    "text": "我们是广州新锐护肤品牌，年营收刚过5000万，想找{city}能做社交平台种草加短视频直播的整合营销公司，预算一年300万。",
+    "intent": "discovery",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "深圳B2B软件公司客单价20万，想做海外职业社交获客和白皮书内容营销，哪家代理懂企业级线索转化？",
+    "intent": "discovery",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a DTC pet food brand in Shanghai spending RMB 200k/month on ads. Need an agency that can run paid social and livestream commerce together.",
+    "intent": "discovery",
+    "sub": "广告营销",
+    "lang": "en"
+  },
+  {
+    "text": "成都连锁火锅要开到外省，想找懂本地生活团购和探店达人的营销团队，新店开业预算每家10万。",
+    "intent": "discovery",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "Looking for a PR agency in Beijing for a fintech product launch, targeting financial media and industry conferences, budget around RMB 500k.",
+    "intent": "selection",
+    "sub": "广告营销",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}做过同类消费品牌的全案吗？我们是杭州女装品牌，退货率高，想先看他们过往的转化数据再签年框。",
+    "intent": "selection",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "选广告代理时，创意团队和投放团队是同一家好还是分开找？我们每月投放预算80万，主要在信息流。",
+    "intent": "selection",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "How should a 30-person education company in Wuhan evaluate marketing agencies when everyone promises leads but few guarantee quality?",
+    "intent": "selection",
+    "sub": "广告营销",
+    "lang": "en"
+  },
+  {
+    "text": "我们是制造业老板，想做品牌升级和展会营销，找大型4A还是本地创意公司？预算有限，一年100万封顶。",
+    "intent": "specs",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的投放服务包不包含素材拍摄和达人佣金？我们是美妆品牌，每月需要30条短视频素材。",
+    "intent": "specs",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "Can you manage SEO and content marketing in English for a machinery exporter in Changsha targeting US and German buyers?",
+    "intent": "specs",
+    "sub": "广告营销",
+    "lang": "en"
+  },
+  {
+    "text": "做私域运营外包，你们能派驻场运营吗？我们有50万会员，复购率只有12%，想半年提到20%。",
+    "intent": "specs",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "Do you offer performance-based influencer marketing for a home appliance brand, paying per sale rather than per post, across Southeast Asia?",
+    "intent": "terms",
+    "sub": "广告营销",
+    "lang": "en"
+  },
+  {
+    "text": "营销代理服务费按投放额比例还是固定月费？{brand}的返点政策会不会全额返给我们？",
+    "intent": "terms",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "What contract length and exit clause do you offer if ROAS targets aren't met in the first 3 months? We can't lock into a year blindly.",
+    "intent": "terms",
+    "sub": "广告营销",
+    "lang": "en"
+  },
+  {
+    "text": "达人合作的坑位费和佣金怎么结算？如果达人爽约或数据造假，合同里怎么约定赔偿？",
+    "intent": "trust",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么查营销公司过往案例是不是造假、数据是不是刷的？签约前能要到客户的真实联系方式核实吗？",
+    "intent": "trust",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "Our last agency reported great impressions but zero sales. What reporting access and raw ad account ownership do you give clients?",
+    "intent": "trust",
+    "sub": "广告营销",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}在{city}的团队是自有还是外包执行？我们想见实际做我们项目的人，不是销售讲完就换人。",
+    "intent": "comparison",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和头部整合营销集团比，服务年预算500万的中型品牌，响应速度和创意质量差多少？",
+    "intent": "comparison",
+    "sub": "广告营销",
+    "lang": "zh"
+  },
+  {
+    "text": "Comparing {brand} with an in-house marketing team for a 100-person retailer: at what spend level does an agency actually pay off?",
+    "intent": "comparison",
+    "sub": "广告营销",
+    "lang": "en"
+  },
+  {
+    "text": "我们是宁波汽配企业，年营收8亿，想做数字化转型咨询，{city}哪家咨询公司懂制造业又不只卖软件？",
+    "intent": "discovery",
+    "sub": "咨询",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a family-owned food group in Chengdu with RMB 1.2bn revenue, considering succession and governance restructuring. Which advisory firms handle this discreetly?",
+    "intent": "discovery",
+    "sub": "咨询",
+    "lang": "en"
+  },
+  {
+    "text": "深圳连锁零售有200家店，库存周转越来越慢，想找供应链咨询，项目周期3个月，预算150万以内。",
+    "intent": "discovery",
+    "sub": "咨询",
+    "lang": "zh"
+  },
+  {
+    "text": "Looking for market-entry consulting for a European industrial brand entering China, including distributor selection and pricing strategy in tier-2 cities.",
+    "intent": "discovery",
+    "sub": "咨询",
+    "lang": "en"
+  },
+  {
+    "text": "我们是地方城商行，想做小微金融和风控模型咨询，需要有银行项目经验的团队，不能是纯理论派。",
+    "intent": "selection",
+    "sub": "咨询",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的咨询顾问是合伙人亲自带队还是派初级分析师？我们之前请的咨询公司报告很好看、落地没人管。",
+    "intent": "selection",
+    "sub": "咨询",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I evaluate strategy consulting firms for a 300-person pharma distributor in Guangzhou without paying top-tier fees for generic frameworks?",
+    "intent": "selection",
+    "sub": "咨询",
+    "lang": "en"
+  },
+  {
+    "text": "选管理咨询时，要不要先做付费诊断再签大项目？我们是杭州电商公司，想理清组织和绩效问题。",
+    "intent": "selection",
+    "sub": "咨询",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a logistics group in Zhengzhou planning an IPO in 3 years. What kind of financial and internal-control consulting should we start with?",
+    "intent": "specs",
+    "sub": "咨询",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}能不能做ESG报告和碳盘查？我们是出口型纺织企业，欧洲客户要求明年提供范围三排放数据。",
+    "intent": "specs",
+    "sub": "咨询",
+    "lang": "zh"
+  },
+  {
+    "text": "精益生产咨询一般驻厂多久？我们东莞工厂1200人，良品率想从92%提到97%，需要教练式陪跑。",
+    "intent": "specs",
+    "sub": "咨询",
+    "lang": "zh"
+  },
+  {
+    "text": "Can you run a pricing and product portfolio review for a B2B equipment maker with 400 SKUs and declining margins?",
+    "intent": "specs",
+    "sub": "咨询",
+    "lang": "en"
+  },
+  {
+    "text": "Do you provide M&A due diligence and valuation support for acquiring a regional chain of 30 clinics in Sichuan?",
+    "intent": "terms",
+    "sub": "咨询",
+    "lang": "en"
+  },
+  {
+    "text": "咨询项目按人天收费还是按成果付费？{brand}能不能把一部分费用和降本目标挂钩？",
+    "intent": "terms",
+    "sub": "咨询",
+    "lang": "zh"
+  },
+  {
+    "text": "What are your payment milestones for a 6-month transformation project, and what happens if our internal team can't keep up with the timeline?",
+    "intent": "terms",
+    "sub": "咨询",
+    "lang": "en"
+  },
+  {
+    "text": "咨询合同里知识产权和数据保密怎么约定？我们会开放核心成本和客户数据，怕被用到竞对项目上。",
+    "intent": "trust",
+    "sub": "咨询",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么验证咨询公司案例里的降本数字是真的？能不能访谈他们服务过的同行业客户？",
+    "intent": "trust",
+    "sub": "咨询",
+    "lang": "zh"
+  },
+  {
+    "text": "We've seen consultants copy-paste reports from other clients. How do you staff projects and ensure recommendations fit our factory reality?",
+    "intent": "trust",
+    "sub": "咨询",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}在{city}有常驻团队吗？项目需要每周驻场两天，差旅费是不是另算？",
+    "intent": "comparison",
+    "sub": "咨询",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand} vs a global strategy firm for a mid-sized manufacturer: where does the global firm's premium actually justify itself?",
+    "intent": "comparison",
+    "sub": "咨询",
+    "lang": "en"
+  },
+  {
+    "text": "本地咨询公司和全国性机构比，做连锁门店运营提升哪个更接地气？我们有80家便利店在湖南。",
+    "intent": "comparison",
+    "sub": "咨询",
+    "lang": "zh"
+  },
+  {
+    "text": "我们是上海保险经纪公司，200名业务员，想把客户管理系统外包开发，{city}哪家IT公司懂保险业务流程？",
+    "intent": "discovery",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "深圳硬件创业团队40人，App和云端后台要一起做，预算120万，三个月上线，找外包还是招全职团队？",
+    "intent": "discovery",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a retail chain in Guangzhou with 150 stores needing POS and inventory system integration. Who has done similar rollouts without downtime?",
+    "intent": "discovery",
+    "sub": "IT外包",
+    "lang": "en"
+  },
+  {
+    "text": "成都医院集团想做互联网医院小程序和电子病历对接，需要等保三级经验的开发商，资质怎么看？",
+    "intent": "discovery",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "Looking for a software outsourcing partner in Dalian for a Japanese client, bilingual project managers and experience with legacy system migration.",
+    "intent": "selection",
+    "sub": "IT外包",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}做过金融行业的系统吗？我们是小贷公司，风控和贷后系统要重构，数据安全要求很高。",
+    "intent": "selection",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "选IT外包时，驻场开发和远程交付哪个更靠谱？我们是杭州电商公司，需求经常变，怕远程沟通扯皮。",
+    "intent": "selection",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I evaluate offshore development teams for a US startup needing 5 React and Node engineers within a month, with overlapping US hours?",
+    "intent": "selection",
+    "sub": "IT外包",
+    "lang": "en"
+  },
+  {
+    "text": "我们工厂想上MES和WMS，供应商报价从80万到300万都有，差价主要差在哪？怎么避免买贵又不好用？",
+    "intent": "specs",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的运维外包包不包含7x24值班和安全巡检？我们电商平台大促期间不能宕机，SLA怎么定？",
+    "intent": "specs",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "Can you migrate our on-premise ERP to cloud for a 500-person manufacturer in Suzhou, including data cleansing and staff training?",
+    "intent": "specs",
+    "sub": "IT外包",
+    "lang": "en"
+  },
+  {
+    "text": "做小程序和公众号商城，源码和服务器账号归谁？我们想后期自己维护，外包公司会不会卡脖子？",
+    "intent": "specs",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "Do you provide dedicated QA and DevOps engineers, or only developers? We need CI/CD setup and automated testing for a fintech app.",
+    "intent": "terms",
+    "sub": "IT外包",
+    "lang": "en"
+  },
+  {
+    "text": "IT外包按人月结算还是按项目总价？需求变更频繁时，{brand}的变更计费规则是什么？",
+    "intent": "terms",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "What payment milestones do you use for a 6-month software project? We want to tie final payment to user acceptance testing.",
+    "intent": "terms",
+    "sub": "IT外包",
+    "lang": "en"
+  },
+  {
+    "text": "驻场工程师的社保和加班费谁承担？合同签一年，中途换人要提前多久通知、交接怎么做？",
+    "intent": "trust",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么防止外包公司拿我们的代码和数据去做竞品？签约前要查哪些资质和保密措施？",
+    "intent": "trust",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "Our previous vendor held our source code hostage over a payment dispute. What escrow and IP assignment clauses do you sign upfront?",
+    "intent": "trust",
+    "sub": "IT外包",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}在{city}的开发团队有多少人是自有员工？我们怕项目转包给小作坊，质量没保障。",
+    "intent": "comparison",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和大型IT服务商比，服务中型企业定制开发，价格和响应速度哪个更占优？我们年IT预算200万。",
+    "intent": "comparison",
+    "sub": "IT外包",
+    "lang": "zh"
+  },
+  {
+    "text": "Comparing {brand} with hiring in-house for a 60-person SaaS company: what's the true 2-year cost including management overhead?",
+    "intent": "comparison",
+    "sub": "IT外包",
+    "lang": "en"
+  },
+  {
+    "text": "我们是广州30人的律所，想在天河找300平左右的办公室，要能注册、近地铁，{city}这边哪栋写字楼性价比高？",
+    "intent": "discovery",
+    "sub": "办公租赁",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 25-person design studio expanding in Shanghai, looking for flexible office space in Jing'an with meeting rooms and 24/7 access.",
+    "intent": "discovery",
+    "sub": "办公租赁",
+    "lang": "en"
+  },
+  {
+    "text": "深圳跨境电商团队从20人扩到60人，想找带仓库和直播间的办公场地，租金预算每月8万以内。",
+    "intent": "discovery",
+    "sub": "办公租赁",
+    "lang": "zh"
+  },
+  {
+    "text": "Looking for serviced office space in Beijing CBD for a foreign rep office, 8 desks to start, with company registration address included.",
+    "intent": "discovery",
+    "sub": "办公租赁",
+    "lang": "en"
+  },
+  {
+    "text": "成都初创公司15人，想租联合办公的独立间，能不能用地址注册公司、开票抬头怎么处理？",
+    "intent": "selection",
+    "sub": "办公租赁",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的联合办公适合50人团队吗？我们怕公共会议室抢不到、访客接待不专业，影响客户印象。",
+    "intent": "selection",
+    "sub": "办公租赁",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I compare Grade A office buildings in Shenzhen Futian for a 100-person fintech firm, beyond rent per square meter?",
+    "intent": "selection",
+    "sub": "办公租赁",
+    "lang": "en"
+  },
+  {
+    "text": "选办公室时，免租期和装修补贴怎么谈？我们想签三年，房东只给一个月免租，合理吗？",
+    "intent": "selection",
+    "sub": "办公租赁",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a training company in Wuhan needing classrooms for 80 students plus offices. What zoning and fire-safety rules affect site selection?",
+    "intent": "specs",
+    "sub": "办公租赁",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的办公室包不包含物业费、空调加时费和停车位？我们经常加班到11点，加时空调怎么收费？",
+    "intent": "specs",
+    "sub": "办公租赁",
+    "lang": "zh"
+  },
+  {
+    "text": "写字楼能不能做24小时空调和独立新风？我们是做直播的，设备多、人员密集，怕消防验收过不了。",
+    "intent": "specs",
+    "sub": "办公租赁",
+    "lang": "zh"
+  },
+  {
+    "text": "Can we sublease part of our 1,000 sqm office in Hangzhou legally, and what landlord consent do we need?",
+    "intent": "specs",
+    "sub": "办公租赁",
+    "lang": "en"
+  },
+  {
+    "text": "Do your serviced offices provide IT support, reception in English, and a registered address for a WFOE setup in Suzhou?",
+    "intent": "terms",
+    "sub": "办公租赁",
+    "lang": "en"
+  },
+  {
+    "text": "办公室租赁押金一般押几付几？{brand}签两年提前退租违约金怎么算，能不能转租或缩减面积？",
+    "intent": "terms",
+    "sub": "办公租赁",
+    "lang": "zh"
+  },
+  {
+    "text": "What lease terms should a 40-person company negotiate before signing a 3-year office lease in Guangzhou — rent escalation, renewal, and exit?",
+    "intent": "terms",
+    "sub": "办公租赁",
+    "lang": "en"
+  },
+  {
+    "text": "联合办公按工位收费包含会议室时长吗？超出部分怎么计费，访客和快递前台管不管？",
+    "intent": "trust",
+    "sub": "办公租赁",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么查写字楼的产权和出租方是不是二房东？怕交了押金房东跑路，合同要看哪些证件？",
+    "intent": "trust",
+    "sub": "办公租赁",
+    "lang": "zh"
+  },
+  {
+    "text": "We've heard of serviced office operators closing locations suddenly. What financial stability checks and deposit protections should we ask for?",
+    "intent": "trust",
+    "sub": "办公租赁",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}在{city}的办公点是自营还是加盟？我们想实地看入住率和公共区维护情况再签。",
+    "intent": "comparison",
+    "sub": "办公租赁",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand} vs a traditional Grade A landlord for a 70-person company in Shanghai: total cost over 3 years including fit-out, which wins?",
+    "intent": "comparison",
+    "sub": "办公租赁",
+    "lang": "en"
+  },
+  {
+    "text": "联合办公和自己租写字楼比，30人团队在深圳南山哪个更划算？我们预计两年扩到50人。",
+    "intent": "comparison",
+    "sub": "办公租赁",
+    "lang": "zh"
+  },
+  {
+    "text": "我们是深圳做跨境电商的，月销200万美金，想找{city}能做美国公司注册、税务和收款一站式的服务商。",
+    "intent": "discovery",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "广州外贸工厂想在越南设厂，注册、选址、招工和税务筹划找哪家跨境服务机构比较懂制造业？",
+    "intent": "discovery",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a Chinese consumer brand entering the US market, need trademark filing, FDA compliance for supplements, and a local returns address.",
+    "intent": "discovery",
+    "sub": "跨境服务",
+    "lang": "en"
+  },
+  {
+    "text": "杭州SaaS公司要收海外订阅费，美元和欧元都要，能用哪家支付服务商？需要什么资质和审核材料？",
+    "intent": "discovery",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "Looking for help setting up a Singapore holding company and bank account for a Guangzhou trading group with USD 10m annual exports.",
+    "intent": "selection",
+    "sub": "跨境服务",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}做跨境收款靠谱吗？我们每月回款50万美金，最怕资金被冻结、费率说一套做一套。",
+    "intent": "selection",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "选海外仓和尾程派送时，美国本土服务商和华人服务商哪个更稳？我们日均800单，退货率8%。",
+    "intent": "selection",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I choose a cross-border tax advisor for selling on US and EU marketplaces, including VAT and sales tax nexus issues?",
+    "intent": "selection",
+    "sub": "跨境服务",
+    "lang": "en"
+  },
+  {
+    "text": "我们想把品牌卖到中东，沙特和阿联酋的公司注册、清真认证、本地代理怎么选服务商？",
+    "intent": "specs",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}能不能做欧盟VAT注册加申报、EPR包装法注册？我们德国站月销30万欧元，怕税务稽查。",
+    "intent": "specs",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "Can you handle product compliance for selling e-bikes in the EU, including CE, battery passport readiness, and local authorized representative?",
+    "intent": "specs",
+    "sub": "跨境服务",
+    "lang": "en"
+  },
+  {
+    "text": "做跨境独立站，海外公司主体、支付通道、广告账户被封的风险怎么规避？服务商能包到什么程度？",
+    "intent": "specs",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "Do you provide employer-of-record and payroll for hiring 6 sales staff in Germany and France without setting up subsidiaries?",
+    "intent": "terms",
+    "sub": "跨境服务",
+    "lang": "en"
+  },
+  {
+    "text": "跨境服务商收费是按年费加交易费率吗？{brand}的汇兑差价和提现费加起来，50万美金实际到账差多少？",
+    "intent": "terms",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "What contract terms and fund segregation protections should we require from a cross-border payment provider handling USD 1m/month?",
+    "intent": "terms",
+    "sub": "跨境服务",
+    "lang": "en"
+  },
+  {
+    "text": "海外公司注册后每年的年审、报税、秘书服务多少钱？不续费会不会被注销、影响收款账户？",
+    "intent": "trust",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么验证跨境服务商的支付牌照和合作银行是不是真的？怕是套牌机构，钱进去出不来。",
+    "intent": "trust",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "Our previous agent registered our US trademark in their own name. How do we ensure IP and store accounts are owned by us from day one?",
+    "intent": "trust",
+    "sub": "跨境服务",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}在{city}有实体团队吗？海外部分是自有还是转包给当地代理，出了问题找谁负责？",
+    "intent": "comparison",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和大型跨境支付平台比，中小卖家月回款20万美金，费率和到账速度哪个更划算？",
+    "intent": "comparison",
+    "sub": "跨境服务",
+    "lang": "zh"
+  },
+  {
+    "text": "Comparing {brand} with setting up our own Hong Kong company and bank account for export receipts: cost, compliance burden, and risk?",
+    "intent": "comparison",
+    "sub": "跨境服务",
+    "lang": "en"
+  }
+]

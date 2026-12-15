@@ -3,6 +3,8 @@ import { brandMark, escapeText, siteFooter } from "./page.mjs";
 import { SAMPLING, effectivePlanId, entitlementState, expiredMessage, money, planById, quotaView } from "../plans.mjs";
 import { periodLabel, summarize } from "../watch.mjs";
 import { ATTRIBUTES, INTENTS, attributeLabel, intentLabel } from "../geo-metrics.mjs";
+import { INDUSTRIES, bankStats, searchBank } from "../question-bank.mjs";
+import { barChart, donutChart, groupedBarChart, radarChart, trendChart } from "./charts.mjs";
 
 function page({ lang, title, body, here }) {
   const text = copy(lang);
@@ -148,7 +150,7 @@ export function renderWatchHome({ lang = "zh" }) {
   return page({ lang, title: zh ? "监测 · 澄见" : "Monitoring · Chengjian", body, here: "/watch" });
 }
 
-export function renderProject({ lang = "zh", project, providers = [], summary = null, advice = [], answers = [] }) {
+export function renderProject({ lang = "zh", project, providers = [], summary = null, advice = [], answers = [], bank = {} }) {
   const zh = lang !== "en";
   const sample = project.sample;
   const step = project.onboardStep || 1;
@@ -193,7 +195,27 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
     <p>${zh ? "平均提及位置" : "Average mention position"} ${hasResults(summary) && summary.avgPosition != null ? `${summary.avgPosition}（${zh ? `只算被提到的 ${summary.positionSamples} 条，1 为最先被提到` : `over ${summary.positionSamples} mentioning answers; 1 is named first`}）` : (zh ? "还没有被提到" : "Not mentioned yet")}</p>
     <p>${zh ? "首位提及率" : "First-mention rate"} ${hasResults(summary) ? `${summary.winRate}%` : "—"} · ${zh ? "前三提及率" : "Top-3 rate"} ${hasResults(summary) ? `${summary.top3Rate}%` : "—"}${hasResults(summary) ? `（${zh ? `占全部 ${summary.asked} 条回答` : `of all ${summary.asked} answers`}）` : ""}</p>
     ${(summary?.competitorShares || []).length ? `<ul>${summary.competitorShares.map((item) => `<li>${escapeText(item.name)} · ${zh ? "份额" : "share"} ${item.share}% · ${zh ? "平均位置" : "average position"} ${item.avgPosition ?? "—"}（n=${item.positionSamples}）· ${zh ? "首位率" : "first"} ${item.winRate}% · ${zh ? "前三率" : "top-3"} ${item.top3Rate}%</li>`).join("")}</ul>` : ""}
-    ${hasResults(summary) ? `<h2>${zh ? "按买家意图拆分" : "By buyer intent"}</h2>
+    ${hasResults(summary) ? `<div class="chart-row">
+      ${donutChart([{ label: project.brand || (zh ? "你" : "You"), value: summary.brandMentions }, ...(summary.competitorShares || []).map((item) => ({ label: item.name, value: item.mentions }))], { title: zh ? "声量份额" : "Share of voice" })}
+      ${donutChart([
+        { label: zh ? "你的页面" : "Your pages", value: (summary.citationUrls || []).filter((i) => i.kind === "yours").reduce((n, i) => n + i.count, 0) },
+        { label: zh ? "竞品页面" : "Competitor pages", value: (summary.citationUrls || []).filter((i) => i.kind === "competitor").reduce((n, i) => n + i.count, 0) },
+        { label: zh ? "第三方" : "Third party", value: (summary.citationUrls || []).filter((i) => i.kind === "third-party").reduce((n, i) => n + i.count, 0) },
+      ], { title: zh ? "引用来源" : "Citation sources" })}
+      ${donutChart([
+        { label: zh ? "正面" : "Positive", value: summary.sentiment.positive },
+        { label: zh ? "中性" : "Neutral", value: summary.sentiment.neutral },
+        { label: zh ? "负面" : "Negative", value: summary.sentiment.negative },
+      ], { title: zh ? "情感分布" : "Sentiment" })}
+    </div>
+    ${groupedBarChart([
+      { label: zh ? "声量份额" : "Share of voice", values: [{ label: project.brand || (zh ? "你" : "You"), value: summary.share }, ...(summary.competitorShares || []).map((i) => ({ label: i.name, value: i.share }))] },
+      { label: zh ? "首位提及率" : "First-mention rate", values: [{ label: project.brand || (zh ? "你" : "You"), value: summary.winRate }, ...(summary.competitorShares || []).map((i) => ({ label: i.name, value: i.winRate }))] },
+      { label: zh ? "前三提及率" : "Top-3 rate", values: [{ label: project.brand || (zh ? "你" : "You"), value: summary.top3Rate }, ...(summary.competitorShares || []).map((i) => ({ label: i.name, value: i.top3Rate }))] },
+    ], { title: zh ? "竞品对照" : "Competitor comparison" })}
+    ${barChart((summary.byEngine || []).map((item) => ({ label: item.engineName, value: item.visibility })), { title: zh ? "按 AI 引擎可见度" : "Visibility by AI engine" })}
+    <h2>${zh ? "按买家意图拆分" : "By buyer intent"}</h2>
+    ${barChart((summary.byIntent || []).filter((i) => i.asked).map((item) => ({ label: zh ? item.label.zh : item.label.en, value: item.visibility, display: `${item.visibility}%（${item.mentioned}/${item.asked}）` })), { title: zh ? "各意图可见度" : "Visibility by intent" })}
     <ul>${(summary.byIntent || []).map((item) => `<li>${escapeText(zh ? item.label.zh : item.label.en)}：${item.asked ? `${zh ? "可见度" : "visibility"} ${item.visibility}%（${item.mentioned}/${item.asked}）· ${zh ? "平均位置" : "avg position"} ${item.avgPosition ?? "—"} · ${zh ? "首位率" : "first"} ${item.winRate}% · ${zh ? "前三率" : "top-3"} ${item.top3Rate}%` : (zh ? "还没有这类问题" : "no questions yet")}</li>`).join("")}</ul>
     ${summary.weakestIntent ? `<p>${zh ? "最弱的是" : "Weakest"}：${escapeText(intentLabel(summary.weakestIntent.intent, lang))}（${zh ? "可见度" : "visibility"} ${summary.weakestIntent.visibility}%，n=${summary.weakestIntent.asked}）</p>` : ""}
     <h2>${zh ? "品牌感知" : "Brand perception"}</h2>
@@ -206,6 +228,7 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
       : `<p>${zh ? "未启用：填写下面的品牌事实卡后，报告会核对 AI 说的认证、起订量、成立年份、工厂城市和交期对不对。没填之前不编造准确率。" : "Not enabled: fill in the brand fact card below and the report will check AI statements on certification, MOQ, founding year, factory city, and lead time. No accuracy number is invented before that."}</p>`}
     <h2>${zh ? "网站技术诊断" : "Site technical audit"}</h2>
     ${summary.siteAudit ? `<p>${summary.siteAudit.score ?? "—"}/100 · ${escapeText(String(summary.siteAudit.at || "").slice(0, 10))} · ${escapeText(summary.siteAudit.url || "")}</p>
+    ${radarChart((summary.siteAudit.dimensions || []).map((dim) => ({ label: dim.label, value: dim.bar })), { title: zh ? "技术诊断五维" : "Technical audit dimensions" })}
     <ul>${(summary.siteAudit.dimensions || []).map((dim) => `<li>${escapeText(dim.label)}：${dim.bar}%（${escapeText(dim.points)}）</li>`).join("")}</ul>`
       : `<p>${zh ? "还没有技术诊断。点下面按钮查一次，结果会和监测指标放在同一页。" : "No technical audit yet. Run one below; it will sit on this page next to the monitoring metrics."}</p>`}` : ""}
     ${sample ? "" : `<form class="check-form" method="post" action="${action}">
@@ -234,6 +257,28 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
       <label>${zh ? "批量放入问题，一行一个" : "Add questions, one per line"}<textarea name="prompts" rows="6" placeholder="${zh ? "靠谱的中国 LED 灯具供应商有哪些" : "Best LED lighting manufacturers in China for wholesale"}"></textarea></label>
       <button class="btn btn-secondary" type="submit">${zh ? "放入问题" : "Add questions"}</button>
     </form>
+    ${(() => {
+      const stats = bankStats();
+      const industry = INDUSTRIES.some((item) => item.id === bank.industry) ? bank.industry : "trade";
+      const rows = searchBank({ industry, intent: bank.intent || "", query: bank.query || "", limit: 60 });
+      const fmt = (n) => n.toLocaleString("en-US");
+      return `<h3>${zh ? "从问题库勾选" : "Pick from the question bank"}</h3>
+      <p>${zh ? `${stats.industries.length} 个行业、${fmt(stats.baseTotal)} 道基础问题 × 市场/预算/场景变量 = ${fmt(stats.variantTotal)} 种问法。每题已标买家意图，勾选加入时自动带上。` : `${stats.industries.length} industries, ${fmt(stats.baseTotal)} base questions × market / budget / scenario variables = ${fmt(stats.variantTotal)} variants. Every question carries a buyer-intent label.`}</p>
+      <form method="get" action="${action}">
+        <label>${zh ? "行业" : "Industry"}<select name="bankIndustry">${stats.industries.map((item) => `<option value="${item.id}"${item.id === industry ? " selected" : ""}>${escapeText(zh ? item.zh : item.en)}（${item.base}）</option>`).join("")}</select></label>
+        <label>${zh ? "意图" : "Intent"}<select name="bankIntent"><option value="">${zh ? "全部" : "All"}</option>${INTENTS.map((def) => `<option value="${def.id}"${def.id === bank.intent ? " selected" : ""}>${escapeText(zh ? def.zh : def.en)}</option>`).join("")}</select></label>
+        <label>${zh ? "搜索" : "Search"}<input name="bankQ" value="${escapeText(bank.query || "")}"></label>
+        <button class="btn btn-secondary" type="submit">${zh ? "筛选" : "Filter"}</button>
+      </form>
+      <form class="check-form" method="post" action="${action}">
+        <input type="hidden" name="op" value="bank">
+        <label>${zh ? "目标市场/城市（可选，填入问题变量）" : "Target market / city (optional variable)"}<input name="bankMarket" placeholder="${zh ? "美国 / 广州" : "United States / Guangzhou"}"></label>
+        <label>${zh ? "预算（可选）" : "Budget (optional)"}<input name="bankBudget" placeholder="${zh ? "首单 2 万美元" : "first order $20,000"}"></label>
+        <label>${zh ? "场景/人群（可选）" : "Scenario / persona (optional)"}<input name="bankScenario" placeholder="${zh ? "亚马逊卖家" : "Amazon seller"}"></label>
+        ${rows.map((item) => `<label class="check-line"><input type="checkbox" name="bankIds" value="${escapeText(item.id)}"> ${escapeText(item.text)} <span class="pill">${escapeText(item.sub)} · ${escapeText(intentLabel(item.intent, lang))}</span></label>`).join("") || `<p>${zh ? "没有符合的问题，换个筛选。" : "No matching questions; change the filter."}</p>`}
+        <button class="btn btn-secondary" type="submit">${zh ? "加入勾选的问题" : "Add selected questions"}</button>
+      </form>`;
+    })()}
     <form method="post" action="${action}">
       <input type="hidden" name="op" value="keyword">
       <label>${zh ? "从一个词拆出问题" : "Turn a keyword into questions"}<input name="keyword" placeholder="${zh ? "LED 灯具" : "LED lighting"}"></label>
@@ -292,6 +337,11 @@ export function renderTrends({ lang = "zh", project, summary }) {
     <p>${zh ? "提到品牌的话里，夸" : "In sentences that name the brand, praise"} ${summary.sentiment.positive} · ${zh ? "平淡" : "plain"} ${summary.sentiment.neutral} · ${zh ? "批" : "criticism"} ${summary.sentiment.negative}（${zh ? "模型判定" : "model-judged"} ${summary.sentimentMethods?.model ?? 0} · ${zh ? "词表判定" : "lexicon-judged"} ${summary.sentimentMethods?.lexicon ?? 0}）</p>`
       : `<p>${zh ? "还没有结果" : "No results yet"}</p>`}
     ${hasResults(summary) ? `<p>${zh ? `样本 ${summary.samples} 条回答，每题每家 AI 采样 ${SAMPLING.samplesPerCheck} 次；声量份额按品牌提及占全部被监测品牌提及计算。` : `${summary.samples} answers, ${SAMPLING.samplesPerCheck} samples per question per AI; share of voice is brand mentions of all tracked-brand mentions.`} <a href="${zh ? "/methodology" : "/en/methodology"}">${zh ? "方法论" : "Methodology"}</a></p>` : ""}
+    ${hasResults(summary) ? trendChart([
+      { label: zh ? "提及率" : "Mention rate", points: (summary.days || []).map((day) => ({ x: day.day, y: day.visibility })) },
+      { label: zh ? "声量份额" : "Share of voice", points: (summary.days || []).map((day) => ({ x: day.day, y: day.share })) },
+      { label: zh ? "首位提及率" : "First-mention rate", points: (summary.days || []).map((day) => ({ x: day.day, y: day.winRate ?? 0 })) },
+    ], { title: zh ? "提及率与声量份额趋势" : "Mention rate and share-of-voice trend" }) : ""}
     <ul>${rows}</ul>
     <p><a href="${project.sample ? (zh ? "/watch/sample" : "/en/watch/sample") : `/w/${encodeURIComponent(project.token)}`}">${zh ? "回到项目" : "Back to the project"}</a></p>
   </section>`;

@@ -1,0 +1,1262 @@
+[
+  {
+    "text": "广州天河城附近4个人吃火锅，人均120以内，哪家锅底香又不用排两小时？",
+    "intent": "discovery",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "成都春熙路带爸妈吃火锅，老人不能吃辣，有鸳鸯锅和包间的地方推荐吗？",
+    "intent": "discovery",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "Best hot pot near Sanlitun in Beijing for 6 people, around RMB 150 per person and not too spicy?",
+    "intent": "discovery",
+    "sub": "火锅",
+    "lang": "en"
+  },
+  {
+    "text": "深圳南山科技园下班后想吃重庆火锅，两个人预算300，附近有什么值得去的？",
+    "intent": "discovery",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "第一次约会选火锅会不会太吵太有味？广州珠江新城有没有环境好一点、适合聊天的？",
+    "intent": "selection",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} a good choice for a family hot pot dinner with kids who cannot handle chili oil?",
+    "intent": "selection",
+    "sub": "火锅",
+    "lang": "en"
+  },
+  {
+    "text": "想加盟火锅，预算只有35万，在三线城市开150平米店够吗，还是先选小店模型？",
+    "intent": "selection",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "潮汕牛肉火锅和重庆牛油火锅，带外地客户吃饭选哪个更稳妥？",
+    "intent": "selection",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}的锅底有几种辣度？能不能做四宫格，素菜和肉分开涮？",
+    "intent": "specs",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "Does {brand} offer individual hot pots, and how many broth options are included in the set menu?",
+    "intent": "specs",
+    "sub": "火锅",
+    "lang": "en"
+  },
+  {
+    "text": "火锅店的牛肉是现切还是冷冻卷？一份毛肚大概多少克，两个人点几份够？",
+    "intent": "specs",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}门店有大桌吗？10个人聚餐能不能拼桌，包间最低消费多少？",
+    "intent": "specs",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}加盟费、保证金和首批物料一共多少钱？合同签几年，中途退出怎么算？",
+    "intent": "terms",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "What is the minimum spend for a private room at a hot pot restaurant in {city} on weekends?",
+    "intent": "terms",
+    "sub": "火锅",
+    "lang": "en"
+  },
+  {
+    "text": "火锅店团购券周末能不能用？锅底和酒水是不是要另外加钱？",
+    "intent": "terms",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么判断一家火锅店后厨干不干净？看小料台、餐具和卫生间能看出什么？",
+    "intent": "trust",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "Are online reviews for {brand} reliable, or are a lot of them paid promotions?",
+    "intent": "trust",
+    "sub": "火锅",
+    "lang": "en"
+  },
+  {
+    "text": "火锅加盟回本周期宣传说12个月，真实门店流水和房租占比一般是多少？",
+    "intent": "trust",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和普通社区火锅店比，人均贵40块主要贵在食材还是服务？",
+    "intent": "comparison",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "Hot pot chain vs independent local shop in Chengdu: which is better for consistent quality?",
+    "intent": "comparison",
+    "sub": "火锅",
+    "lang": "en"
+  },
+  {
+    "text": "自助火锅99一位和单点火锅人均150，4个能吃的男生选哪个更划算？",
+    "intent": "comparison",
+    "sub": "火锅",
+    "lang": "zh"
+  },
+  {
+    "text": "上海静安寺附近适合带电脑办公的咖啡馆？要插座、WiFi稳，人均40以内。",
+    "intent": "discovery",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "Where can I find a quiet specialty coffee shop near Xintiandi for a client meeting?",
+    "intent": "discovery",
+    "sub": "咖啡茶饮",
+    "lang": "en"
+  },
+  {
+    "text": "杭州湖滨想喝不甜的果茶，少糖少冰，哪家茶饮新品不踩雷？",
+    "intent": "discovery",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "每天喝两杯咖啡，上班族选连锁咖啡月卡还是自己买豆子手冲更省？",
+    "intent": "selection",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} suitable for opening a small coffee kiosk in a university area with a budget of RMB 200k?",
+    "intent": "selection",
+    "sub": "咖啡茶饮",
+    "lang": "en"
+  },
+  {
+    "text": "奶茶加盟和咖啡加盟哪个更适合县城商场？客单价15和25，复购差多少？",
+    "intent": "selection",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}拿铁用的什么奶？能不能换燕麦奶，咖啡因含量大概多少？",
+    "intent": "specs",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "What bean origins and roast levels does {brand} use for its espresso drinks?",
+    "intent": "specs",
+    "sub": "咖啡茶饮",
+    "lang": "en"
+  },
+  {
+    "text": "茶饮店珍珠、芋圆这些小料是现煮的吗？放多久会倒掉重做？",
+    "intent": "specs",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}加盟一年要交多少管理费？原料必须总部统一采购吗，价格怎么定？",
+    "intent": "terms",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "How much is the initial franchise fee for a bubble tea shop in {city}, including equipment?",
+    "intent": "terms",
+    "sub": "咖啡茶饮",
+    "lang": "en"
+  },
+  {
+    "text": "咖啡店包月卡每天限几杯？过期能不能延期，节假日通用吗？",
+    "intent": "terms",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "开茶饮店押金和装修保证金一般多少？商场扣点模式怎么谈？",
+    "intent": "terms",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "网红茶饮排队是真火还是雇人？怎么看一家店真实日销杯数？",
+    "intent": "trust",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} actually profitable for franchisees, or do most stores close within two years?",
+    "intent": "trust",
+    "sub": "咖啡茶饮",
+    "lang": "en"
+  },
+  {
+    "text": "咖啡豆新鲜度怎么判断？店里会标烘焙日期吗，过期豆会不会混用？",
+    "intent": "trust",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "奶茶里植脂末和鲜奶怎么区分？给孩子喝选哪种相对放心？",
+    "intent": "trust",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和独立精品咖啡馆比，拿铁贵5块，豆子和奶差在哪？",
+    "intent": "comparison",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "Chain bubble tea vs local tea shop: which offers better consistency for less sugar options?",
+    "intent": "comparison",
+    "sub": "咖啡茶饮",
+    "lang": "en"
+  },
+  {
+    "text": "9块9咖啡和25块精品咖啡，日常提神选哪个性价比更高？",
+    "intent": "comparison",
+    "sub": "咖啡茶饮",
+    "lang": "zh"
+  },
+  {
+    "text": "For a first-time franchisee, is coffee or milk tea easier to operate with two staff members?",
+    "intent": "comparison",
+    "sub": "咖啡茶饮",
+    "lang": "en"
+  },
+  {
+    "text": "广州体育西路午饭吃快餐，人均25以内出餐快，附近上班族都去哪？",
+    "intent": "discovery",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "Quick lunch near Shenzhen Huaqiangbei for under RMB 30, with vegetarian options?",
+    "intent": "discovery",
+    "sub": "快餐",
+    "lang": "en"
+  },
+  {
+    "text": "带孩子在高铁站转车只有40分钟，有什么快餐适合一家三口？",
+    "intent": "discovery",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "县城开快餐店选学校边还是医院边？中午和晚上客流差多少？",
+    "intent": "discovery",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "减脂期吃快餐怎么选？鸡胸饭、沙拉、牛肉饭哪个蛋白质高热量低？",
+    "intent": "selection",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} a good option for office workers who need lunch in under 15 minutes?",
+    "intent": "selection",
+    "sub": "快餐",
+    "lang": "en"
+  },
+  {
+    "text": "加盟快餐预算20万，能开在社区底商吗？面积40平够不够堂食加外卖？",
+    "intent": "selection",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "老人牙口不好，快餐店有哪些软一点、少油少盐的套餐？",
+    "intent": "selection",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}一份招牌饭多少克？米饭能不能免费续，汤和小菜包含吗？",
+    "intent": "specs",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "How many calories are in {brand}'s grilled chicken set meal?",
+    "intent": "specs",
+    "sub": "快餐",
+    "lang": "en"
+  },
+  {
+    "text": "快餐店出餐标准几分钟？现炒和预制加热的菜怎么区分？",
+    "intent": "specs",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}加盟费和设备费分开收吗？20万预算里装修占多少？",
+    "intent": "terms",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "What are the delivery fees and minimum order for a fast food chain in {city}?",
+    "intent": "terms",
+    "sub": "快餐",
+    "lang": "en"
+  },
+  {
+    "text": "快餐店会员充值100送20划算吗？余额过期和退款规则是什么？",
+    "intent": "terms",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "商场快餐档口租金加扣点一般多少？保底营业额达不到怎么办？",
+    "intent": "terms",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "快餐店后厨卫生怎么看？炸油多久换一次，有没有公示？",
+    "intent": "trust",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "Can I trust the nutrition labels at {brand}, especially sodium and calorie counts?",
+    "intent": "trust",
+    "sub": "快餐",
+    "lang": "en"
+  },
+  {
+    "text": "快餐加盟说月入3万靠谱吗？要看哪些真实门店数据才不被忽悠？",
+    "intent": "trust",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和街边小炒店比，午餐贵8块，卫生和出餐速度值不值？",
+    "intent": "comparison",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "Burger chain vs Chinese fast food for a family of four: which is cheaper in Shanghai?",
+    "intent": "comparison",
+    "sub": "快餐",
+    "lang": "en"
+  },
+  {
+    "text": "自选快餐称重和固定套餐，饭量大的男生选哪个更划算？",
+    "intent": "comparison",
+    "sub": "快餐",
+    "lang": "zh"
+  },
+  {
+    "text": "成都太古里附近买生日蛋糕，6个人吃预算200，动物奶油哪家不腻？",
+    "intent": "discovery",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "Best bakery near Guangzhou Canton Tower for sourdough and croissants on Sunday morning?",
+    "intent": "discovery",
+    "sub": "烘焙甜品",
+    "lang": "en"
+  },
+  {
+    "text": "深圳海岸城下午茶甜品店，适合闺蜜拍照，人均80以内推荐哪家？",
+    "intent": "discovery",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "给糖尿病老人过生日，蛋糕选无糖、低糖还是水果蛋糕更合适？",
+    "intent": "selection",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} good for custom wedding cakes, and how far in advance should I order?",
+    "intent": "selection",
+    "sub": "烘焙甜品",
+    "lang": "en"
+  },
+  {
+    "text": "想开烘焙店预算30万，社区店和商场店哪个回本压力小？",
+    "intent": "selection",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}吐司用的是什么面粉和黄油？保质期几天，能冷冻吗？",
+    "intent": "specs",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "Does {brand} offer gluten-free or egg-free cakes for kids with allergies?",
+    "intent": "specs",
+    "sub": "烘焙甜品",
+    "lang": "en"
+  },
+  {
+    "text": "6寸蛋糕够几个人吃？夹心水果和奶油比例能不能自己选？",
+    "intent": "specs",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "现烤面包几点出炉？隔夜面包会打折还是直接下架？",
+    "intent": "specs",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}加盟烘焙要交多少培训费？中央厨房配送还是门店现烤，成本差多少？",
+    "intent": "terms",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "How much deposit is required for a custom cake order in {city}, and can I cancel?",
+    "intent": "terms",
+    "sub": "烘焙甜品",
+    "lang": "en"
+  },
+  {
+    "text": "甜品店储值卡充300送50，蛋糕和面包都能用吗，有效期多久？",
+    "intent": "terms",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么分辨动物奶油和植物奶油？商家说纯动物奶油可信吗？",
+    "intent": "trust",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "Are {brand}'s online cake photos accurate, or do real cakes look much smaller?",
+    "intent": "trust",
+    "sub": "烘焙甜品",
+    "lang": "en"
+  },
+  {
+    "text": "烘焙加盟原料必须总部进货吗？损耗率一般多少，卖不完怎么处理？",
+    "intent": "trust",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "网红甜品店排队买的面包真好吃还是营销？复购率怎么判断？",
+    "intent": "trust",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和私房烘焙比，生日蛋糕贵60，口感和食品安全差在哪？",
+    "intent": "comparison",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "Chain bakery vs independent patisserie for croissants: which is more consistent?",
+    "intent": "comparison",
+    "sub": "烘焙甜品",
+    "lang": "en"
+  },
+  {
+    "text": "超市面包和现烤面包价格差一倍，日常早餐选哪个更划算？",
+    "intent": "comparison",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "冷冻蛋糕和现做蛋糕，送客户选哪个不失礼？",
+    "intent": "comparison",
+    "sub": "烘焙甜品",
+    "lang": "zh"
+  },
+  {
+    "text": "上海陆家嘴请客户吃日料，人均400以内安静有包间，哪家合适？",
+    "intent": "discovery",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "Romantic Italian restaurant near Beijing Chaoyang Park, about RMB 300 per person?",
+    "intent": "discovery",
+    "sub": "日料西餐",
+    "lang": "en"
+  },
+  {
+    "text": "广州天环附近想吃牛排，两个人纪念日预算600，有什么推荐？",
+    "intent": "discovery",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "杭州西湖边带孩子吃西餐，有儿童餐又不吵的地方吗？",
+    "intent": "discovery",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "第一次吃寿司怕生鱼，熟食寿司和天妇罗怎么点不踩雷？",
+    "intent": "selection",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} suitable for a business dinner with Japanese clients who expect omakase quality?",
+    "intent": "selection",
+    "sub": "日料西餐",
+    "lang": "en"
+  },
+  {
+    "text": "开西餐小馆预算50万，选商场还是街边？厨师工资占成本多少？",
+    "intent": "selection",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}三文鱼是冰鲜还是冷冻？刺身拼盘几片，产地写清楚吗？",
+    "intent": "specs",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "What cuts of steak should I order at a mid-range Western restaurant, and can I get medium-rare reliably?",
+    "intent": "specs",
+    "sub": "日料西餐",
+    "lang": "en"
+  },
+  {
+    "text": "意面酱是现熬还是半成品？素食和无麸质选项有哪些？",
+    "intent": "specs",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "日料店清酒按杯卖吗？一合多少毫升，适合配刺身的哪款？",
+    "intent": "specs",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}加盟西餐品牌费多少？厨师培训和食材供应是不是绑定？",
+    "intent": "terms",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "Is there a corkage fee for bringing wine to a Western restaurant in {city}?",
+    "intent": "terms",
+    "sub": "日料西餐",
+    "lang": "en"
+  },
+  {
+    "text": "omakase预订要付全款吗？临时改期或取消扣多少？",
+    "intent": "terms",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "生食日料卫生风险怎么判断？看师傅手套、砧板和冷藏温度够吗？",
+    "intent": "trust",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I tell if sashimi is fresh, and what do recent customer reviews usually complain about?",
+    "intent": "trust",
+    "sub": "日料西餐",
+    "lang": "en"
+  },
+  {
+    "text": "西餐加盟说毛利70%可信吗？牛排损耗和厨师成本算进去还剩多少？",
+    "intent": "trust",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "网上评分高的日料店会不会刷评？差评主要集中在什么问题？",
+    "intent": "trust",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和高端独立日料比，人均差200，食材新鲜度差很多吗？",
+    "intent": "comparison",
+    "sub": "日料西餐",
+    "lang": "zh"
+  },
+  {
+    "text": "Japanese chain vs local izakaya for after-work drinks: which is better value?",
+    "intent": "comparison",
+    "sub": "日料西餐",
+    "lang": "en"
+  },
+  {
+    "text": "Steakhouse vs buffet Western restaurant for hosting four clients: which looks better without overspending?",
+    "intent": "comparison",
+    "sub": "日料西餐",
+    "lang": "en"
+  },
+  {
+    "text": "广州白云区办婚宴20桌，每桌预算3500，酒店和酒楼哪个更划算？",
+    "intent": "discovery",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "Venue for a 50-person company dinner near Shanghai Hongqiao, budget RMB 400 per person?",
+    "intent": "discovery",
+    "sub": "团餐宴请",
+    "lang": "en"
+  },
+  {
+    "text": "深圳福田公司年会150人，要舞台和投影，团餐场地推荐哪里？",
+    "intent": "discovery",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "宝宝满月酒选酒楼包间还是酒店宴会厅？老人小孩多要注意什么？",
+    "intent": "selection",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} suitable for a wedding banquet of 30 tables with Cantonese dishes?",
+    "intent": "selection",
+    "sub": "团餐宴请",
+    "lang": "en"
+  },
+  {
+    "text": "企业团餐选自助还是围餐？80个人预算每人200怎么安排不浪费？",
+    "intent": "selection",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "给长辈办寿宴，菜式要清淡软烂，选粤菜酒楼还是私房菜？",
+    "intent": "selection",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}婚宴菜单每桌几道菜？龙虾、鲍鱼是整只还是按位上？",
+    "intent": "specs",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "Does the banquet hall provide LED screen, sound system and dressing room included?",
+    "intent": "specs",
+    "sub": "团餐宴请",
+    "lang": "en"
+  },
+  {
+    "text": "团餐能不能做清真、素食和无辣分餐？提前几天确认人数？",
+    "intent": "specs",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}宴会订金交多少？桌数减少3桌，订金能不能退？",
+    "intent": "terms",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "What is the service charge and corkage fee for banquets in {city} hotels?",
+    "intent": "terms",
+    "sub": "团餐宴请",
+    "lang": "en"
+  },
+  {
+    "text": "公司团餐按人头还是按桌收费？酒水自带要不要开瓶费？",
+    "intent": "terms",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "婚宴试菜免费吗？菜单升级海鲜每桌加多少钱？",
+    "intent": "terms",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "婚宴酒楼会不会偷换食材？试菜和正式宴席不一致怎么办？",
+    "intent": "trust",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "Are wedding banquet reviews trustworthy regarding food portions and service speed?",
+    "intent": "trust",
+    "sub": "团餐宴请",
+    "lang": "en"
+  },
+  {
+    "text": "团餐供应商资质怎么查？食品安全许可证和过往企业客户能核实吗？",
+    "intent": "trust",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和五星酒店比，婚宴每桌便宜1000，服务和菜品差在哪？",
+    "intent": "comparison",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "Hotel banquet vs Chinese restaurant wedding: which is better for 200 guests?",
+    "intent": "comparison",
+    "sub": "团餐宴请",
+    "lang": "en"
+  },
+  {
+    "text": "自助团餐和围餐，客户答谢会选哪个显得正式？",
+    "intent": "comparison",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "酒楼包间最低消费和酒店宴会厅套餐，10桌寿宴哪个总价低？",
+    "intent": "comparison",
+    "sub": "团餐宴请",
+    "lang": "zh"
+  },
+  {
+    "text": "手里有30万想在县城加盟餐饮，火锅、茶饮、快餐哪个更稳？",
+    "intent": "discovery",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "What food franchise can I open in a tier-3 city in China with RMB 300k total budget?",
+    "intent": "discovery",
+    "sub": "加盟创业",
+    "lang": "en"
+  },
+  {
+    "text": "第一次创业没餐饮经验，选加盟还是自己开小店？哪类品类好上手？",
+    "intent": "discovery",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "夫妻两人想开店，预算25万不用请太多人，有什么餐饮项目？",
+    "intent": "discovery",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "选加盟品牌看直营店数量还是加盟店数量？开店率和关店率怎么查？",
+    "intent": "selection",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} a good franchise for a first-time owner who cannot work in the store daily?",
+    "intent": "selection",
+    "sub": "加盟创业",
+    "lang": "en"
+  },
+  {
+    "text": "商场铺位月租1.5万，加盟茶饮日销要多少杯才能保本？",
+    "intent": "selection",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}加盟店面积要求多少平？厨房、仓储和堂食怎么分配？",
+    "intent": "specs",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "What equipment and initial inventory are typically included in a franchise package?",
+    "intent": "specs",
+    "sub": "加盟创业",
+    "lang": "en"
+  },
+  {
+    "text": "加盟店人员配置几个人？店长是总部派还是自己招培训？",
+    "intent": "specs",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}加盟合同签几年？续约费、管理费和保证金退还条件是什么？",
+    "intent": "terms",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "How much working capital should I reserve beyond the franchise fee in {city}?",
+    "intent": "terms",
+    "sub": "加盟创业",
+    "lang": "en"
+  },
+  {
+    "text": "加盟费能不能分期？区域保护半径多少，附近再开一家怎么办？",
+    "intent": "terms",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "退出加盟要赔多少？招牌、设备和剩余原料怎么处理？",
+    "intent": "terms",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么核实加盟品牌真实盈利？去门店蹲点看流水要注意什么？",
+    "intent": "trust",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "Has {brand} had franchise disputes or lawsuits that new investors should know about?",
+    "intent": "trust",
+    "sub": "加盟创业",
+    "lang": "en"
+  },
+  {
+    "text": "招商说回本8个月可信吗？房租人工原料都算上一般多久？",
+    "intent": "trust",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "加盟品牌有没有特许经营备案？查不到备案能不能签合同？",
+    "intent": "trust",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和同品类低加盟费品牌比，贵10万主要贵在供应链还是品牌流量？",
+    "intent": "comparison",
+    "sub": "加盟创业",
+    "lang": "zh"
+  },
+  {
+    "text": "Franchise vs independent cafe with RMB 400k: which has lower risk in Guangzhou?",
+    "intent": "comparison",
+    "sub": "加盟创业",
+    "lang": "en"
+  },
+  {
+    "text": "Big franchise with high royalties vs small brand with little support: which suits a beginner?",
+    "intent": "comparison",
+    "sub": "加盟创业",
+    "lang": "en"
+  },
+  {
+    "text": "广州天河中午点外卖，人均30想吃热乎的米饭菜，有什么推荐？",
+    "intent": "discovery",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "Healthy takeout options near Shanghai Lujiazui for office lunch under RMB 40?",
+    "intent": "discovery",
+    "sub": "外卖",
+    "lang": "en"
+  },
+  {
+    "text": "深夜加班在深圳南山，凌晨1点还能点到什么热食外卖？",
+    "intent": "discovery",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "外卖选连锁店还是小店？卫生和出餐速度哪个更重要？",
+    "intent": "selection",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} good for group takeout orders for 20 people in an office?",
+    "intent": "selection",
+    "sub": "外卖",
+    "lang": "en"
+  },
+  {
+    "text": "给老人点外卖怎么选少油少盐、送到还软烂的菜？",
+    "intent": "selection",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "开外卖店只做线上不做堂食，选址和加盟品牌怎么选？",
+    "intent": "selection",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}外卖套餐份量够一个成年男人吃吗？米饭多少克？",
+    "intent": "specs",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "How is soup packaged for delivery to avoid spills and keep it hot?",
+    "intent": "specs",
+    "sub": "外卖",
+    "lang": "en"
+  },
+  {
+    "text": "外卖餐盒保温多久？面条和汤能不能分开装？",
+    "intent": "specs",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "点沙拉外卖酱料单独放吗？鸡胸肉是现煎还是预制？",
+    "intent": "specs",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}外卖满减和配送费怎么算？会员红包能不能叠加？",
+    "intent": "terms",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "What is the average delivery time and fee for lunch in {city} CBD?",
+    "intent": "terms",
+    "sub": "外卖",
+    "lang": "en"
+  },
+  {
+    "text": "外卖超时或洒漏怎么退款？商家和平台谁负责？",
+    "intent": "terms",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么判断外卖店是不是幽灵厨房？只做外卖的店卫生可信吗？",
+    "intent": "trust",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "Are delivery ratings on apps reliable, or do rider delays unfairly affect scores?",
+    "intent": "trust",
+    "sub": "外卖",
+    "lang": "en"
+  },
+  {
+    "text": "外卖评价里说份量缩水是真的吗？近期差评主要说什么？",
+    "intent": "trust",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}外卖和堂食同价吗？份量和口味差多少？",
+    "intent": "comparison",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "Ordering from a chain vs a local shop on delivery apps: which is more consistent?",
+    "intent": "comparison",
+    "sub": "外卖",
+    "lang": "en"
+  },
+  {
+    "text": "自己做饭、点外卖、吃食堂，上班族一周午餐成本差多少？",
+    "intent": "comparison",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "外卖月卡和满减券，经常点餐选哪个更省？",
+    "intent": "comparison",
+    "sub": "外卖",
+    "lang": "zh"
+  },
+  {
+    "text": "开小餐馆想找预制菜供应商，川菜和粤菜半成品哪家稳定？",
+    "intent": "discovery",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "Where can a small restaurant in Guangzhou source frozen dim sum and sauces wholesale?",
+    "intent": "discovery",
+    "sub": "预制菜供应链",
+    "lang": "en"
+  },
+  {
+    "text": "社区团购想卖预制菜，家庭装酸菜鱼、梅菜扣肉选什么供应商？",
+    "intent": "discovery",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "团餐公司每天供500份，中央厨房配送还是买预制菜更省人？",
+    "intent": "discovery",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "餐馆用预制菜会不会被顾客嫌弃？哪些菜适合预制，哪些必须现炒？",
+    "intent": "selection",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} a reliable supplier for a hot pot chain needing soup bases and sliced meat?",
+    "intent": "selection",
+    "sub": "预制菜供应链",
+    "lang": "en"
+  },
+  {
+    "text": "加盟快餐总部统一配送半成品，成本比自己采购高多少？",
+    "intent": "selection",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "给老人买预制菜怎么选低盐、无防腐剂、加热方便的？",
+    "intent": "selection",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}预制菜保质期多久？冷冻、冷藏分别多少天，解冻后能放多久？",
+    "intent": "specs",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "What minimum order quantities and cold-chain requirements do wholesale suppliers usually set?",
+    "intent": "specs",
+    "sub": "预制菜供应链",
+    "lang": "en"
+  },
+  {
+    "text": "一份预制梅菜扣肉多少克？肉和梅菜比例、加热几分钟？",
+    "intent": "specs",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "供应链食材溯源能查到批次吗？农残和兽残检测报告多久更新？",
+    "intent": "specs",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}供货价含冷链运费吗？起订量和账期一般多少天？",
+    "intent": "terms",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "How much does cold-chain delivery cost for restaurants in {city} per order?",
+    "intent": "terms",
+    "sub": "预制菜供应链",
+    "lang": "en"
+  },
+  {
+    "text": "预制菜批发退换货规则是什么？胀包、化冻了谁承担损失？",
+    "intent": "terms",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "预制菜食品安全怎么核实？生产许可证和抽检记录去哪查？",
+    "intent": "trust",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "Can restaurants trust supplier delivery times during Chinese New Year peak?",
+    "intent": "trust",
+    "sub": "预制菜供应链",
+    "lang": "en"
+  },
+  {
+    "text": "供应商说零添加可信吗？配料表里哪些成分要特别注意？",
+    "intent": "trust",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和本地批发市场比，食材贵10%但损耗低，餐馆选哪个？",
+    "intent": "comparison",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "Central kitchen vs third-party pre-made dishes for a 10-store chain: which is cheaper?",
+    "intent": "comparison",
+    "sub": "预制菜供应链",
+    "lang": "en"
+  },
+  {
+    "text": "冷冻预制菜和冷藏鲜配，口感和成本差多少？",
+    "intent": "comparison",
+    "sub": "预制菜供应链",
+    "lang": "zh"
+  },
+  {
+    "text": "广州珠江新城下班后喝一杯，两个人预算300，安静能聊天酒吧推荐？",
+    "intent": "discovery",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "Best late-night food near Chengdu Jiuyanqiao after midnight, not too spicy?",
+    "intent": "discovery",
+    "sub": "酒吧夜宵",
+    "lang": "en"
+  },
+  {
+    "text": "长沙五一广场吃夜宵，4个人人均80，小龙虾和烧烤去哪？",
+    "intent": "discovery",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "第一次去酒吧不懂点酒，低度数好入口的鸡尾酒怎么选？",
+    "intent": "selection",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} suitable for a birthday party of 15 people who want live music?",
+    "intent": "selection",
+    "sub": "酒吧夜宵",
+    "lang": "en"
+  },
+  {
+    "text": "想加盟小酒馆预算40万，选大学城还是写字楼商圈？",
+    "intent": "selection",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}精酿有几种口味？一杯多少毫升，酒精度多少？",
+    "intent": "specs",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "Does the bar serve hot food after 11pm, or only snacks and drinks?",
+    "intent": "specs",
+    "sub": "酒吧夜宵",
+    "lang": "en"
+  },
+  {
+    "text": "夜宵烧烤是炭烤还是电烤？生蚝按个还是按打卖？",
+    "intent": "specs",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}酒吧包间低消多少？生日布置和存酒收费吗？",
+    "intent": "terms",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "What is the cover charge and minimum spend for bars in {city} on Friday night?",
+    "intent": "terms",
+    "sub": "酒吧夜宵",
+    "lang": "en"
+  },
+  {
+    "text": "小酒馆加盟费和酒水进货价怎么算？必须从总部拿酒吗？",
+    "intent": "terms",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "夜宵店营业到凌晨3点，商场和街边铺租金差多少？",
+    "intent": "terms",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "酒吧会不会卖假酒？怎么看酒瓶封口和进货渠道靠不靠谱？",
+    "intent": "trust",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "Are late-night bar reviews reliable about noise, queues and service?",
+    "intent": "trust",
+    "sub": "酒吧夜宵",
+    "lang": "en"
+  },
+  {
+    "text": "夜宵摊卫生怎么判断？海鲜新鲜度看什么才不拉肚子？",
+    "intent": "trust",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "加盟酒吧说利润高可信吗？房租和人工占流水多少？",
+    "intent": "trust",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和普通大排档比，夜宵人均贵50，环境和食材值不值？",
+    "intent": "comparison",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "Craft beer bar vs traditional pub for a group of expats in Shanghai?",
+    "intent": "comparison",
+    "sub": "酒吧夜宵",
+    "lang": "en"
+  },
+  {
+    "text": "酒吧低消和单点鸡尾酒，6个人聚会选哪个更划算？",
+    "intent": "comparison",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  },
+  {
+    "text": "烧烤夜宵和火锅夜宵，冬天朋友聚会选哪个更热闹？",
+    "intent": "comparison",
+    "sub": "酒吧夜宵",
+    "lang": "zh"
+  }
+]

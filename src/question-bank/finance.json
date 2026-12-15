@@ -1,0 +1,1292 @@
+[
+  {
+    "text": "我刚在广州工作，工资每月1.2万元，平时用手机转账和存一点应急钱，应该先了解哪类银行账户？",
+    "intent": "discovery",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "I just moved to a new city for work and get paid monthly. What type of everyday bank account should I look at first?",
+    "intent": "discovery",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "我们夫妻35岁，有房贷和一个孩子，{brand}的零售银行服务适合把工资、日常支出和应急储蓄分开管理吗？",
+    "intent": "selection",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "I'm a freelancer with irregular income and no employer payroll. Which kind of bank account is usually easier for people like me to open and maintain?",
+    "intent": "selection",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的储蓄账户一般包括哪些功能？活期、定期和通知存款在支取规则上有什么不同？",
+    "intent": "specs",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "What does a premium current account typically include, and which benefits actually require a minimum balance or monthly fee?",
+    "intent": "specs",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "银行账户的月费、最低余额要求和跨行转账费一般怎么算？余额不够时会收多少钱？",
+    "intent": "terms",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "How are overdraft fees and interest usually charged on a {brand} current account if I go below zero for a few days?",
+    "intent": "terms",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "在{city}选银行存钱，怎么查这家银行的牌照和存款保障范围？哪些信息应该在官网核对？",
+    "intent": "trust",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I check whether a bank is properly licensed and whether my deposits are covered by a deposit protection scheme?",
+    "intent": "trust",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "大型银行和纯数字银行做日常工资卡有什么区别？网点、客服、费用和开户速度分别怎么比？",
+    "intent": "comparison",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} compare with a traditional branch-based bank for everyday banking, fees and customer support?",
+    "intent": "comparison",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "想给10岁的孩子开一个存压岁钱的账户，有哪些账户类型？家长能设置哪些查看和支取限制？",
+    "intent": "specs",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "My parents are in their seventies and don't use banking apps. What simple account options still work well with a branch and a passbook or card?",
+    "intent": "discovery",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "我在{city}开小店，每天收几十笔扫码付款，哪类银行账户更适合小商户对账和提现？",
+    "intent": "selection",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "What security features should I look for in the {brand} mobile app, such as login checks, transaction alerts and limits?",
+    "intent": "trust",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "我30岁，有房贷和刚出生的孩子，预算每月500元左右，应该先了解哪类寿险？定期和终身有什么区别？",
+    "intent": "discovery",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "I'm buying life insurance for the first time at 32 with a mortgage. How do term life and whole life policies differ in purpose and cost structure?",
+    "intent": "discovery",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "父母都55岁左右，有高血压病史，{brand}的健康险适合这个年龄段吗？投保前要重点看哪些健康告知问题？",
+    "intent": "selection",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "We are a family of four with two young children. What should we look for in a health insurance plan that covers outpatient visits and hospital stays?",
+    "intent": "selection",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "重疾险的保障范围一般怎么看？等待期、轻症和重症定义、赔付次数分别要注意什么？",
+    "intent": "specs",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "What does comprehensive car insurance usually cover compared with third-party cover, and what is commonly excluded?",
+    "intent": "specs",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "健康险保费会不会随年龄上涨？保证续保、费率调整和停售后怎么办，条款里应该看哪几条？",
+    "intent": "terms",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "For a {brand} life policy, how do the premium payment term, cash value and surrender charges work if I stop paying early?",
+    "intent": "terms",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "买保险前怎么查保险公司的牌照、偿付能力和理赔口碑？哪些公开数据比较有参考价值？",
+    "intent": "trust",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I check an insurer's claims settlement record and complaint history before buying a health policy?",
+    "intent": "trust",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "预算有限的年轻家庭，定期寿险和终身寿险应该从保额、期限和保费三个维度怎么对比？",
+    "intent": "comparison",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "How does a {brand} individual health plan compare with my employer's group cover in limits, exclusions and renewability?",
+    "intent": "comparison",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "我是新手司机，车是15万元的家用车，第一次买车险时交强险、车损险和第三者责任险应该怎么对比保障和保费？",
+    "intent": "comparison",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "I've just moved to {city} for a two-year work assignment. What health insurance options do expats usually consider?",
+    "intent": "discovery",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "我和妻子计划明年要孩子，选健康险时孕产保障、等待期和新生儿保障应该怎么看？",
+    "intent": "selection",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} health insurance treat pre-existing conditions, waiting periods and annual benefit limits?",
+    "intent": "specs",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "车险的免赔额和保费是什么关系？出险一次对第二年保费的影响一般怎么计算？",
+    "intent": "terms",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "For a five-year-old car used for commuting, how should I compare third-party-only versus comprehensive cover on cost and risk?",
+    "intent": "comparison",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "家里有50万元闲钱，3年内可能买房，想找财富管理服务，应该先了解哪几类机构和服务模式？",
+    "intent": "discovery",
+    "sub": "财富管理",
+    "lang": "zh"
+  },
+  {
+    "text": "I've never used a wealth manager and have about $80,000 to invest over five years. What types of services exist for someone at my level?",
+    "intent": "discovery",
+    "sub": "财富管理",
+    "lang": "en"
+  },
+  {
+    "text": "我58岁，计划5年后退休，{brand}的财富管理服务适合做退休现金流规划吗？需要提供哪些资料评估？",
+    "intent": "selection",
+    "sub": "财富管理",
+    "lang": "zh"
+  },
+  {
+    "text": "We are a dual-income couple in our forties with school fees ahead. What kind of adviser is suited to planning across investments, insurance and education costs?",
+    "intent": "selection",
+    "sub": "财富管理",
+    "lang": "en"
+  },
+  {
+    "text": "基金组合的风险等级、持仓披露和调仓规则一般在哪里看？净值波动和最大回撤应该怎么理解？",
+    "intent": "specs",
+    "sub": "财富管理",
+    "lang": "zh"
+  },
+  {
+    "text": "What does a discretionary portfolio mandate usually include, and what decisions does the manager make without asking me first?",
+    "intent": "specs",
+    "sub": "财富管理",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的财富管理收费怎么算？管理费、申购赎回费和顾问费分别按什么基数收取？",
+    "intent": "terms",
+    "sub": "财富管理",
+    "lang": "zh"
+  },
+  {
+    "text": "What minimum investment and annual advisory fee percentage are typical for a human wealth adviser versus a robo-adviser?",
+    "intent": "terms",
+    "sub": "财富管理",
+    "lang": "en"
+  },
+  {
+    "text": "找财富管理机构前，怎么查它的牌照、客户资产托管方式和资产隔离安排？",
+    "intent": "trust",
+    "sub": "财富管理",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I verify that a wealth adviser is licensed and that my assets are held with an independent custodian?",
+    "intent": "trust",
+    "sub": "财富管理",
+    "lang": "en"
+  },
+  {
+    "text": "自己买基金和找财富顾问做组合，在费用、时间和风险控制上应该怎么对比？",
+    "intent": "comparison",
+    "sub": "财富管理",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand}'s robo-adviser compare with a human adviser on fees, tax planning and help during market falls?",
+    "intent": "comparison",
+    "sub": "财富管理",
+    "lang": "en"
+  },
+  {
+    "text": "在{city}给孩子准备10年后的教育金，有哪些财富规划服务类型？应该先问清哪些费用和流动性问题？",
+    "intent": "terms",
+    "sub": "财富管理",
+    "lang": "zh"
+  },
+  {
+    "text": "My parents want help organising investments and inheritance paperwork. What estate-planning services do wealth firms typically offer?",
+    "intent": "discovery",
+    "sub": "财富管理",
+    "lang": "en"
+  },
+  {
+    "text": "我比较怕亏损，希望每月有相对稳定的现金流，哪类财富管理方案的波动和流动性更适合我先了解？",
+    "intent": "selection",
+    "sub": "财富管理",
+    "lang": "zh"
+  },
+  {
+    "text": "What screening criteria and reporting does the {brand} ESG portfolio use, and how can I see what it actually holds?",
+    "intent": "specs",
+    "sub": "财富管理",
+    "lang": "en"
+  },
+  {
+    "text": "孩子在海外读大学，每学期要交学费和生活费，有哪些汇款方式？到账时间和手续费大致怎么比？",
+    "intent": "discovery",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "I send money to my family abroad every month. What transfer options exist besides a bank wire, and how do they differ?",
+    "intent": "discovery",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "我是自由职业者，客户在海外用美元付款，{brand}的收款服务适合我这种每月几笔小额收款吗？",
+    "intent": "selection",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "We run a small export business receiving payments from three countries. What kind of payment service fits invoicing and reconciling those receipts?",
+    "intent": "selection",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "跨境汇款一般需要哪些资料？单笔和每日限额、到账时间、收款人信息填错了怎么办？",
+    "intent": "specs",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "What verification documents and transfer limits does {brand} require for a first international transfer of $10,000?",
+    "intent": "specs",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "汇款总成本应该怎么算？手续费、汇率加价和中间行费用分别占多少，怎样比较才公平？",
+    "intent": "terms",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "Why is the exchange rate worse on weekends with some transfer services, and what extra fees should I check before sending?",
+    "intent": "terms",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "用第三方支付平台汇款前，怎么查它的牌照和客户资金保障方式？钱在途时由谁保管？",
+    "intent": "trust",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "Is {brand} licensed to hold client money, and what happens to my funds if the company runs into trouble mid-transfer?",
+    "intent": "trust",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "银行电汇和第三方汇款平台给海外孩子交学费，在费用、速度和限额上怎么对比？",
+    "intent": "comparison",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "How does an international wire compare with a local payment rail transfer for sending $2,000 to family overseas?",
+    "intent": "comparison",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "我在{city}做外贸，客户分布在东南亚和欧洲，不同收款和结汇方式在费用、到账速度和限额上怎么对比？",
+    "intent": "comparison",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "My elderly mother abroad doesn't use a smartphone. Which remittance options let her collect cash safely, and how can I verify the payout agent is legitimate?",
+    "intent": "trust",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "汇款被退回或收款账户填错时，一般会扣哪些费用？退款到账要多久，汇率差谁承担？",
+    "intent": "terms",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "家里装修预算25万元，不想动应急存款，有哪些贷款类型可以了解？抵押和信用贷款有什么区别？",
+    "intent": "discovery",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "I want a backup for emergencies. How does a personal loan differ from a line of credit in how I draw and repay money?",
+    "intent": "discovery",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "我是自雇人士，收入不固定但流水稳定，{brand}的房贷适合我申请吗？银行一般看哪些收入证明？",
+    "intent": "selection",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "We're first-time buyers with a 15% deposit. What mortgage types should we look at, and how do lenders assess affordability?",
+    "intent": "selection",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "经营贷的抵押物、担保要求和资金用途限制一般有哪些？贷后检查通常查什么？",
+    "intent": "specs",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "What does a fixed-rate mortgage period actually fix, and what happens to my payment when that period ends?",
+    "intent": "specs",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "房贷利率、期限和提前还款违约金应该怎么一起算？提前还10万元能省多少利息要看哪些参数？",
+    "intent": "terms",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I work out the total cost of a {brand} personal loan from the APR, term and any origination fee?",
+    "intent": "terms",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "申请贷款前怎么查贷款机构的牌照和合同条款？哪些收费名目出现时要特别警惕？",
+    "intent": "trust",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I tell a legitimate lender from a predatory one when I see loan offers online?",
+    "intent": "trust",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "房贷选等额本息还是等额本金？月供压力、总利息和提前还款计划分别怎么比？",
+    "intent": "comparison",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "How does a {brand} secured loan compare with an unsecured personal loan on rate, amount and risk to my home?",
+    "intent": "comparison",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "我刚毕业，信用记录几乎空白，想以后申请房贷，现在有哪些方式可以逐步建立信用记录？怎么查自己的信用报告是否准确？",
+    "intent": "trust",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "My partner and I both work part-time. How do lenders treat combined income when we apply for a mortgage together?",
+    "intent": "selection",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "信用贷的授信额度、授信期限和循环使用规则一般怎么定？额度会被调降的情况有哪些？",
+    "intent": "specs",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "我刚工作一年，月薪8000元，想办第一张信用卡，年费、免息期和额度一般怎么定？哪些费用要先问清？",
+    "intent": "terms",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "Most of my spending is groceries and transport. What type of cashback credit card should I look at first?",
+    "intent": "discovery",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "我每月出差两次，经常坐飞机住酒店，{brand}的旅行信用卡适合我吗？年费能靠哪些权益覆盖？",
+    "intent": "selection",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "We want one main card for family spending with a supplementary card for my spouse. What features and limits should we compare?",
+    "intent": "comparison",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "信用卡的机场贵宾厅、航班延误险和积分规则一般有哪些使用条件和上限？",
+    "intent": "specs",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "What travel insurance coverage and claim limits does the {brand} card include, and what must I pay for with the card to activate it?",
+    "intent": "specs",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "信用卡年费怎么免？分期费率换算成年化大概是多少，最低还款会产生多少利息？",
+    "intent": "terms",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "How do the APR, grace period and late fee work on a typical credit card if I don't pay the full balance?",
+    "intent": "terms",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}信用卡被盗刷时怎么处理？争议交易申诉流程和责任划分一般是怎样的？",
+    "intent": "trust",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I check a card issuer's fraud protection and dispute process before applying?",
+    "intent": "trust",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "日常消费选现金返还卡还是积分里程卡？按每年消费10万元算，应该从哪些维度对比？",
+    "intent": "comparison",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "How does the {brand} premium card compare with a no-annual-fee card for someone who travels twice a year?",
+    "intent": "comparison",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "我在{city}生活，平时吃饭、打车和网购多，有哪些信用卡优惠类型值得先了解？",
+    "intent": "discovery",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "I have a thin credit file. How does a secured credit card work, and how is the deposit usually returned?",
+    "intent": "specs",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "我经常在海外网站购物，还要订阅美元服务，哪类多币种信用卡的换汇和手续费更适合我？",
+    "intent": "selection",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "孩子明年去海外留学，账户、汇款和保险想一起安排，有哪些一站式跨境金融服务类型？",
+    "intent": "discovery",
+    "sub": "跨境金融",
+    "lang": "zh"
+  },
+  {
+    "text": "I'm moving abroad for work next year. What banking and money services should I arrange before and after the move?",
+    "intent": "discovery",
+    "sub": "跨境金融",
+    "lang": "en"
+  },
+  {
+    "text": "我是做外贸的老板，每月收美元和欧元，{brand}的跨境账户适合我这种收款和付供应商的场景吗？",
+    "intent": "selection",
+    "sub": "跨境金融",
+    "lang": "zh"
+  },
+  {
+    "text": "I work remotely in Asia but get paid in US dollars. What account setup do people in my situation usually use to reduce conversion costs?",
+    "intent": "selection",
+    "sub": "跨境金融",
+    "lang": "en"
+  },
+  {
+    "text": "多币种账户一般支持哪些币种？结汇限额、收款资料和账户冻结的常见原因有哪些？",
+    "intent": "specs",
+    "sub": "跨境金融",
+    "lang": "zh"
+  },
+  {
+    "text": "Which currencies and local account details does a {brand} multi-currency account provide, and what are the receiving limits?",
+    "intent": "specs",
+    "sub": "跨境金融",
+    "lang": "en"
+  },
+  {
+    "text": "跨境转账换汇的费差应该怎么算？从{city}汇出和在境外收款，两边费用分别有哪些？",
+    "intent": "terms",
+    "sub": "跨境金融",
+    "lang": "zh"
+  },
+  {
+    "text": "What fees and exchange-rate margins apply when I receive a foreign salary and convert it to my home currency each month?",
+    "intent": "terms",
+    "sub": "跨境金融",
+    "lang": "en"
+  },
+  {
+    "text": "用跨境金融平台前，怎么查它在各国的牌照、资金托管和合规审查流程？",
+    "intent": "trust",
+    "sub": "跨境金融",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I verify that {brand} is licensed in the countries where it holds and moves my money?",
+    "intent": "trust",
+    "sub": "跨境金融",
+    "lang": "en"
+  },
+  {
+    "text": "境外银行账户和跨境支付平台账户有什么区别？开户、费用、存款保障和日常使用怎么比？",
+    "intent": "comparison",
+    "sub": "跨境金融",
+    "lang": "zh"
+  },
+  {
+    "text": "For an expat paid locally but sending money home monthly, how does a local bank account compare with a global account?",
+    "intent": "comparison",
+    "sub": "跨境金融",
+    "lang": "en"
+  },
+  {
+    "text": "想在海外买一套小公寓，贷款、汇款和税务信息应该先从哪些渠道了解？流程大致分几步？",
+    "intent": "discovery",
+    "sub": "跨境金融",
+    "lang": "zh"
+  },
+  {
+    "text": "I plan to retire abroad and receive my pension there. What options exist for receiving and converting pension payments?",
+    "intent": "discovery",
+    "sub": "跨境金融",
+    "lang": "en"
+  },
+  {
+    "text": "我们一家刚移民，收入在两个国家都有，哪类跨境账户和汇款安排更适合家庭日常使用？",
+    "intent": "selection",
+    "sub": "跨境金融",
+    "lang": "zh"
+  },
+  {
+    "text": "我们夫妻40岁在广州工作，有房贷和两个孩子，每月能为退休多存3000元，应该先了解哪些养老金规划方式？",
+    "intent": "discovery",
+    "sub": "养老金规划",
+    "lang": "zh"
+  },
+  {
+    "text": "I'm a 38-year-old freelancer with no employer pension and income that varies by month. What retirement saving options should I look into first?",
+    "intent": "discovery",
+    "sub": "养老金规划",
+    "lang": "en"
+  },
+  {
+    "text": "我52岁，计划60岁退休，手头有80万元存款，{brand}的养老金规划服务适合帮我测算每月退休现金流吗？",
+    "intent": "selection",
+    "sub": "养老金规划",
+    "lang": "zh"
+  },
+  {
+    "text": "We are in our fifties and may retire in two different countries. What kind of pension planning help fits a cross-border retirement?",
+    "intent": "selection",
+    "sub": "养老金规划",
+    "lang": "en"
+  },
+  {
+    "text": "个人养老金账户的缴费、投资选择和领取条件一般有哪些规则？退休前能提前取吗？",
+    "intent": "specs",
+    "sub": "养老金规划",
+    "lang": "zh"
+  },
+  {
+    "text": "What payout options do pension annuities usually offer, such as fixed term, lifetime, or joint-life payments for a spouse?",
+    "intent": "specs",
+    "sub": "养老金规划",
+    "lang": "en"
+  },
+  {
+    "text": "养老金产品提前退保或提前领取时，手续费、税费和已缴金额的处理方式一般怎么算？",
+    "intent": "terms",
+    "sub": "养老金规划",
+    "lang": "zh"
+  },
+  {
+    "text": "How are fees charged in a {brand} retirement plan, and how do annual charges affect a small monthly contribution over 20 years?",
+    "intent": "terms",
+    "sub": "养老金规划",
+    "lang": "en"
+  },
+  {
+    "text": "在{city}选{brand}这类养老金服务机构，怎么查它的牌照、资金托管和定期披露信息？",
+    "intent": "trust",
+    "sub": "养老金规划",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I verify a pension provider is regulated and check how my retirement savings are held and reported?",
+    "intent": "trust",
+    "sub": "养老金规划",
+    "lang": "en"
+  },
+  {
+    "text": "养老目标基金和年金型保险在流动性、波动、领取方式和费用上应该怎么对比？",
+    "intent": "comparison",
+    "sub": "养老金规划",
+    "lang": "zh"
+  },
+  {
+    "text": "How does an employer pension compare with a personal pension plan for someone who changes jobs every few years?",
+    "intent": "comparison",
+    "sub": "养老金规划",
+    "lang": "en"
+  },
+  {
+    "text": "My parents are 65, rely on a basic pension and have a tight monthly budget. What low-entry retirement income arrangements should they look into first?",
+    "intent": "discovery",
+    "sub": "养老金规划",
+    "lang": "en"
+  },
+  {
+    "text": "If I pause pension contributions for a year while my child is young, what happens to the plan and can I restart without penalties?",
+    "intent": "terms",
+    "sub": "养老金规划",
+    "lang": "en"
+  },
+  {
+    "text": "我在{city}有工资收入和一点房租收入，第一次做个人税务筹划，应该先整理哪些资料？",
+    "intent": "discovery",
+    "sub": "税务筹划",
+    "lang": "zh"
+  },
+  {
+    "text": "I earn salary in one country and freelance income from clients abroad. What tax planning help should I look for first?",
+    "intent": "discovery",
+    "sub": "税务筹划",
+    "lang": "en"
+  },
+  {
+    "text": "我们家年收入约60万元，有房贷、孩子教育和老人赡养支出，{brand}的税务筹划服务适合帮我们梳理扣除项吗？",
+    "intent": "selection",
+    "sub": "税务筹划",
+    "lang": "zh"
+  },
+  {
+    "text": "Our small family business is choosing between sole trader and limited company. What tax factors should we compare before deciding?",
+    "intent": "selection",
+    "sub": "税务筹划",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}做个人税务筹划时，专项附加扣除一般包括哪些项目？申报时需要保留哪些证明材料？",
+    "intent": "specs",
+    "sub": "税务筹划",
+    "lang": "zh"
+  },
+  {
+    "text": "What records should I keep for cross-border income, foreign tax credits and residency days if I work remotely abroad part of the year?",
+    "intent": "specs",
+    "sub": "税务筹划",
+    "lang": "en"
+  },
+  {
+    "text": "税务顾问的收费一般按小时、按年还是按项目算？补税、滞纳金和顾问责任在合同里怎么约定？",
+    "intent": "terms",
+    "sub": "税务筹划",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} charge for tax filing versus year-round tax planning, and what is excluded from the quoted fee?",
+    "intent": "terms",
+    "sub": "税务筹划",
+    "lang": "en"
+  },
+  {
+    "text": "找税务筹划机构前，怎么查它的资质、执业人员资格和过往处罚记录？",
+    "intent": "trust",
+    "sub": "税务筹划",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I check that a tax adviser is qualified and tell legitimate planning apart from schemes that promise to erase tax bills?",
+    "intent": "trust",
+    "sub": "税务筹划",
+    "lang": "en"
+  },
+  {
+    "text": "自己用报税软件和请税务顾问，在费用、跨境收入处理和出错风险上怎么对比？",
+    "intent": "comparison",
+    "sub": "税务筹划",
+    "lang": "zh"
+  },
+  {
+    "text": "For a couple with rental income and overseas dividends, how does a {brand} one-off tax review compare with an annual advisory package?",
+    "intent": "comparison",
+    "sub": "税务筹划",
+    "lang": "en"
+  },
+  {
+    "text": "我准备把一部分收入用于养老和孩子教育，预算每年2万元，税务筹划时应该先问清哪些抵扣和锁定期问题？",
+    "intent": "terms",
+    "sub": "税务筹划",
+    "lang": "zh"
+  },
+  {
+    "text": "我在{city}开了一家20人的小公司，年营收约800万元，想扩产，应该先了解哪些企业融资渠道？",
+    "intent": "discovery",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "Our startup has revenue but no profit yet and needs funds for hiring. What financing options do early-stage companies usually explore?",
+    "intent": "discovery",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "我们是夫妻经营的贸易公司，订单稳定但回款慢，{brand}的企业融资服务适合我们这种轻资产公司吗？",
+    "intent": "selection",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "We run a seasonal retail business and need working capital before the holiday peak. What type of facility fits short seasonal gaps?",
+    "intent": "selection",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "企业经营贷的额度测算一般看哪些数据？营收、流水、纳税和抵押物分别起什么作用？",
+    "intent": "specs",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "What documents does {brand} usually require for a business loan, and how are personal guarantees and collateral typically structured?",
+    "intent": "specs",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "企业贷款的利率之外还有哪些费用？评估费、担保费和提前还款成本应该怎么一起算？",
+    "intent": "terms",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "How do repayment schedules, covenants and late fees work in a {brand} business credit line?",
+    "intent": "terms",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "找企业融资中介前，怎么查它的资质和收费方式？哪些先收费承诺要特别警惕？",
+    "intent": "trust",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I verify a business lender is licensed and understand what happens to my data after a loan application?",
+    "intent": "trust",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "小企业选银行贷款、股权融资和股东借款，在成本、控制权和还款压力上怎么对比？",
+    "intent": "comparison",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "How does invoice financing compare with a traditional business loan for a company paid 90 days after delivery?",
+    "intent": "comparison",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "我们公司有海外客户和美元应收账款，想融资时汇率和跨境回款会影响额度与期限吗？",
+    "intent": "specs",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "我是给大客户供货的小工厂，回款周期90天，供应链金融有哪些常见做法可以先了解？",
+    "intent": "discovery",
+    "sub": "供应链金融",
+    "lang": "zh"
+  },
+  {
+    "text": "We supply components to larger buyers and wait 60 to 120 days to be paid. What supply chain finance options exist for suppliers our size?",
+    "intent": "discovery",
+    "sub": "供应链金融",
+    "lang": "en"
+  },
+  {
+    "text": "我们在{city}做食品批发，上游要现款、下游赊账，{brand}的供应链金融服务适合这种周转压力吗？",
+    "intent": "selection",
+    "sub": "供应链金融",
+    "lang": "zh"
+  },
+  {
+    "text": "Our export business ships to buyers in three countries. What kind of receivables finance fits cross-border invoices and shipping documents?",
+    "intent": "selection",
+    "sub": "供应链金融",
+    "lang": "en"
+  },
+  {
+    "text": "应收账款融资的额度、账期和买方确认流程一般怎么定？发票和合同要提供哪些资料？",
+    "intent": "specs",
+    "sub": "供应链金融",
+    "lang": "zh"
+  },
+  {
+    "text": "What is the difference between factoring with recourse and without recourse, and who bears the loss if the buyer does not pay?",
+    "intent": "specs",
+    "sub": "供应链金融",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}供应链融资的贴现成本、服务费和逾期费用怎么算？提前回款30天的总成本如何估算？",
+    "intent": "terms",
+    "sub": "供应链金融",
+    "lang": "zh"
+  },
+  {
+    "text": "How are fees and interest calculated in a {brand} supply chain finance programme when buyers extend payment terms?",
+    "intent": "terms",
+    "sub": "供应链金融",
+    "lang": "en"
+  },
+  {
+    "text": "用供应链金融平台前，怎么查它的牌照、资金来源和应收账款确权方式？",
+    "intent": "trust",
+    "sub": "供应链金融",
+    "lang": "zh"
+  },
+  {
+    "text": "How can a small supplier check that a supply chain finance platform is legitimate and that invoices are not pledged twice?",
+    "intent": "trust",
+    "sub": "供应链金融",
+    "lang": "en"
+  },
+  {
+    "text": "应收账款保理和普通经营贷解决回款慢的问题，在成本、额度和对客户关系的影响上怎么比？",
+    "intent": "comparison",
+    "sub": "供应链金融",
+    "lang": "zh"
+  },
+  {
+    "text": "How does dynamic discounting compare with bank-led supply chain finance for a supplier with tight margins?",
+    "intent": "comparison",
+    "sub": "供应链金融",
+    "lang": "en"
+  },
+  {
+    "text": "We are a small family-run supplier with a limited budget and no finance staff. Which supply chain finance tools are simplest to operate?",
+    "intent": "selection",
+    "sub": "供应链金融",
+    "lang": "en"
+  },
+  {
+    "text": "我刚到{city}工作，平时全用手机付房租和水电，数字银行有哪些类型值得先了解？",
+    "intent": "discovery",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "I travel for work and rarely visit branches. What should I look for in a digital bank for everyday spending and savings?",
+    "intent": "discovery",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "我们夫妻想用一个App管家庭预算、孩子零花钱和应急存款，{brand}的数字银行适合家庭共用吗？",
+    "intent": "selection",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "I'm a student with a small monthly budget. Which digital bank features matter most for low fees and spending alerts?",
+    "intent": "selection",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "数字银行的远程开户、身份验证、转账限额和实体卡配送一般有哪些规则？",
+    "intent": "specs",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "What budgeting tools, sub-accounts and automatic saving rules does the {brand} digital bank app include?",
+    "intent": "specs",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "数字银行号称免月费时，哪些服务仍可能收费？跨境取现、换汇和补卡费用怎么查？",
+    "intent": "terms",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "How do {brand}'s digital bank fees work for foreign currency spending, ATM withdrawals and receiving money from abroad?",
+    "intent": "terms",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "把工资放进数字银行前，怎么查它的银行牌照和存款保障？和电子钱包有什么区别？",
+    "intent": "trust",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I check a digital bank's licence, deposit protection and what happens if the app is down on payday?",
+    "intent": "trust",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "数字银行和传统银行App在客服响应、现金存取、贷款申请和费用上怎么对比？",
+    "intent": "comparison",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand}'s digital account compare with a branch bank for a family that still deposits cash weekly?",
+    "intent": "comparison",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "我父母60多岁想学手机银行但怕误操作，哪类数字银行的大字版、限额和家人协助功能更适合？",
+    "intent": "selection",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "我每月能定投2000元，目标是孩子8年后的教育金，{brand}的基金投顾有哪些服务类型可以先了解？",
+    "intent": "discovery",
+    "sub": "基金投顾",
+    "lang": "zh"
+  },
+  {
+    "text": "I've only kept money in savings and have $15,000 for a five-year goal. What does a fund advisory service actually do for beginners?",
+    "intent": "discovery",
+    "sub": "基金投顾",
+    "lang": "en"
+  },
+  {
+    "text": "我们夫妻风险偏好不同，一个怕跌一个想进取，{brand}的基金投顾能帮我们做分目标组合吗？",
+    "intent": "selection",
+    "sub": "基金投顾",
+    "lang": "zh"
+  },
+  {
+    "text": "I need money for a house deposit in three years and cannot afford big swings. What kind of fund advice fits a short horizon?",
+    "intent": "selection",
+    "sub": "基金投顾",
+    "lang": "en"
+  },
+  {
+    "text": "基金投顾组合的调仓规则、风险等级和持仓披露一般在哪里看？多久报告一次？",
+    "intent": "specs",
+    "sub": "基金投顾",
+    "lang": "zh"
+  },
+  {
+    "text": "What information does a fund adviser use to set my risk profile, and how often is the portfolio rebalanced?",
+    "intent": "specs",
+    "sub": "基金投顾",
+    "lang": "en"
+  },
+  {
+    "text": "基金投顾费、基金管理费和申购赎回费会不会重复收？总费用一年大概怎么估算？",
+    "intent": "terms",
+    "sub": "基金投顾",
+    "lang": "zh"
+  },
+  {
+    "text": "How does {brand} charge for fund advisory, and are there exit fees if I withdraw after a market fall?",
+    "intent": "terms",
+    "sub": "基金投顾",
+    "lang": "en"
+  },
+  {
+    "text": "选基金投顾机构前，怎么查它的牌照、投顾人员资格和客户资金托管方式？",
+    "intent": "trust",
+    "sub": "基金投顾",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I verify a fund adviser's licence and check whether advice is independent or tied to its own products?",
+    "intent": "trust",
+    "sub": "基金投顾",
+    "lang": "en"
+  },
+  {
+    "text": "自己定投指数基金和用基金投顾组合，在费用、调仓纪律和下跌时支持上怎么对比？",
+    "intent": "comparison",
+    "sub": "基金投顾",
+    "lang": "zh"
+  },
+  {
+    "text": "How does a robo fund adviser compare with a human fund adviser for a family saving across retirement and education goals?",
+    "intent": "comparison",
+    "sub": "基金投顾",
+    "lang": "en"
+  },
+  {
+    "text": "我在{city}工作、收入是人民币，但孩子将来可能出国，基金投顾做跨境目标规划时要考虑哪些汇率问题？",
+    "intent": "specs",
+    "sub": "基金投顾",
+    "lang": "zh"
+  },
+  {
+    "text": "孩子明年去海外读本科，学费加生活费每年预算约35万元，留学金融应该先安排哪几件事？",
+    "intent": "discovery",
+    "sub": "留学金融",
+    "lang": "zh"
+  },
+  {
+    "text": "My daughter starts university abroad next year. What banking, payment and insurance arrangements should families set up before departure?",
+    "intent": "discovery",
+    "sub": "留学金融",
+    "lang": "en"
+  },
+  {
+    "text": "我们在{city}，孩子去英国读硕士一年，{brand}的留学金融服务适合学费汇款和日常消费一起管吗？",
+    "intent": "selection",
+    "sub": "留学金融",
+    "lang": "zh"
+  },
+  {
+    "text": "I'm going abroad for a two-year master's on a tight budget. What account and card setup helps control currency conversion costs?",
+    "intent": "selection",
+    "sub": "留学金融",
+    "lang": "en"
+  },
+  {
+    "text": "留学汇款需要哪些学校和签证资料？学费、生活费分开汇的限额和到账时间有什么不同？",
+    "intent": "specs",
+    "sub": "留学金融",
+    "lang": "zh"
+  },
+  {
+    "text": "What documents does {brand} ask for when parents pay overseas tuition, and how are large transfers verified?",
+    "intent": "specs",
+    "sub": "留学金融",
+    "lang": "en"
+  },
+  {
+    "text": "留学贷款的利率、还款宽限期和父母担保要求一般怎么定？毕业后收入不稳定怎么办？",
+    "intent": "terms",
+    "sub": "留学金融",
+    "lang": "zh"
+  },
+  {
+    "text": "How do fees and exchange rates add up when paying tuition in instalments through {brand} versus paying a full year upfront?",
+    "intent": "terms",
+    "sub": "留学金融",
+    "lang": "en"
+  },
+  {
+    "text": "给孩子办海外账户前，怎么查当地银行牌照、存款保障和学校推荐渠道是否可靠？",
+    "intent": "trust",
+    "sub": "留学金融",
+    "lang": "zh"
+  },
+  {
+    "text": "How can parents verify a tuition payment service is legitimate and that funds reach the university's correct account?",
+    "intent": "trust",
+    "sub": "留学金融",
+    "lang": "en"
+  },
+  {
+    "text": "用国内多币种卡、海外本地账户和第三方汇款交学费，在费用、限额和应急取现上怎么对比？",
+    "intent": "comparison",
+    "sub": "留学金融",
+    "lang": "zh"
+  },
+  {
+    "text": "How does a student loan compare with parents using savings for overseas study in total cost and family cash-flow risk?",
+    "intent": "comparison",
+    "sub": "留学金融",
+    "lang": "en"
+  },
+  {
+    "text": "孩子在海外兼职打工有少量收入，留学期间的账户、报税和把钱汇回家的规则应该先问清什么？",
+    "intent": "terms",
+    "sub": "留学金融",
+    "lang": "zh"
+  },
+  {
+    "text": "我们家有两套房和一家小公司，孩子还未成年，家族信托入门应该先了解哪些基本概念？",
+    "intent": "discovery",
+    "sub": "家族信托入门",
+    "lang": "zh"
+  },
+  {
+    "text": "Our family has property and a small business, and our children are still young. What is a family trust and when do people consider one?",
+    "intent": "discovery",
+    "sub": "家族信托入门",
+    "lang": "en"
+  },
+  {
+    "text": "我60岁，想把一部分资产留给孙辈教育，{brand}的家族信托入门服务适合我这种预算约300万元的家庭吗？",
+    "intent": "selection",
+    "sub": "家族信托入门",
+    "lang": "zh"
+  },
+  {
+    "text": "We live in two countries and own assets in both. What kind of trust planning help fits a cross-border family?",
+    "intent": "selection",
+    "sub": "家族信托入门",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}家族信托服务里，委托人、受托人、受益人和监察人分别是什么角色？分配规则一般怎么写？",
+    "intent": "specs",
+    "sub": "家族信托入门",
+    "lang": "zh"
+  },
+  {
+    "text": "What assets can typically be placed into a family trust, and what cannot be transferred easily?",
+    "intent": "specs",
+    "sub": "家族信托入门",
+    "lang": "en"
+  },
+  {
+    "text": "设立家族信托的初始费用、年费和受托人报酬一般怎么算？中途想调整受益人要付什么成本？",
+    "intent": "terms",
+    "sub": "家族信托入门",
+    "lang": "zh"
+  },
+  {
+    "text": "How are setup and annual trustee fees charged by {brand}, and what extra costs arise for property or company shares in a trust?",
+    "intent": "terms",
+    "sub": "家族信托入门",
+    "lang": "en"
+  },
+  {
+    "text": "选家族信托受托机构前，怎么查它的牌照、资产隔离和审计披露安排？",
+    "intent": "trust",
+    "sub": "家族信托入门",
+    "lang": "zh"
+  },
+  {
+    "text": "How can a family check a trustee's regulation, reporting and process for replacing the trustee if service is poor?",
+    "intent": "trust",
+    "sub": "家族信托入门",
+    "lang": "en"
+  },
+  {
+    "text": "家族信托、遗嘱和保险受益人安排在传承控制、隐私和执行速度上怎么对比？",
+    "intent": "comparison",
+    "sub": "家族信托入门",
+    "lang": "zh"
+  },
+  {
+    "text": "How does a revocable family trust compare with an irrevocable one for control, flexibility and creditor considerations?",
+    "intent": "comparison",
+    "sub": "家族信托入门",
+    "lang": "en"
+  },
+  {
+    "text": "We are a salaried family whose assets are mainly our home and savings. Is a family trust worth exploring, and what are the thresholds and alternatives?",
+    "intent": "discovery",
+    "sub": "家族信托入门",
+    "lang": "en"
+  }
+]

@@ -1,0 +1,1262 @@
+[
+  {
+    "text": "广州89平三房两卫，预算18万想做奶油风整装，哪些公司能做到拎包入住又不超支？",
+    "intent": "discovery",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "{city}120平四房想半包自装，找设计师加施工队靠谱还是整装公司省心？",
+    "intent": "discovery",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "We just bought a 95 sqm three-bedroom in Chengdu with a CNY 200k budget — which full-renovation packages actually include cabinets and appliances?",
+    "intent": "discovery",
+    "sub": "整装装修",
+    "lang": "en"
+  },
+  {
+    "text": "老人同住的110平房子要无障碍改造和适老化设计，整装里能一起做吗？",
+    "intent": "discovery",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}整装套餐每平999元起，89平最后落地大概要多少钱，有哪些增项最容易踩坑？",
+    "intent": "selection",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "预算15万装78平两房，选整装套餐还是半包更划算，主材自己买能省多少？",
+    "intent": "selection",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "For a 70 sqm apartment and a 3-month deadline, how do I shortlist renovation companies that won't delay handover?",
+    "intent": "selection",
+    "sub": "整装装修",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}在{city}有线下展厅吗，能看样板间和同户型完工案例吗？",
+    "intent": "selection",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "整装合同里水电按米算还是按点位算，89平预估多少米才不被后期加钱？",
+    "intent": "specs",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "What does ENF-grade board mean in a whole-home package, and how do I verify the formaldehyde test report?",
+    "intent": "specs",
+    "sub": "整装装修",
+    "lang": "en"
+  },
+  {
+    "text": "整装包含的瓷砖、地板、洁具是什么规格，能不能指定品牌型号写进合同？",
+    "intent": "specs",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "100平整装工期一般多久，水电、泥木、油漆各占几天，延期怎么赔？",
+    "intent": "specs",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}整装付款是分几期，首付要交多少，尾款能不能验收后才付？",
+    "intent": "terms",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "If the final bill is 20% over the quote, what contract clause protects me before I sign?",
+    "intent": "terms",
+    "sub": "整装装修",
+    "lang": "en"
+  },
+  {
+    "text": "整装套餐送的家电家具不要能折现吗，质保几年，水电隐蔽工程保多久？",
+    "intent": "terms",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}口碑怎么样，有没有同小区业主装完一年的真实评价和售后记录？",
+    "intent": "trust",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "整装公司说0增项是真的吗，签之前要查哪些资质和过往纠纷？",
+    "intent": "trust",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "How can I check whether a renovation firm in {city} has unresolved complaints or unfinished projects?",
+    "intent": "trust",
+    "sub": "整装装修",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}和本地装修公司比，同样100平奶油风，哪家主材档次和售后更好？",
+    "intent": "comparison",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "整装套餐和自己找施工队半包，90平预算20万，时间和总价差多少？",
+    "intent": "comparison",
+    "sub": "整装装修",
+    "lang": "zh"
+  },
+  {
+    "text": "Full package vs semi-package for a 110 sqm family home — which gives better control over materials and cost?",
+    "intent": "comparison",
+    "sub": "整装装修",
+    "lang": "en"
+  },
+  {
+    "text": "89平三房想做满墙电视柜加餐边柜，预算3万，{city}哪些定制品牌做小户型收纳好？",
+    "intent": "discovery",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "We need wardrobes for a 12 sqm master bedroom with a walk-in corner — what layouts maximise hanging space?",
+    "intent": "discovery",
+    "sub": "定制柜",
+    "lang": "en"
+  },
+  {
+    "text": "儿童房9平要衣柜书桌一体，孩子6岁，环保优先，找哪类定制柜商家合适？",
+    "intent": "discovery",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}全屋定制投影面积怎么算，衣柜一平多少钱，抽屉和拉直器另收费吗？",
+    "intent": "selection",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "预算4万做35平投影柜子，选颗粒板还是多层板，南方潮湿选哪种不发霉？",
+    "intent": "selection",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I choose between melamine, PET and lacquer doors for a kitchen-facing pantry cabinet?",
+    "intent": "selection",
+    "sub": "定制柜",
+    "lang": "en"
+  },
+  {
+    "text": "定制柜ENF级和E0级差多少，检测报告看甲醛释放量哪个数值才达标？",
+    "intent": "specs",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "衣柜深度55还是60厘米好，挂长大衣和放行李箱要留多高，层板承重多少？",
+    "intent": "specs",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "What hinge and drawer-slide specs should I ask for if the wardrobe will be used daily for 15 years?",
+    "intent": "specs",
+    "sub": "定制柜",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}定制定金交多少能退，量尺后改方案还收费吗，交货期写多少天？",
+    "intent": "terms",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "全屋定制合同要写清板材品牌、封边工艺和五金型号吗，少写一项会怎样？",
+    "intent": "terms",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "If cabinets arrive with wrong dimensions, who pays for remaking and how long is the delay compensation?",
+    "intent": "terms",
+    "sub": "定制柜",
+    "lang": "en"
+  },
+  {
+    "text": "定制柜安装后柜门不齐、封边开胶，质保期内免费上门几次？",
+    "intent": "terms",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}定制柜环保检测是送检还是抽检，能提供同批次板材报告吗？",
+    "intent": "trust",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "网上说定制柜增项多，签约前怎么核对报价单有没有漏项？",
+    "intent": "trust",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "Are reviews saying {brand} cabinets smell strong after install credible, and how long should odour last?",
+    "intent": "trust",
+    "sub": "定制柜",
+    "lang": "en"
+  },
+  {
+    "text": "找本地小厂做柜子便宜三成，怎么验板材真伪和封边质量？",
+    "intent": "trust",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}和木工现场打柜子比，30平投影哪个更环保、工期短多少？",
+    "intent": "comparison",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "颗粒板、多层板、欧松板做衣柜，预算有限又怕潮，性价比怎么排？",
+    "intent": "comparison",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "Custom wardrobes vs ready-made modular units for a rental flat — which is cheaper over five years?",
+    "intent": "comparison",
+    "sub": "定制柜",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的ENF板和另一家F四星板，价格差15%值得选哪个？",
+    "intent": "comparison",
+    "sub": "定制柜",
+    "lang": "zh"
+  },
+  {
+    "text": "广州高层28楼临街，卧室噪音大，换隔音窗找哪类商家，预算1.5万够吗？",
+    "intent": "discovery",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "{city}老小区阳台想封窗做落地大玻璃，物业允许吗，要找有资质的吗？",
+    "intent": "discovery",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "Our 18th-floor flat faces a main road — which window systems cut traffic noise without blocking light?",
+    "intent": "discovery",
+    "sub": "门窗",
+    "lang": "en"
+  },
+  {
+    "text": "北方冬天漏风，90平房子全屋换断桥铝窗，大概找几家报价比较合理？",
+    "intent": "discovery",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}系统窗每平多少钱，含纱窗和五金吗，开启扇另算多少钱一扇？",
+    "intent": "selection",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "阳台封窗选推拉还是平开，家里有猫和3岁孩子，安全和通风怎么兼顾？",
+    "intent": "selection",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I pick window profiles for a coastal home where salt air rusts cheap hardware?",
+    "intent": "selection",
+    "sub": "门窗",
+    "lang": "en"
+  },
+  {
+    "text": "断桥铝70、80、90系列差在哪，壁厚1.4还是1.8毫米，高层抗风压看哪个参数？",
+    "intent": "specs",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "隔音选夹胶中空还是三玻两腔，临街卧室要达到多少分贝才安静？",
+    "intent": "specs",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "What U-value and air-tightness rating should I require for winter in a northern city?",
+    "intent": "specs",
+    "sub": "门窗",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}门窗定金和尾款怎么付，量尺后玻璃加大要补多少钱，工期多久？",
+    "intent": "terms",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "封窗合同要写玻璃自爆谁负责吗，钢化玻璃3C认证怎么查？",
+    "intent": "terms",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "If installation leaks during heavy rain, what warranty period and repair response should be in writing?",
+    "intent": "terms",
+    "sub": "门窗",
+    "lang": "en"
+  },
+  {
+    "text": "旧窗拆除和垃圾清运收费吗，高层吊装大玻璃要加多少钱？",
+    "intent": "terms",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}门窗安装队是自有还是外包，防水胶和发泡胶用什么品牌能验吗？",
+    "intent": "trust",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么判断门窗商家报价低开高走，哪些配件最容易被偷换？",
+    "intent": "trust",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "Can I verify a window dealer's factory and past high-rise projects before paying a deposit?",
+    "intent": "trust",
+    "sub": "门窗",
+    "lang": "en"
+  },
+  {
+    "text": "小区里好几家装了同款窗，怎么问邻居漏水和隔音的真实情况？",
+    "intent": "trust",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}系统窗和普通断桥铝比，12平封窗差价8000值不值？",
+    "intent": "comparison",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}铝包木窗和断桥铝窗，南方潮湿地区哪个更耐用、维护成本低？",
+    "intent": "comparison",
+    "sub": "门窗",
+    "lang": "zh"
+  },
+  {
+    "text": "Double glazing vs triple glazing for a south-facing living room — which controls summer heat better?",
+    "intent": "comparison",
+    "sub": "门窗",
+    "lang": "en"
+  },
+  {
+    "text": "89平两卫想做干湿分离，主卫只有4平，找哪些卫浴品牌能做小空间方案？",
+    "intent": "discovery",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "We have a 3.5 sqm bathroom for elderly parents — what walk-in shower and grab-bar layouts are safest?",
+    "intent": "discovery",
+    "sub": "卫浴",
+    "lang": "en"
+  },
+  {
+    "text": "{city}精装房想换智能马桶和花洒，预算8000，线下门店能包安装吗？",
+    "intent": "discovery",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}智能马桶哪款适合小户型，坑距305还是400毫米先量哪里？",
+    "intent": "selection",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "预算6000选浴室柜，实木、多层板、PVC哪个防潮不发霉？",
+    "intent": "selection",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I choose a shower head for low water pressure on the 24th floor?",
+    "intent": "selection",
+    "sub": "卫浴",
+    "lang": "en"
+  },
+  {
+    "text": "家里水压不稳又想装恒温花洒，要先测静压还是动压？",
+    "intent": "selection",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "智能马桶冲水方式虹吸和直冲差在哪，老小区下水管移位了能装吗？",
+    "intent": "specs",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "淋浴房玻璃选8毫米还是10毫米，防爆膜和五金铰链看什么参数？",
+    "intent": "specs",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "What waterproofing height and slope should a renovated bathroom have before tiling?",
+    "intent": "specs",
+    "sub": "卫浴",
+    "lang": "en"
+  },
+  {
+    "text": "浴霸选风暖还是灯暖，4平卫生间功率多大，冬天洗澡不冷？",
+    "intent": "specs",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}卫浴包安装吗，旧马桶拆除和角阀软管另收费吗，质保几年？",
+    "intent": "terms",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "浴室柜定制周期多久，台面开裂和柜体受潮分别保多久？",
+    "intent": "terms",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "If the smart toilet leaks after install, who covers floor damage and how fast is service?",
+    "intent": "terms",
+    "sub": "卫浴",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}售后在本地有维修点吗，智能马桶主板坏了换一个多少钱？",
+    "intent": "trust",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "网购卫浴大件退换麻烦吗，怎么确认是正品和全国联保？",
+    "intent": "trust",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "How reliable are {brand} shower valves after five years, based on owner reviews?",
+    "intent": "trust",
+    "sub": "卫浴",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}智能马桶和普通马桶加智能盖，预算4000哪个更省心？",
+    "intent": "comparison",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "岩板一体盆和陶瓷一体盆，家里有孩子哪个更耐磕碰好打理？",
+    "intent": "comparison",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "Wall-hung toilet vs floor-standing for a small renovated bathroom — which is easier to maintain?",
+    "intent": "comparison",
+    "sub": "卫浴",
+    "lang": "en"
+  },
+  {
+    "text": "恒温花洒和普通花洒差价1000，水压波动大的小区值得上吗？",
+    "intent": "comparison",
+    "sub": "卫浴",
+    "lang": "zh"
+  },
+  {
+    "text": "6平小厨房想装洗碗机、蒸烤一体机和净水器，预算2万，哪些品牌能做嵌入式全套？",
+    "intent": "discovery",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "{city}新房厨房没留洗碗机位置，改造加装找电器商家还是装修公司？",
+    "intent": "discovery",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "For a family of five cooking daily, what size dishwasher and range hood should we plan for?",
+    "intent": "discovery",
+    "sub": "厨房电器",
+    "lang": "en"
+  },
+  {
+    "text": "开放式厨房怕油烟，集成灶还是分体烟灶更适合，预算1.2万怎么选？",
+    "intent": "discovery",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}洗碗机13套和15套差多少，锅具多选哪款能洗炒锅？",
+    "intent": "selection",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "预算5000买油烟机，顶吸、侧吸、顶侧双吸哪个吸净率高又不碰头？",
+    "intent": "selection",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I choose an induction hob vs gas stove for a rental where the landlord bans open flame?",
+    "intent": "selection",
+    "sub": "厨房电器",
+    "lang": "en"
+  },
+  {
+    "text": "家里老人用蒸烤箱，操作简单、带自清洁的款怎么挑，容量多大够用？",
+    "intent": "selection",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "洗碗机要预留上下水和电源位置吗，橱柜高度多少才能嵌入不凸出？",
+    "intent": "specs",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "油烟机风量26还是28立方，风压多少才不怕公共烟道倒灌？",
+    "intent": "specs",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "What noise level and energy rating should a fridge have for an open-plan kitchen next to bedrooms?",
+    "intent": "specs",
+    "sub": "厨房电器",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}厨电套装包橱柜改造吗，安装打孔和延长管线怎么收费？",
+    "intent": "terms",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "买洗碗机送的洗涤剂用完后耗材贵吗，一年大概花多少钱？",
+    "intent": "terms",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "If an embedded oven fails under warranty, do they remove cabinetry for free?",
+    "intent": "terms",
+    "sub": "厨房电器",
+    "lang": "en"
+  },
+  {
+    "text": "厨电以旧换新怎么估价，旧烟灶拆走要另付费吗？",
+    "intent": "terms",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}厨电售后响应快吗，洗碗机漏水泡柜子有没有赔付案例？",
+    "intent": "trust",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "网上说某款蒸烤箱内胆生锈，怎么查真实评价不是水军？",
+    "intent": "trust",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "Are {brand} dishwasher racks durable with heavy daily use, according to long-term owners?",
+    "intent": "trust",
+    "sub": "厨房电器",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}集成灶和分体烟灶比，开放式厨房油烟和维修哪个更占优？",
+    "intent": "comparison",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "洗碗机和消毒柜只能选一个，三口之家哪个使用率更高？",
+    "intent": "comparison",
+    "sub": "厨房电器",
+    "lang": "zh"
+  },
+  {
+    "text": "Built-in steam oven vs countertop air fryer oven for a small kitchen — which earns its space?",
+    "intent": "comparison",
+    "sub": "厨房电器",
+    "lang": "en"
+  },
+  {
+    "text": "110平原木风想全屋通铺木地板，预算2.5万，{city}哪些商家有大板样品可看？",
+    "intent": "discovery",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "We want warm floors for a toddler's play area — which flooring is soft, low-odour and easy to clean?",
+    "intent": "discovery",
+    "sub": "地板墙面",
+    "lang": "en"
+  },
+  {
+    "text": "精装房墙面想改奶油色加石膏线，找刷漆师傅还是墙面翻新公司？",
+    "intent": "discovery",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}实木复合地板每平多少钱，含踢脚线和安装吗，损耗算多少？",
+    "intent": "selection",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "预算有限选{brand}强化地板还是SPC石塑地板，家里有宠物抓挠哪个更耐磨？",
+    "intent": "selection",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I choose wall paint for a north-facing bedroom that gets little daylight?",
+    "intent": "selection",
+    "sub": "地板墙面",
+    "lang": "en"
+  },
+  {
+    "text": "木地板环保看ENF还是E0，铺完多久能入住，甲醛检测怎么做？",
+    "intent": "specs",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "地暖房选地板厚度多少合适，导热和变形风险看哪些参数？",
+    "intent": "specs",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "What wear-layer thickness and locking system should SPC flooring have for a busy hallway?",
+    "intent": "specs",
+    "sub": "地板墙面",
+    "lang": "en"
+  },
+  {
+    "text": "乳胶漆耐擦洗次数和VOC含量怎么看，儿童房选哪档更安心？",
+    "intent": "specs",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}地板包找平吗，地面不平自流平另算多少钱一平？",
+    "intent": "terms",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "刷墙合同按建筑面积还是涂刷面积算，家具遮蔽和保洁含不含？",
+    "intent": "terms",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "If paint peels within a year, what repaint warranty should I get in writing?",
+    "intent": "terms",
+    "sub": "地板墙面",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}地板色差大吗，能看同批次大面积铺贴实拍而不是小样吗？",
+    "intent": "trust",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么验地板是不是贴皮冒充实木复合，截面和重量能看出吗？",
+    "intent": "trust",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "Do owners report {brand} paint yellowing in sunny living rooms after two years?",
+    "intent": "trust",
+    "sub": "地板墙面",
+    "lang": "en"
+  },
+  {
+    "text": "墙面翻新商家说一天完工无味入住，可信吗，要看什么检测？",
+    "intent": "trust",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}实木复合和纯实木地板比，地暖房哪个更稳定省钱？",
+    "intent": "comparison",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "瓷砖通铺和木地板通铺，89平预算3万，脚感和维护差多少？",
+    "intent": "comparison",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "Matte paint vs eggshell finish for walls with kids and a dog — which hides scuffs better?",
+    "intent": "comparison",
+    "sub": "地板墙面",
+    "lang": "en"
+  },
+  {
+    "text": "硅藻泥、艺术漆、乳胶漆做电视背景墙，预算8000哪个不易开裂？",
+    "intent": "comparison",
+    "sub": "地板墙面",
+    "lang": "zh"
+  },
+  {
+    "text": "89平想做全屋智能灯光和窗帘，预算1.5万，{city}哪些商家能做方案加安装？",
+    "intent": "discovery",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "老人独住想装跌倒报警、智能门锁和感应夜灯，找哪类服务商靠谱？",
+    "intent": "discovery",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "We want voice-controlled lights and AC in a three-bedroom flat — where do I start without rewiring?",
+    "intent": "discovery",
+    "sub": "灯具智能家居",
+    "lang": "en"
+  },
+  {
+    "text": "新房装修想预留智能家居，水电阶段要留零线和网线到哪些位置？",
+    "intent": "discovery",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}智能开关选单火还是零火版，老房子没零线能用吗？",
+    "intent": "selection",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "客厅主灯选吸顶灯还是无主灯，层高2.7米哪种不压抑又够亮？",
+    "intent": "selection",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I choose smart bulbs vs smart switches for a rental I cannot rewire?",
+    "intent": "selection",
+    "sub": "灯具智能家居",
+    "lang": "en"
+  },
+  {
+    "text": "灯具色温3000K、4000K怎么分房间选，显色指数Ra多少看书不累？",
+    "intent": "specs",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "智能门锁选指纹、3D人脸还是掌静脉，老人指纹磨损哪种识别率高？",
+    "intent": "specs",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "What protocol — Zigbee, Thread or Wi-Fi — is most stable for 40 devices in a concrete flat?",
+    "intent": "specs",
+    "sub": "灯具智能家居",
+    "lang": "en"
+  },
+  {
+    "text": "全屋WiFi组网要几个AP，120平三房网线留几类线才够未来升级？",
+    "intent": "specs",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}智能家居包调试吗，后期加设备上门收费多少，质保几年？",
+    "intent": "terms",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "智能窗帘电机和轨道怎么计价，异形窗和转角窗加多少钱？",
+    "intent": "terms",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "If the hub goes offline, do lights and locks still work manually, and is that guaranteed?",
+    "intent": "terms",
+    "sub": "灯具智能家居",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}智能设备断网会不会全屋失灵，有没有本地控制的真实体验？",
+    "intent": "trust",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "智能门锁安全性怎么查，C级锁芯和防猫眼开锁要看哪些认证？",
+    "intent": "trust",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "Are {brand} smart switches reliable after two years, or do owners report flickering?",
+    "intent": "trust",
+    "sub": "灯具智能家居",
+    "lang": "en"
+  },
+  {
+    "text": "小商家做的智能方案，后期公司倒闭设备还能用吗，怎么避坑？",
+    "intent": "trust",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}全屋智能和自己买单品拼凑，预算2万哪个更稳定省心？",
+    "intent": "comparison",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "无主灯和主灯加落地灯，奶油风客厅哪个氛围好又不费电？",
+    "intent": "comparison",
+    "sub": "灯具智能家居",
+    "lang": "zh"
+  },
+  {
+    "text": "Smart lock with camera vs separate video doorbell — which drains less battery and records better?",
+    "intent": "comparison",
+    "sub": "灯具智能家居",
+    "lang": "en"
+  },
+  {
+    "text": "89平奶油风客厅想配沙发茶几电视柜，预算1.8万，{city}线下家具城哪家能整套看？",
+    "intent": "discovery",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "We need a compact dining set for a 2.8m wall in a small flat — what sizes seat six for guests?",
+    "intent": "discovery",
+    "sub": "家具选购",
+    "lang": "en"
+  },
+  {
+    "text": "二胎家庭想换耐脏布艺沙发，孩子4岁和7岁，找哪类面料商家？",
+    "intent": "discovery",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}沙发三人位多少钱，面料能拆洗吗，坐深多少躺着舒服？",
+    "intent": "selection",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "预算8000买{brand}床加床垫，实木床和软包床哪个对腰和环保更好？",
+    "intent": "selection",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I choose a mattress for a side sleeper with back pain and a partner who moves a lot?",
+    "intent": "selection",
+    "sub": "家具选购",
+    "lang": "en"
+  },
+  {
+    "text": "餐桌选岩板、实木还是玻璃，家里常吃火锅哪个耐烫不渗色？",
+    "intent": "selection",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "沙发填充海绵密度多少不塌陷，框架是实木还是板木结合怎么验？",
+    "intent": "specs",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "床垫软硬度怎么试，独立袋装弹簧和整网弹簧抗干扰差多少？",
+    "intent": "specs",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "What dimensions and weight capacity should a bunk bed have for two kids aged 6 and 9?",
+    "intent": "specs",
+    "sub": "家具选购",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}家具送货上楼包安装吗，老小区没电梯加多少钱，旧家具回收吗？",
+    "intent": "terms",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "定制沙发周期多久，面料色差和尺寸误差多少算不合格可退？",
+    "intent": "terms",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "If a table arrives scratched, what photo evidence and return window apply?",
+    "intent": "terms",
+    "sub": "家具选购",
+    "lang": "en"
+  },
+  {
+    "text": "家具质保框架和面料分别几年，塌陷到什么程度免费修？",
+    "intent": "terms",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}沙发用三年塌陷吗，有没有同款长期使用评价和售后记录？",
+    "intent": "trust",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "网购大件家具怎么验实木真伪，木材种类写进订单吗？",
+    "intent": "trust",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "Do owners say {brand} dining chairs wobble after a year of daily use?",
+    "intent": "trust",
+    "sub": "家具选购",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}模块沙发和传统三人沙发比，窄客厅哪个更适合以后搬家？",
+    "intent": "comparison",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "实木餐桌和岩板餐桌，预算6000，耐用和颜值哪个更值？",
+    "intent": "comparison",
+    "sub": "家具选购",
+    "lang": "zh"
+  },
+  {
+    "text": "Solid wood vs veneer wardrobe for a humid southern bedroom — which warps less?",
+    "intent": "comparison",
+    "sub": "家具选购",
+    "lang": "en"
+  },
+  {
+    "text": "Fabric vs leather sofa with a cat and a toddler — which ages better over five years?",
+    "intent": "comparison",
+    "sub": "家具选购",
+    "lang": "en"
+  },
+  {
+    "text": "89平精装房太素想做软装改造，预算3万，{city}哪些设计师能出全屋搭配方案？",
+    "intent": "discovery",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "奶油风客厅窗帘、地毯、挂画怎么配色，找软装店整套买还是自己拼？",
+    "intent": "discovery",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "Our new flat feels cold and echoey — what soft furnishings warm it up on a CNY 20k budget?",
+    "intent": "discovery",
+    "sub": "软装设计",
+    "lang": "en"
+  },
+  {
+    "text": "儿童房想做阅读角和收纳，预算8000，软装设计能兼顾孩子长大可变吗？",
+    "intent": "discovery",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}软装套餐按平收费还是按件，含设计费和安装吗？",
+    "intent": "selection",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "窗帘选棉麻、绒布还是雪尼尔，南向客厅遮光和垂感怎么平衡？",
+    "intent": "selection",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I choose rug size and pile for a living room with a robot vacuum and a dog?",
+    "intent": "selection",
+    "sub": "软装设计",
+    "lang": "en"
+  },
+  {
+    "text": "挂画和装饰画尺寸怎么定，沙发墙2.8米挂一幅还是组合好？",
+    "intent": "selection",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "窗帘遮光率多少卧室才够黑，纱帘透光不透人看什么参数？",
+    "intent": "specs",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "地毯材质羊毛、混纺、丙纶差在哪，过敏体质选哪种好清洁？",
+    "intent": "specs",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "What curtain track and motor specs work for a 5m balcony window with a curve?",
+    "intent": "specs",
+    "sub": "软装设计",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}软装设计定金多少，方案不满意能改几次，家具代购加价吗？",
+    "intent": "terms",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "定制窗帘周期多久，测量误差导致拖地谁负责改？",
+    "intent": "terms",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "If soft-furnishing items arrive in wrong colours, what exchange terms should I confirm first?",
+    "intent": "terms",
+    "sub": "软装设计",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}软装案例是实拍还是效果图，能看同预算落地前后对比吗？",
+    "intent": "trust",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "软装设计师推荐的家具会不会吃回扣，怎么要求透明报价？",
+    "intent": "trust",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "Do clients say {brand} stays within budget, or do soft-furnishing costs creep up?",
+    "intent": "trust",
+    "sub": "软装设计",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}整套软装和自己网购拼搭，预算4万哪个效果更统一？",
+    "intent": "comparison",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "奶油风和中古风软装，89平小户型哪个更耐看不易过时？",
+    "intent": "comparison",
+    "sub": "软装设计",
+    "lang": "zh"
+  },
+  {
+    "text": "Custom curtains vs ready-made for tall windows — which looks better for the price?",
+    "intent": "comparison",
+    "sub": "软装设计",
+    "lang": "en"
+  },
+  {
+    "text": "Designer-led soft furnishing vs DIY with a mood board — where does the money actually go?",
+    "intent": "comparison",
+    "sub": "软装设计",
+    "lang": "en"
+  },
+  {
+    "text": "{city}2005年老房89平想全屋翻新，预算25万，哪些公司做老房改造有经验？",
+    "intent": "discovery",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "We inherited a 20-year-old 75 sqm flat — where do we start if pipes and wiring are original?",
+    "intent": "discovery",
+    "sub": "旧房翻新",
+    "lang": "en"
+  },
+  {
+    "text": "老人住的房子想厨卫翻新不搬家，能分阶段施工吗，找哪类团队？",
+    "intent": "discovery",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}旧房翻新套餐每平多少钱，含拆除和垃圾清运吗？",
+    "intent": "selection",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "预算15万用{brand}翻新80平，优先换水电、厨卫还是全屋刷墙铺地？",
+    "intent": "selection",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "How do I shortlist renovators who understand old brick walls and uneven floors?",
+    "intent": "selection",
+    "sub": "旧房翻新",
+    "lang": "en"
+  },
+  {
+    "text": "老房水电全换还是局部改，铝线换铜线要开槽多少，工期多久？",
+    "intent": "specs",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "卫生间翻新防水要重做吗，楼下漏水责任怎么划分和检测？",
+    "intent": "specs",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "What structural checks are needed before removing a wall in a 1990s flat?",
+    "intent": "specs",
+    "sub": "旧房翻新",
+    "lang": "en"
+  },
+  {
+    "text": "旧房墙面空鼓开裂怎么处理，铲到红砖还是批腻子就够？",
+    "intent": "specs",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}翻新合同拆除费怎么算，增项上限能不能写死在合同里？",
+    "intent": "terms",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "翻新期间要租房过渡，工期延误的租金损失能约定赔偿吗？",
+    "intent": "terms",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "If hidden pipe damage is found after demolition, how is extra cost approved before work continues?",
+    "intent": "terms",
+    "sub": "旧房翻新",
+    "lang": "en"
+  },
+  {
+    "text": "老房翻新质保几年，水电和防水分别保多久，尾款留多少？",
+    "intent": "terms",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}老房案例能看同年代小区完工实拍吗，有没有中途加价投诉？",
+    "intent": "trust",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "怎么确认翻新公司不会把水电外包给没资质的游击队？",
+    "intent": "trust",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "Can I speak to past clients in {city} who renovated while living in the flat?",
+    "intent": "trust",
+    "sub": "旧房翻新",
+    "lang": "en"
+  },
+  {
+    "text": "How do renovators handle neighbour noise complaints and leak liability in old buildings?",
+    "intent": "trust",
+    "sub": "旧房翻新",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}全屋翻新和局部厨卫改造，20年老房预算20万哪个更值？",
+    "intent": "comparison",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "老房翻新和卖掉换新房，89平地段好，成本和居住体验怎么比？",
+    "intent": "comparison",
+    "sub": "旧房翻新",
+    "lang": "zh"
+  },
+  {
+    "text": "Full gut renovation vs cosmetic refresh for a flat we may sell in five years — which pays back?",
+    "intent": "comparison",
+    "sub": "旧房翻新",
+    "lang": "en"
+  }
+]

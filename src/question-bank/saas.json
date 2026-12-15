@@ -1,0 +1,1262 @@
+[
+  {
+    "text": "我们是28人的工业设备外贸团队，客户和跟进记录都散在表格里，像这类产品这样能管询盘、报价和回款提醒的CRM有哪些选择？",
+    "intent": "discovery",
+    "sub": "CRM",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 60-person B2B services firm looking for a CRM with a support team in {city}; what should we shortlist if we need Chinese and English interfaces?",
+    "intent": "selection",
+    "sub": "CRM",
+    "lang": "en"
+  },
+  {
+    "text": "销售团队40人，CRM能不能按区域和产品线控制客户可见范围，并记录每次拜访和通话结果？",
+    "intent": "specs",
+    "sub": "CRM",
+    "lang": "zh"
+  },
+  {
+    "text": "For 25 sales seats, what does a CRM typically cost per year including implementation, data migration, and training?",
+    "intent": "terms",
+    "sub": "CRM",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的客户数据存在哪里？我们做医疗器械经销，合同和联系人信息能不能做加密、审计日志和离职账号回收？",
+    "intent": "trust",
+    "sub": "CRM",
+    "lang": "zh"
+  },
+  {
+    "text": "How does a lightweight CRM for a 15-person agency compare with an enterprise CRM on automation, reporting, and total cost?",
+    "intent": "comparison",
+    "sub": "CRM",
+    "lang": "en"
+  },
+  {
+    "text": "制造业老板想把展会线索、网站询盘和老客户复购统一管理，有没有适合中小工厂的CRM推荐？",
+    "intent": "discovery",
+    "sub": "CRM",
+    "lang": "zh"
+  },
+  {
+    "text": "We run a 120-person logistics company and need a CRM that integrates with our ERP and invoicing system; which vendors are worth evaluating?",
+    "intent": "selection",
+    "sub": "CRM",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}支持私有化部署吗？我们有80名销售，要求客户数据不出内网，还要和内部单点登录打通。",
+    "intent": "specs",
+    "sub": "CRM",
+    "lang": "zh"
+  },
+  {
+    "text": "If we start with 10 users and grow to 50 within a year, how are CRM seat upgrades and mid-contract additions usually priced?",
+    "intent": "terms",
+    "sub": "CRM",
+    "lang": "en"
+  },
+  {
+    "text": "选CRM时怎么验证厂商的稳定性？我们怕用了两年数据导不出来，合同里要写清哪些数据归属和退出条款？",
+    "intent": "trust",
+    "sub": "CRM",
+    "lang": "zh"
+  },
+  {
+    "text": "For a 200-person retail chain, how do private-deployment and SaaS CRMs compare on offline store entry, head-office reporting, and maintenance cost?",
+    "intent": "comparison",
+    "sub": "CRM",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}适合做大客户销售吗？我们每个项目周期6到12个月，需要商机阶段、决策链和投标节点管理。",
+    "intent": "discovery",
+    "sub": "CRM",
+    "lang": "zh"
+  },
+  {
+    "text": "Our 35-person software reseller team needs pipeline forecasting and partner lead registration; what CRM features should we prioritize in a trial?",
+    "intent": "selection",
+    "sub": "CRM",
+    "lang": "en"
+  },
+  {
+    "text": "CRM能不能自动提醒合同到期和逾期回款，并把提醒同步到销售的移动端？我们有3个分公司。",
+    "intent": "specs",
+    "sub": "CRM",
+    "lang": "zh"
+  },
+  {
+    "text": "What contract terms should a 90-person distributor check before signing a three-year CRM deal, especially renewal price caps?",
+    "intent": "terms",
+    "sub": "CRM",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}有没有同行业的落地案例？我们是汽车零部件供应商，想看销售、售后和备件订单打通的真实效果。",
+    "intent": "trust",
+    "sub": "CRM",
+    "lang": "zh"
+  },
+  {
+    "text": "How do CRMs built for outbound sales compare with ones built for inbound leads for a 45-person education company?",
+    "intent": "comparison",
+    "sub": "CRM",
+    "lang": "en"
+  },
+  {
+    "text": "刚组建12人销售团队，预算每年5万元以内，有没有上手快、不用专职管理员的CRM？",
+    "intent": "discovery",
+    "sub": "CRM",
+    "lang": "zh"
+  },
+  {
+    "text": "We need a CRM for a 300-person insurance brokerage with strict role permissions and call recording integration; what should the RFP include?",
+    "intent": "selection",
+    "sub": "CRM",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的API调用限额和字段自定义上限是多少？我们要把电商订单、客服工单和会员积分同步进来。",
+    "intent": "specs",
+    "sub": "CRM",
+    "lang": "zh"
+  },
+  {
+    "text": "For a 150-person manufacturer, what is the typical ERP implementation fee versus annual license cost, and what is usually excluded?",
+    "intent": "terms",
+    "sub": "ERP",
+    "lang": "en"
+  },
+  {
+    "text": "我们是食品加工企业，ERP厂商如何保证批次追溯数据不被篡改？有没有权限审计和备份恢复的证明？",
+    "intent": "trust",
+    "sub": "ERP",
+    "lang": "zh"
+  },
+  {
+    "text": "How does a cloud ERP compare with on-premise ERP for a 400-person factory with unstable connectivity at two plants?",
+    "intent": "comparison",
+    "sub": "ERP",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}适合年产值2亿元的五金工厂吗？我们想把采购、库存、生产排程和财务先打通。",
+    "intent": "discovery",
+    "sub": "ERP",
+    "lang": "zh"
+  },
+  {
+    "text": "We are a 70-person wholesale distributor choosing an ERP; which systems handle multi-warehouse inventory and barcode picking well?",
+    "intent": "selection",
+    "sub": "ERP",
+    "lang": "en"
+  },
+  {
+    "text": "ERP能不能按工序报工并自动核算实际成本？我们车间有120人，经常有返工和委外加工。",
+    "intent": "specs",
+    "sub": "ERP",
+    "lang": "zh"
+  },
+  {
+    "text": "What payment milestones should we negotiate for a six-month ERP rollout so we don't pay everything before go-live?",
+    "intent": "terms",
+    "sub": "ERP",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的数据备份和灾备怎么做？我们是医药流通企业，停机一天会影响发货，要求明确恢复时间。",
+    "intent": "trust",
+    "sub": "ERP",
+    "lang": "zh"
+  },
+  {
+    "text": "For a company headquartered in {city} with factories in three provinces, is a local ERP implementer better than a national vendor?",
+    "intent": "comparison",
+    "sub": "ERP",
+    "lang": "en"
+  },
+  {
+    "text": "有没有适合80人服装企业的ERP？要管面料库存、尺码颜色、订单交期，预算希望控制在30万元以内。",
+    "intent": "discovery",
+    "sub": "ERP",
+    "lang": "zh"
+  },
+  {
+    "text": "Our 250-person electronics assembler needs MRP, quality inspection, and supplier portal features; what should we demo first?",
+    "intent": "selection",
+    "sub": "ERP",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}支持多账套、多币种和集团合并报表吗？我们在东南亚有两家子公司。",
+    "intent": "specs",
+    "sub": "ERP",
+    "lang": "zh"
+  },
+  {
+    "text": "How are ERP user licenses usually counted—named users, concurrent users, or modules—and where do costs creep up?",
+    "intent": "terms",
+    "sub": "ERP",
+    "lang": "en"
+  },
+  {
+    "text": "选ERP时怎么判断实施团队靠不靠谱？我们上一套系统上线拖了8个月，这次想在合同里绑定验收标准。",
+    "intent": "trust",
+    "sub": "ERP",
+    "lang": "zh"
+  },
+  {
+    "text": "What are the trade-offs between an all-in-one ERP and separate inventory, production, and finance systems for a 90-person company?",
+    "intent": "comparison",
+    "sub": "ERP",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}有没有机械制造行业的客户案例？我们做非标设备，订单都是小批量多品种。",
+    "intent": "discovery",
+    "sub": "ERP",
+    "lang": "zh"
+  },
+  {
+    "text": "We need an ERP for a 500-person retail group with POS, warehousing, and membership data; which vendors can handle peak-season volume?",
+    "intent": "selection",
+    "sub": "ERP",
+    "lang": "en"
+  },
+  {
+    "text": "ERP的移动端能不能让仓库扫码出入库、让主管审批采购？我们仓库在郊区，网络不太稳定。",
+    "intent": "specs",
+    "sub": "ERP",
+    "lang": "zh"
+  },
+  {
+    "text": "If we need heavy customization, how should ERP upgrade and maintenance fees be written into the contract?",
+    "intent": "terms",
+    "sub": "ERP",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}通过了哪些信息安全认证？客户图纸和BOM数据放在系统里，我们要求细粒度权限和操作留痕。",
+    "intent": "trust",
+    "sub": "ERP",
+    "lang": "zh"
+  },
+  {
+    "text": "How does ERP for project-based construction compare with ERP for repetitive manufacturing in costing and scheduling?",
+    "intent": "comparison",
+    "sub": "ERP",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}这类协同办公平台适合120人跨城市团队吗？我们要文档、审批、会议和项目任务放一起。",
+    "intent": "discovery",
+    "sub": "协同办公",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 45-person design studio in {city} choosing a collaboration suite; what works well for client file sharing and version control?",
+    "intent": "selection",
+    "sub": "协同办公",
+    "lang": "en"
+  },
+  {
+    "text": "协同办公能不能设置文档水印、禁止外发，并按部门控制文件夹权限？我们是律所，有80名员工。",
+    "intent": "specs",
+    "sub": "协同办公",
+    "lang": "zh"
+  },
+  {
+    "text": "For 200 employees, how is collaboration software priced if half the staff only need chat and approvals, not full document editing?",
+    "intent": "terms",
+    "sub": "协同办公",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的聊天记录和文件保存多久？涉及审计时能不能按员工、时间范围导出并保留删除记录？",
+    "intent": "trust",
+    "sub": "协同办公",
+    "lang": "zh"
+  },
+  {
+    "text": "How does an all-in-one collaboration platform compare with separate chat, docs, and project tools for a 60-person startup?",
+    "intent": "comparison",
+    "sub": "协同办公",
+    "lang": "en"
+  },
+  {
+    "text": "有没有适合物业公司的协同办公工具？300名员工分散在20个小区，需要巡检打卡、报修派单和公告通知。",
+    "intent": "discovery",
+    "sub": "协同办公",
+    "lang": "zh"
+  },
+  {
+    "text": "Our 90-person consulting firm needs client-facing workspaces with strict guest permissions; which collaboration tools should we trial?",
+    "intent": "selection",
+    "sub": "协同办公",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}能不能和我们现有的邮箱、考勤机和单点登录集成？员工不想记多套账号。",
+    "intent": "specs",
+    "sub": "协同办公",
+    "lang": "zh"
+  },
+  {
+    "text": "What should we check in a collaboration platform contract about data export if we switch vendors after two years?",
+    "intent": "terms",
+    "sub": "协同办公",
+    "lang": "en"
+  },
+  {
+    "text": "协同办公厂商会不会用我们的文档训练AI？我们是金融服务公司，要求合同明确数据不用于模型训练。",
+    "intent": "trust",
+    "sub": "协同办公",
+    "lang": "zh"
+  },
+  {
+    "text": "For a 1,000-person company, how do private deployment and SaaS collaboration suites compare on admin control and upgrade speed?",
+    "intent": "comparison",
+    "sub": "协同办公",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}适合连锁餐饮总部和门店沟通吗？需要排班通知、培训资料下发和门店日报汇总。",
+    "intent": "discovery",
+    "sub": "协同办公",
+    "lang": "zh"
+  },
+  {
+    "text": "We have 35 remote employees across four time zones; which collaboration tool handles async updates, recordings, and searchable decisions best?",
+    "intent": "selection",
+    "sub": "协同办公",
+    "lang": "en"
+  },
+  {
+    "text": "项目任务能不能关联审批单和文档，并自动提醒逾期负责人？我们工程团队同时跑15个项目。",
+    "intent": "specs",
+    "sub": "协同办公",
+    "lang": "zh"
+  },
+  {
+    "text": "If we buy 150 collaboration seats now, can we reduce seats at renewal if headcount drops, and is there a minimum term?",
+    "intent": "terms",
+    "sub": "协同办公",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}在国内有没有可核验的大型企业案例？我们担心服务中断影响全公司审批，想看可用性承诺。",
+    "intent": "trust",
+    "sub": "协同办公",
+    "lang": "zh"
+  },
+  {
+    "text": "How do collaboration tools with built-in AI meeting notes compare with standalone transcription tools on accuracy and privacy?",
+    "intent": "comparison",
+    "sub": "协同办公",
+    "lang": "en"
+  },
+  {
+    "text": "25人贸易公司想少开会，有没有能把日报、客户跟进和待办自动汇总的协同工具？",
+    "intent": "discovery",
+    "sub": "协同办公",
+    "lang": "zh"
+  },
+  {
+    "text": "Our 180-person hospital operations team needs shift handovers and approval trails without exposing patient data; what should we evaluate?",
+    "intent": "selection",
+    "sub": "协同办公",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}支持离线查看文件和弱网消息吗？我们销售常去工厂和仓库，网络经常断。",
+    "intent": "specs",
+    "sub": "协同办公",
+    "lang": "zh"
+  },
+  {
+    "text": "For a 40-person B2B marketing team, what does marketing automation cost when we have 80,000 contacts but only email 20,000 monthly?",
+    "intent": "terms",
+    "sub": "营销自动化",
+    "lang": "en"
+  },
+  {
+    "text": "营销自动化平台如何处理退订和投诉？我们怕群发邮件影响域名信誉，要求有发送限额和黑名单管理。",
+    "intent": "trust",
+    "sub": "营销自动化",
+    "lang": "zh"
+  },
+  {
+    "text": "How does marketing automation for B2B lead nurturing compare with tools built mainly for e-commerce promotions?",
+    "intent": "comparison",
+    "sub": "营销自动化",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}适合做外贸获客吗？我们想把网站访客、询盘表单和邮件跟进串起来，团队只有6个营销人员。",
+    "intent": "discovery",
+    "sub": "营销自动化",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 120-person education company choosing marketing automation for trial-class follow-up; which platforms integrate with our CRM?",
+    "intent": "selection",
+    "sub": "营销自动化",
+    "lang": "en"
+  },
+  {
+    "text": "系统能不能按客户打开邮件、下载资料和访问定价页的行为打分，并自动分配给销售？",
+    "intent": "specs",
+    "sub": "营销自动化",
+    "lang": "zh"
+  },
+  {
+    "text": "What contract clauses matter if our contact database doubles during a campaign—are overage fees capped?",
+    "intent": "terms",
+    "sub": "营销自动化",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}如何保证客户手机号和邮箱不被滥用？我们要做短信和邮件触达，必须有授权记录和审计。",
+    "intent": "trust",
+    "sub": "营销自动化",
+    "lang": "zh"
+  },
+  {
+    "text": "For a real-estate team based in {city}, is a local marketing automation vendor better for messaging channels and offline events than a global platform?",
+    "intent": "comparison",
+    "sub": "营销自动化",
+    "lang": "en"
+  },
+  {
+    "text": "有没有适合连锁健身房的营销自动化工具？要做新客体验课提醒、沉睡会员唤醒和门店活动报名。",
+    "intent": "discovery",
+    "sub": "营销自动化",
+    "lang": "zh"
+  },
+  {
+    "text": "Our SaaS company gets 3,000 trial signups a month; which automation tools handle onboarding emails and product-usage triggers?",
+    "intent": "selection",
+    "sub": "营销自动化",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}支持A/B测试、落地页和表单防刷吗？我们每月广告预算20万元，怕假线索污染数据。",
+    "intent": "specs",
+    "sub": "营销自动化",
+    "lang": "zh"
+  },
+  {
+    "text": "How should a 25-person agency price marketing automation if it manages campaigns for ten different clients?",
+    "intent": "terms",
+    "sub": "营销自动化",
+    "lang": "en"
+  },
+  {
+    "text": "选营销自动化厂商时，怎么验证它的邮件到达率不是销售话术？能不能先用我们的域名小流量测试？",
+    "intent": "trust",
+    "sub": "营销自动化",
+    "lang": "zh"
+  },
+  {
+    "text": "What are the pros and cons of built-in CRM marketing modules versus standalone automation for a 200-person distributor?",
+    "intent": "comparison",
+    "sub": "营销自动化",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}能帮工业品企业做老客户复购提醒吗？我们的产品更换周期是18个月，客户有4万家。",
+    "intent": "discovery",
+    "sub": "营销自动化",
+    "lang": "zh"
+  },
+  {
+    "text": "We run webinars for finance professionals and need registration, reminders, and post-event lead scoring; what should we shortlist?",
+    "intent": "selection",
+    "sub": "营销自动化",
+    "lang": "en"
+  },
+  {
+    "text": "营销自动化能不能识别同一家公司多个联系人的访问，并合并成企业级线索推送给大客户销售？",
+    "intent": "specs",
+    "sub": "营销自动化",
+    "lang": "zh"
+  },
+  {
+    "text": "If we pause campaigns for three months, can we suspend a marketing automation subscription without losing workflows and data?",
+    "intent": "terms",
+    "sub": "营销自动化",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的数据存储和子处理方有哪些？我们客户在欧洲，要求说明跨境传输和删除机制。",
+    "intent": "trust",
+    "sub": "营销自动化",
+    "lang": "zh"
+  },
+  {
+    "text": "How do marketing automation platforms compare on AI copywriting quality versus deliverability and compliance controls?",
+    "intent": "comparison",
+    "sub": "营销自动化",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}这类客服系统适合每天800单的电商团队吗？我们有18名客服，要统一处理在线咨询、电话和售后工单。",
+    "intent": "discovery",
+    "sub": "客服系统",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 70-person travel company in {city} looking for customer support software with Mandarin and English service queues; what should we evaluate?",
+    "intent": "selection",
+    "sub": "客服系统",
+    "lang": "en"
+  },
+  {
+    "text": "客服系统能不能自动识别退款、投诉和催发货，并按紧急程度分配给不同组？",
+    "intent": "specs",
+    "sub": "客服系统",
+    "lang": "zh"
+  },
+  {
+    "text": "For 30 support agents, how is pricing usually structured if we need chat, voice, and a help center?",
+    "intent": "terms",
+    "sub": "客服系统",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的通话录音和聊天记录保存多久？我们做保险相关服务，要求敏感信息脱敏和导出审批。",
+    "intent": "trust",
+    "sub": "客服系统",
+    "lang": "zh"
+  },
+  {
+    "text": "How does an AI-first support platform compare with a traditional ticketing system for a 50-person software company?",
+    "intent": "comparison",
+    "sub": "客服系统",
+    "lang": "en"
+  },
+  {
+    "text": "有没有适合家电维修企业的客服系统？要把报修、派工、上门预约和回访放在一个流程里。",
+    "intent": "discovery",
+    "sub": "客服系统",
+    "lang": "zh"
+  },
+  {
+    "text": "Our 150-person logistics firm needs support software that shows shipment status inside the ticket; which vendors integrate well?",
+    "intent": "selection",
+    "sub": "客服系统",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}支持私有化部署吗？我们是银行外包服务商，客户对话数据不能离开指定机房。",
+    "intent": "specs",
+    "sub": "客服系统",
+    "lang": "zh"
+  },
+  {
+    "text": "What hidden costs should we watch for in support software—per-ticket fees, AI resolutions, recordings, or integrations?",
+    "intent": "terms",
+    "sub": "客服系统",
+    "lang": "en"
+  },
+  {
+    "text": "怎么判断客服厂商的AI回答会不会乱承诺？我们想上线前用历史工单做准确率和拒答测试。",
+    "intent": "trust",
+    "sub": "客服系统",
+    "lang": "zh"
+  },
+  {
+    "text": "For a small 12-agent team, is a shared inbox enough, or do we need full helpdesk automation and SLA reporting?",
+    "intent": "comparison",
+    "sub": "客服系统",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}适合做跨境电商客服吗？买家在北美和欧洲，需要多语言自动翻译和时区排班。",
+    "intent": "discovery",
+    "sub": "客服系统",
+    "lang": "zh"
+  },
+  {
+    "text": "We operate 40 clinics and need appointment reminders plus complaint handling in one system; what features matter most?",
+    "intent": "selection",
+    "sub": "客服系统",
+    "lang": "en"
+  },
+  {
+    "text": "客服系统能不能和订单、会员、退款系统打通，让客服在一个页面看到客户全部记录？",
+    "intent": "specs",
+    "sub": "客服系统",
+    "lang": "zh"
+  },
+  {
+    "text": "If ticket volume spikes during promotions, how do support platform contracts handle temporary agent seats?",
+    "intent": "terms",
+    "sub": "客服系统",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}有没有零售或电商行业的可验证案例？我们大促期间咨询量是平时的5倍，怕系统扛不住。",
+    "intent": "trust",
+    "sub": "客服系统",
+    "lang": "zh"
+  },
+  {
+    "text": "How do support tools with built-in knowledge bases compare with separate knowledge tools for agent accuracy?",
+    "intent": "comparison",
+    "sub": "客服系统",
+    "lang": "en"
+  },
+  {
+    "text": "25人在线教育团队想减少重复答疑，有没有能自动回答课程安排、退费规则的客服工具？",
+    "intent": "discovery",
+    "sub": "客服系统",
+    "lang": "zh"
+  },
+  {
+    "text": "Our B2B manufacturer has 20 support engineers handling technical tickets with attachments and SLAs; which systems fit?",
+    "intent": "selection",
+    "sub": "客服系统",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的质检功能能不能抽查敏感词、响应时长和满意度，并生成客服个人报表？",
+    "intent": "specs",
+    "sub": "客服系统",
+    "lang": "zh"
+  },
+  {
+    "text": "For a 300-person retailer, what does a BI platform cost if 20 analysts build dashboards and 500 store managers only view them?",
+    "intent": "terms",
+    "sub": "数据分析",
+    "lang": "en"
+  },
+  {
+    "text": "数据分析平台如何控制报表权限？我们财务数据不能让区域销售看到明细，要求行级权限和下载审计。",
+    "intent": "trust",
+    "sub": "数据分析",
+    "lang": "zh"
+  },
+  {
+    "text": "How does self-service BI compare with analyst-built dashboards for a 120-person company with messy source data?",
+    "intent": "comparison",
+    "sub": "数据分析",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}适合连锁门店做销售分析吗？我们有60家店，想每天看品类、库存和促销效果。",
+    "intent": "discovery",
+    "sub": "数据分析",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 90-person SaaS company choosing analytics to track activation, retention, and revenue by cohort; what should we shortlist?",
+    "intent": "selection",
+    "sub": "数据分析",
+    "lang": "en"
+  },
+  {
+    "text": "数据分析工具能不能直连ERP、CRM和电商后台，并定时同步？我们不想每天手工导表。",
+    "intent": "specs",
+    "sub": "数据分析",
+    "lang": "zh"
+  },
+  {
+    "text": "What should we negotiate in a BI contract about viewer licenses, data refresh frequency, and export limits?",
+    "intent": "terms",
+    "sub": "数据分析",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的数据血缘和指标口径怎么管理？我们各部门报表数字经常对不上，需要统一定义。",
+    "intent": "trust",
+    "sub": "数据分析",
+    "lang": "zh"
+  },
+  {
+    "text": "For a manufacturer in {city} with plant and sales data in separate systems, is a local BI vendor easier to implement than a global one?",
+    "intent": "comparison",
+    "sub": "数据分析",
+    "lang": "en"
+  },
+  {
+    "text": "有没有适合外贸企业的经营分析工具？要看询盘转化、订单毛利、汇率影响和客户复购。",
+    "intent": "discovery",
+    "sub": "数据分析",
+    "lang": "zh"
+  },
+  {
+    "text": "Our 500-person hospital group needs operational dashboards without exposing patient-level data; which analytics platforms handle masking well?",
+    "intent": "selection",
+    "sub": "数据分析",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}支持私有化部署和国产数据库吗？我们是国企下属公司，数据不能上公有云。",
+    "intent": "specs",
+    "sub": "数据分析",
+    "lang": "zh"
+  },
+  {
+    "text": "How are analytics platforms priced when data volume grows from 10 million to 100 million rows?",
+    "intent": "terms",
+    "sub": "数据分析",
+    "lang": "en"
+  },
+  {
+    "text": "选BI厂商时怎么验证实施能力？我们要先拿一个部门的真实数据做试点，验收标准怎么写？",
+    "intent": "trust",
+    "sub": "数据分析",
+    "lang": "zh"
+  },
+  {
+    "text": "What are the trade-offs between embedded analytics in our product and a standalone BI tool for internal reporting?",
+    "intent": "comparison",
+    "sub": "数据分析",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}能帮财务团队做预算执行分析吗？我们每月要对比预算、实际和去年同期，还要下钻到部门。",
+    "intent": "discovery",
+    "sub": "数据分析",
+    "lang": "zh"
+  },
+  {
+    "text": "We run 25 restaurants and need daily analysis of food cost, labor, and delivery channels; which tools are practical for non-technical managers?",
+    "intent": "selection",
+    "sub": "数据分析",
+    "lang": "en"
+  },
+  {
+    "text": "数据分析平台有没有异常预警？比如某门店销售额突然跌30%，能不能自动推送给负责人？",
+    "intent": "specs",
+    "sub": "数据分析",
+    "lang": "zh"
+  },
+  {
+    "text": "If we start with five data sources and add ten more later, how do connector and implementation fees usually change?",
+    "intent": "terms",
+    "sub": "数据分析",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}通过了哪些安全认证？我们要把客户交易数据接入，要求加密、备份和管理员操作日志。",
+    "intent": "trust",
+    "sub": "数据分析",
+    "lang": "zh"
+  },
+  {
+    "text": "How do AI-assisted analytics tools compare with traditional BI on accuracy when business users ask questions in plain language?",
+    "intent": "comparison",
+    "sub": "数据分析",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}这类HR系统适合300人制造企业吗？我们要管考勤、排班、薪资和车间计件工资。",
+    "intent": "discovery",
+    "sub": "HR系统",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 180-person company in {city} choosing HR software for recruiting, onboarding, and payroll; what should we shortlist?",
+    "intent": "selection",
+    "sub": "HR系统",
+    "lang": "en"
+  },
+  {
+    "text": "HR系统能不能处理多地社保、公积金和个税申报？我们在5个城市有员工。",
+    "intent": "specs",
+    "sub": "HR系统",
+    "lang": "zh"
+  },
+  {
+    "text": "For 600 employees, how is HR software priced if we only need core HR and attendance now, but performance reviews later?",
+    "intent": "terms",
+    "sub": "HR系统",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}如何保护员工身份证、银行卡和薪资数据？我们要求敏感字段加密和查看留痕。",
+    "intent": "trust",
+    "sub": "HR系统",
+    "lang": "zh"
+  },
+  {
+    "text": "How does an all-in-one HR suite compare with separate recruiting and payroll tools for a 120-person startup?",
+    "intent": "comparison",
+    "sub": "HR系统",
+    "lang": "en"
+  },
+  {
+    "text": "有没有适合连锁餐饮的HR系统？门店员工流动大，需要快速入职、排班和小时工考勤。",
+    "intent": "discovery",
+    "sub": "HR系统",
+    "lang": "zh"
+  },
+  {
+    "text": "Our 400-person logistics company needs shift scheduling and overtime rules across warehouses; which HR systems handle this well?",
+    "intent": "selection",
+    "sub": "HR系统",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}能和门禁、考勤机、财务系统集成吗？我们不想每月手工核对出勤和工资。",
+    "intent": "specs",
+    "sub": "HR系统",
+    "lang": "zh"
+  },
+  {
+    "text": "What contract terms matter for HR software when headcount fluctuates seasonally by 30 percent?",
+    "intent": "terms",
+    "sub": "HR系统",
+    "lang": "en"
+  },
+  {
+    "text": "选HR厂商时怎么确认它懂本地劳动法规？我们怕排班和加班规则配置错了引发纠纷。",
+    "intent": "trust",
+    "sub": "HR系统",
+    "lang": "zh"
+  },
+  {
+    "text": "For a company expanding overseas, how do local HR systems compare with global HR platforms on payroll compliance?",
+    "intent": "comparison",
+    "sub": "HR系统",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}适合做绩效和目标管理吗？我们是200人科技公司，想把季度目标、评估和奖金挂钩。",
+    "intent": "discovery",
+    "sub": "HR系统",
+    "lang": "zh"
+  },
+  {
+    "text": "We have 80 employees and one HR manager; which HR tools reduce manual work without needing a dedicated admin?",
+    "intent": "selection",
+    "sub": "HR系统",
+    "lang": "en"
+  },
+  {
+    "text": "HR系统能不能自动提醒合同到期、试用期转正和证件过期？我们员工分布在8个分公司。",
+    "intent": "specs",
+    "sub": "HR系统",
+    "lang": "zh"
+  },
+  {
+    "text": "If we migrate five years of employee records, what migration and validation costs should be included in the quote?",
+    "intent": "terms",
+    "sub": "HR系统",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}有没有同规模企业的客户案例？我们最关心薪资算错率和上线周期。",
+    "intent": "trust",
+    "sub": "HR系统",
+    "lang": "zh"
+  },
+  {
+    "text": "How do HR systems with AI resume screening compare with traditional applicant tracking on bias and auditability?",
+    "intent": "comparison",
+    "sub": "HR系统",
+    "lang": "en"
+  },
+  {
+    "text": "50人外贸公司想规范招聘和入职，有没有预算每年3万元以内的HR工具？",
+    "intent": "discovery",
+    "sub": "HR系统",
+    "lang": "zh"
+  },
+  {
+    "text": "Our 1,000-person factory needs blue-collar hiring, dormitory records, and piece-rate pay; what should the RFP require?",
+    "intent": "selection",
+    "sub": "HR系统",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}支持员工自助查工资条、请假和证明开具吗？能不能设置不同角色看到不同薪资字段？",
+    "intent": "specs",
+    "sub": "HR系统",
+    "lang": "zh"
+  },
+  {
+    "text": "For a 200-person trading company, what does finance software cost including multi-currency accounting and annual support?",
+    "intent": "terms",
+    "sub": "财务软件",
+    "lang": "en"
+  },
+  {
+    "text": "财务软件厂商如何保证账套数据安全？我们要求备份可恢复、操作日志不可删、离职会计账号及时停用。",
+    "intent": "trust",
+    "sub": "财务软件",
+    "lang": "zh"
+  },
+  {
+    "text": "How does cloud accounting compare with on-premise finance software for a group with five subsidiaries?",
+    "intent": "comparison",
+    "sub": "财务软件",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}适合年营收8000万元的批发企业吗？我们要管应收应付、库存成本和发票。",
+    "intent": "discovery",
+    "sub": "财务软件",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 60-person agency choosing finance software for project costing, invoicing, and expense approvals; what should we evaluate?",
+    "intent": "selection",
+    "sub": "财务软件",
+    "lang": "en"
+  },
+  {
+    "text": "财务软件能不能自动匹配银行流水、发票和付款单？我们每月有3000多笔交易。",
+    "intent": "specs",
+    "sub": "财务软件",
+    "lang": "zh"
+  },
+  {
+    "text": "What should we check in a finance software contract about data export and audit access after termination?",
+    "intent": "terms",
+    "sub": "财务软件",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}有没有通过相关安全认证？财务数据上云前，我们董事会要求看备份和灾备说明。",
+    "intent": "trust",
+    "sub": "财务软件",
+    "lang": "zh"
+  },
+  {
+    "text": "For a company based in {city} with factories elsewhere, does a local finance software provider offer better tax support than a national vendor?",
+    "intent": "comparison",
+    "sub": "财务软件",
+    "lang": "en"
+  },
+  {
+    "text": "有没有适合跨境电商的财务工具？要处理多币种回款、平台费用、库存成本和利润核算。",
+    "intent": "discovery",
+    "sub": "财务软件",
+    "lang": "zh"
+  },
+  {
+    "text": "Our 350-person manufacturer needs cost accounting by product line and workshop; which finance systems integrate with ERP data?",
+    "intent": "selection",
+    "sub": "财务软件",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}支持集团合并报表、内部往来抵消和多账套权限吗？我们有12家子公司。",
+    "intent": "specs",
+    "sub": "财务软件",
+    "lang": "zh"
+  },
+  {
+    "text": "How are finance software licenses priced for accountants versus managers who only approve and view reports?",
+    "intent": "terms",
+    "sub": "财务软件",
+    "lang": "en"
+  },
+  {
+    "text": "怎么验证财务软件的报表口径准确？我们想用上个月真实账套做平行测试，验收要看哪些指标？",
+    "intent": "trust",
+    "sub": "财务软件",
+    "lang": "zh"
+  },
+  {
+    "text": "What are the pros and cons of finance modules inside ERP versus standalone accounting software for a 90-person firm?",
+    "intent": "comparison",
+    "sub": "财务软件",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}能帮连锁门店做每日收入对账吗？我们有45家店，收款渠道包括现金、刷卡和移动支付。",
+    "intent": "discovery",
+    "sub": "财务软件",
+    "lang": "zh"
+  },
+  {
+    "text": "We are a 120-person construction firm needing project budgets, progress billing, and subcontractor payments; what should we shortlist?",
+    "intent": "selection",
+    "sub": "财务软件",
+    "lang": "en"
+  },
+  {
+    "text": "财务软件能不能设置预算控制，超预算时自动拦截或升级审批？我们部门有40个。",
+    "intent": "specs",
+    "sub": "财务软件",
+    "lang": "zh"
+  },
+  {
+    "text": "If tax rules change, are finance software updates included in maintenance fees or charged separately?",
+    "intent": "terms",
+    "sub": "财务软件",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的实施团队有没有制造业经验？我们成本核算复杂，怕软件买了落不了地。",
+    "intent": "trust",
+    "sub": "财务软件",
+    "lang": "zh"
+  },
+  {
+    "text": "How do AI expense and invoice tools compare with traditional finance software on accuracy and audit trails?",
+    "intent": "comparison",
+    "sub": "财务软件",
+    "lang": "en"
+  },
+  {
+    "text": "这类企业AI工具适合法务团队审合同吗？我们每月要看200份采购和销售合同，想先标出风险条款。",
+    "intent": "discovery",
+    "sub": "AI工具",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 150-person company in {city} evaluating AI tools for meeting notes and document search; what should we pilot first?",
+    "intent": "selection",
+    "sub": "AI工具",
+    "lang": "en"
+  },
+  {
+    "text": "企业AI助手能不能只基于内部知识库回答，并给出处链接？我们不希望它编造制度内容。",
+    "intent": "specs",
+    "sub": "AI工具",
+    "lang": "zh"
+  },
+  {
+    "text": "For 500 employees, how is enterprise AI software priced if only 100 people use it heavily every day?",
+    "intent": "terms",
+    "sub": "AI工具",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}会不会拿我们的文档和对话训练模型？我们是金融机构，要求数据隔离和删除证明。",
+    "intent": "trust",
+    "sub": "AI工具",
+    "lang": "zh"
+  },
+  {
+    "text": "How does a general AI assistant compare with industry-specific AI tools for customer support and sales enablement?",
+    "intent": "comparison",
+    "sub": "AI工具",
+    "lang": "en"
+  },
+  {
+    "text": "有没有适合外贸团队的AI工具？要写英文开发信、整理询盘、生成产品资料，还不能泄露客户名单。",
+    "intent": "discovery",
+    "sub": "AI工具",
+    "lang": "zh"
+  },
+  {
+    "text": "Our 80-person law firm needs AI for contract review with strict confidentiality; which vendors offer private deployment?",
+    "intent": "selection",
+    "sub": "AI工具",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}能接入我们的知识库、工单和CRM吗？权限要跟原系统一致，不能越权看客户资料。",
+    "intent": "specs",
+    "sub": "AI工具",
+    "lang": "zh"
+  },
+  {
+    "text": "What contract clauses should we require for AI tools about data retention, subprocessors, and model changes?",
+    "intent": "terms",
+    "sub": "AI工具",
+    "lang": "en"
+  },
+  {
+    "text": "怎么评估AI工具的准确率？我们想用100个真实业务问题测试，厂商愿不愿意配合盲测？",
+    "intent": "trust",
+    "sub": "AI工具",
+    "lang": "zh"
+  },
+  {
+    "text": "For a 60-person marketing team, how do AI content tools compare on brand consistency, fact-checking, and copyright risk?",
+    "intent": "comparison",
+    "sub": "AI工具",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}适合做财务票据识别和报销审核吗？我们每月1万张发票，想减少人工录入。",
+    "intent": "discovery",
+    "sub": "AI工具",
+    "lang": "zh"
+  },
+  {
+    "text": "We run a 300-person call center and want AI summaries and quality checks; what should we measure in a trial?",
+    "intent": "selection",
+    "sub": "AI工具",
+    "lang": "en"
+  },
+  {
+    "text": "AI工具能不能识别扫描件、表格和手写备注，并把结果回填到业务系统？",
+    "intent": "specs",
+    "sub": "AI工具",
+    "lang": "zh"
+  },
+  {
+    "text": "If AI usage is billed by tokens or tasks, how can a 200-person company cap monthly costs by department?",
+    "intent": "terms",
+    "sub": "AI工具",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}有没有金融或医疗行业的落地案例？我们需要看权限、审计和人工复核机制。",
+    "intent": "trust",
+    "sub": "AI工具",
+    "lang": "zh"
+  },
+  {
+    "text": "How does private deployment of AI tools compare with SaaS on cost, latency, and data control for a 1,000-person enterprise?",
+    "intent": "comparison",
+    "sub": "AI工具",
+    "lang": "en"
+  },
+  {
+    "text": "30人培训机构想用AI做课件和学员答疑，有没有预算可控、不用技术团队维护的工具？",
+    "intent": "discovery",
+    "sub": "AI工具",
+    "lang": "zh"
+  },
+  {
+    "text": "Our manufacturing group wants AI to search equipment manuals and maintenance records; which tools handle technical documents well?",
+    "intent": "selection",
+    "sub": "AI工具",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}支持多语言、术语库和敏感词过滤吗？我们产品资料要同时出中文、英文和西班牙文。",
+    "intent": "specs",
+    "sub": "AI工具",
+    "lang": "zh"
+  },
+  {
+    "text": "For a 45-person engineering team, what does a code review and CI platform cost if build minutes spike during releases?",
+    "intent": "terms",
+    "sub": "开发者工具",
+    "lang": "en"
+  },
+  {
+    "text": "开发者工具厂商如何保护源代码？我们是金融科技公司，要求代码不出境、访问日志和单点登录。",
+    "intent": "trust",
+    "sub": "开发者工具",
+    "lang": "zh"
+  },
+  {
+    "text": "How does an all-in-one DevOps platform compare with separate tools for code hosting, CI, and monitoring?",
+    "intent": "comparison",
+    "sub": "开发者工具",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}适合80人研发团队吗？我们要管代码评审、流水线、制品库和缺陷跟踪。",
+    "intent": "discovery",
+    "sub": "开发者工具",
+    "lang": "zh"
+  },
+  {
+    "text": "We're a 30-person software team in {city} choosing developer tools for API testing and documentation; what should we shortlist?",
+    "intent": "selection",
+    "sub": "开发者工具",
+    "lang": "en"
+  },
+  {
+    "text": "开发平台能不能支持私有化部署、国产操作系统和离线插件安装？我们内网不能直连互联网。",
+    "intent": "specs",
+    "sub": "开发者工具",
+    "lang": "zh"
+  },
+  {
+    "text": "What contract terms matter for developer tools when seats include contractors who join for only three months?",
+    "intent": "terms",
+    "sub": "开发者工具",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}通过了哪些安全认证？我们客户会审计供应链，要求漏洞扫描和依赖清单。",
+    "intent": "trust",
+    "sub": "开发者工具",
+    "lang": "zh"
+  },
+  {
+    "text": "For a bank technology team, how do self-hosted developer platforms compare with SaaS on compliance and maintenance?",
+    "intent": "comparison",
+    "sub": "开发者工具",
+    "lang": "en"
+  },
+  {
+    "text": "有没有适合小团队的低代码开发工具？我们业务部门想自己做审批和台账应用，IT只有5个人。",
+    "intent": "discovery",
+    "sub": "开发者工具",
+    "lang": "zh"
+  },
+  {
+    "text": "Our 120-person product team needs feature flags, error tracking, and performance monitoring; which tools integrate cleanly?",
+    "intent": "selection",
+    "sub": "开发者工具",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}的API和Webhook稳定吗？我们要把构建状态同步到项目管理和通知系统。",
+    "intent": "specs",
+    "sub": "开发者工具",
+    "lang": "zh"
+  },
+  {
+    "text": "How are observability tools priced when log volume doubles during peak traffic?",
+    "intent": "terms",
+    "sub": "开发者工具",
+    "lang": "en"
+  },
+  {
+    "text": "选开发者工具时怎么验证厂商不会突然停服？我们想要求源码托管或数据导出方案。",
+    "intent": "trust",
+    "sub": "开发者工具",
+    "lang": "zh"
+  },
+  {
+    "text": "What are the trade-offs between AI coding assistants for a 200-person engineering org on security, quality, and license risk?",
+    "intent": "comparison",
+    "sub": "开发者工具",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}能帮我们做数据库变更审核吗？团队有60名开发，经常因慢查询和误操作影响生产。",
+    "intent": "discovery",
+    "sub": "开发者工具",
+    "lang": "zh"
+  },
+  {
+    "text": "We build mobile apps with 25 engineers and need crash reporting, beta distribution, and release analytics; what should we trial?",
+    "intent": "selection",
+    "sub": "开发者工具",
+    "lang": "en"
+  },
+  {
+    "text": "测试工具能不能自动生成接口用例并接入流水线？我们有300多个接口，回归测试要跑一晚上。",
+    "intent": "specs",
+    "sub": "开发者工具",
+    "lang": "zh"
+  },
+  {
+    "text": "If we commit to annual developer tool licenses, can we true down seats after a reorganization?",
+    "intent": "terms",
+    "sub": "开发者工具",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}有没有大型企业或金融机构案例？我们最关心权限模型、审计日志和故障响应时间。",
+    "intent": "trust",
+    "sub": "开发者工具",
+    "lang": "zh"
+  },
+  {
+    "text": "How do internal developer portals compare with wiki-based documentation for onboarding engineers in a 500-person org?",
+    "intent": "comparison",
+    "sub": "开发者工具",
+    "lang": "en"
+  }
+]

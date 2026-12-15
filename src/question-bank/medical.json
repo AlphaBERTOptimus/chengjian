@@ -1,0 +1,1262 @@
+[
+ {
+  "text": "广州天河下班后还能看牙的诊所有哪些？智齿反复发炎，晚上疼得睡不着",
+  "intent": "discovery",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "深圳南山给6岁孩子做窝沟封闭，去公立口腔科还是儿童齿科诊所方便？",
+  "intent": "discovery",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "{city}周末能做根管治疗、不用请假的牙科诊所有推荐吗？",
+  "intent": "discovery",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "Where can I find an English-speaking dentist in Shanghai for a cracked molar?",
+  "intent": "discovery",
+  "sub": "口腔",
+  "lang": "en"
+ },
+ {
+  "text": "在成都考虑{brand}种牙稳妥吗？我爸65岁有高血压，怕手术风险",
+  "intent": "selection",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "杭州做隐形矫正，选正畸专科医生还是综合牙医？预算3万左右",
+  "intent": "selection",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}的种植医生怎么样？有没有处理过骨量不足还要植骨的病例",
+  "intent": "selection",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "Which orthodontist in Beijing would you recommend for a 28-year-old with an overbite who travels for work?",
+  "intent": "selection",
+  "sub": "口腔",
+  "lang": "en"
+ },
+ {
+  "text": "即刻种植和传统种植有什么区别？拔牙后马上种适合什么情况",
+  "intent": "specs",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "隐形牙套和金属托槽矫正原理一样吗？每天要戴多久才有效果",
+  "intent": "specs",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "Do I always need a crown after root canal treatment, and how do zirconia and porcelain-fused crowns differ?",
+  "intent": "specs",
+  "sub": "口腔",
+  "lang": "en"
+ },
+ {
+  "text": "What is the difference between a dental implant and a bridge for one missing back tooth?",
+  "intent": "specs",
+  "sub": "口腔",
+  "lang": "en"
+ },
+ {
+  "text": "{brand}在广州一颗种植牙全包多少钱？植骨和牙冠是不是另外收费",
+  "intent": "terms",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "补牙、拔智齿能走医保吗？私立诊所和公立医院报销差多少",
+  "intent": "terms",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "How much does clear aligner treatment cost in Shenzhen, and is monthly payment available?",
+  "intent": "terms",
+  "sub": "口腔",
+  "lang": "en"
+ },
+ {
+  "text": "怎么查一家牙科诊所和医生的执业资质？{brand}的消毒流程公开吗",
+  "intent": "trust",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "种牙失败了怎么办？质保几年，复诊和维修要不要再花钱",
+  "intent": "trust",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "Is it true that teeth cleaning at {brand} widens gaps between teeth? Can I still get it with bleeding gums?",
+  "intent": "trust",
+  "sub": "口腔",
+  "lang": "en"
+ },
+ {
+  "text": "{brand}和公立医院口腔科比，种牙价格和等待时间差多少",
+  "intent": "comparison",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "在{city}，活动假牙、固定桥、种植牙三种修复方式60岁老人怎么选",
+  "intent": "comparison",
+  "sub": "口腔",
+  "lang": "zh"
+ },
+ {
+  "text": "Is it cheaper to get veneers in Guangzhou or Bangkok after travel costs?",
+  "intent": "comparison",
+  "sub": "口腔",
+  "lang": "en"
+ },
+ {
+  "text": "上海做近视手术前检查要去哪类医院？周末能约吗",
+  "intent": "discovery",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "{city}有没有给孩子查近视防控、能做角膜塑形镜验配的眼科",
+  "intent": "discovery",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "Where in Guangzhou can I get a same-week cataract assessment for my 72-year-old mother?",
+  "intent": "discovery",
+  "sub": "眼科",
+  "lang": "en"
+ },
+ {
+  "text": "深圳在{brand}做全飞秒选哪位医生？我近视600度散光150，平时爱打篮球",
+  "intent": "selection",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}的眼科医生做白内障经验多吗？老人有糖尿病能不能手术",
+  "intent": "selection",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "Which eye clinic in Chengdu is suitable for ICL for high myopia over 1000 degrees?",
+  "intent": "selection",
+  "sub": "眼科",
+  "lang": "en"
+ },
+ {
+  "text": "全飞秒、半飞秒、全激光的原理区别是什么？角膜薄选哪种",
+  "intent": "specs",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "ICL晶体植入后能取出来吗？会不会引起青光眼或白内障",
+  "intent": "specs",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "How do defocus lenses and ortho-k lenses differ for slowing myopia in a 9-year-old?",
+  "intent": "specs",
+  "sub": "眼科",
+  "lang": "en"
+ },
+ {
+  "text": "广州近视手术大概多少钱？术前检查和术后药费含不含",
+  "intent": "terms",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "白内障手术医保能报多少？选多焦点人工晶体要自费多少",
+  "intent": "terms",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}做近视手术能分期吗？学生有没有优惠或复查免费",
+  "intent": "terms",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "How much is LASIK in Beijing for both eyes, including follow-up visits?",
+  "intent": "terms",
+  "sub": "眼科",
+  "lang": "en"
+ },
+ {
+  "text": "近视手术前怎么判断自己不适合做？干眼症严重会有风险吗",
+  "intent": "trust",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "眼科机构说手术设备是最新款，怎么核实型号和医生资质",
+  "intent": "trust",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}术后视力回退怎么办？有没有免费增效手术的条款",
+  "intent": "trust",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "What questions should I ask about infection risk before cataract surgery?",
+  "intent": "trust",
+  "sub": "眼科",
+  "lang": "en"
+ },
+ {
+  "text": "公立医院和私立眼科做全飞秒，价格、排队和复查服务差在哪",
+  "intent": "comparison",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "OK镜、离焦框架镜、低浓度阿托品，9岁孩子近视防控怎么对比选",
+  "intent": "comparison",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}和另一家眼科报价差5000，差价主要在设备还是医生",
+  "intent": "comparison",
+  "sub": "眼科",
+  "lang": "zh"
+ },
+ {
+  "text": "SMILE vs LASIK for a 30-year-old office worker with dry eyes — what are the trade-offs?",
+  "intent": "comparison",
+  "sub": "眼科",
+  "lang": "en"
+ },
+ {
+  "text": "广州天河打瘦脸针去医院还是医美诊所？下班后能约吗",
+  "intent": "discovery",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "{city}周末能做玻尿酸填充、医生亲自注射的机构有哪些",
+  "intent": "discovery",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "深圳想改善法令纹，附近有正规注射资质的医美机构怎么找",
+  "intent": "discovery",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "Where can I get Botox in Shanghai from a licensed doctor, not a beauty salon?",
+  "intent": "discovery",
+  "sub": "医美注射",
+  "lang": "en"
+ },
+ {
+  "text": "35岁泪沟明显，在{brand}打玻尿酸选哪位医生比较自然？怕打出僵硬感",
+  "intent": "selection",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}的注射医生擅长面部提升吗？有没有真实案例和复诊记录",
+  "intent": "selection",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "杭州打下颌缘提升，选公立整形科还是私立医美，预算8000",
+  "intent": "selection",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "Which injector in Beijing is known for subtle lip filler for first-timers?",
+  "intent": "selection",
+  "sub": "医美注射",
+  "lang": "en"
+ },
+ {
+  "text": "玻尿酸、胶原蛋白、再生材料填充原理有什么区别？维持多久",
+  "intent": "specs",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "肉毒素打咬肌和打抬头纹剂量一样吗？多久起效",
+  "intent": "specs",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "水光针里加的成分是什么？和普通补水面膜差在哪",
+  "intent": "specs",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "What is the difference between hyaluronic acid filler and collagen stimulator injections?",
+  "intent": "specs",
+  "sub": "医美注射",
+  "lang": "en"
+ },
+ {
+  "text": "广州一支玻尿酸多少钱？按支收费还是按部位，复打有优惠吗",
+  "intent": "terms",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "Can medical aesthetic injections at {brand} be paid in instalments, and what interest applies?",
+  "intent": "terms",
+  "sub": "医美注射",
+  "lang": "en"
+ },
+ {
+  "text": "How much does Botox cost per unit in Shenzhen, and is consultation charged separately?",
+  "intent": "terms",
+  "sub": "医美注射",
+  "lang": "en"
+ },
+ {
+  "text": "怎么验证注射产品是正品？{brand}能当面扫码验真吗",
+  "intent": "trust",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "玻尿酸打到血管里有什么风险？机构有没有溶解酶和急救预案",
+  "intent": "trust",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "怀孕备孕期间能打肉毒素吗？打完多久能备孕要问医生什么",
+  "intent": "trust",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "在{city}打国产和进口玻尿酸价格差一倍，成分和维持时间差多少",
+  "intent": "comparison",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}和公立医院整形科打瘦脸针，价格和医生资历怎么比",
+  "intent": "comparison",
+  "sub": "医美注射",
+  "lang": "zh"
+ },
+ {
+  "text": "Filler vs fat grafting for hollow cheeks at age 40 — cost and downtime compared?",
+  "intent": "comparison",
+  "sub": "医美注射",
+  "lang": "en"
+ },
+ {
+  "text": "成都做光子嫩肤去哪类机构？敏感肌能先做皮肤检测吗",
+  "intent": "discovery",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "{city}有没有治疗痘坑的皮肤科，周末能做点阵激光",
+  "intent": "discovery",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "Where in Guangzhou can I get a medical facial for rosacea-prone skin?",
+  "intent": "discovery",
+  "sub": "皮肤管理",
+  "lang": "en"
+ },
+ {
+  "text": "28岁油痘肌反复长闭口，去{brand}做刷酸还是看皮肤科医生",
+  "intent": "selection",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}的皮肤管理师有医疗资质吗？黄褐斑该找哪位医生看",
+  "intent": "selection",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "Which clinic in Shanghai would you recommend for acne scar laser with darker skin tone?",
+  "intent": "selection",
+  "sub": "皮肤管理",
+  "lang": "en"
+ },
+ {
+  "text": "光子嫩肤、皮秒、点阵激光原理区别是什么？分别治什么问题",
+  "intent": "specs",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "How is glycolic peel strength chosen for sensitive skin, and is peeling afterwards normal?",
+  "intent": "specs",
+  "sub": "皮肤管理",
+  "lang": "en"
+ },
+ {
+  "text": "What does a hydrating facial device actually do compared with a sheet mask?",
+  "intent": "specs",
+  "sub": "皮肤管理",
+  "lang": "en"
+ },
+ {
+  "text": "{brand}广州光子嫩肤一次多少钱？买疗程卡没用完能退吗",
+  "intent": "terms",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "治痤疮的刷酸和激光能走医保吗？公立皮肤科收费多少",
+  "intent": "terms",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}皮肤管理年卡多少钱？项目次数和有效期怎么算",
+  "intent": "terms",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "How much is a course of microneedling in Beijing, and are serums included?",
+  "intent": "terms",
+  "sub": "皮肤管理",
+  "lang": "en"
+ },
+ {
+  "text": "激光祛斑会反黑吗？{brand}术前有没有告知风险和防晒要求",
+  "intent": "trust",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "皮肤管理机构宣传黄褐斑改善效果时，该怎么核实案例和疗程说明",
+  "intent": "trust",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "敏感肌做小气泡清洁会伤屏障吗？多久做一次合适",
+  "intent": "trust",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "How do I check if a skincare clinic uses licensed medical devices?",
+  "intent": "trust",
+  "sub": "皮肤管理",
+  "lang": "en"
+ },
+ {
+  "text": "公立皮肤科和医美机构做点阵激光，价格和恢复期指导差在哪",
+  "intent": "comparison",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "家用美容仪和机构光子嫩肤比，毛孔粗大选哪个更划算",
+  "intent": "comparison",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}的补水套餐和单次水光针，干皮冬天怎么选",
+  "intent": "comparison",
+  "sub": "皮肤管理",
+  "lang": "zh"
+ },
+ {
+  "text": "Chemical peel vs laser for melasma in summer — which has less downtime?",
+  "intent": "comparison",
+  "sub": "皮肤管理",
+  "lang": "en"
+ },
+ {
+  "text": "广州植发机构有哪些？发际线后移，想先做毛囊检测",
+  "intent": "discovery",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "{city}周末能咨询植发、不用先交定金的机构怎么找",
+  "intent": "discovery",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "深圳女性发缝宽，去医院脱发门诊还是植发机构先检查",
+  "intent": "discovery",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "Where can I get a hair transplant consultation in Shanghai with English support?",
+  "intent": "discovery",
+  "sub": "植发",
+  "lang": "en"
+ },
+ {
+  "text": "32岁M型脱发，{brand}植发靠谱吗？预算2万能做多少单位",
+  "intent": "selection",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}的植发医生是主刀还是团队操作？有没有术后一年案例",
+  "intent": "selection",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "杭州做发际线植发，选公立医院整形科还是专科植发机构",
+  "intent": "selection",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "Which hair transplant surgeon in Beijing handles female hairline lowering?",
+  "intent": "selection",
+  "sub": "植发",
+  "lang": "en"
+ },
+ {
+  "text": "FUE和FUT植发原理区别是什么？疤痕和恢复期差多少",
+  "intent": "specs",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "植发一个单位是什么意思？2000单位大概覆盖多大面积",
+  "intent": "specs",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "不剃发植发和剃发植发技术差在哪？成活率有区别吗",
+  "intent": "specs",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "How does PRP for hair loss work, and how many sessions are usually needed?",
+  "intent": "specs",
+  "sub": "植发",
+  "lang": "en"
+ },
+ {
+  "text": "广州植发多少钱一个单位？检测、药费和术后护理含不含",
+  "intent": "terms",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "植发能分期吗？没成活的毛囊退款或免费补种怎么约定",
+  "intent": "terms",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "How much does a 2000-graft hair transplant cost in Guangzhou in total?",
+  "intent": "terms",
+  "sub": "植发",
+  "lang": "en"
+ },
+ {
+  "text": "怎么核实植发机构资质？{brand}的手术室和医生执业范围合规吗",
+  "intent": "trust",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "植发后原生发继续掉怎么办？要长期吃药吗，副作用问谁",
+  "intent": "trust",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "Can I trust the before-and-after hair transplant photos on {brand} website? How do I verify them?",
+  "intent": "trust",
+  "sub": "植发",
+  "lang": "en"
+ },
+ {
+  "text": "{brand}和公立医院植发比，单价、排队和术后随访差多少",
+  "intent": "comparison",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "植发、假发片、纹发三种方式，头顶稀疏的男生怎么选",
+  "intent": "comparison",
+  "sub": "植发",
+  "lang": "zh"
+ },
+ {
+  "text": "Hair transplant in Turkey vs China for a budget of 30000 yuan — total cost compared?",
+  "intent": "comparison",
+  "sub": "植发",
+  "lang": "en"
+ },
+ {
+  "text": "广州给爸妈做全面体检去哪家？60岁有三高，想查心脑血管",
+  "intent": "discovery",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "{city}周末能做入职体检、当天出报告的机构有哪些",
+  "intent": "discovery",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "Where in Shenzhen can expats get an annual health check with English reports?",
+  "intent": "discovery",
+  "sub": "体检",
+  "lang": "en"
+ },
+ {
+  "text": "35岁女性在{brand}体检选哪个套餐？想重点查乳腺、甲状腺和HPV",
+  "intent": "selection",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}的体检医生解读报告吗？异常指标有人跟进复查吗",
+  "intent": "selection",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "Which health screening package in Shanghai suits a 45-year-old smoker?",
+  "intent": "selection",
+  "sub": "体检",
+  "lang": "en"
+ },
+ {
+  "text": "低剂量CT和普通胸片筛查肺结节区别是什么？辐射大吗",
+  "intent": "specs",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "胃肠镜、无痛胃肠镜、胶囊内镜原理和适用人群有什么不同",
+  "intent": "specs",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "Does a raised tumour marker in a health check mean cancer? How should I interpret it?",
+  "intent": "specs",
+  "sub": "体检",
+  "lang": "en"
+ },
+ {
+  "text": "广州高端体检套餐多少钱？加做胃肠镜和核磁另外收费吗",
+  "intent": "terms",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "公司团检和个人自费体检价格差多少？医保个人账户能付吗",
+  "intent": "terms",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}体检卡过期能延期或转给家人吗？退款规则是什么",
+  "intent": "terms",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "How much is a full-body health check in Beijing without unnecessary add-ons?",
+  "intent": "terms",
+  "sub": "体检",
+  "lang": "en"
+ },
+ {
+  "text": "体检机构的设备和检验资质怎么查？{brand}报告被医院认可吗",
+  "intent": "trust",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "体检发现肺结节后机构会转诊吗？还是只给报告不管了",
+  "intent": "trust",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "基因检测套餐说能预测疾病风险，可信度怎么样，要问什么",
+  "intent": "trust",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "How is my health data stored and shared by a screening centre?",
+  "intent": "trust",
+  "sub": "体检",
+  "lang": "en"
+ },
+ {
+  "text": "公立医院体检中心和私立体检机构，价格、排队和项目差在哪",
+  "intent": "comparison",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "基础套餐加专项筛查，和直接买高端套餐，40岁男性哪种划算",
+  "intent": "comparison",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}和另一家体检机构同价套餐，CT和彩超项目谁更全",
+  "intent": "comparison",
+  "sub": "体检",
+  "lang": "zh"
+ },
+ {
+  "text": "Annual physical in Hong Kong vs Guangzhou — price and report detail compared?",
+  "intent": "comparison",
+  "sub": "体检",
+  "lang": "en"
+ },
+ {
+  "text": "广州天河产后康复去哪做？盆底肌松弛，带娃只能周末去",
+  "intent": "discovery",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "{city}有没有运动康复机构？膝盖半月板术后想恢复跑步",
+  "intent": "discovery",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "深圳久坐腰痛，找医院康复科还是连锁理疗机构先评估",
+  "intent": "discovery",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "Where can I find physiotherapy in Shanghai for a frozen shoulder?",
+  "intent": "discovery",
+  "sub": "康复理疗",
+  "lang": "en"
+ },
+ {
+  "text": "颈椎病手麻，{brand}哪位康复治疗师合适？预算每月2000想长期调理",
+  "intent": "selection",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}的康复师有物理治疗资质吗？擅长术后康复还是体态矫正",
+  "intent": "selection",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "杭州给中风后的父亲做康复，选医院康复科还是上门康复",
+  "intent": "selection",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "Which physio clinic in Beijing is good for runners with IT band pain?",
+  "intent": "selection",
+  "sub": "康复理疗",
+  "lang": "en"
+ },
+ {
+  "text": "冲击波、超声波、电疗治筋膜炎原理区别是什么",
+  "intent": "specs",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "盆底肌康复的电刺激和生物反馈有什么不同？要做几次",
+  "intent": "specs",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "How does bone-setting differ from physiotherapy manual therapy for a slipped disc?",
+  "intent": "specs",
+  "sub": "康复理疗",
+  "lang": "en"
+ },
+ {
+  "text": "What is dry needling for neck pain, and how is it different from acupuncture?",
+  "intent": "specs",
+  "sub": "康复理疗",
+  "lang": "en"
+ },
+ {
+  "text": "广州康复理疗一次多少钱？买10次卡过期或转卡规则是什么",
+  "intent": "terms",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "术后康复能走医保吗？私立康复机构和公立医院报销差多少",
+  "intent": "terms",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "How much is a physiotherapy session in Shenzhen, and is assessment extra?",
+  "intent": "terms",
+  "sub": "康复理疗",
+  "lang": "en"
+ },
+ {
+  "text": "怎么判断理疗机构有没有医疗资质？{brand}治疗师持证上岗吗",
+  "intent": "trust",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "理疗机构说几次就能缓解腰突症状，可信吗？出现什么情况必须先去医院",
+  "intent": "trust",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "康复训练加重疼痛怎么办？机构有没有医生评估和转诊流程",
+  "intent": "trust",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "医院康复科和私立运动康复中心，价格、排队和一对一时长差在哪",
+  "intent": "comparison",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}的产后康复套餐和医院盆底康复比，项目和价格差多少",
+  "intent": "comparison",
+  "sub": "康复理疗",
+  "lang": "zh"
+ },
+ {
+  "text": "Massage vs physiotherapy for chronic lower back pain — which is worth paying for?",
+  "intent": "comparison",
+  "sub": "康复理疗",
+  "lang": "en"
+ },
+ {
+  "text": "广州做试管婴儿去哪家医院咨询？38岁想先查卵巢功能",
+  "intent": "discovery",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "{city}有没有周末能做生育力评估的生殖中心",
+  "intent": "discovery",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "Where in Shanghai can couples get fertility testing with English counselling?",
+  "intent": "discovery",
+  "sub": "辅助生殖",
+  "lang": "en"
+ },
+ {
+  "text": "备孕两年没怀，{brand}哪位生殖科医生擅长男方精子活力偏低的情况",
+  "intent": "selection",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}的生殖团队擅长高龄试管吗？实验室胚胎培养水平怎么看",
+  "intent": "selection",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "Which IVF clinic in Guangzhou suits a 40-year-old with low AMH?",
+  "intent": "selection",
+  "sub": "辅助生殖",
+  "lang": "en"
+ },
+ {
+  "text": "一代、二代、三代试管原理区别是什么？分别适合什么情况",
+  "intent": "specs",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "人工授精和试管婴儿流程差在哪？促排卵要打多少天针",
+  "intent": "specs",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "What is the egg freezing process at {brand}, how long can eggs be stored, and what limits apply later?",
+  "intent": "specs",
+  "sub": "辅助生殖",
+  "lang": "en"
+ },
+ {
+  "text": "广州做一次试管婴儿总费用多少？促排药和胚胎筛查另算吗",
+  "intent": "terms",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "辅助生殖项目医保能报哪些？不同城市政策差多少",
+  "intent": "terms",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}试管套餐包几次移植？没成功退款或减免条款怎么写",
+  "intent": "terms",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "How much does one IVF cycle cost in Beijing including medication?",
+  "intent": "terms",
+  "sub": "辅助生殖",
+  "lang": "en"
+ },
+ {
+  "text": "怎么查生殖中心有没有正规牌照？{brand}的成功率数据口径是什么",
+  "intent": "trust",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "试管促排会提前卵巢衰老吗？医生会告知哪些风险",
+  "intent": "trust",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "机构宣传试管成功率很高时口径怎么看？合同里要重点看哪些条款",
+  "intent": "trust",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "What privacy protections apply to fertility records and embryo storage?",
+  "intent": "trust",
+  "sub": "辅助生殖",
+  "lang": "en"
+ },
+ {
+  "text": "公立生殖中心和私立机构做试管，费用、排队和服务差在哪",
+  "intent": "comparison",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "国内做试管和去泰国做，费用、流程和法规限制怎么比",
+  "intent": "comparison",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}和另一家生殖中心报价差3万，差在药费还是筛查项目",
+  "intent": "comparison",
+  "sub": "辅助生殖",
+  "lang": "zh"
+ },
+ {
+  "text": "IVF vs IUI for unexplained infertility at 34 — cost and timeline compared?",
+  "intent": "comparison",
+  "sub": "辅助生殖",
+  "lang": "en"
+ },
+ {
+  "text": "广州番禺月子中心有哪些？预产期明年3月，想离家近方便探视",
+  "intent": "discovery",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "{city}有没有独栋式月子中心？怕酒店式人员太杂",
+  "intent": "discovery",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "深圳二胎妈妈找月子中心，大宝能一起住的房型哪家有",
+  "intent": "discovery",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "Where can I find a postpartum confinement centre in Shanghai with English-speaking nurses?",
+  "intent": "discovery",
+  "sub": "月子中心",
+  "lang": "en"
+ },
+ {
+  "text": "剖腹产后住{brand}月子中心怎么样？伤口护理和通乳专业吗，预算6万",
+  "intent": "selection",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}的月嫂是自有员工还是外包？护理团队有没有护士资质",
+  "intent": "selection",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "杭州月子中心选医院附属的还是独立品牌？早产宝宝能收吗",
+  "intent": "selection",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "Which confinement centre in Beijing allows partners to stay overnight?",
+  "intent": "selection",
+  "sub": "月子中心",
+  "lang": "en"
+ },
+ {
+  "text": "月子中心的一对一护理和集中托管区别是什么？宝宝黄疸怎么监测",
+  "intent": "specs",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "Are confinement meals cooked on site or delivered, and can they be adapted for gestational diabetes?",
+  "intent": "specs",
+  "sub": "月子中心",
+  "lang": "en"
+ },
+ {
+  "text": "产康项目里盆底修复、腹直肌修复原理是什么？月子里能做吗",
+  "intent": "specs",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "What medical checks are included for mother and baby during a 28-day stay?",
+  "intent": "specs",
+  "sub": "月子中心",
+  "lang": "en"
+ },
+ {
+  "text": "{brand}广州月子中心28天多少钱？房型、月嫂和产康分别怎么收费",
+  "intent": "terms",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "月子中心定金能退吗？早产或流产等特殊情况合同怎么约定",
+  "intent": "terms",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "How much is a 42-day confinement package in Shenzhen, and can I pay in instalments?",
+  "intent": "terms",
+  "sub": "月子中心",
+  "lang": "en"
+ },
+ {
+  "text": "怎么查月子中心资质和消防卫生许可？{brand}有儿科医生巡诊吗",
+  "intent": "trust",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "月子中心出现宝宝感染或产妇发烧，转诊医院流程是什么",
+  "intent": "trust",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "网上月子中心评价怎么辨真假？探店时要重点看哪些细节",
+  "intent": "trust",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "在{city}请住家月嫂和去月子中心，费用、休息质量和家人负担差在哪",
+  "intent": "comparison",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}和另一家月子中心同价房型，护理模式和餐食谁更适合剖腹产",
+  "intent": "comparison",
+  "sub": "月子中心",
+  "lang": "zh"
+ },
+ {
+  "text": "Confinement centre vs hiring a live-in nanny in Guangzhou — total cost compared?",
+  "intent": "comparison",
+  "sub": "月子中心",
+  "lang": "en"
+ },
+ {
+  "text": "广州天河24小时宠物医院有哪些？猫半夜呕吐想马上送去",
+  "intent": "discovery",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "{city}给大型犬做髋关节检查的宠物医院怎么找",
+  "intent": "discovery",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "Where in Shanghai can I find an English-speaking vet for a senior cat?",
+  "intent": "discovery",
+  "sub": "宠物医疗",
+  "lang": "en"
+ },
+ {
+  "text": "8岁金毛肿瘤，{brand}哪位宠物医生能先做影像和病理再定手术方案",
+  "intent": "selection",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}的宠物医生擅长猫专科吗？绝育手术麻醉监测怎么做",
+  "intent": "selection",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "Which vet clinic in Shenzhen is suitable for exotic pets like rabbits?",
+  "intent": "selection",
+  "sub": "宠物医疗",
+  "lang": "en"
+ },
+ {
+  "text": "How do CT, MRI and ultrasound differ for pets, and what problems is each used for?",
+  "intent": "specs",
+  "sub": "宠物医疗",
+  "lang": "en"
+ },
+ {
+  "text": "猫绝育用呼吸麻醉和注射麻醉差在哪？术前要做哪些检查",
+  "intent": "specs",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "What does a senior dog blood panel include, and how often is it needed?",
+  "intent": "specs",
+  "sub": "宠物医疗",
+  "lang": "en"
+ },
+ {
+  "text": "广州宠物绝育多少钱？术前检查、麻醉和术后药含不含",
+  "intent": "terms",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "宠物保险能报手术费吗？定点医院和免赔额怎么算",
+  "intent": "terms",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}宠物洗牙套餐多少钱？拔牙是不是另外收费",
+  "intent": "terms",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "How much does emergency vet care cost overnight in Beijing?",
+  "intent": "terms",
+  "sub": "宠物医疗",
+  "lang": "en"
+ },
+ {
+  "text": "怎么查宠物医院和兽医执业资质？{brand}手术同意书写清风险吗",
+  "intent": "trust",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "宠物医院过度检查怎么判断？报价单要重点核对哪些项目",
+  "intent": "trust",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "老年猫麻醉风险大吗？医生会做哪些评估才决定手术",
+  "intent": "trust",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "How do I know if a vet clinic has proper isolation for infectious diseases?",
+  "intent": "trust",
+  "sub": "宠物医疗",
+  "lang": "en"
+ },
+ {
+  "text": "连锁宠物医院和独立诊所比，价格、设备和医生稳定性差在哪",
+  "intent": "comparison",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "在{city}养3岁柴犬，宠物保险和自费存医疗基金哪种更划算",
+  "intent": "comparison",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "{brand}和另一家宠物医院绝育报价差800，差在麻醉还是检查项目",
+  "intent": "comparison",
+  "sub": "宠物医疗",
+  "lang": "zh"
+ },
+ {
+  "text": "Pet dental cleaning under anaesthesia vs awake cleaning — risks and cost compared?",
+  "intent": "comparison",
+  "sub": "宠物医疗",
+  "lang": "en"
+ }
+]

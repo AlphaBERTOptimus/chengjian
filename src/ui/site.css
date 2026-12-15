@@ -693,3 +693,18 @@ label.check-line { display: flex; flex-direction: row; align-items: center; widt
 @media (min-width: 900px) {
   .home-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Report charts (SVG, print-safe) */
+.chart-row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.chart{margin:16px 0}
+.chart figcaption{margin-top:8px}
+.chart-legend{list-style:none;display:flex;flex-wrap:wrap;gap:12px;padding:0;margin:6px 0}
+.chart-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.chart-bars,.chart-groups{list-style:none;padding:0;margin:8px 0}
+.chart-bar{display:flex;align-items:center;gap:10px;margin:6px 0}
+.chart-bar__label{flex:0 0 9em;overflow-wrap:anywhere}
+.chart-bar__track{flex:1;height:14px;background:rgba(127,127,127,.18);border-radius:7px;overflow:hidden}
+.chart-bar__track>span{display:block;height:100%}
+.chart-bar__value{flex:0 0 auto;min-width:4em}
+@media (max-width:640px){.chart-bar__label{flex-basis:6.5em}.chart svg{max-width:100%;height:auto}}
+@media print{.chart{break-inside:avoid}}

@@ -29,7 +29,9 @@ import { PLATFORM_TILES, platformTilesMatchBots } from "../src/platforms.mjs";
 import { REFERENCE_ENGINES, engineWeight, promptCap, runCredits } from "../src/plans.mjs";
 import { createFileStore } from "../src/store.mjs";
 import { addPromptLines, blankProject, buildAdvice, citationKind, fanOut, judgeAttributes, judgeSentence, judgeSentiments, mentionPosition, normalizeCitationUrl, pdfLines, runDue, runProject, summarize, toCsv } from "../src/watch.mjs";
-import { checkFacts, classifyIntent, extractAttributes, normalizeFactCard } from "../src/geo-metrics.mjs";
+import { INTENT_IDS, checkFacts, classifyIntent, extractAttributes, normalizeFactCard } from "../src/geo-metrics.mjs";
+import { INDUSTRIES, bankQuestionsByIds, bankStats, fillQuestion, loadIndustry, searchBank } from "../src/question-bank.mjs";
+import { barChart, donutChart, groupedBarChart, radarChart, trendChart } from "../src/ui/charts.mjs";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 
@@ -1000,6 +1002,17 @@ check("csv carries intent and attributes", toCsv(p2Project, [{ at: "2026-12-12",
 const attrRows = [{ mentioned: true, sentence: "甲性价比高，交期短。" }];
 const attrJudged = await judgeAttributes({ rows: attrRows, project: p2Project, provider: { id: "deepseek", baseUrl: "https://api.deepseek.com", model: "deepseek-flash", key: "k" }, fetchImpl: async () => chatReply(JSON.stringify({ items: [{ id: "s0", attributes: [{ id: "value", polarity: "positive" }, { id: "nope", polarity: "positive" }] }] })) });
 check("model attributes validate ids and fall back without a model", attrJudged.model === 1 && attrRows[0].attributes.length === 1 && (await judgeAttributes({ rows: attrRows, project: p2Project, provider: null })).model === 0 && extractAttributes(["甲靠谱，认证齐全。"]).some((item) => item.id === "certification") && normalizeFactCard({ moq: "500 pcs" }).moq === 500);
+
+// Question bank: 12 industries x 200+ base questions, variables to 10k+.
+const bank = bankStats();
+check("question bank covers 12 industries with 200+ each", bank.industries.length === 12 && bank.industries.every((item) => item.base >= 200) && bank.baseTotal >= 2400);
+check("question bank variants exceed ten thousand by formula", bank.variantTotal >= 10000 && bank.variantTotal === bank.industries.reduce((sum, item) => sum + item.base * item.variableCount, 0));
+check("every bank question has intent industry language", INDUSTRIES.every((industry) => loadIndustry(industry.id).every((item) => INTENT_IDS.includes(item.intent) && item.industry === industry.id && ["zh", "en"].includes(item.lang) && item.text.length > 8)));
+check("bank search filters by intent and keyword", searchBank({ industry: "trade", intent: "terms" }).every((item) => item.intent === "terms") && searchBank({ industry: "finance", query: "保险" }).length > 0);
+check("bank placeholders and variables fill in", fillQuestion({ text: "Is {brand} reliable in {city}?", lang: "en" }, { brand: "Acme", city: "Dubai", budget: "budget $20,000" }).includes("Acme") && fillQuestion({ text: "{brand}靠谱吗", lang: "zh" }, { brand: "甲牌", market: "广州" }).includes("甲牌") && bankQuestionsByIds([loadIndustry("hotel")[0].id]).length === 1);
+check("homepage shows the ten-thousand question bank", home.text.includes("万级买家问题库") && home.text.includes(bank.baseTotal.toLocaleString("en-US")) && en.text.includes("10,000+ buyer-question bank"));
+
+check("charts render labeled svg without a library", donutChart([{ label: "甲", value: 3 }, { label: "乙", value: 1 }], { title: "声量份额" }).includes("<svg") && donutChart([{ label: "甲", value: 3 }, { label: "乙", value: 1 }]).includes("75%") && trendChart([{ label: "提及率", points: [{ x: "2026-12-11", y: 40 }, { x: "2026-12-12", y: 56 }] }]).includes("polyline") && radarChart([{ label: "a", value: 80 }, { label: "b", value: 60 }, { label: "c", value: 40 }]).includes("polygon") && barChart([{ label: "DeepSeek", value: 56 }]).includes("56%") && groupedBarChart([{ label: "份额", values: [{ label: "甲", value: 60 }, { label: "乙", value: 40 }] }]).includes("chart-legend") && donutChart([]) === "" && trendChart([]) === "");
 
 const watchDir = mkdtempSync(join(tmpdir(), "cj-watch-"));
 const watchStore = createFileStore(join(watchDir, "watch.json"));

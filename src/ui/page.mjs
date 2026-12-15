@@ -236,39 +236,134 @@ function heroPreview(lang) {
 
 function homeSample(lang) {
   const zh = lang !== "en";
+  const t = (a, b) => (zh ? a : b);
+  // Fictional sample numbers, internally consistent: five dimensions average
+  // to the 72 headline, shares of voice sum to 100, citation shares sum to 100.
+  const dimensions = [
+    [t("AI 可见度", "AI visibility"), 58, t("海岬 82 · 差 24", "Haijia 82 · 24 behind")],
+    [t("内容完整度", "Content completeness"), 64, t("海岬 82 · 差 18", "Haijia 82 · 18 behind")],
+    [t("技术可读性", "Technical readability"), 88, t("海岬 84 · 领先 4", "Haijia 84 · 4 ahead")],
+    [t("信任信号", "Trust signals"), 71, t("海岬 80 · 差 9", "Haijia 80 · 9 behind")],
+    [t("转化路径", "Inquiry path"), 79, t("海岬 85 · 差 6", "Haijia 85 · 6 behind")],
+  ];
+  const dimRows = dimensions.map(([name, score, gap]) => `<div class="home-dim">
+        <span class="home-dim__name">${escapeText(name)}</span>
+        <span class="home-dim__bar" aria-hidden="true"><span style="width:${score}%"></span></span>
+        <strong>${score}</strong>
+        <small>${escapeText(gap)}</small>
+      </div>`).join("");
+  const rivals = [
+    [t("远帆照明（你）", "Yuanfan Lighting (you)"), "41%", "2.6", "31%"],
+    [t("海岬照明", "Haijia Lighting"), "63%", "1.8", "44%"],
+    [t("北礁照明", "Beijiao Lighting"), "38%", "2.9", "25%"],
+  ];
+  const rivalRows = rivals.map(([name, rate, pos, sov], i) => `<tr${i === 0 ? ' class="is-you"' : ""}><th scope="row">${escapeText(name)}</th><td>${rate}</td><td>${pos}</td><td>${sov}</td></tr>`).join("");
   const findings = zh
     ? [
-      ["产品页没写认证和最小起订量。", "海外买家比的是认证和起订量。AI 答不出，询盘会去海岬照明、北礁照明。", "在产品页写上你们有的认证，以及最小起订量。", ""],
-      ["英文页没写工厂在哪，也没写出口了多久。", "买家不知道你们是不是能出货的工厂。", "写上工厂所在的城市，以及出口过哪些市场。", ""],
-      ["询盘页 AI 读不到。", "买家问供应商时，AI 用不上你们的询盘说明。", "把询盘页里的关键句写成页面上的文字。", "把这条转给做网站的同事"],
+      {
+        problem: "产品页没写认证和最小起订量。",
+        evidence: "查了 6 个产品页，CE、RoHS、最小起订量三个字段出现 0 次；规格表只有功率和色温。",
+        impact: "海外买家比的是认证和起订量。12 个问题里 5 个问到认证或起订量，这组问题远帆的提及率只有 20%，不到整体 41% 的一半，询盘会去海岬照明、北礁照明。",
+        fix: "在产品页写上你们有的认证，以及最小起订量。改稿可以直接粘贴：",
+        meta: "P0 · 预计半天",
+        draft: ["改前", "LED panel light, 40W, 4000K. Welcome to inquire.", "改后", "LED panel light, 40W, 4000K. CE and RoHS certified. MOQ 500 pcs per model; sample orders accepted. Lead time 15–20 days after deposit."],
+        hand: "",
+      },
+      {
+        problem: "英文页没写工厂在哪，也没写出口了多久。",
+        evidence: "About 页只有一句 “professional manufacturer”，没有城市、成立年份、出口市场；联系页也没有工厂地址。",
+        impact: "买家不知道你们是不是能出货的工厂。问「远帆照明靠谱吗」时，AI 只能复述官网原话，给不出可核对的事实，这类品牌问题的平均提及位置是 3.1，比整体 2.6 还靠后。",
+        fix: "写上工厂所在的城市、成立年份，以及出口过哪些市场，一句话就够。",
+        meta: "P1 · 预计 1 小时",
+        draft: null,
+        hand: "",
+      },
+      {
+        problem: "询盘页 AI 读不到。",
+        evidence: "爬虫规则文件对 GPTBot 写了 Disallow: /；询盘说明在脚本里渲染，静态文本里只有表单，没有交期、付款方式这些关键句。",
+        impact: "买家问供应商时，AI 用不上你们的询盘说明。180 条回答引用的 96 个页面里，远帆自己的只占 18%，竞品页面占 47%——AI 在拿竞品的页面回答买家。",
+        fix: "把询盘页里的关键句写成页面上的文字，并放开常见 AI 爬虫。",
+        meta: "P0 · 网站同事约半天",
+        draft: null,
+        hand: "把这条转给做网站的同事",
+      },
     ]
     : [
-      ["The product page does not name the certificates or the minimum order.", "Overseas buyers compare certificates and the minimum order. If an AI cannot answer, the inquiry goes to Haijia Lighting or Beijiao Lighting.", "On the product page, name the certificates you hold and the minimum order.", ""],
-      ["The English page does not say where the factory is, or how long you have exported.", "A buyer cannot tell whether you are a factory that can ship.", "Name the city of the factory, and the markets you have exported to.", ""],
-      ["An AI cannot read the inquiry page.", "When a buyer asks for a supplier, an AI cannot use your inquiry notes.", "Put the key sentences from the inquiry page into the page text.", "Pass this to the person who edits the site"],
+      {
+        problem: "The product page does not name the certificates or the minimum order.",
+        evidence: "Six product pages checked: CE, RoHS and minimum order appear 0 times. The spec table lists only wattage and colour temperature.",
+        impact: "Overseas buyers compare certificates and the minimum order. Five of the 12 questions ask about them, and on those Yuanfan is mentioned in only 20% of answers — under half its 41% overall rate. The inquiry goes to Haijia Lighting or Beijiao Lighting.",
+        fix: "On the product page, name the certificates you hold and the minimum order. Paste-ready draft:",
+        meta: "P0 · about half a day",
+        draft: ["Before", "LED panel light, 40W, 4000K. Welcome to inquire.", "After", "LED panel light, 40W, 4000K. CE and RoHS certified. MOQ 500 pcs per model; sample orders accepted. Lead time 15–20 days after deposit."],
+        hand: "",
+      },
+      {
+        problem: "The English page does not say where the factory is, or how long you have exported.",
+        evidence: "The About page says only “professional manufacturer” — no city, no founding year, no export markets; the contact page has no factory address either.",
+        impact: "A buyer cannot tell whether you are a factory that can ship. Asked “Is Yuanfan Lighting reliable?”, an AI can only repeat the site's own words, with nothing checkable; on brand questions the average mention position is 3.1, behind the 2.6 overall.",
+        fix: "Name the factory city, the founding year, and the markets you have exported to. One sentence is enough.",
+        meta: "P1 · about 1 hour",
+        draft: null,
+        hand: "",
+      },
+      {
+        problem: "An AI cannot read the inquiry page.",
+        evidence: "The crawler-rules file tells GPTBot Disallow: /; the inquiry notes render in script, so the static text holds only the form — no lead time, no payment terms.",
+        impact: "When a buyer asks for a supplier, an AI cannot use your inquiry notes. Of the 96 pages cited across 180 answers, only 18% are Yuanfan's own; 47% are competitors' pages — AIs answer buyers from competitor pages.",
+        fix: "Put the key sentences from the inquiry page into the page text, and let common AI crawlers in.",
+        meta: "P0 · about half a day for your web person",
+        draft: null,
+        hand: "Pass this to the person who edits the site",
+      },
     ];
-  const cards = findings.map(([problem, impact, fix, hand]) => `<article class="home-finding">
+  const cards = findings.map((f) => `<article class="home-finding">
+      <p class="home-finding__meta">${escapeText(f.meta)}</p>
       <h3>${zh ? "问题是什么" : "What is wrong"}</h3>
-      <p>${escapeText(problem)}</p>
+      <p>${escapeText(f.problem)}</p>
+      <p class="home-finding__evidence"><span>${zh ? "证据" : "Evidence"}</span>${escapeText(f.evidence)}</p>
       <h3>${zh ? "对生意的影响" : "What it does to the business"}</h3>
-      <p>${escapeText(impact)}</p>
+      <p>${escapeText(f.impact)}</p>
       <h3>${zh ? "怎么改" : "What to change"}</h3>
-      <p>${escapeText(fix)}</p>
-      ${hand ? `<p class="home-finding__hand">${escapeText(hand)}</p>` : ""}
+      <p>${escapeText(f.fix)}</p>
+      ${f.draft ? `<div class="home-draft"><p><span>${escapeText(f.draft[0])}</span>${escapeText(f.draft[1])}</p><p class="is-after"><span>${escapeText(f.draft[2])}</span>${escapeText(f.draft[3])}</p></div>` : ""}
+      ${f.hand ? `<p class="home-finding__hand">${escapeText(f.hand)}</p>` : ""}
     </article>`).join("");
   return `<section id="home-sample" class="wrap section home-sample">
     <p class="kicker">${zh ? "示例报告" : "Sample report"}</p>
     <h2>${zh ? "一份报告，只回答三件事" : "One report, three answers"}</h2>
-    <p>${zh ? "远帆照明是编出来的，不是真实客户。海岬照明、北礁照明也是编的。" : "Yuanfan Lighting is invented. Haijia Lighting and Beijiao Lighting are invented too."}</p>
+    <p>${zh ? "远帆照明是编出来的，不是真实客户。海岬照明、北礁照明也是编的。下面是付费报告的缩略版，数字为虚构示例。" : "Yuanfan Lighting is invented. Haijia Lighting and Beijiao Lighting are invented too. Below is a shortened paid report; the numbers are fictional."}</p>
     <div class="home-report">
       <header class="home-report__top">
         <div>
           <p class="stamp">${zh ? "示例" : "Sample"}</p>
           <h3>${escapeText(zh ? "远帆照明 · 网站诊断" : "Yuanfan Lighting · site check")}</h3>
+          <p class="home-report__sub">${zh ? "目标市场：美国 · 英文提问 · 本轮 12 个买家问题 × 5 家 AI × 每题问 3 次 = 180 条回答" : "Target market: United States · asked in English · this run: 12 buyer questions × 5 AIs × 3 samples each = 180 answers"}</p>
         </div>
-        <div class="home-score"><span>72</span><small>/ 100</small></div>
+        <div class="home-score" role="img" aria-label="72 / 100"><p class="home-score__num"><span>72</span><small>/100</small></p></div>
       </header>
+      <div class="home-dims" aria-label="${zh ? "总分拆解" : "Score breakdown"}">${dimRows}</div>
+      <div class="home-monitor">
+        <h3>${zh ? "AI 提及实测" : "What the AIs actually said"}</h3>
+        <p>${zh ? "180 条回答里，远帆被提到 74 次（41%），平均第 2.6 个被提到。声量份额是三家被提及次数的占比。" : "Across 180 answers, Yuanfan was mentioned 74 times (41%), on average 2.6th among the brands named. Share of voice is each brand's share of all mentions."}</p>
+        <div class="home-table-wrap"><table class="home-table">
+          <thead><tr><th scope="col">${zh ? "品牌" : "Brand"}</th><th scope="col">${zh ? "提及率" : "Mention rate"}</th><th scope="col">${zh ? "平均提及位置" : "Avg. position"}</th><th scope="col">${zh ? "声量份额" : "Share of voice"}</th></tr></thead>
+          <tbody>${rivalRows}</tbody>
+        </table></div>
+        <div class="home-cites">
+          <p>${zh ? "回答引用的 96 个页面来自哪里" : "Where the 96 cited pages came from"}</p>
+          <div class="home-cite-bar" aria-hidden="true"><span class="is-own" style="width:18%"></span><span class="is-rival" style="width:47%"></span><span class="is-third" style="width:35%"></span></div>
+          <ul>
+            <li><i class="is-own"></i>${zh ? "远帆自己的页面 18%" : "Yuanfan's own pages 18%"}</li>
+            <li><i class="is-rival"></i>${zh ? "竞品页面 47%" : "Competitor pages 47%"}</li>
+            <li><i class="is-third"></i>${zh ? "第三方页面 35%" : "Third-party pages 35%"}</li>
+          </ul>
+        </div>
+      </div>
       <div class="home-findings">${cards}</div>
+      <p class="home-report__foot">${zh
+        ? `方法：联网型 AI 带引用、模型记忆型不联网，报告里逐家标注；百分比是每题问 3 次的聚合值并标注样本量。完整口径见<a href="/methodology">方法论</a>。`
+        : `Method: browsing AIs cite pages, model-memory AIs do not browse; the report labels each one. Percentages aggregate 3 samples and show the sample size. Full definitions in the <a href="/en/methodology">methodology</a>.`}</p>
     </div>
   </section>`;
 }

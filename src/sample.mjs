@@ -27,6 +27,7 @@ function card(code, lang, facts, worked) {
 }
 
 export function sampleModels(lang) {
+  if (lang === "tw") lang = "zh"; // 繁體版由服务端转换层处理
   const labels = {
     ...LABELS[lang],
     passes: lang === "en" ? "Items checked" : "已核对的项目",

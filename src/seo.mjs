@@ -67,6 +67,20 @@ export function sitemapXml(site) {
   <url><loc>${site}/en/refund</loc></url>
   <url><loc>${site}/tools</loc></url>
   <url><loc>${site}/en/tools</loc></url>
+  <url><loc>${site}/tw/</loc></url>
+  <url><loc>${site}/tw/sample</loc></url>
+  <url><loc>${site}/tw/about</loc></url>
+  <url><loc>${site}/tw/contact</loc></url>
+  <url><loc>${site}/tw/geo</loc></url>
+  <url><loc>${site}/tw/how</loc></url>
+  <url><loc>${site}/tw/guide</loc></url>
+  <url><loc>${site}/tw/faq</loc></url>
+  <url><loc>${site}/tw/compare</loc></url>
+  <url><loc>${site}/tw/methodology</loc></url>
+  <url><loc>${site}/tw/privacy</loc></url>
+  <url><loc>${site}/tw/terms</loc></url>
+  <url><loc>${site}/tw/refund</loc></url>
+  <url><loc>${site}/tw/tools</loc></url>
 </urlset>
 `;
 }
@@ -83,6 +97,7 @@ export function llmsTxt(site) {
 ## 页面
 
 - [中文](${site}/): 免费检测、示例报告、价格和问答
+- [繁體中文](${site}/tw/): 港澳台繁體版
 - [English](${site}/en/): English version
 - [免费工具](${site}/tools): 品牌、引用、问题和情感这些免费工具
 - [Free tools](${site}/en/tools): the same tools in English

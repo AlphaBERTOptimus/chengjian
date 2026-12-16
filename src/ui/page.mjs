@@ -2,6 +2,19 @@ import { copy } from "./copy.mjs";
 import { bankStats } from "../question-bank.mjs";
 import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
+
+export function langPrefix(lang) {
+  return lang === "en" ? "/en" : lang === "tw" ? "/tw" : "";
+}
+
+// 简体 / 繁體 / EN switcher for the same page in each language.
+// paths: { zh, tw, en } hrefs; data-lang-switch keeps the tw converter
+// from rewriting these hrefs.
+export function langSwitch(lang, paths) {
+  const item = (code, href, label) =>
+    `<a class="lang${lang === code ? " lang--current" : ""}" data-lang-switch href="${href}"${lang === code ? ' aria-current="true"' : ""}>${label}</a>`;
+  return `<span class="lang-switch">${item("zh", paths.zh, "简体")}${item("tw", paths.tw, "繁體")}${item("en", paths.en, "EN")}</span>`;
+}
 const ICON_ART = {
   geo: {
     bg: ["#c8f23d", "#c8f23d"],
@@ -191,7 +204,7 @@ function demoCard(lang, id) {
 }
 
 function featureHref(item, lang) {
-  const home = lang === "en" ? "/en/" : "/";
+  const home = `${langPrefix(lang)}/`;
   if (!item.href || item.href === "#diagnose") return `${home}#diagnose`;
   return item.href;
 }
@@ -325,7 +338,7 @@ function homeSample(lang) {
       <h3>${zh ? "问题是什么" : "What is wrong"}</h3>
       <p>${escapeText(f.problem)}</p>
       <p class="home-finding__evidence"><span>${zh ? "证据" : "Evidence"}</span>${escapeText(f.evidence)}</p>
-      <h3>${zh ? "对生意的影响" : "What it does to the business"}</h3>
+      <h3>${zh ? "对业务的影响" : "What it does to the business"}</h3>
       <p>${escapeText(f.impact)}</p>
       <h3>${zh ? "怎么改" : "What to change"}</h3>
       <p>${escapeText(f.fix)}</p>
@@ -481,14 +494,13 @@ function fields(open, inner) {
 export function renderPage({ lang, nonce, report = null, error = "", sample = null, providers = [], citationProviders = [], crawlerTool = false, page = "home" }) {
   const text = copy(lang);
   const site = origin();
-  const home = lang === "en" ? "/en/" : "/";
-  const other = lang === "en" ? "/" : "/en/";
-  const sampleHref = lang === "en" ? "/en/sample" : "/sample";
-  const otherSample = lang === "en" ? "/sample" : "/en/sample";
+  const prefix = langPrefix(lang);
+  const home = `${prefix}/`;
+  const sampleHref = `${prefix}/sample`;
   const onTools = page === "tools";
-  const here = onTools
-    ? (lang === "en" ? "/en/tools" : "/tools")
-    : (sample ? (lang === "en" ? "/en/sample" : "/sample") : home);
+  const here = onTools ? `${prefix}/tools` : (sample ? sampleHref : home);
+  const bareHere = onTools ? "/tools" : (sample ? "/sample" : "/");
+  const switchPaths = { zh: bareHere, tw: `/tw${bareHere === "/" ? "/" : bareHere}`, en: `/en${bareHere === "/" ? "/" : bareHere}` };
   const onSample = Boolean(sample);
   const link = (hash) => (hash.startsWith("/") ? hash : (onSample ? `${home}${hash}` : hash));
   const ui = {
@@ -555,9 +567,10 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <title>${escapeText(pageTitle)}</title>
   <meta name="description" content="${escapeText(pageDescription)}">
   <link rel="canonical" href="${site}${here}">
-  <link rel="alternate" hreflang="zh-Hans" href="${site}${onTools ? "/tools" : onSample ? "/sample" : "/"}">
-  <link rel="alternate" hreflang="en" href="${site}${onTools ? "/en/tools" : onSample ? "/en/sample" : "/en/"}">
-  <link rel="alternate" hreflang="x-default" href="${site}${onTools ? "/tools" : onSample ? "/sample" : "/"}">
+  <link rel="alternate" hreflang="zh-Hans" href="${site}${switchPaths.zh}">
+  <link rel="alternate" hreflang="zh-Hant" href="${site}${switchPaths.tw}">
+  <link rel="alternate" hreflang="en" href="${site}${switchPaths.en}">
+  <link rel="alternate" hreflang="x-default" href="${site}${switchPaths.zh}">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#0d1014">
   <meta property="og:type" content="website">
@@ -565,7 +578,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <meta property="og:description" content="${escapeText(pageDescription)}">
   <meta property="og:url" content="${site}${here}">
   ${ogImage}
-  <meta property="og:locale" content="${lang === "en" ? "en_US" : "zh_CN"}">
+  <meta property="og:locale" content="${lang === "en" ? "en_US" : lang === "tw" ? "zh_TW" : "zh_CN"}">
   <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
   ${ICON_LINKS}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
@@ -586,7 +599,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <nav class="nav" id="site-nav" aria-label="${lang === "en" ? "Sections" : "页内"}">
         ${text.nav.map((item) => `<a href="${link(item.href)}">${escapeText(item.label)}</a>`).join("")}
       </nav>
-      <a class="lang" href="${onTools ? (lang === "en" ? "/tools" : "/en/tools") : onSample ? otherSample : other}">${lang === "en" ? "中文" : "EN"}</a>
+      ${langSwitch(lang, switchPaths)}
       <a class="btn btn-primary header-check" href="${home}#diagnose">${escapeText(lang === "en" ? "Free check" : "免费检测")}</a>
     </div>
   </header>
@@ -598,7 +611,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
         <h1 id="hero-title">${heroHeading(text.hero.title, text.hero.mark)}</h1>
         <p class="lede promise">${escapeText(text.hero.promise)}</p>
         <form id="diagnose" class="check-form hero-check" method="post" action="/api/check" accept-charset="utf-8">
-          <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+          <input type="hidden" name="lang" value="${lang}">
           <div class="hero-form-row">
             <label class="hero-url">${escapeText(text.form.url)}
               <input name="url" type="url" required inputmode="url" autocomplete="url" placeholder="${escapeText(lang === "en" ? "https://your-site.com/" : "https://你的网站.com/")}" maxlength="2000">
@@ -652,7 +665,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <h2>${escapeText(text.monitorTitle)}</h2>
       <p>${escapeText(text.monitorLead)}</p>
       <form id="monitor-form" class="check-form" method="post" action="/api/monitor" accept-charset="utf-8">
-        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <input type="hidden" name="lang" value="${lang}">
         <label>${escapeText(text.monitor.brand)}
           <input name="brand" required maxlength="40" autocomplete="organization">
         </label>
@@ -682,7 +695,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <h2>${escapeText(text.tools.geoTitle)}</h2>
       <p>${escapeText(text.tools.geoLead)}</p>
       <form id="geo-form" class="check-form" data-tool="geo" method="post" action="/api/geo" accept-charset="utf-8">
-        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <input type="hidden" name="lang" value="${lang}">
         <label>${escapeText(text.monitor.brand)}<input name="brand" required maxlength="40"></label>
         <label>${escapeText(text.monitor.competitors)}<input name="competitors" maxlength="160" placeholder="${escapeText(text.monitor.competitorsHint)}"></label>
         <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="3" maxlength="400" placeholder="${escapeText(text.monitor.questionsHint)}"></textarea></label>
@@ -695,7 +708,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <h2>${escapeText(text.tools.citeTitle)}</h2>
       <p>${escapeText(text.tools.citeLead)}</p>
       <form id="cite-form" class="check-form" data-tool="citations" method="post" action="/api/citations" accept-charset="utf-8">
-        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <input type="hidden" name="lang" value="${lang}">
         <label>${escapeText(text.monitor.domain)}<input name="domain" required maxlength="200" placeholder="example.com"></label>
         <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="3" maxlength="400"></textarea></label>
         <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
@@ -706,7 +719,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <h2>${escapeText(text.tools.crawlerTitle)}</h2>
       <p>${escapeText(text.tools.crawlerLead)}</p>
       <form id="crawler-form" class="check-form" data-tool="crawlers" method="post" action="/api/crawlers" accept-charset="utf-8">
-        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <input type="hidden" name="lang" value="${lang}">
         <label>${escapeText(text.form.url)}<input name="url" type="url" required placeholder="https://example.com/" maxlength="2000"></label>
         <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
       </form>
@@ -716,7 +729,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <h2>${escapeText(text.tools.botTitle)}</h2>
       <p>${escapeText(text.tools.botLead)}</p>
       <form id="bot-form" class="check-form" data-tool="bots" method="post" action="/api/bots" accept-charset="utf-8">
-        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <input type="hidden" name="lang" value="${lang}">
         <label>${escapeText(lang === "en" ? "IP or log lines" : "IP 或访问日志")}<textarea name="text" required rows="5" maxlength="60000" placeholder="${escapeText(text.tools.botHint)}"></textarea></label>
         <button class="btn btn-primary" type="submit">${escapeText(text.tools.botSubmit)}</button>
       </form>
@@ -726,7 +739,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <h2>${escapeText(text.tools.promptTitle)}</h2>
       <p>${escapeText(text.tools.promptLead)}</p>
       <form id="prompt-form" class="check-form" data-tool="prompts" method="post" action="/api/prompts" accept-charset="utf-8">
-        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <input type="hidden" name="lang" value="${lang}">
         <label>${escapeText(text.tools.topic)}<input name="topic" required maxlength="80"></label>
         <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
       </form>
@@ -736,7 +749,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <h2>${escapeText(text.tools.intentTitle)}</h2>
       <p>${escapeText(text.tools.intentLead)}</p>
       <form id="intent-form" class="check-form" data-tool="intent" method="post" action="/api/intent" accept-charset="utf-8">
-        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <input type="hidden" name="lang" value="${lang}">
         <label>${escapeText(text.monitor.questions)}<textarea name="questions" required rows="4" maxlength="700"></textarea></label>
         <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
       </form>
@@ -746,7 +759,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <h2>${escapeText(text.features.find((item) => item.id === "sentiment").title)}</h2>
       <p>${escapeText(text.features.find((item) => item.id === "sentiment").detail)}</p>
       <form id="sentiment-form" class="check-form" data-tool="sentiment" method="post" action="/api/sentiment" accept-charset="utf-8">
-        <input type="hidden" name="lang" value="${lang === "en" ? "en" : "zh"}">
+        <input type="hidden" name="lang" value="${lang}">
         <label>${escapeText(text.monitor.brand)}<input name="brand" required maxlength="40"></label>
         <label>${escapeText(text.monitor.questions)}<textarea name="questions" rows="3" maxlength="120" placeholder="${escapeText(text.monitor.questionsHint)}"></textarea></label>
         <button class="btn btn-primary" type="submit">${escapeText(text.tools.run)}</button>
@@ -1223,9 +1236,11 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   if (!id) return "";
   const text = copy(lang);
   const site = origin();
-  const home = lang === "en" ? "/en/" : "/";
-  const here = lang === "en" ? `/en/${id}` : `/${id}`;
-  const sampleHref = lang === "en" ? "/en/sample" : "/sample";
+  const prefix = langPrefix(lang);
+  const home = `${prefix}/`;
+  const here = `${prefix}/${id}`;
+  const sampleHref = `${prefix}/sample`;
+  const switchPaths = { zh: `/${id}`, tw: `/tw/${id}`, en: `/en/${id}` };
   const page = DOCS[id][lang === "en" ? "en" : "zh"];
   const blocks = page.blocks.map((block) => {
     const heading = block.h ? `<h2>${escapeText(block.h)}</h2>` : "";
@@ -1247,6 +1262,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <meta name="description" content="${escapeText(page.description)}">
   <link rel="canonical" href="${site}${here}">
   <link rel="alternate" hreflang="zh-Hans" href="${site}/${id}">
+  <link rel="alternate" hreflang="zh-Hant" href="${site}/tw/${id}">
   <link rel="alternate" hreflang="en" href="${site}/en/${id}">
   <link rel="alternate" hreflang="x-default" href="${site}/${id}">
   <meta property="og:title" content="${escapeText(page.title)}">
@@ -1271,7 +1287,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
       <nav class="nav" id="site-nav" aria-label="${lang === "en" ? "Sections" : "页内"}">
         ${text.nav.map((item) => `<a href="${link(item.href)}">${escapeText(item.label)}</a>`).join("")}
       </nav>
-      <a class="lang" href="${lang === "en" ? `/${id}` : `/en/${id}`}">${lang === "en" ? "中文" : "EN"}</a>
+      ${langSwitch(lang, switchPaths)}
     </div>
   </header>
   <main id="doc" class="wrap section prose">
@@ -1287,15 +1303,14 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
 }
 
 function docId(path) {
-  const match = String(path || "").match(/^\/(?:en\/)?([a-z-]+)\/?$/);
+  const match = String(path || "").match(/^\/(?:en\/|tw\/)?([a-z-]+)\/?$/);
   const id = match ? match[1] : "";
   return Object.prototype.hasOwnProperty.call(DOCS, id) ? id : "";
 }
 
-function otherHere(here, lang) {
-  if (lang === "en") return here.replace(/^\/en/, "") || "/";
-  if (here === "/") return "/en/";
-  return `/en${here}`;
+function bareHere(here) {
+  const bare = String(here || "/").replace(/^\/(en|tw)(?=\/|$)/, "");
+  return bare || "/";
 }
 
 export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) {
@@ -1306,7 +1321,8 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
     : `What does Chengjian (${site}) do? Is it a fit for a foreign-trade company that wants to know how its brand shows up in AI search?`;
   const q = encodeURIComponent(prompt);
   const ask = ASK_AIS.map((item) => `<a href="${escapeText(item.href(q))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeText(item.name)}"><img src="/assets/logos/${item.file}" alt="" width="22" height="22"></a>`).join("");
-  const toolsPage = zh ? "/tools" : "/en/tools";
+  const prefix = langPrefix(lang);
+  const toolsPage = `${prefix}/tools`;
   const tools = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => {
     const href = item.href && item.href.startsWith("#") && item.href !== "#diagnose"
       ? `${toolsPage}${item.href}`
@@ -1314,22 +1330,22 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
     return `<li><a href="${escapeText(href)}">${escapeText(item.title)}</a></li>`;
   }).join("");
   const company = [
-    [zh ? "关于澄见" : "About", `${home === "/en/" ? "/en/about" : "/about"}`],
-    [zh ? "澄见怎么用" : "How to use Chengjian", zh ? "/how" : "/en/how"],
+    [zh ? "关于澄见" : "About", `${prefix}/about`],
+    [zh ? "澄见怎么用" : "How to use Chengjian", `${prefix}/how`],
     [zh ? "价格" : "Pricing", `${home}#pricing`],
     [zh ? "示例报告" : "Sample report", sampleHref],
-    [zh ? "方法论" : "Methodology", zh ? "/methodology" : "/en/methodology"],
-    [zh ? "隐私政策" : "Privacy Policy", zh ? "/privacy" : "/en/privacy"],
-    [zh ? "服务条款" : "Terms of Service", zh ? "/terms" : "/en/terms"],
-    [zh ? "退款说明" : "Refund Policy", zh ? "/refund" : "/en/refund"],
-    [zh ? "联系支持" : "Contact support", zh ? "/contact" : "/en/contact"],
+    [zh ? "方法论" : "Methodology", `${prefix}/methodology`],
+    [zh ? "隐私政策" : "Privacy Policy", `${prefix}/privacy`],
+    [zh ? "服务条款" : "Terms of Service", `${prefix}/terms`],
+    [zh ? "退款说明" : "Refund Policy", `${prefix}/refund`],
+    [zh ? "联系支持" : "Contact support", `${prefix}/contact`],
   ];
   const resources = [
-    [zh ? "什么是 GEO？" : "What is GEO?", zh ? "/geo" : "/en/geo"],
-    [zh ? "澄见怎么用" : "How to use Chengjian", zh ? "/how" : "/en/how"],
-    [zh ? "外贸公司 GEO 入门" : "GEO for an exporting company", zh ? "/guide" : "/en/guide"],
-    [zh ? "常见问题" : "Questions", zh ? "/faq" : "/en/faq"],
-    [zh ? "一次报告，和一块数字盘" : "One report, or a board of numbers", zh ? "/compare" : "/en/compare"],
+    [zh ? "什么是 GEO？" : "What is GEO?", `${prefix}/geo`],
+    [zh ? "澄见怎么用" : "How to use Chengjian", `${prefix}/how`],
+    [zh ? "外贸公司 GEO 入门" : "GEO for an exporting company", `${prefix}/guide`],
+    [zh ? "常见问题" : "Questions", `${prefix}/faq`],
+    [zh ? "一次报告，和一块数字盘" : "One report, or a board of numbers", `${prefix}/compare`],
   ];
   const list = (items) => `<ul class="footer-links">${items.map(([label, href]) => `<li><a href="${escapeText(href)}">${escapeText(label)}</a></li>`).join("")}</ul>`;
   return `<footer class="site-footer">
@@ -1357,7 +1373,7 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
       </div>
     </div>
     <div class="footer-base">
-      <p>© 2026 澄见 · <a href="${escapeText(otherHere(here, lang))}">${zh ? "English" : "中文"}</a></p>
+      <p>© 2026 澄见 · ${langSwitch(lang, { zh: bareHere(here), tw: `/tw${bareHere(here) === "/" ? "/" : bareHere(here)}`, en: `/en${bareHere(here) === "/" ? "/" : bareHere(here)}` })}</p>
     </div>
     </div>
   </footer>`;

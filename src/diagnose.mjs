@@ -55,7 +55,7 @@ const DRAFTABLE = new Set([
 ]);
 
 export function normalizeInput(raw) {
-  const lang = raw?.lang === "en" ? "en" : "zh";
+  const lang = raw?.lang === "en" ? "en" : raw?.lang === "tw" ? "tw" : "zh";
   const url = String(raw?.url || "").trim();
   const description = String(raw?.description || "").replace(/\u0000/g, "").trim();
   const audience = String(raw?.audience || "").replace(/\u0000/g, "").trim();

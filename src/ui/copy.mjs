@@ -41,7 +41,7 @@ export function copy(lang) {
     : "Free. About 30 seconds. Your URL and the report are not saved.";
 
   return {
-    lang: zh ? "zh-Hans" : "en",
+    lang: lang === "tw" ? "zh-Hant" : zh ? "zh-Hans" : "en",
     labels,
     quota,
     meta: {
@@ -51,12 +51,12 @@ export function copy(lang) {
         : "See whether ChatGPT, Perplexity, Gemini, and DeepSeek mention your brand, what to change, and how.",
     },
     nav: [
-      { href: zh ? "/#home-sample" : "/en/#home-sample", label: zh ? "示例报告" : "Sample" },
-      { href: zh ? "/#scope" : "/en/#scope", label: zh ? "范围" : "Scope" },
-      { href: zh ? "/#pricing" : "/en/#pricing", label: zh ? "价格" : "Pricing" },
-      { href: zh ? "/tools" : "/en/tools", label: zh ? "更多免费工具" : "Free tools" },
-      { href: zh ? "/watch" : "/en/watch", label: zh ? "监测" : "Monitoring" },
-      { href: zh ? "/login" : "/en/login", label: zh ? "登录" : "Sign in" },
+      { href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/#home-sample`, label: zh ? "示例报告" : "Sample" },
+      { href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/#scope`, label: zh ? "范围" : "Scope" },
+      { href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/#pricing`, label: zh ? "价格" : "Pricing" },
+      { href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/tools`, label: zh ? "更多免费工具" : "Free tools" },
+      { href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/watch`, label: zh ? "监测" : "Monitoring" },
+      { href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/login`, label: zh ? "登录" : "Sign in" },
     ],
     wallTitle: zh ? "覆盖这些 AI 搜索和大模型" : "Covers these AI search tools and models",
     wallCaption: "",
@@ -167,7 +167,7 @@ export function copy(lang) {
       ? [
           ["01", "贴网址", "不用注册，也不用提前准备。"],
           ["02", "看 AI 怎么说你", "有没有被提到，排第几，说得好不好。"],
-          ["03", "照着改", "每条都写成：问题是什么、对生意的影响、怎么改。"],
+          ["03", "照着改", "每条都写成：问题是什么、对业务的影响、怎么改。"],
         ]
       : [
           ["01", "Paste the URL", "No account, and nothing to prepare first."],

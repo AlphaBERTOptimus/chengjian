@@ -21,6 +21,40 @@ import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
 import { openStore } from "./store.mjs";
 import { createWatchRoutes } from "./watch-http.mjs";
 import { createAccountRoutes, sessionUser } from "./account-http.mjs";
+import { convertHtmlToZhHant } from "./zh-hant.mjs";
+
+function langOfPath(path) {
+  if (path === "/en" || path.startsWith("/en/")) return "en";
+  if (path === "/tw" || path.startsWith("/tw/")) return "tw";
+  return "zh";
+}
+
+// /tw responses render the zh copy, then convert to Traditional here so
+// account/watch pages (which only know zh/en) also come out in 繁體，
+// with internal links and redirects staying under /tw.
+function wrapTwResponse(res) {
+  const writeHead = res.writeHead.bind(res);
+  const end = res.end.bind(res);
+  let headers = {};
+  res.writeHead = (status, hdrs = {}) => {
+    headers = { ...hdrs };
+    const loc = headers.Location || headers.location;
+    if (typeof loc === "string" && loc.startsWith("/") && !/^\/(assets|api|en|tw)(\/|$|\?|#)/.test(loc)) {
+      headers.Location = (loc === "/" ? "/tw/" : `/tw${loc}`).replace(/([?&]next=)%2F(?!tw%2F|en%2F|api%2F)/, "$1%2Ftw%2F");
+      delete headers.location;
+    }
+    delete headers["Content-Length"];
+    delete headers["content-length"];
+    return writeHead(status, headers);
+  };
+  res.end = (body, ...rest) => {
+    const type = String(headers["Content-Type"] || headers["content-type"] || "");
+    if (typeof body === "string" && type.includes("text/html")) {
+      return end(convertHtmlToZhHant(body), ...rest);
+    }
+    return end(body, ...rest);
+  };
+}
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const files = {
@@ -255,9 +289,16 @@ const handleWatch = createWatchRoutes({
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || "/", "http://localhost");
   const path = url.pathname;
+  const tw = langOfPath(path) === "tw";
+  if (tw) wrapTwResponse(res);
   try {
-    if (await handleAccount(req, res, path)) return;
-    if (await handleWatch(req, res, path)) return;
+    // Account/watch handlers only know zh/en: hand them the bare path,
+    // the wrapper above converts the HTML and keeps links under /tw.
+    const barePath = tw ? (path.slice(3) || "/") : path;
+    if (tw) req.url = barePath + url.search;
+    if (await handleAccount(req, res, barePath)) return;
+    if (await handleWatch(req, res, barePath)) return;
+    if (tw) req.url = path + url.search;
     if (req.method === "GET" && path === "/health") {
       send(res, 200, "ok", { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
       return;
@@ -293,8 +334,13 @@ const server = createServer(async (req, res) => {
       send(res, 200, llmsTxt(origin()), { "Content-Type": "text/plain; charset=utf-8" });
       return;
     }
+    if (req.method === "GET" && ["/pricing", "/en/pricing", "/tw/pricing"].includes(path)) {
+      const prefix = langOfPath(path) === "zh" ? "" : `/${langOfPath(path)}`;
+      send(res, 302, "", { Location: `${prefix}/#pricing`, "Cache-Control": "no-store" });
+      return;
+    }
     if (req.method === "GET" && renderDoc({ probe: path })) {
-      const lang = path === "/en" || path.startsWith("/en/") ? "en" : "zh";
+      const lang = langOfPath(path);
       const nonce = randomBytes(16).toString("base64");
       const html = renderDoc({ lang, nonce, path, crawlerTool: crawlerToolEnabled() });
       send(res, 200, html, {
@@ -304,8 +350,8 @@ const server = createServer(async (req, res) => {
       });
       return;
     }
-    if (req.method === "GET" && (path === "/tools" || path === "/tools/" || path === "/en/tools" || path === "/en/tools/")) {
-      const lang = path.startsWith("/en") ? "en" : "zh";
+    if (req.method === "GET" && ["/tools", "/tools/", "/en/tools", "/en/tools/", "/tw/tools", "/tw/tools/"].includes(path)) {
+      const lang = langOfPath(path);
       const nonce = randomBytes(16).toString("base64");
       const html = renderPage({
         lang,
@@ -322,8 +368,8 @@ const server = createServer(async (req, res) => {
       });
       return;
     }
-    if (req.method === "GET" && (path === "/" || path === "/en" || path === "/en/" || path === "/sample" || path === "/sample/" || path === "/en/sample" || path === "/en/sample/")) {
-      const lang = path.startsWith("/en") ? "en" : "zh";
+    if (req.method === "GET" && ["/", "/en", "/en/", "/tw", "/tw/", "/sample", "/sample/", "/en/sample", "/en/sample/", "/tw/sample", "/tw/sample/"].includes(path)) {
+      const lang = langOfPath(path);
       const sample = path.includes("/sample") ? sampleModels(lang) : null;
       const nonce = randomBytes(16).toString("base64");
       const html = renderPage({
@@ -534,7 +580,7 @@ const server = createServer(async (req, res) => {
       });
       return;
     }
-    send(res, 404, notFoundPage(path === "/en" || path.startsWith("/en/") ? "en" : "zh"), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+    send(res, 404, notFoundPage(langOfPath(path)), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
   } catch {
     logEvent("check-error");
     send(res, 500, "error", { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
@@ -544,7 +590,7 @@ const server = createServer(async (req, res) => {
 function notFoundPage(lang = "zh") {
   const en = lang === "en";
   return `<!DOCTYPE html>
-<html lang="${en ? "en" : "zh-Hans"}">
+<html lang="${en ? "en" : lang === "tw" ? "zh-Hant" : "zh-Hans"}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -559,7 +605,7 @@ function notFoundPage(lang = "zh") {
   <main class="wrap section">
     <p class="kicker">澄见</p>
     <h1>${en ? "This page is not here" : "没有这个页面"}</h1>
-    <p><a href="${en ? "/en/" : "/"}">${en ? "Back to the English home" : "返回首页"}</a></p>
+    <p><a href="${en ? "/en/" : lang === "tw" ? "/tw/" : "/"}">${en ? "Back to the English home" : "返回首页"}</a></p>
   </main>
 </body>
 </html>`;
@@ -584,7 +630,7 @@ function respondCheck(req, res, result, lang = "zh") {
   }
   const nonce = randomBytes(16).toString("base64");
   const html = renderPage({
-    lang: lang === "en" ? "en" : "zh",
+    lang: lang === "en" ? "en" : lang === "tw" ? "tw" : "zh",
     nonce,
     report: result.ok ? result : null,
     error: result.ok ? "" : (result.error || "unreachable"),
@@ -592,7 +638,7 @@ function respondCheck(req, res, result, lang = "zh") {
     citationProviders: publicCitationProviders(process.env),
     crawlerTool: crawlerToolEnabled(),
   });
-  send(res, status, html, { ...headers, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": csp(nonce) });
+  send(res, status, lang === "tw" ? convertHtmlToZhHant(html) : html, { ...headers, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": csp(nonce) });
 }
 
 function prepareAi(payload, providers, normalize, options) {

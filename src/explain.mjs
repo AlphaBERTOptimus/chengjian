@@ -11,7 +11,7 @@ export const LABELS = {
     where: "页面与位置",
     why: "为什么",
     problem: "问题是什么",
-    impact: "对生意的影响",
+    impact: "对业务的影响",
     fix: "怎么改",
     colleague: "给网站同事的说明",
     handOff: "",

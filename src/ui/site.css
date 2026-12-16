@@ -93,6 +93,10 @@ p { margin: 0.6rem 0; }
 .nav { display: flex; gap: 1rem; margin-left: auto; align-items: center; }
 .nav a, .lang { text-decoration: none; font-size: 0.95rem; }
 .lang { border: 1px solid #3a424b; color: #fff; padding: 0.15rem 0.45rem; }
+.lang-switch { display: inline-flex; gap: 0.3rem; align-items: center; }
+.lang--current { background: #fff; color: #0d1014; font-weight: 700; }
+.site-footer .lang { color: inherit; }
+.site-footer .lang--current { background: #0d1014; color: #fff; }
 .menu-toggle {
   display: none; margin-left: 0.5rem; background: transparent; color: inherit; border: 1px solid var(--line);
   min-height: 44px; padding: 0 0.8rem; font: inherit;
@@ -561,7 +565,7 @@ label.check-line { display: flex; flex-direction: row; align-items: center; widt
 }
 @media (max-width: 959px) {
   .menu-toggle { display: inline-flex; align-items: center; }
-  .lang { margin-left: auto; }
+  .lang-switch { margin-left: auto; }
   .nav {
     display: none; position: absolute; left: 0; right: 0; top: 100%;
     background: var(--ink); border-bottom: 1px solid #2c333b;

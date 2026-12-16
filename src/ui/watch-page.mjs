@@ -170,7 +170,7 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
     return `<li>${escapeText(item.text)} ${pill} <form method="post" action="${action0}" style="display:inline"><input type="hidden" name="op" value="intent"><input type="hidden" name="promptId" value="${escapeText(item.id || "")}"><select name="intent">${INTENTS.map((def) => `<option value="${def.id}"${def.id === current ? " selected" : ""}>${escapeText(zh ? def.zh : def.en)}</option>`).join("")}</select><button class="btn btn-secondary" type="submit">${zh ? "改意图" : "Set intent"}</button></form></li>`;
   }).join("");
   const gaps = (summary?.gaps || []).map((gap) => `<li>${escapeText(gap.prompt)} · ${escapeText(gap.rivals.join(zh ? "、" : ", "))}</li>`).join("");
-  const tips = (advice || []).map((item) => `<article class="sop-card"><h3>${zh ? "问题是什么" : "What is wrong"}</h3><p>${escapeText(item.problem)}</p><h3>${zh ? "对生意的影响" : "What it does to the business"}</h3><p>${escapeText(item.impact)}</p><h3>${zh ? "怎么改" : "What to change"}</h3><p>${escapeText(item.fix)}</p></article>`).join("");
+  const tips = (advice || []).map((item) => `<article class="sop-card"><h3>${zh ? "问题是什么" : "What is wrong"}</h3><p>${escapeText(item.problem)}</p><h3>${zh ? "对业务的影响" : "What it does to the business"}</h3><p>${escapeText(item.impact)}</p><h3>${zh ? "怎么改" : "What to change"}</h3><p>${escapeText(item.fix)}</p></article>`).join("");
   const action = sample ? "" : `/w/${encodeURIComponent(project.token)}`;
   const body = `<section class="wrap section">
     ${sample ? `<p class="stamp">${zh ? "示例" : "Sample"}</p><p>${zh ? "远帆照明是编出来的，不是真实客户。海岬照明、北礁照明也是编的。" : "Yuanfan Lighting is invented. Haijia Lighting and Beijiao Lighting are invented too."}</p>` : steps(lang, step)}

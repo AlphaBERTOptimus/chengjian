@@ -6,6 +6,7 @@ import { ATTRIBUTE_IDS, INTENTS, checkFacts, classifyIntent, extractAttributes, 
 import { parseModelJson } from "./json-model.mjs";
 import { depthMetrics } from "./report-depth.mjs";
 import { referralSummary } from "./referral.mjs";
+import { opportunityCards } from "./opportunity.mjs";
 import { classifySentiment } from "./sentiment.mjs";
 import { BILLING, SAMPLING, checksInPeriod, effectivePlanId, engineWeight, expiredMessage, overQuotaMessage, planById, promptCap, quotaView, runCredits } from "./plans.mjs";
 import { newId, newToken } from "./store.mjs";
@@ -611,7 +612,8 @@ export function summarize(project, answers) {
 export function buildAdvice(project, summary) {
   const plan = planById(effectivePlanId(project));
   const zh = project.language !== "en";
-  const room = Number.isFinite(plan.tipsPerWeek) ? plan.tipsPerWeek - (project.tipsMade || 0) : summary.gaps.length + summary.worry.length;
+  const all = opportunityCards(project, summary);
+  const room = Number.isFinite(plan.tipsPerWeek) ? plan.tipsPerWeek - (project.tipsMade || 0) : all.length;
   if (room <= 0) {
     return {
       ok: false,
@@ -619,29 +621,34 @@ export function buildAdvice(project, summary) {
       items: [],
     };
   }
-  const domain = String(project.domain || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-  const page = domain ? `https://${domain}/` : "";
-  const items = [];
-  for (const gap of summary.gaps) {
-    items.push({
-      problem: zh
-        ? `问「${gap.prompt}」时，${gap.rivals.join("、")}出现了，${project.brand || "你的品牌"}没有。`
-        : `For “${gap.prompt}”, ${gap.rivals.join(", ")} showed up and ${project.brand || "your brand"} did not.`,
-      impact: zh ? "买家先看见别人，询盘会落到别人那里。" : "Buyers see someone else first, so the inquiry goes to them.",
-      fix: zh
-        ? `在${page || "对应的页面"}用买家的原话写清产品、城市和怎么买。`
-        : `On ${page || "the matching page"}, use the buyer's own words for the product, the city, and how to buy.`,
-    });
+  return { ok: true, message: "", items: all.slice(0, Math.max(0, room)) };
+}
+
+function opportunityPdfLines(project, summary, zh) {
+  const cards = opportunityCards(project, summary).slice(0, 8);
+  if (!cards.length) return [];
+  const lines = [zh ? "机会清单（按影响 × 工作量排序：影响大、工作量小、离询盘近的在前）" : "Opportunity list (ranked by impact x effort: big impact, small effort, closest to an inquiry first)"];
+  for (const card of cards) {
+    lines.push(card.meta);
+    lines.push(zh ? `问题是什么：${card.problem}` : `What is wrong: ${card.problem}`);
+    lines.push(zh ? `证据：${card.evidence}` : `Evidence: ${card.evidence}`);
+    if (card.evidenceSource) lines.push(card.evidenceSource.label);
+    lines.push(zh ? `对业务的影响：${card.impact}` : `What it does to the business: ${card.impact}`);
+    lines.push(zh ? `怎么改：${card.fix}` : `What to change: ${card.fix}`);
+    (card.steps || []).forEach((step, i) => lines.push(`${i + 1}. ${step}`));
+    for (const draft of card.drafts || []) {
+      lines.push(zh ? `可直接粘贴的改稿·${draft.label}：` : `Paste-ready draft · ${draft.label}:`);
+      if (draft.before) lines.push(zh ? `改前：${draft.before}` : `Before: ${draft.before}`);
+      lines.push(...String(draft.text).split("\n"));
+    }
+    lines.push(zh ? `谁来做 · 预计工作量：${card.owner} · ${card.effort}` : `Who does it · effort: ${card.owner} · ${card.effort}`);
+    lines.push(zh ? `预期收益及依据：${card.benefit}。${card.benefitWhy}` : `Expected benefit and its basis: ${card.benefit}. ${card.benefitWhy}`);
+    lines.push(zh ? "怎么验收：" : "How to check it worked:");
+    (card.acceptance || []).forEach((item) => lines.push(`- ${item}`));
+    lines.push(zh ? `不改的风险：${card.risk}` : `Risk of doing nothing: ${card.risk}`);
+    lines.push(zh ? `复测安排：${card.retest}` : `Retest plan: ${card.retest}`);
   }
-  for (const sentence of summary.worry) {
-    items.push({
-      problem: zh ? `有一句提到品牌的话是在挑毛病：${sentence}` : `A sentence that names the brand complains: ${sentence}`,
-      impact: zh ? "买家会拿这句话决定要不要继续问。" : "A buyer can use that sentence to decide not to ask.",
-      fix: zh ? "在页面上把这件事讲清楚，比如交期、起订量、认证或售后，别等买家自己猜。" : "Explain that point on the page, such as lead time, minimum order, certification, or after-sales support.",
-    });
-  }
-  const kept = items.slice(0, Math.max(0, room));
-  return { ok: true, message: "", items: kept };
+  return lines;
 }
 
 export function toCsv(project, answers) {
@@ -814,6 +821,7 @@ export function pdfLines(project, summary) {
     ...(summary.gaps || []).slice(0, 8).map((gap) => (
       zh ? `竞品出现了、你没有：${gap.prompt}` : `A competitor showed up and you did not: ${gap.prompt}`
     )),
+    ...opportunityPdfLines(project, summary, zh),
     ...depthPdfLines(summary, zh),
   );
   return lines;

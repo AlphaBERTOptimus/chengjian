@@ -2,6 +2,8 @@ import { copy } from "./copy.mjs";
 import { bankStats } from "../question-bank.mjs";
 import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
+import { sampleOpportunities } from "../opportunity.mjs";
+import { renderOpportunityCards } from "./opportunity-card.mjs";
 
 export function langPrefix(lang) {
   return lang === "en" ? "/en" : lang === "tw" ? "/tw" : "";
@@ -319,33 +321,7 @@ function homeSample(lang) {
     [t("静态可读性", "Static readability"), t("正文服务端渲染，AI 可直接读", "Server-rendered text, AI-readable"), "88", "good"],
   ];
   const techRows = tech.map(([name, note, score, kind]) => `<tr><th scope="row">${escapeText(name)}</th><td>${escapeText(note)}</td><td><span class="home-tech is-${kind}">${score}</span></td></tr>`).join("");
-  const findings = zh
-    ? [
-      { problem: "产品页没写认证和最小起订量。", evidence: "查了 6 个产品页，CE、RoHS、最小起订量三个字段出现 0 次；规格表只有功率和色温。", impact: "海外买家比的是认证和起订量。4 个下单前问题远帆提及率只有 20%，不到整体 41% 的一半，询盘会去海岬照明、北礁照明。", fix: "在产品页写上你们有的认证，以及最小起订量。改稿可以直接粘贴：", meta: "最高优先级1 · 预计半天 · 预期下单前问题提及率 20%→35%+", draft: ["改前", "LED panel light, 40W, 4000K. Welcome to inquire.", "改后", "LED panel light, 40W, 4000K. CE and RoHS certified. MOQ 500 pcs per model; sample orders accepted. Lead time 15–20 days after deposit."], hand: "" },
-      { problem: "AI 把你们说错了三处。", evidence: "核对 61 条关于远帆的说法，11 条错误或过时：成立年份说成 2012（实际 2009）、称有 UL 认证（实际没有）、最小起订量编成 100 件。", impact: "买家按错误信息询盘，谈到一半发现对不上，信任直接打折；UL 那条还可能引发合规纠纷。", fix: "在 About 页写一份可核对的事实清单（成立年份、认证、MOQ、交期），并给 AI 引用最多的两个第三方页面发更正。", meta: "最高优先级2 · 预计 2 小时 · 预期事实准确率 82%→95%", draft: null, hand: "" },
-      { problem: "询盘页 AI 读不到。", evidence: "爬虫规则文件对 GPTBot 写了 Disallow: /；询盘说明在脚本里渲染，静态文本里只有表单，没有交期、付款方式这些关键句。", impact: "买家问供应商时，AI 用不上你们的询盘说明。180 条回答引用的 96 个页面里，远帆自己的只占 18%，竞品页面占 47%——AI 在拿竞品的页面回答买家。", fix: "把询盘页里的关键句写成页面上的文字，并放开常见 AI 爬虫。", meta: "最高优先级3 · 预计半天 · 预期自有引用份额 18%→30%", draft: null, hand: "" },
-      { problem: "英文页没写工厂在哪，也没写出口了多久。", evidence: "About 页只有一句 “professional manufacturer”，没有城市、成立年份、出口市场；联系页也没有工厂地址。", impact: "买家不知道你们是不是能出货的工厂。问「远帆照明靠谱吗」时，AI 只能复述官网原话，给不出可核对的事实，这类品牌问题的平均提及位置是 3.1，比整体 2.6 还靠后。", fix: "写上工厂所在的城市、成立年份，以及出口过哪些市场，一句话就够。", meta: "优先级4 · 预计 1 小时 · 预期品牌问题位置 3.1→2.5", draft: null, hand: "" },
-      { problem: "竞品在行业目录里，你们不在。", evidence: "第三方被引页面里行业目录占 14%，被引最多的三页都列了海岬、没列远帆；这三页合计被引 21 次。", impact: "AI 回答「有哪些供应商」时先翻目录，目录里没有你，等于候选名单里没有你——选型问题海岬首位率 31%、远帆只有 12%。", fix: "把公司资料（认证、MOQ、出口市场）提交到这三个目录，资料与官网事实清单保持一致。", meta: "优先级5 · 预计 1 天 · 预期选型问题提及率 49%→60%", draft: null, hand: "" },
-    ]
-    : [
-      { problem: "The product page does not name the certificates or the minimum order.", evidence: "Six product pages checked: CE, RoHS and minimum order appear 0 times. The spec table lists only wattage and colour temperature.", impact: "Overseas buyers compare certificates and the minimum order. On the 4 pre-order questions Yuanfan is mentioned in only 20% of answers — under half its 41% overall rate. The inquiry goes to Haijia Lighting or Beijiao Lighting.", fix: "On the product page, name the certificates you hold and the minimum order. Paste-ready draft:", meta: "Top priority 1 · about half a day · pre-order mention rate 20% → 35%+", draft: ["Before", "LED panel light, 40W, 4000K. Welcome to inquire.", "After", "LED panel light, 40W, 4000K. CE and RoHS certified. MOQ 500 pcs per model; sample orders accepted. Lead time 15–20 days after deposit."], hand: "" },
-      { problem: "AIs state three facts about you wrongly.", evidence: "Of 61 claims about Yuanfan checked, 11 are wrong or stale: founding year given as 2012 (actually 2009), UL certification claimed (not held), minimum order invented as 100 pcs.", impact: "Buyers inquire on wrong facts and trust drops mid-negotiation; the UL claim can become a compliance dispute.", fix: "Publish a checkable fact list on the About page (founding year, certificates, MOQ, lead time) and send corrections to the two most-cited third-party pages.", meta: "Top priority 2 · about 2 hours · fact accuracy 82% → 95%", draft: null, hand: "" },
-      { problem: "An AI cannot read the inquiry page.", evidence: "The crawler-rules file tells GPTBot Disallow: /; the inquiry notes render in script, so the static text holds only the form — no lead time, no payment terms.", impact: "When a buyer asks for a supplier, an AI cannot use your inquiry notes. Of the 96 pages cited across 180 answers, only 18% are Yuanfan's own; 47% are competitors' pages — AIs answer buyers from competitor pages.", fix: "Put the key sentences from the inquiry page into the page text, and let common AI crawlers in.", meta: "Top priority 3 · about half a day · own citation share 18% → 30%", draft: null, hand: "" },
-      { problem: "The English page does not say where the factory is, or how long you have exported.", evidence: "The About page says only “professional manufacturer” — no city, no founding year, no export markets; the contact page has no factory address either.", impact: "A buyer cannot tell whether you are a factory that can ship. Asked “Is Yuanfan Lighting reliable?”, an AI can only repeat the site's own words, with nothing checkable; on brand questions the average mention position is 3.1, behind the 2.6 overall.", fix: "Name the factory city, the founding year, and the markets you have exported to. One sentence is enough.", meta: "Priority 4 · about 1 hour · brand-question position 3.1 → 2.5", draft: null, hand: "" },
-      { problem: "Competitors are in the trade directories. You are not.", evidence: "Trade directories are 14% of third-party cited pages; the three most-cited pages list Haijia, not Yuanfan, and were cited 21 times between them.", impact: "Asked “which suppliers”, an AI reads the directories first. Not listed means not on the shortlist — on comparison questions Haijia is named first in 31% of answers, Yuanfan in 12%.", fix: "Submit your company profile (certificates, MOQ, export markets) to those three directories, matching the fact list on your site.", meta: "Priority 5 · about 1 day · comparison mention rate 49% → 60%", draft: null, hand: "" },
-    ];
-  const cards = findings.map((f) => `<article class="home-finding">
-      <p class="home-finding__meta">${escapeText(f.meta)}</p>
-      <h3>${zh ? "问题是什么" : "What is wrong"}</h3>
-      <p>${escapeText(f.problem)}</p>
-      <p class="home-finding__evidence"><span>${zh ? "证据" : "Evidence"}</span>${escapeText(f.evidence)}</p>
-      <h3>${zh ? "对业务的影响" : "What it does to the business"}</h3>
-      <p>${escapeText(f.impact)}</p>
-      <h3>${zh ? "怎么改" : "What to change"}</h3>
-      <p>${escapeText(f.fix)}</p>
-      ${f.draft ? `<div class="home-draft"><p><span>${escapeText(f.draft[0])}</span>${escapeText(f.draft[1])}</p><p class="is-after"><span>${escapeText(f.draft[2])}</span>${escapeText(f.draft[3])}</p></div>` : ""}
-      ${f.hand ? `<p class="home-finding__hand">${escapeText(f.hand)}</p>` : ""}
-    </article>`).join("");
+  const cards = renderOpportunityCards(sampleOpportunities(zh), zh);
   // Four-week trend, fictional: mention rate 34/37/39/41, SOV 26/27/28/29.
   const trend = `<svg class="home-trend" viewBox="0 0 320 110" role="img" aria-label="${zh ? "近 4 周提及率 34% 升到 41%，声量份额 26% 升到 29%" : "Mention rate up from 34% to 41% over 4 weeks, share of voice 26% to 29%"}">
       <polyline points="20,78 113,66 207,58 300,50" fill="none" stroke="var(--lime)" stroke-width="3"/>
@@ -387,19 +363,19 @@ function homeSample(lang) {
           <p>${zh ? "联网型 AI 能引用你的页面，改网站立刻见效；模型记忆型靠长期语料，见效慢但更稳定。报告逐家标注，不混算。" : "Browsing AIs can cite your pages, so site fixes show up fast; model-memory AIs rely on long-run corpora — slower, steadier. The report labels each and never blends them silently."}</p>
         </div>
         <div class="home-monitor">
-          <h3>${zh ? "按问题意图拆分（买家漏斗）" : "By question intent (buyer funnel)"}</h3>
+          <h3 id="sample-funnel">${zh ? "按问题意图拆分（买家漏斗）" : "By question intent (buyer funnel)"}</h3>
           <div class="home-table-wrap"><table class="home-table">
             <thead><tr><th scope="col">${zh ? "问题类型" : "Question type"}</th><th scope="col">${zh ? "问题数" : "Questions"}</th><th scope="col">${zh ? "提及率" : "Mention rate"}</th><th scope="col">${zh ? "判读" : "Reading"}</th></tr></thead>
             <tbody>${funnelRows}</tbody>
           </table></div>
         </div>
         <div class="home-monitor">
-          <h3>${zh ? "品牌感知：AI 怎么形容远帆" : "Brand perception: how AIs describe Yuanfan"}</h3>
+          <h3 id="sample-perception">${zh ? "品牌感知：AI 怎么形容远帆" : "Brand perception: how AIs describe Yuanfan"}</h3>
           <ul class="home-attrs">${attrRows}</ul>
           <p>${zh ? "正面词靠价格和品类，负面全是「信息缺失」——不是口碑差，是官网没写。被误述三处见下方行动清单第 2 条。" : "Positives are price and range; every negative is missing information, not bad reputation — the site simply does not say it. Three misstated facts are action item 2 below."}</p>
         </div>
         <div class="home-monitor">
-          <h3>${zh ? "引用来源深挖（96 个被引页面）" : "Citation sources in depth (96 cited pages)"}</h3>
+          <h3 id="sample-citations">${zh ? "引用来源深挖（96 个被引页面）" : "Citation sources in depth (96 cited pages)"}</h3>
           <div class="home-cites">
             <div class="home-cite-bar" aria-hidden="true"><span class="is-own" style="width:18%"></span><span class="is-rival" style="width:47%"></span><span class="is-third" style="width:35%"></span></div>
             <ul>
@@ -435,7 +411,7 @@ function homeSample(lang) {
           <p>${zh ? "回答里还出现了 3 家不在监测名单里的公司（虚构示例）：朗润照明出现 17 条回答、凯途灯饰 11 条、BrightNest Lighting 8 条。它们不进声量份额的分母，所以份额会显得比真实竞争格局好看。建议把朗润照明加入监测名单，下一轮就能看到它的提及率和位置。" : "Three companies outside the tracking list also appeared (fictional sample): Langrun Lighting in 17 answers, Kaitu Lighting in 11, BrightNest Lighting in 8. They are outside the share-of-voice denominator, which flatters your share versus the real field. Add Langrun to the tracking list and the next run will show its mention rate and position."}</p>
         </div>
         <div class="home-monitor">
-          <h3>${zh ? "信源权威分级（96 个被引页面）" : "Source authority tiers (96 cited pages)"}</h3>
+          <h3 id="sample-authority">${zh ? "信源权威分级（96 个被引页面）" : "Source authority tiers (96 cited pages)"}</h3>
           <div class="home-cites">
             <div class="home-cite-bar" aria-hidden="true"><span class="is-own" style="width:9%"></span><span class="is-rival" style="width:47%"></span><span class="is-third" style="width:44%"></span></div>
             <ul>
@@ -474,11 +450,11 @@ function homeSample(lang) {
           <p>${zh ? "AI 爬虫同期访问 409 次（GPTBot 214 · PerplexityBot 96 · Bytespider 61 · ClaudeBot 38，单独计数不算访客）。口径：按来源域名识别，有些浏览器会剥掉来源，所以 126 次是下限，只会少算。" : "AI crawlers hit the site 409 times in the same period (GPTBot 214 · PerplexityBot 96 · Bytespider 61 · ClaudeBot 38, counted separately). Method: recognized by referrer domain; some browsers strip it, so 126 is a floor."}</p>
         </div>
         <div class="home-monitor">
-          <h3>${zh ? "高风险信源：说错话的页面" : "Risky sources: pages that get you wrong"}</h3>
+          <h3 id="sample-risky">${zh ? "高风险信源：说错话的页面" : "Risky sources: pages that get you wrong"}</h3>
           <p>${zh ? "被引页面里有 3 个和错误事实或负面说法绑在一起（虚构示例）：行业目录 A 的远帆条目被引 9 次，写着成立于 2012 年、UL 认证——都错；测评站 B 被引 6 次，引用了「交期不明确」的旧评价；电商平台 C 被引 4 次，最小起订量写成 100 件。动作：逐个联系更正，官网先发布可核对的事实清单，让更正有依据。" : "Three cited pages are tied to wrong facts or negative statements (fictional sample): directory A's Yuanfan listing, cited 9 times, claims a 2012 founding and UL certification — both wrong; review site B, cited 6 times, repeats a stale “lead time unclear” verdict; marketplace C, cited 4 times, lists a 100-pc MOQ. Action: ask each for a correction, backed by a checkable fact list on your own site."}</p>
         </div>
         <div class="home-monitor">
-          <h3>${zh ? "卖点传达率：你想说的话 AI 说了没" : "Selling-point delivery: does the AI say what you want said"}</h3>
+          <h3 id="sample-selling">${zh ? "卖点传达率：你想说的话 AI 说了没" : "Selling-point delivery: does the AI say what you want said"}</h3>
           <p>${zh ? "远帆想让 AI 重复 6 个卖点，实际传达到 3 个，传达率 50%：性价比高（18 次）、品类齐全（14 次）、出口美国（5 次）说了；CE 认证齐全、500 件起订、交期 18 天没传达——官网没写，AI 自然不说。这正是行动清单第 1 条要补的字段。" : "Yuanfan wants six selling points repeated; three actually land — 50% delivery. Good value (18 mentions), wide range (14), and exports to the US (5) are said. CE certification, 500-pc MOQ, and 18-day lead time are not — the site does not state them, so the AI cannot repeat them. Those are exactly the fields in action item 1."}</p>
         </div>
         <div class="home-monitor">
@@ -504,6 +480,7 @@ function homeSample(lang) {
       </details>
       <div class="home-monitor">
         <h3>${zh ? "机会清单（按影响 × 工作量排序）" : "Opportunity list, ranked by impact × effort"}</h3>
+        <p>${zh ? "排序逻辑一句话：先改影响大、工作量小的——离询盘越近、证据越硬的排越前。每条都是完整行动卡：证据、步骤、可粘贴改稿、谁来做、预期收益及依据、怎么验收、不改的风险和复测安排。" : "How the ranking works, in one line: biggest impact for the least effort first — the closer to an inquiry and the harder the evidence, the higher it ranks. Every item is a full action card: evidence, steps, paste-ready drafts, owner, expected benefit with its basis, acceptance checks, risk of doing nothing, and a retest plan."}</p>
       </div>
       <div class="home-findings">${cards}</div>
       <p class="home-report__foot">${zh
@@ -1103,6 +1080,7 @@ const DOCS = {
           "样本稳定性：同一问题在同一家 AI 上重复采样时，结果一致（每次都提到或每次都没提到）的组占比；并给出可见度的粗略波动范围（约 ±1.96 个标准误）。一致率低或样本少时，单轮变化小于波动范围应先当作没变，结合多轮趋势判断。",
           "环比变化：以最近一次采样日为终点，本期为最近 7 天、上期为再往前 7 天，对比提及率、声量份额、平均位置和首位率的涨跌，并标注两期样本量。每期不到 10 条时标注样本少、只作参考；没有上期数据时标注未测。",
           "机会问题：竞品出现而你缺席的问题清单，按缺席次数排序，带胜出竞品、出现的 AI 和建议动作。它和被替代率是同一组数据的两种看法：被替代率是总占比，机会问题是逐题清单。",
+          "机会清单（行动卡）：报告把误述、竞品胜出问题和负面说法整理成行动卡，按影响 × 工作量排序（影响大、工作量小、离询盘近的在前）。每张卡含证据及来源、编号步骤、可直接粘贴的改稿、预计工作量和执行人、预期收益及依据、验收标准、不改的风险和同口径复测安排。预期收益是按基线和竞品对照估算的目标，不是承诺；改稿里系统不知道的事实会标「需人工补充」，不会替你编造。",
           "高风险信源：被引页面中与已核对的误述（说错事实/过时信息）或负面提及句绑在一起的页面，按被引次数排序并标注风险类型和更正动作。绑定方式是同一条回答里同时出现误述原句（或负面句）和该引用；没有引用数据的回答无法绑定，不会硬凑。",
           "卖点传达率：你在品牌事实卡里填的卖点清单中，至少在一条提及回答里被 AI 说到的卖点占比，并逐个给出被提及次数和未传达清单。匹配按卖点原文和其中的关键词；没填卖点时未启用，不编造。",
           "对比胜出率：你和某个竞品同框出现的回答里，你排在该竞品之前的占比，逐竞品给出。它和首位率不同：首位率要求你在全部被监测品牌里第一个被提到，分母是全部回答；胜出率只看同框回答里你和单个竞品的先后。",
@@ -1160,6 +1138,7 @@ const DOCS = {
           "Sampling stability: among repeated samples of the same question on the same AI, the share of groups that agree every time (always mentioned or never), plus a rough swing range around visibility (about ±1.96 standard errors). When consistency is low or samples are few, treat moves inside the swing as no change and read them with the multi-run trend.",
           "Period-over-period change: anchored on the latest sampling day, the current period is the last 7 days and the previous period the 7 days before, comparing mention rate, share of voice, average position, and first-mention rate with both sample sizes shown. Under 10 answers per period it is labeled small-sample and indicative only; with no previous period it is labeled not measured.",
           "Opportunity questions: questions where a competitor appears and you are absent, ranked by absence count with winning competitors, the AIs involved, and a suggested action. Same data as the substitution rate, viewed per question instead of as one share.",
+          "Opportunity list (action cards): misstatements, competitor-win questions, and negative statements are turned into action cards ranked by impact × effort (big impact, small effort, closest to an inquiry first). Each card carries evidence with its source, numbered steps, paste-ready drafts, effort and owner, expected benefit with its basis, acceptance checks, the risk of doing nothing, and a same-method retest plan. Expected benefits are targets estimated from the baseline and competitor comparison, not promises; facts the system does not know are marked as needing a human to fill in, never invented.",
           "Risky sources: cited pages tied to a checked misstatement (wrong fact or stale information) or a negative mentioning sentence, ranked by citation count with the risk type and a correction action. A page is tied when the same answer carries both the misstatement (or negative sentence) and that citation; answers without citations cannot be tied and are never forced.",
           "Selling-point delivery: of the selling points on your brand fact card, the share said at least once in answers that mention you, with per-point counts and the not-delivered list. Matching uses the point text and its keywords; not enabled until you fill in selling points.",
           "Comparison win rate: in answers naming both you and a given competitor, how often you are named before that competitor, shown per rival. It differs from the first-mention rate, which requires you to lead every tracked brand over all answers; the win rate only compares order against one rival in shared answers.",

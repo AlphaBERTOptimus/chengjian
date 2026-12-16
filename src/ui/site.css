@@ -185,10 +185,18 @@ p { margin: 0.6rem 0; }
 .home-draft p { margin: 0.25rem 0; color: var(--muted); }
 .home-draft p.is-after { color: var(--ink); }
 .home-draft span { font-family: var(--mono); font-size: 0.75rem; margin-right: 0.5rem; }
+.opp-card { border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem 1.1rem; }
+.opp-card p { margin: 0.25rem 0 0.6rem; }
+.opp-list { margin: 0.25rem 0 0.7rem; padding-left: 1.4rem; display: grid; gap: 0.3rem; }
+.opp-source { font-size: 0.85rem; margin-top: -0.3rem; }
+.opp-draft { border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.75rem; margin: 0.5rem 0 0.7rem; }
+.opp-draft__label { font-weight: 650; margin: 0 0 0.35rem; }
+.opp-draft__before { color: var(--muted); font-size: 0.9rem; }
+.opp-draft__before span { font-family: var(--mono); font-size: 0.75rem; margin-right: 0.5rem; }
 .home-report__foot { color: var(--muted); font-size: 0.85rem; margin: 1rem 0 0; padding-top: 0.8rem; border-top: 1px solid var(--line); }
 @media (min-width: 900px) {
   .home-dims { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
-  .home-findings { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
+  .home-findings { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
 }
 .home-finding__hand {
   display: inline-block; margin-top: 0.4rem; border-radius: 999px;

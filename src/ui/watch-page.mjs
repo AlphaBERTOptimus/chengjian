@@ -6,6 +6,7 @@ import { ATTRIBUTES, INTENTS, attributeLabel, intentLabel } from "../geo-metrics
 import { INDUSTRIES, bankStats, searchBank } from "../question-bank.mjs";
 import { barChart, donutChart, groupedBarChart, radarChart, trendChart } from "./charts.mjs";
 import { SOURCE_TIERS, sourceTier } from "../report-depth.mjs";
+import { renderOpportunityCards } from "./opportunity-card.mjs";
 
 function page({ lang, title, body, here }) {
   const text = copy(lang);
@@ -207,7 +208,7 @@ function depthSection(summary, project, zh) {
     <p>${smp.marginPoints != null ? t(`可见度 ${smp.visibilityRate}%（n=${smp.answers}），粗略波动范围约 ±${smp.marginPoints} 个百分点：样本越少晃得越厉害。变化小于这个范围时，先当作没变，结合多轮趋势看。`, `Visibility ${smp.visibilityRate}% (n=${smp.answers}) carries a rough ±${smp.marginPoints}-point swing: fewer answers, wider swings. Treat moves inside that range as no change and read them with the multi-run trend.`) : ""}</p>`;
   return `<h2>${t("报告深挖：引用覆盖 · 被替代 · 未知竞品 · 信源权威 · 推荐理由 · AI 引荐 · 样本稳定性", "Deeper cut: citation coverage · substitution · untracked rivals · source authority · reasons · sampling")}</h2>
     <h3>${t("引用覆盖率", "Citation coverage")}</h3>${covHtml}
-    <h3>${t("被替代率与机会问题（竞品胜出的问题）", "Substitution rate and opportunity questions")}</h3>${subHtml}
+    <h3 id="opportunity-questions">${t("被替代率与机会问题（竞品胜出的问题）", "Substitution rate and opportunity questions")}</h3>${subHtml}
     <h3>${t("未知竞品发现", "Untracked competitor discovery")}</h3>${unknownHtml}
     <h3>${t("信源权威分级", "Source authority tiers")}</h3>${authHtml}
     <h3>${t("推荐理由拆分", "Recommendation reasons")}</h3>${reasonsHtml}
@@ -260,7 +261,7 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
     return `<li>${escapeText(item.text)} ${pill} <form method="post" action="${action0}" style="display:inline"><input type="hidden" name="op" value="intent"><input type="hidden" name="promptId" value="${escapeText(item.id || "")}"><select name="intent">${INTENTS.map((def) => `<option value="${def.id}"${def.id === current ? " selected" : ""}>${escapeText(zh ? def.zh : def.en)}</option>`).join("")}</select><button class="btn btn-secondary" type="submit">${zh ? "改意图" : "Set intent"}</button></form></li>`;
   }).join("");
   const gaps = (summary?.gaps || []).map((gap) => `<li>${escapeText(gap.prompt)} · ${escapeText(gap.rivals.join(zh ? "、" : ", "))}</li>`).join("");
-  const tips = (advice || []).map((item) => `<article class="sop-card"><h3>${zh ? "问题是什么" : "What is wrong"}</h3><p>${escapeText(item.problem)}</p><h3>${zh ? "对业务的影响" : "What it does to the business"}</h3><p>${escapeText(item.impact)}</p><h3>${zh ? "怎么改" : "What to change"}</h3><p>${escapeText(item.fix)}</p></article>`).join("");
+  const tips = renderOpportunityCards(advice || [], zh);
   const action = sample ? "" : `/w/${encodeURIComponent(project.token)}`;
   const body = `<section class="wrap section">
     ${sample ? `<p class="stamp">${zh ? "示例" : "Sample"}</p><p>${zh ? "远帆照明是编出来的，不是真实客户。海岬照明、北礁照明也是编的。" : "Yuanfan Lighting is invented. Haijia Lighting and Beijiao Lighting are invented too."}</p>` : steps(lang, step)}
@@ -312,7 +313,7 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
     ${(summary.attributes || []).length ? `<ul>${summary.attributes.map((item) => `<li>${escapeText(attributeLabel(item.id, lang))}：<span style="color:#2e7d32">${zh ? "正面" : "positive"} ${item.positive}</span> · <span style="color:#b3261e">${zh ? "负面" : "negative"} ${item.negative}</span>${item.examples?.length ? `（${escapeText(item.examples[0])}）` : ""}</li>`).join("")}</ul>
     <p>${summary.attributeMethod === "model" ? (zh ? "属性由模型从提及句提取。" : "Attributes extracted by model from mentioning sentences.") : summary.attributeMethod === "mixed" ? (zh ? "属性由模型提取与词表匹配混合，竞品为词表匹配。" : "Attributes mix model extraction and lexicon matching; competitors are lexicon-matched.") : (zh ? "属性由词表从提及句匹配（未用模型）。" : "Attributes lexicon-matched from mentioning sentences (no model).")}</p>` : `<p>${zh ? "提及句里还没有可归类的属性词。" : "No classifiable attributes in mentioning sentences yet."}</p>`}
     ${(summary.competitorAttributes || []).map((group) => `<p>${escapeText(group.name)}：${group.attributes.map((item) => `${escapeText(attributeLabel(item.id, lang))} +${item.positive}/-${item.negative}`).join(" · ")}</p>`).join("")}
-    <h2>${zh ? "事实准确率" : "Fact accuracy"}</h2>
+    <h2 id="fact-accuracy">${zh ? "事实准确率" : "Fact accuracy"}</h2>
     ${summary.factCheck?.enabled ? `<p>${summary.factCheck.checked ? `${summary.factCheck.accuracy}%（${zh ? `核对 ${summary.factCheck.checked} 条说法，正确 ${summary.factCheck.correct} 条` : `${summary.factCheck.correct} of ${summary.factCheck.checked} claims correct`}）` : (zh ? "已填事实卡，但回答里还没有可核对的说法。" : "Fact card saved, but no checkable claims in answers yet.")}</p>
     ${(summary.factCheck.misstatements || []).length ? `<ul>${summary.factCheck.misstatements.map((item) => `<li>${zh ? "误述" : "Misstatement"}：AI ${zh ? "说" : "said"}「${escapeText(item.stated)}」，${zh ? "事实卡为" : "fact card"}「${escapeText(item.correct)}」——${escapeText(item.sentence)}</li>`).join("")}</ul>` : ""}`
       : `<p>${zh ? "未启用：填写下面的品牌事实卡后，报告会核对 AI 说的认证、起订量、成立年份、工厂城市和交期对不对。没填之前不编造准确率。" : "Not enabled: fill in the brand fact card below and the report will check AI statements on certification, MOQ, founding year, factory city, and lead time. No accuracy number is invented before that."}</p>`}
@@ -391,15 +392,17 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
     <form method="post" action="${action}"><input type="hidden" name="op" value="token"><button class="btn btn-secondary" type="submit">${zh ? "换一条新链接" : "Make a new link"}</button></form>`}
     <h2>${zh ? "竞品出现了、你没有" : "A competitor showed up and you did not"}</h2>
     <ul>${gaps || `<li>${zh ? "还没有。" : "None yet."}</li>`}</ul>
-    <h2>${zh ? "本周建议" : "This week's suggestions"}</h2>
-    ${tips || `<p>${zh ? "查完之后才会有建议。" : "Suggestions appear after a check."}</p>`}
+    <h2>${zh ? "机会清单（按影响 × 工作量排序）" : "Opportunity list, ranked by impact × effort"}</h2>
+    <p>${zh ? "先改影响大、工作量小的：误述先修（信任和合规），再补竞品胜出而你缺席的问题，最后处理负面说法。每条都是完整行动卡，改稿里标「需人工补充」的事实要核对后再发布。" : "Biggest impact for the least effort first: misstatements first (trust and compliance), then competitor-win questions where you are absent, then negative statements. Every item is a full action card; facts marked as needing a human to fill in must be checked before publishing."}</p>
+    <div class="home-findings">${tips}</div>
+    ${tips ? "" : `<p>${zh ? "查完之后才会有建议。" : "Suggestions appear after a check."}</p>`}
     ${summary && hasResults(summary) ? `<h2>${zh ? "这份报告怎么测的" : "How this report was measured"}</h2>
       <p>${zh
         ? `样本 ${summary.samples} 条回答，${summary.prompts} 个问题；每题每家 AI 采样 ${SAMPLING.samplesPerCheck} 次。目标国家「${escapeText(project.country || "")}」、语言「${escapeText(project.language || "")}」以买家身份注入提问（不是当地 IP 实测）。声量份额 = 品牌提及 ${summary.brandMentions} 次 ÷ 全部被监测品牌提及 ${summary.brandMentions + summary.competitorMentions} 次。联网型 AI 带引用，模型记忆型 AI 按训练记忆回答。`
         : `${summary.samples} answers across ${summary.prompts} questions, ${SAMPLING.samplesPerCheck} samples per question per AI. Target country “${escapeText(project.country || "")}” and language “${escapeText(project.language || "")}” are injected as buyer context (not a local-IP measurement). Share of voice = ${summary.brandMentions} brand mentions of ${summary.brandMentions + summary.competitorMentions} tracked-brand mentions. Search-backed AIs cite sources; model-memory AIs answer from training memory.`}
       <a href="${zh ? "/methodology" : "/en/methodology"}">${zh ? "完整方法论" : "Full methodology"}</a></p>
       ${(summary.byEngine || []).length ? `<ul>${summary.byEngine.map((item) => `<li>${escapeText(item.engineName)} · ${item.collection === "search" ? (zh ? "联网型" : "search-backed") : (zh ? "模型记忆型" : "model memory")} · ${zh ? "可见度" : "visibility"} ${item.visibility}% · ${zh ? "份额" : "share"} ${item.share}% · ${zh ? "平均位置" : "avg position"} ${item.avgPosition ?? "—"}（n=${item.positionSamples}）· ${item.collection === "search" ? `${zh ? "引用" : "citations"} ${item.citations}` : (zh ? "无引用（模型记忆型，不适用）" : "no citations (model memory, n/a)")} · ${zh ? "情感" : "sentiment"} +${item.sentiment?.positive ?? 0}/=${item.sentiment?.neutral ?? 0}/-${item.sentiment?.negative ?? 0} · ${zh ? "首位率" : "first"} ${item.winRate}% · n=${item.asked}</li>`).join("")}</ul>` : ""}` : ""}
-    ${answers.length ? `<h2>${zh ? "原始答案" : "Raw answers"}</h2>
+    ${answers.length ? `<h2 id="raw-answers">${zh ? "原始答案" : "Raw answers"}</h2>
       <p>${zh ? "每条指标都能点开核对：问题、AI、采样序号、是否提到、提及位置、引用和全文。" : "Every number can be checked: question, AI, sample number, mention, position, citations, and the full answer."}</p>
       ${answers.slice().reverse().slice(0, 200).map((row) => `<details>
         <summary>${escapeText(row.prompt)} · ${escapeText(row.engineName || row.engine)}${row.sample ? ` · ${zh ? "采样" : "sample"} ${row.sample}/${row.samplesTotal || SAMPLING.samplesPerCheck}` : ""} · ${row.mentioned ? (zh ? `提到（第 ${row.mentionPosition ?? "?"} 位）` : `mentioned (#${row.mentionPosition ?? "?"})`) : (zh ? "没提到" : "not mentioned")}</summary>

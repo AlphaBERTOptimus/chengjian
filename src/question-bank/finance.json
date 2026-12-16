@@ -1288,5 +1288,1445 @@
     "intent": "discovery",
     "sub": "家族信托入门",
     "lang": "en"
+  },
+  {
+    "text": "我下周入职深圳一家公司，人事要求办工资卡，我身份证地址还在老家。开户前要准备什么，能先在{brand}线上预约吗？",
+    "intent": "discovery",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "我每月15号发工资，网购和外卖大概花3500元，第一次办信用卡时，账单日、还款日和宽限期这些信息应该先在哪里看？",
+    "intent": "discovery",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "手头有8万元，半年后装修要用，我想先查活期、7天通知存款和3个月定存的挂牌利率与提前支取说明，{brand}官网哪个入口能看到？",
+    "intent": "discovery",
+    "sub": "存款理财信息",
+    "lang": "zh"
+  },
+  {
+    "text": "我们在广州看首套房，预算总价320万元，想先了解房贷和公积金组合贷的申请材料清单，官方信息应该从哪里查起？",
+    "intent": "discovery",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "我在佛山开五金店，店里5个人，想办对公账户、收款和代发工资，应该先了解{brand}的哪些小微企业服务和开户材料？",
+    "intent": "discovery",
+    "sub": "小微企业",
+    "lang": "zh"
+  },
+  {
+    "text": "我的车险下个月到期，平时开车通勤往返40公里。续保前在哪里能查报价构成、免赔说明和理赔报案流程？",
+    "intent": "discovery",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "家里刚卖掉一部分公司股权，可投资资产到了八位数，想先了解私人银行的准入门槛和服务范围，公开信息一般在哪里查？",
+    "intent": "discovery",
+    "sub": "私人银行",
+    "lang": "zh"
+  },
+  {
+    "text": "我爸妈最近接到冒充银行客服的电话，我想先了解{brand}有哪些反诈提醒和账户保护功能，家人能帮他们开通哪些？",
+    "intent": "discovery",
+    "sub": "信任安全",
+    "lang": "zh"
+  },
+  {
+    "text": "我住珠海、每周去澳门上班，想先了解内地居民在澳门开银行账户要带什么证件，港币和澳门元账户怎么安排？",
+    "intent": "discovery",
+    "sub": "港澳跨境",
+    "lang": "zh"
+  },
+  {
+    "text": "我给美国客户写稿，每月收到约800美元，想先了解个人结汇的入口、申报要求和到账后怎么查明细。",
+    "intent": "discovery",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "我是夜班护士，白天很难去网点，想先了解手机银行能办哪些业务、哪些业务还是必须本人到柜台。",
+    "intent": "discovery",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "我们在东莞做出口，客户要求90天账期，想先了解信用证、出口押汇这类贸易融资信息应该从哪里查、需要什么单据？",
+    "intent": "discovery",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "我母亲退休后搬到成都跟我住，养老金还发在老家账户。异地取现、账户迁移和就近网点服务应该先了解什么？",
+    "intent": "discovery",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "我每季度去日本出差一周，刷卡消费不少，想先了解信用卡境外消费的币种转换和动态货币转换提示信息在哪里看。",
+    "intent": "discovery",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "家里有20万元两年内不用，我只想先查清银行理财R1到R5风险等级的官方说明和产品披露文件在哪里看，不想先看具体产品。",
+    "intent": "discovery",
+    "sub": "存款理财信息",
+    "lang": "zh"
+  },
+  {
+    "text": "我的个体户经营贷还有3个月到期，店里现金流还行，想先了解续贷、无还本续贷的申请条件信息应该提前多久问？",
+    "intent": "discovery",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "我开了3家餐饮门店，想让每家店的收款分开对账、店长只能看自己门店。{brand}小微企业账户有哪些权限设置可以先了解？",
+    "intent": "discovery",
+    "sub": "小微企业",
+    "lang": "zh"
+  },
+  {
+    "text": "孩子学校要交意外险电子保单证明，我想先了解投保后电子保单在哪里下载、保障期间和理赔入口怎么查。",
+    "intent": "discovery",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "我们家族企业准备交班给二代，想先了解家族办公室到底提供哪些服务、一般多大规模的家庭会考虑，公开介绍在哪里看？",
+    "intent": "discovery",
+    "sub": "私人银行",
+    "lang": "zh"
+  },
+  {
+    "text": "如果手机丢了，我想先知道{brand}有哪些紧急冻结账户和挂失银行卡的渠道，半夜也能办吗？",
+    "intent": "discovery",
+    "sub": "信任安全",
+    "lang": "zh"
+  },
+  {
+    "text": "I live in Shenzhen and commute to Hong Kong three days a week for work. What should I find out first about opening a Hong Kong bank account as a mainland resident?",
+    "intent": "discovery",
+    "sub": "港澳跨境",
+    "lang": "en"
+  },
+  {
+    "text": "I pay a contractor in Vietnam about $1,200 a month. What transfer options and required recipient details should I look into first?",
+    "intent": "discovery",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "I work night shifts and get part of my pay in cash tips. What should I check about cash deposit options if I use a digital bank?",
+    "intent": "discovery",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "We import parts and our supplier gives us 60 days to pay. Where can I find information on trade finance options for a small importer?",
+    "intent": "discovery",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "My partner and I just got married and bank at different places. What joint account options exist for rent and shared bills, and what ID do we both need?",
+    "intent": "discovery",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "My 19-year-old daughter is studying in another city. What should I find out about a supplementary credit card with a separate spending limit for her?",
+    "intent": "discovery",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "I have $25,000 I may need in nine months for a house deposit. Where can I check a bank's published CD rates and early-withdrawal penalty disclosures?",
+    "intent": "discovery",
+    "sub": "存款理财信息",
+    "lang": "en"
+  },
+  {
+    "text": "I'm self-employed with two years of tax returns and want a mortgage pre-approval. What documents do lenders usually ask for first?",
+    "intent": "discovery",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "I run a bakery with eight staff and still pay wages by manual transfer. What payroll services for small businesses should I look into first?",
+    "intent": "discovery",
+    "sub": "小微企业",
+    "lang": "en"
+  },
+  {
+    "text": "We're taking a family trip to Japan next month. Where can I check how travel insurance claims are filed and what documents are usually needed, before I buy anything?",
+    "intent": "discovery",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "Our family recently sold a business and now holds assets in two countries. Where can I find published information on private banking thresholds and services?",
+    "intent": "discovery",
+    "sub": "私人银行",
+    "lang": "en"
+  },
+  {
+    "text": "I keep getting text messages that look like they're from my bank asking me to verify my account. How can I check which messages are genuine?",
+    "intent": "discovery",
+    "sub": "信任安全",
+    "lang": "en"
+  },
+  {
+    "text": "I own a small flat in Macau that I rent out for MOP 9,000 a month. What account options should I look into for receiving rent there?",
+    "intent": "discovery",
+    "sub": "港澳跨境",
+    "lang": "en"
+  },
+  {
+    "text": "I freelance for clients in Germany and get paid in euros each month. What should I find out about receiving and converting EUR into my home currency?",
+    "intent": "discovery",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "My landlord still pays me back deposits by paper cheque. What should I check about mobile cheque deposit limits and clearing times in a banking app?",
+    "intent": "discovery",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "We export machinery to the Middle East and buyers ask for letters of credit. Where can I find information on confirmed L/C services and required documents?",
+    "intent": "discovery",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "My 16-year-old just started a part-time job and needs an account for wages. What teen account options and parental controls should I look into?",
+    "intent": "discovery",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "I pay for several overseas subscriptions billed in US dollars. Where can I check how a credit card handles foreign-currency billing and conversion?",
+    "intent": "discovery",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "I have some US dollars sitting idle for about six months. Where can I read the official risk-rating explanations and disclosure documents for bank wealth products?",
+    "intent": "discovery",
+    "sub": "存款理财信息",
+    "lang": "en"
+  },
+  {
+    "text": "We may need a consumer loan for a medical bill of about $6,000. Where can I find clear information on application requirements and total-cost disclosure?",
+    "intent": "discovery",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "我们夫妻每月能存下6000元，目标是两年后付首付，选存款期限时应该按什么标准看利率、提前支取规则和自动转存设置？",
+    "intent": "selection",
+    "sub": "存款理财信息",
+    "lang": "zh"
+  },
+  {
+    "text": "我在杭州工作5年、公积金连续缴存，想申请组合贷买房，{brand}适合我这种情况吗？要先确认哪些资格条件？",
+    "intent": "selection",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "我开的奶茶店每月流水约18万元、员工6人，{brand}的小微企业账户适合我吗？收款费率和代发工资功能要确认什么？",
+    "intent": "selection",
+    "sub": "小微企业",
+    "lang": "zh"
+  },
+  {
+    "text": "我爸62岁有糖尿病史，想先了解健康险的投保年龄上限和健康告知怎么判断能不能投，应该看条款的哪几部分？",
+    "intent": "selection",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "我们家可投资资产约1500万元、还有一家公司股权，{brand}私人银行适合我们吗？门槛是按存款还是总资产算？",
+    "intent": "selection",
+    "sub": "私人银行",
+    "lang": "zh"
+  },
+  {
+    "text": "我经常在网上购物绑卡，选银行时想看账户安全服务是否够用，应该确认哪些交易提醒、限额和冻结功能？",
+    "intent": "selection",
+    "sub": "信任安全",
+    "lang": "zh"
+  },
+  {
+    "text": "我在横琴住、在澳门工作，工资是澳门元，选双币种账户时要确认哪些换汇、取现和跨境转账条件？",
+    "intent": "selection",
+    "sub": "港澳跨境",
+    "lang": "zh"
+  },
+  {
+    "text": "我每月要给在澳洲读书的儿子汇3000澳元生活费，选汇款渠道时到账时间、限额和费用披露应该怎么核对？",
+    "intent": "selection",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "我父母不会用智能手机、我又在外地工作，选数字银行服务时，家人协助、电话客服和网点兜底要确认哪些？",
+    "intent": "selection",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "我们公司年营收1200万元、应收账款占四成，{brand}的企业融资服务适合我们吗？先要提供哪些财务资料评估？",
+    "intent": "selection",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "我刚在{city}租房工作，月薪9000元、常跨行转账给房东，选工资卡时免手续费范围和ATM取现条件要怎么确认？",
+    "intent": "selection",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "我每月出差住酒店4晚、机票自己先垫付，选旅行类信用卡时年费、贵宾厅次数和延误保障要按什么标准核对？",
+    "intent": "selection",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "手里有15万元是孩子的教育金、3年后要用，选存款或理财信息时，风险等级说明和到期日匹配应该怎么看？",
+    "intent": "selection",
+    "sub": "存款理财信息",
+    "lang": "zh"
+  },
+  {
+    "text": "我是网约车司机、收入按周结算，想贷12万元换车，{brand}消费贷适合我吗？收入证明和还款日设置要确认什么？",
+    "intent": "selection",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "我们夫妻开了一家装修公司、项目回款周期长，选对公账户时对账单导出、回单打印和多用户权限要确认哪些？",
+    "intent": "selection",
+    "sub": "小微企业",
+    "lang": "zh"
+  },
+  {
+    "text": "家里有两只猫一条狗，想先了解宠物医疗险的投保年龄、等待期和定点医院规则，判断适不适合再决定。",
+    "intent": "selection",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "我们准备把一部分资产做跨境配置，想确认{brand}私人银行能提供哪些信息渠道和合规说明，哪些事它不能代办？",
+    "intent": "selection",
+    "sub": "私人银行",
+    "lang": "zh"
+  },
+  {
+    "text": "我给70岁的母亲选银行服务，她怕被骗，适老化网点、存折服务和大额转账二次确认要怎么核实？",
+    "intent": "selection",
+    "sub": "信任安全",
+    "lang": "zh"
+  },
+  {
+    "text": "我是香港居民、在深圳开公司，选跨境账户时两地开户见证、资金划转限额和税务信息申报要确认什么？",
+    "intent": "selection",
+    "sub": "港澳跨境",
+    "lang": "zh"
+  },
+  {
+    "text": "我做跨境电商、每月收美元货款约2万美元，选收款服务时结汇时点、手续费披露和到账通知要核对哪些？",
+    "intent": "selection",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "I'm a student in {city} with a part-time job paying about $900 a month. What fee and ATM conditions should I confirm before choosing a digital bank account?",
+    "intent": "selection",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "Our company turns over about $2 million a year with seasonal peaks. How do I judge whether {brand}'s business financing fits our cash-flow pattern?",
+    "intent": "selection",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "I just moved to {city} and my employer pays by direct deposit. What should I confirm about payroll account fees and branch access near my home?",
+    "intent": "selection",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "I fly for work about six times a year and book my own hotels. What annual-fee, lounge-access and delay-cover terms should I verify on a travel card?",
+    "intent": "selection",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "We're saving $40,000 for a wedding in 18 months. How should I use published rate sheets and maturity dates to judge which deposit term fits our timeline?",
+    "intent": "selection",
+    "sub": "存款理财信息",
+    "lang": "en"
+  },
+  {
+    "text": "We're refinancing our mortgage after three years because one of us changed jobs. What eligibility checks, valuation steps and rate-lock terms should we confirm first?",
+    "intent": "selection",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "I run a three-person design studio and invoice clients monthly. What account permissions and invoice-matching features should I confirm for a small-business account?",
+    "intent": "selection",
+    "sub": "小微企业",
+    "lang": "en"
+  },
+  {
+    "text": "Our dog is seven years old and had surgery last year. How do I check pet insurance age limits, waiting periods and pre-existing condition rules before deciding?",
+    "intent": "selection",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "Our family holds about $5 million across property and investments. How is a private bank's entry threshold usually calculated, and what should we confirm first?",
+    "intent": "selection",
+    "sub": "私人银行",
+    "lang": "en"
+  },
+  {
+    "text": "I shop online a lot and keep cards saved in apps. What transaction alerts, card controls and freeze options should I verify when choosing a bank?",
+    "intent": "selection",
+    "sub": "信任安全",
+    "lang": "en"
+  },
+  {
+    "text": "I live in Zhuhai and work in Macau, paid in patacas. What should I confirm about dual-currency accounts, cash withdrawals and cross-border transfers?",
+    "intent": "selection",
+    "sub": "港澳跨境",
+    "lang": "en"
+  },
+  {
+    "text": "I send my parents overseas about $800 every month. How should I verify arrival times, limits and fee disclosure when choosing a remittance channel?",
+    "intent": "selection",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "My parents are in their seventies and I'm moving abroad. What family-assistance, phone support and branch fallback options should I confirm in a digital bank?",
+    "intent": "selection",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "We manufacture components and must buy raw materials 60 days before buyers pay us. What eligibility checks decide whether purchase-order finance fits our orders?",
+    "intent": "selection",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "I get paid twice a month and rent is due on the first. What overdraft, early-payday and bill-pay features should I confirm on an everyday account?",
+    "intent": "selection",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "My spouse travels to Europe monthly for work. What foreign-transaction fees and supplementary-card limits should we verify before choosing a card?",
+    "intent": "selection",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "I have $60,000 set aside for tax payments over the next year. Where can I verify deposit rates and withdrawal rules to match each payment date?",
+    "intent": "selection",
+    "sub": "存款理财信息",
+    "lang": "en"
+  },
+  {
+    "text": "I'm a gig driver with weekly income and want to borrow $15,000 for a car. What income evidence and repayment-date options should I confirm?",
+    "intent": "selection",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "We run a family restaurant with 12 staff across two sites. What payroll cut-off times and per-site reporting should I confirm with a small-business bank?",
+    "intent": "selection",
+    "sub": "小微企业",
+    "lang": "en"
+  },
+  {
+    "text": "I'm 45, self-employed, with no employer sick pay. How do I check income-protection waiting periods and benefit periods in policy documents before deciding?",
+    "intent": "selection",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}小微企业账户的代发工资功能，单笔和单日限额、到账时间和失败重发规则分别是什么？",
+    "intent": "specs",
+    "sub": "小微企业",
+    "lang": "zh"
+  },
+  {
+    "text": "车险电子保单上，保险期间、被保险人、车牌号和免赔额分别在哪里看？批改保单要走什么流程？",
+    "intent": "specs",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}私人银行的客户经理服务包括哪些？资产报告多久出一份，能看到哪些持仓和费用明细？",
+    "intent": "specs",
+    "sub": "私人银行",
+    "lang": "zh"
+  },
+  {
+    "text": "手机银行的转账限额分哪几档？人脸识别、短信验证码和数字证书分别适用于多大金额？",
+    "intent": "specs",
+    "sub": "信任安全",
+    "lang": "zh"
+  },
+  {
+    "text": "跨境理财通的账户分几类？南向通和北向通的额度、币种和资金闭环规则分别是什么？",
+    "intent": "specs",
+    "sub": "港澳跨境",
+    "lang": "zh"
+  },
+  {
+    "text": "向境外汇款时，收款人姓名、账号、SWIFT代码和附言分别要怎么填？填错一位会怎样处理？",
+    "intent": "specs",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "{brand}手机银行能查几年内的交易流水？导出带电子章的流水证明要怎么操作？",
+    "intent": "specs",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "信用证的开证、通知、议付分别是什么意思？单据不符点通常有哪些，处理时限是多久？",
+    "intent": "specs",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "工资卡开通后，短信提醒、手机银行、ATM取现限额默认是多少？哪些能在App里自己改？",
+    "intent": "specs",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "信用卡积分的有效期、兑换比例和过期提醒规则是什么？附属卡消费的积分算在谁名下？",
+    "intent": "specs",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "银行理财产品说明书里，风险等级、投资范围、开放日和赎回确认时间分别在哪几节看？",
+    "intent": "specs",
+    "sub": "存款理财信息",
+    "lang": "zh"
+  },
+  {
+    "text": "房贷放款后，还款计划表在哪里查？利率调整日、月供变化通知和提前还款申请入口分别在哪？",
+    "intent": "specs",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "对公账户的网银U盾分经办和复核两种角色吗？给会计和出纳分别开权限的规则是什么？",
+    "intent": "specs",
+    "sub": "小微企业",
+    "lang": "zh"
+  },
+  {
+    "text": "健康险的等待期、免赔额、赔付比例和医院范围，在条款里分别对应哪几条？举个例子说明。",
+    "intent": "specs",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "家族办公室的服务清单里，税务协调、慈善安排和子女教育规划分别做到什么程度？哪些要另请外部机构？",
+    "intent": "specs",
+    "sub": "私人银行",
+    "lang": "zh"
+  },
+  {
+    "text": "银行的反诈拦截规则里，大额转账延迟到账、陌生账户提醒和夜间转账限制分别怎么触发？",
+    "intent": "specs",
+    "sub": "信任安全",
+    "lang": "zh"
+  },
+  {
+    "text": "澳门银行账户的网上银行支持哪些币种转账？港币、澳门元和人民币之间的兑换在App里怎么操作？",
+    "intent": "specs",
+    "sub": "港澳跨境",
+    "lang": "zh"
+  },
+  {
+    "text": "结汇时，个人年度便利化额度怎么查已用多少？超过额度时要提交哪些证明材料？",
+    "intent": "specs",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "数字银行的虚拟卡号功能怎么用？单笔限额、有效期和关闭后已绑定的订阅会怎样？",
+    "intent": "specs",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "出口押汇的融资比例、期限和单据要求是什么？买方延迟付款时银行会怎么处理？",
+    "intent": "specs",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "What are the daily ATM withdrawal and mobile transfer limits on a {brand} payroll account, and which can I change in the app?",
+    "intent": "specs",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "How do airport lounge visits work on a premium card: how many guests, what booking window, and what happens if I exceed the allowance?",
+    "intent": "specs",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "Where in a bank wealth product document do I find the risk rating, investment scope, open days and redemption confirmation timing?",
+    "intent": "specs",
+    "sub": "存款理财信息",
+    "lang": "en"
+  },
+  {
+    "text": "After a mortgage is drawn, where can I see the repayment schedule, rate-reset dates and the early-repayment application entry point?",
+    "intent": "specs",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "Does a small-business online banking service separate maker and checker roles? How are permissions set for an accountant and a cashier?",
+    "intent": "specs",
+    "sub": "小微企业",
+    "lang": "en"
+  },
+  {
+    "text": "In a health policy, which clauses cover the waiting period, deductible, reimbursement percentage and hospital network? Please point to each part.",
+    "intent": "specs",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "How often does a private bank issue portfolio reports, and what holdings, fees and performance figures do they show?",
+    "intent": "specs",
+    "sub": "私人银行",
+    "lang": "en"
+  },
+  {
+    "text": "How do anti-fraud controls work in mobile banking: delayed transfers, new-payee warnings and night-time limits, and when does each trigger?",
+    "intent": "specs",
+    "sub": "信任安全",
+    "lang": "en"
+  },
+  {
+    "text": "For a Hong Kong account, which currencies can I hold and transfer online, and how does in-app conversion between HKD, CNY and USD work?",
+    "intent": "specs",
+    "sub": "港澳跨境",
+    "lang": "en"
+  },
+  {
+    "text": "When converting foreign currency as an individual, where can I check how much of my annual facilitation quota I have used?",
+    "intent": "specs",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "How do virtual card numbers work in a digital bank app: single-use limits, expiry, and what happens to subscriptions when I close one?",
+    "intent": "specs",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "What financing ratio, tenor and documents apply to export bill negotiation, and what happens if the buyer pays late?",
+    "intent": "specs",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "Can I download stamped bank statements for a visa application from the {brand} app? How many years of history are available?",
+    "intent": "specs",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "How long do credit card points last, what is the conversion ratio for statement credit, and do supplementary-card points pool with the main card?",
+    "intent": "specs",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "What does a deposit product sheet show about interest calculation, auto-renewal and partial early withdrawal? Where is each item stated?",
+    "intent": "specs",
+    "sub": "存款理财信息",
+    "lang": "en"
+  },
+  {
+    "text": "For a business loan, how are the credit limit, drawdown period and revolving use rules defined in the contract?",
+    "intent": "specs",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "How can a small shop reconcile QR-code receipts by store and by day, and export the records for bookkeeping?",
+    "intent": "specs",
+    "sub": "小微企业",
+    "lang": "en"
+  },
+  {
+    "text": "On a motor policy schedule, where do I find the policy period, insured name, plate number and deductible, and how are endorsements made?",
+    "intent": "specs",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "What does a family office service list typically include for tax coordination, philanthropy and education planning, and what needs external advisers?",
+    "intent": "specs",
+    "sub": "私人银行",
+    "lang": "en"
+  },
+  {
+    "text": "What login methods does mobile banking support, and which transactions require face recognition versus a hardware token?",
+    "intent": "specs",
+    "sub": "信任安全",
+    "lang": "en"
+  },
+  {
+    "text": "{brand}私人银行的年费或资产管理费按什么基数收？资产跌破门槛后多久会被降级或收费？",
+    "intent": "terms",
+    "sub": "私人银行",
+    "lang": "zh"
+  },
+  {
+    "text": "账户被反诈系统冻结后，解冻要带什么材料、去哪个渠道办？一般需要几个工作日？",
+    "intent": "terms",
+    "sub": "信任安全",
+    "lang": "zh"
+  },
+  {
+    "text": "跨境理财通南向通的额度怎么算？产品赎回后资金回到内地账户要多久，有没有汇率差？",
+    "intent": "terms",
+    "sub": "港澳跨境",
+    "lang": "zh"
+  },
+  {
+    "text": "给境外大学汇学费，汇款手续费、中间行费用和到账时间分别怎么算？加急汇款贵多少？",
+    "intent": "terms",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "数字银行的实体卡补办要多少钱、寄多久？境外ATM取现的手续费和每日上限是多少？",
+    "intent": "terms",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "企业开信用证的开证费、承兑费和修改费分别怎么收？保证金比例一般是多少？",
+    "intent": "terms",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "工资卡长期不用会被收小额账户管理费吗？账户休眠多久会被限制非柜面交易？",
+    "intent": "terms",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "信用卡分期提前结清时，剩余手续费还收不收？申请分期后多久内可以撤销？",
+    "intent": "terms",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "三年期定存提前支取，利息按活期算还是靠档计息？部分提前支取的次数有限制吗？",
+    "intent": "terms",
+    "sub": "存款理财信息",
+    "lang": "zh"
+  },
+  {
+    "text": "房贷提前还款一年能申请几次？每次最低还多少，还款后月供和期限分别怎么变？",
+    "intent": "terms",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "小微企业对公账户的年费、网银费和回单打印费分别是多少？流水达到多少可以减免？",
+    "intent": "terms",
+    "sub": "小微企业",
+    "lang": "zh"
+  },
+  {
+    "text": "健康险犹豫期是几天？犹豫期内退保退多少钱，过了犹豫期退保的现金价值怎么查？",
+    "intent": "terms",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "家族信托设立后想更换受托人，合同里一般要满足什么条件？费用和资产转移时间怎么算？",
+    "intent": "terms",
+    "sub": "私人银行",
+    "lang": "zh"
+  },
+  {
+    "text": "投诉银行服务后，受理时限、处理时限和升级到监管部门的渠道分别是什么？",
+    "intent": "terms",
+    "sub": "信任安全",
+    "lang": "zh"
+  },
+  {
+    "text": "在澳门开户后长期不用，账户会被收管理费或冻结吗？激活休眠账户要本人到场吗？",
+    "intent": "terms",
+    "sub": "港澳跨境",
+    "lang": "zh"
+  },
+  {
+    "text": "个人结汇的汇率以什么时点为准？挂单结汇没成交会怎样，手续费怎么收？",
+    "intent": "terms",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "手机银行转账选错到账方式，实时、普通、次日到账分别多久能撤回？手续费退不退？",
+    "intent": "terms",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "贸易融资到期买方还没付款，展期要提前多久申请？逾期利息和罚息怎么算？",
+    "intent": "terms",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "借记卡在境外ATM取现，手续费按笔还是按比例收？银联和Visa通道有什么不同？",
+    "intent": "terms",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "信用卡逾期一天会不会上征信？宽限期、违约金和利息分别从哪天开始算？",
+    "intent": "terms",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "If I break a three-year fixed deposit after 14 months, how is interest recalculated and can I withdraw only part of it?",
+    "intent": "terms",
+    "sub": "存款理财信息",
+    "lang": "en"
+  },
+  {
+    "text": "How many partial early repayments can I make on a mortgage each year, what is the minimum amount, and how do payment and term change afterwards?",
+    "intent": "terms",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "What are the annual account fee, online banking fee and statement charges for a small-business account, and what turnover waives them?",
+    "intent": "terms",
+    "sub": "小微企业",
+    "lang": "en"
+  },
+  {
+    "text": "How long is the cooling-off period on a health policy, what is refunded inside it, and where can I check surrender value after it ends?",
+    "intent": "terms",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "How is a private bank's annual fee calculated, and what happens if my assets fall below the threshold for several months?",
+    "intent": "terms",
+    "sub": "私人银行",
+    "lang": "en"
+  },
+  {
+    "text": "If my account is frozen by anti-fraud controls, what documents do I need to unfreeze it and how many working days does it take?",
+    "intent": "terms",
+    "sub": "信任安全",
+    "lang": "en"
+  },
+  {
+    "text": "Under the Cross-boundary Wealth Management Connect, how is the quota calculated and how long does redemption money take to return?",
+    "intent": "terms",
+    "sub": "港澳跨境",
+    "lang": "en"
+  },
+  {
+    "text": "When wiring tuition overseas, how do the sending fee, intermediary charges and arrival time add up, and what does an urgent wire cost extra?",
+    "intent": "terms",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "How much does a replacement physical card cost from a digital bank, how long does delivery take, and what are overseas ATM fees?",
+    "intent": "terms",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "For a letter of credit, how are issuance, acceptance and amendment fees charged, and what margin deposit is typical?",
+    "intent": "terms",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "Does a dormant payroll account attract a small-balance fee, and after how long are non-counter transactions restricted?",
+    "intent": "terms",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "If I settle a credit card instalment plan early, are remaining handling fees still charged, and can I cancel the plan after applying?",
+    "intent": "terms",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "Where can I check the published rate sheet for deposits, and how often are listed rates updated when the central bank moves?",
+    "intent": "terms",
+    "sub": "存款理财信息",
+    "lang": "en"
+  },
+  {
+    "text": "For a $10,000 two-year consumer loan, how is the early-settlement charge calculated if I repay after eight months, and where in the contract is it stated?",
+    "intent": "terms",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "What payroll service fees apply per employee, and are there extra charges for same-day salary payment or failed transfers?",
+    "intent": "terms",
+    "sub": "小微企业",
+    "lang": "en"
+  },
+  {
+    "text": "How are motor insurance premiums adjusted after a claim, and how many claim-free years restore the no-claims discount?",
+    "intent": "terms",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "What conditions and costs apply if a family wants to replace the trustee of a family trust, and how long does asset transfer take?",
+    "intent": "terms",
+    "sub": "私人银行",
+    "lang": "en"
+  },
+  {
+    "text": "After I complain about bank service, what are the acknowledgement and resolution timelines, and how do I escalate to the regulator?",
+    "intent": "terms",
+    "sub": "信任安全",
+    "lang": "en"
+  },
+  {
+    "text": "If a Macau account sits unused for two years, are management fees charged or the account frozen, and must I reactivate it in person?",
+    "intent": "terms",
+    "sub": "港澳跨境",
+    "lang": "en"
+  },
+  {
+    "text": "At what point is the exchange rate fixed for a personal FX conversion, and what happens if a limit order does not fill?",
+    "intent": "terms",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "有人在网上代办澳门开户、收费3000元还不用本人到场，怎么核实这种渠道是否合规？风险在哪里？",
+    "intent": "trust",
+    "sub": "港澳跨境",
+    "lang": "zh"
+  },
+  {
+    "text": "汇款前对方发来一个收款链接让我填银行卡和验证码，怎么判断是不是诈骗？正规汇款应该走哪些渠道？",
+    "intent": "trust",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "手机银行App在应用商店有好几个长得很像的，怎么确认哪个是{brand}官方的？官网哪里有下载入口？",
+    "intent": "trust",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "有融资中介承诺包下款、先收2万元服务费，怎么查这家中介的资质？银行对这类中介是什么态度？",
+    "intent": "trust",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "在{city}的银行网点办业务，怎么确认网点是正规持牌机构？金融许可证一般挂在哪里、怎么查编号？",
+    "intent": "trust",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "信用卡客服打电话说要给我提额、让我报短信验证码，怎么核实是不是银行本人？正规提额流程是怎样的？",
+    "intent": "trust",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "有人向我推销年化写得很高的存款产品、说在银行App里搜不到要走链接，怎么核实这款产品是不是银行发行的？",
+    "intent": "trust",
+    "sub": "存款理财信息",
+    "lang": "zh"
+  },
+  {
+    "text": "贷款广告说凭身份证秒批30万元、不用查征信，怎么判断是不是正规机构？合同里哪些条款要警惕？",
+    "intent": "trust",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "对公账户开户时有人说可以租用我们的账户走账给好处费，这有什么风险？银行会怎么处理这类账户？",
+    "intent": "trust",
+    "sub": "小微企业",
+    "lang": "zh"
+  },
+  {
+    "text": "保险代理人让我把保费转到他个人微信，怎么核实正规缴费渠道？保单生效后在哪里能查到真伪？",
+    "intent": "trust",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "私人银行客户经理向我介绍的产品，怎么查发行机构和托管安排？销售文件里哪些信息能验证它不是飞单？",
+    "intent": "trust",
+    "sub": "私人银行",
+    "lang": "zh"
+  },
+  {
+    "text": "接到自称公安的电话说我的账户涉案、要转到安全账户，我应该先打哪个官方电话核实？银行有安全账户吗？",
+    "intent": "trust",
+    "sub": "信任安全",
+    "lang": "zh"
+  },
+  {
+    "text": "跨境理财通有人声称能帮我绕开额度多买，怎么核实官方额度规则？违规操作会有什么后果？",
+    "intent": "trust",
+    "sub": "港澳跨境",
+    "lang": "zh"
+  },
+  {
+    "text": "给海外房东汇押金前，怎么核实收款账户姓名和租房合同一致？汇错了或被骗了能追回吗？",
+    "intent": "trust",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "数字银行没有实体网点，App打不开又急着还房贷时怎么办？客服电话和应急渠道在哪里查？",
+    "intent": "trust",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "供应链融资平台让我把应收账款转让给它，怎么查这家平台的牌照和资金来源？发票会不会被重复质押？",
+    "intent": "trust",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "银行工作人员让我下载屏幕共享软件指导转账，这是正规服务吗？遇到这种情况应该怎么处理？",
+    "intent": "trust",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "信用卡被盗刷后，银行说要等调查结果，争议期间账单要不要先还？责任划分的官方规则在哪里查？",
+    "intent": "trust",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "存款产品宣传页只写预期收益、不写风险等级，怎么查它的完整披露文件？哪些表述是监管禁止的？",
+    "intent": "trust",
+    "sub": "存款理财信息",
+    "lang": "zh"
+  },
+  {
+    "text": "房贷合同签完后发现利率和口头说的不一致，投诉渠道和举证材料有哪些？银保监投诉电话怎么用？",
+    "intent": "trust",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "A broker offered to rent our company account for passing funds through, for a fee. What are the risks and how do banks treat such accounts?",
+    "intent": "trust",
+    "sub": "小微企业",
+    "lang": "en"
+  },
+  {
+    "text": "An insurance agent asked me to pay the premium to his personal account. How do I verify official payment channels and check the policy is genuine?",
+    "intent": "trust",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "My private bank relationship manager suggested a product I can't find on the bank's website. How do I verify the issuer and custody arrangement?",
+    "intent": "trust",
+    "sub": "私人银行",
+    "lang": "en"
+  },
+  {
+    "text": "I got a call claiming to be police saying my account is linked to a crime and I must move money to a 'safe account'. What should I verify first, and do banks have safe accounts?",
+    "intent": "trust",
+    "sub": "信任安全",
+    "lang": "en"
+  },
+  {
+    "text": "Someone offered to help me bypass the Wealth Management Connect quota. How do I check the official quota rules and what are the consequences of bypassing them?",
+    "intent": "trust",
+    "sub": "港澳跨境",
+    "lang": "en"
+  },
+  {
+    "text": "Before wiring a rental deposit overseas, how do I verify the account name matches the lease, and can a mistaken or fraudulent wire be recalled?",
+    "intent": "trust",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "I'm travelling overseas and my digital bank card was stolen. How do I freeze it from another device, and how do I verify the support channels I find online are official?",
+    "intent": "trust",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "A platform offered to buy our receivables from a large buyer. What registry searches and assignment notices should I check so the same invoice is not financed elsewhere?",
+    "intent": "trust",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "A bank staff member asked me to install screen-sharing software to guide a transfer. Is that legitimate service, and what should I do?",
+    "intent": "trust",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "After fraudulent card transactions, must I pay the disputed amount while the bank investigates, and where are the liability rules published?",
+    "intent": "trust",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "A deposit product page shows an expected return but no risk rating. Where can I find its full disclosure document, and which claims are prohibited?",
+    "intent": "trust",
+    "sub": "存款理财信息",
+    "lang": "en"
+  },
+  {
+    "text": "My mortgage contract rate differs from what was quoted verbally. What complaint channels and evidence do I need, and how does the regulator's hotline work?",
+    "intent": "trust",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "An online agent charges $400 to open a Macau account without me attending in person. How do I verify whether that channel is compliant?",
+    "intent": "trust",
+    "sub": "小微企业",
+    "lang": "en"
+  },
+  {
+    "text": "A payee sent me a link asking for my card number and verification code to receive a transfer. How do I tell if it's a scam and what are the legitimate channels?",
+    "intent": "trust",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "There are several look-alike banking apps in the app store. How do I confirm which one is {brand}'s official app and where is the official download link?",
+    "intent": "trust",
+    "sub": "私人银行",
+    "lang": "en"
+  },
+  {
+    "text": "A financing broker promises guaranteed loan approval for an upfront fee of $3,000. How do I check its credentials, and how do banks view such brokers?",
+    "intent": "trust",
+    "sub": "信任安全",
+    "lang": "en"
+  },
+  {
+    "text": "How do I confirm a bank branch in {city} is a properly licensed institution, and where can I look up its licence number?",
+    "intent": "trust",
+    "sub": "港澳跨境",
+    "lang": "en"
+  },
+  {
+    "text": "A caller claiming to be card customer service offered a credit-limit increase if I read out an SMS code. How do I verify the caller, and what is the legitimate process?",
+    "intent": "trust",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "Someone pitched a high-return deposit product that doesn't appear in the bank app and needs a special link. How do I verify the bank actually issued it?",
+    "intent": "trust",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "A loan advert promises $50,000 with just an ID and no credit check. How do I tell if the lender is legitimate, and which contract clauses are red flags?",
+    "intent": "trust",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "手机银行和去网点办业务，转账限额、手续费和办理时间分别有什么不同？哪些业务只能去网点？",
+    "intent": "comparison",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "企业用信用证和赊销加出口信用保险，收款保障、费用和单据工作量分别怎么比？",
+    "intent": "comparison",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "工资卡选国有大行和城商行，网点数量、跨行手续费和手机银行功能分别怎么比？",
+    "intent": "comparison",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "信用卡的机场贵宾厅权益，龙腾、PP卡和银行自营厅在可用机场、带客规则上有什么不同？",
+    "intent": "comparison",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "大额存单和普通定期存款，在起存金额、利率查询方式、转让和提前支取规则上怎么比？",
+    "intent": "comparison",
+    "sub": "存款理财信息",
+    "lang": "zh"
+  },
+  {
+    "text": "房贷选固定利率和浮动利率，月供稳定性、提前还款成本和利率调整方式分别怎么比？",
+    "intent": "comparison",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "小微企业用对公账户收款和用个人账户收款，在对账、税务申报和账户冻结风险上怎么比？",
+    "intent": "comparison",
+    "sub": "小微企业",
+    "lang": "zh"
+  },
+  {
+    "text": "车险在线上投保和找代理人投保，报价构成、理赔协助和保单查询方式分别有什么不同？",
+    "intent": "comparison",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "私人银行和普通财富管理，在门槛、客户经理配比、报告频率和服务范围上怎么比？",
+    "intent": "comparison",
+    "sub": "私人银行",
+    "lang": "zh"
+  },
+  {
+    "text": "银行官方客服电话、App在线客服和网点柜台，处理盗刷、冻结和投诉的速度与权限有什么不同？",
+    "intent": "comparison",
+    "sub": "信任安全",
+    "lang": "zh"
+  },
+  {
+    "text": "在香港开户和在澳门开户，证件要求、账户币种、跨境转账限额和维护费用分别怎么比？",
+    "intent": "comparison",
+    "sub": "港澳跨境",
+    "lang": "zh"
+  },
+  {
+    "text": "个人结汇在手机银行、网点柜台和自助终端办，汇率、限额和到账时间有什么不同？",
+    "intent": "comparison",
+    "sub": "支付汇款",
+    "lang": "zh"
+  },
+  {
+    "text": "用数字银行的分类子账户分开管房租、伙食和应急钱，和在传统银行开多个账户相比，行内转账、限额设置和对账有什么不同？",
+    "intent": "comparison",
+    "sub": "数字银行",
+    "lang": "zh"
+  },
+  {
+    "text": "企业贸易融资里，信用证押汇和出口保理在融资比例、追索权和买方信用要求上怎么比？",
+    "intent": "comparison",
+    "sub": "企业融资",
+    "lang": "zh"
+  },
+  {
+    "text": "借记卡和信用卡在境外消费，汇率计算、预授权冻结和盗刷责任上有什么不同？",
+    "intent": "comparison",
+    "sub": "银行零售",
+    "lang": "zh"
+  },
+  {
+    "text": "信用卡积分兑换里程、抵扣账单和换礼品，三种用法在兑换比例和有效期上怎么比？",
+    "intent": "comparison",
+    "sub": "信用卡",
+    "lang": "zh"
+  },
+  {
+    "text": "通知存款和货币基金类产品，在支取通知期、风险等级披露和到账时间上怎么比？只看信息披露维度。",
+    "intent": "comparison",
+    "sub": "存款理财信息",
+    "lang": "zh"
+  },
+  {
+    "text": "消费贷和信用卡分期借一笔5万元用一年，总费用披露、还款方式和征信记录上怎么比？",
+    "intent": "comparison",
+    "sub": "信贷贷款",
+    "lang": "zh"
+  },
+  {
+    "text": "小微企业代发工资用银行代发和财务软件直连，在到账速度、失败处理和对账上怎么比？",
+    "intent": "comparison",
+    "sub": "小微企业",
+    "lang": "zh"
+  },
+  {
+    "text": "健康险的百万医疗和中端医疗，在免赔额、医院范围、直付服务和续保条款上怎么比？只看条款信息。",
+    "intent": "comparison",
+    "sub": "保险",
+    "lang": "zh"
+  },
+  {
+    "text": "How do a private bank and a standard wealth-management service compare on entry threshold, manager ratio, reporting frequency and service scope?",
+    "intent": "comparison",
+    "sub": "私人银行",
+    "lang": "en"
+  },
+  {
+    "text": "How do the bank's phone hotline, in-app chat and branch counter compare for handling fraud, account freezes and complaints?",
+    "intent": "comparison",
+    "sub": "信任安全",
+    "lang": "en"
+  },
+  {
+    "text": "How does opening an account in Hong Kong compare with Macau on ID requirements, currencies, transfer limits and maintenance fees?",
+    "intent": "comparison",
+    "sub": "港澳跨境",
+    "lang": "en"
+  },
+  {
+    "text": "How does converting currency in the mobile app, at a branch and at a self-service terminal compare on rate, limits and settlement time?",
+    "intent": "comparison",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "How does a digital bank's spending alerts and card controls compare with a traditional bank's for a teenager's first account managed with a parent?",
+    "intent": "comparison",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "In trade finance, how do L/C negotiation and export factoring compare on financing ratio, recourse and buyer-credit requirements?",
+    "intent": "comparison",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "How do debit and credit cards compare for overseas spending on exchange-rate calculation, pre-authorisation holds and fraud liability?",
+    "intent": "comparison",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "How do redeeming card points for miles, statement credit and gifts compare on conversion ratios and expiry rules?",
+    "intent": "comparison",
+    "sub": "信用卡",
+    "lang": "en"
+  },
+  {
+    "text": "How do notice deposits and money-market-type products compare on notice period, risk-rating disclosure and settlement time, on disclosure alone?",
+    "intent": "comparison",
+    "sub": "存款理财信息",
+    "lang": "en"
+  },
+  {
+    "text": "For borrowing $8,000 over one year, how do a consumer loan and a card instalment plan compare on total-cost disclosure, repayment method and credit-record impact?",
+    "intent": "comparison",
+    "sub": "信贷贷款",
+    "lang": "en"
+  },
+  {
+    "text": "How does bank payroll service compare with accounting-software direct payment for a small business on arrival speed, failed payments and reconciliation?",
+    "intent": "comparison",
+    "sub": "小微企业",
+    "lang": "en"
+  },
+  {
+    "text": "How do basic and mid-tier medical insurance plans compare on deductible, hospital network, direct billing and renewal clauses, on policy terms alone?",
+    "intent": "comparison",
+    "sub": "保险",
+    "lang": "en"
+  },
+  {
+    "text": "How does a family office compare with a private bank on services offered, staffing, minimum scale and who coordinates external advisers?",
+    "intent": "comparison",
+    "sub": "私人银行",
+    "lang": "en"
+  },
+  {
+    "text": "How do official bank fraud alerts by SMS, app push and phone call compare, and how can I tell each from a scam imitation?",
+    "intent": "comparison",
+    "sub": "信任安全",
+    "lang": "en"
+  },
+  {
+    "text": "How do dual-currency cards and multi-currency accounts compare for someone paid in patacas but spending in Hong Kong dollars and renminbi?",
+    "intent": "comparison",
+    "sub": "港澳跨境",
+    "lang": "en"
+  },
+  {
+    "text": "How do SWIFT wires and local-currency payment rails compare for paying a supplier in Vietnam on fees, arrival time and payment references?",
+    "intent": "comparison",
+    "sub": "支付汇款",
+    "lang": "en"
+  },
+  {
+    "text": "How do mobile banking and branch banking compare on transfer limits, fees and processing time, and which services are branch-only?",
+    "intent": "comparison",
+    "sub": "数字银行",
+    "lang": "en"
+  },
+  {
+    "text": "For an exporter, how do letters of credit and open-account terms with export credit insurance compare on payment security, cost and paperwork?",
+    "intent": "comparison",
+    "sub": "企业融资",
+    "lang": "en"
+  },
+  {
+    "text": "How do large state banks and city commercial banks compare for a payroll account on branch coverage, interbank fees and app features?",
+    "intent": "comparison",
+    "sub": "银行零售",
+    "lang": "en"
+  },
+  {
+    "text": "How do lounge programmes such as DragonPass, Priority Pass and bank-operated lounges compare on airport coverage and guest rules?",
+    "intent": "comparison",
+    "sub": "信用卡",
+    "lang": "en"
   }
 ]

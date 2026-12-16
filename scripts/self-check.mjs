@@ -1046,6 +1046,7 @@ check("selling point delivery counts delivered and missing", periodDepth.selling
 // Question bank: 12 industries x 200+ base questions, variables to 10k+.
 const bank = bankStats();
 check("question bank covers 12 industries with 200+ each", bank.industries.length === 12 && bank.industries.every((item) => item.base >= 200) && bank.baseTotal >= 2400);
+check("hotel and finance banks expanded past 450 each", bank.industries.filter((item) => ["hotel", "finance"].includes(item.id)).every((item) => item.base >= 450));
 check("question bank variants exceed ten thousand by formula", bank.variantTotal >= 10000 && bank.variantTotal === bank.industries.reduce((sum, item) => sum + item.base * item.variableCount, 0));
 check("every bank question has intent industry language", INDUSTRIES.every((industry) => loadIndustry(industry.id).every((item) => INTENT_IDS.includes(item.intent) && item.industry === industry.id && ["zh", "en"].includes(item.lang) && item.text.length > 8)));
 check("bank search filters by intent and keyword", searchBank({ industry: "trade", intent: "terms" }).every((item) => item.intent === "terms") && searchBank({ industry: "finance", query: "保险" }).length > 0);

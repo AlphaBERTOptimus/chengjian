@@ -47,9 +47,10 @@ export const CATALOG = [
   { id: "perplexity", name: { zh: "Perplexity", en: "Perplexity" }, baseUrl: "https://api.perplexity.ai", keyEnv: "PERPLEXITY_API_KEY", modelEnv: "PERPLEXITY_MODEL", defaultModel: "sonar", search: true },
   { id: "gemini", name: { zh: "Gemini", en: "Gemini" }, baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", keyEnv: "GEMINI_API_KEY", modelEnv: "GEMINI_MODEL", defaultModel: "gemini-2.0-flash", search: true },
   { id: "deepseek", name: { zh: "DeepSeek", en: "DeepSeek" }, baseUrl: "https://api.deepseek.com", keyEnv: "DEEPSEEK_API_KEY", modelEnv: "DEEPSEEK_MODEL", defaultModel: "deepseek-flash", search: false },
-  { id: "kimi", name: { zh: "Kimi", en: "Kimi" }, baseUrl: "https://api.moonshot.cn/v1", keyEnv: "MOONSHOT_API_KEY", modelEnv: "MOONSHOT_MODEL", search: false },
+  { id: "kimi", name: { zh: "Kimi", en: "Kimi" }, baseUrl: "https://api.moonshot.cn/v1", keyEnv: "MOONSHOT_API_KEY", modelEnv: "MOONSHOT_MODEL", defaultModel: "moonshot-v1-8k", search: false },
   { id: "doubao", name: { zh: "豆包", en: "Doubao" }, baseUrl: "https://ark.cn-beijing.volces.com/api/v3", keyEnv: "ARK_API_KEY", modelEnv: "ARK_MODEL", search: false },
-  { id: "qwen", name: { zh: "通义千问", en: "Qwen" }, baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", keyEnv: "DASHSCOPE_API_KEY", modelEnv: "DASHSCOPE_MODEL", search: false },
+  { id: "qwen", name: { zh: "通义千问", en: "Qwen" }, baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", keyEnv: "DASHSCOPE_API_KEY", modelEnv: "DASHSCOPE_MODEL", defaultModel: "qwen-plus", search: false },
+  { id: "glm", name: { zh: "智谱GLM", en: "GLM" }, baseUrl: "https://open.bigmodel.cn/api/paas/v4", keyEnv: "GLM_API_KEY", modelEnv: "GLM_MODEL", defaultModel: "glm-4-flash", search: false },
 ];
 
 const toolRuns = new Map();
@@ -66,7 +67,8 @@ export function resetMonitorLimits() {
 
 export function enabledProviders(env = process.env) {
   return CATALOG.map((item) => {
-    const key = String(env[item.keyEnv] || "").trim();
+    const aliases = { DASHSCOPE_API_KEY: ["qwen_api_key", "QWEN_API_KEY"], MOONSHOT_API_KEY: ["kimi_api_key", "KIMI_API_KEY"], GLM_API_KEY: ["glm_api_key"], ARK_API_KEY: ["doubao_api_key", "DOUBAO_API_KEY"] };
+    const key = String(env[item.keyEnv] || (aliases[item.keyEnv] || []).map((n) => env[n]).find(Boolean) || "").trim();
     const model = configuredModel(item, env);
     if (!key || !model) return null;
     const search = Boolean(item.search) || /search/i.test(model);

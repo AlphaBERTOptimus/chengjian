@@ -620,8 +620,8 @@ export function buildAdvice(project, summary) {
         : `For “${gap.prompt}”, ${gap.rivals.join(", ")} showed up and ${project.brand || "your brand"} did not.`,
       impact: zh ? "买家先看见别人，询盘会落到别人那里。" : "Buyers see someone else first, so the inquiry goes to them.",
       fix: zh
-        ? `把这条转给做网站的同事：在${page || "对应的页面"}用买家的原话写清产品、城市和怎么买。`
-        : `Pass this to the person who edits the site: on ${page || "the matching page"}, use the buyer's own words for the product, the city, and how to buy.`,
+        ? `在${page || "对应的页面"}用买家的原话写清产品、城市和怎么买。`
+        : `On ${page || "the matching page"}, use the buyer's own words for the product, the city, and how to buy.`,
     });
   }
   for (const sentence of summary.worry) {

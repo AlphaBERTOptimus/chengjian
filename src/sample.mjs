@@ -155,12 +155,12 @@ export function sampleModels(lang) {
   Object.assign(blocked, zh ? {
     plainProblem: "询盘页 AI 读不到。",
     plainImpact: "买家问「靠谱的中国 LED 灯具供应商有哪些」时，这些 AI 用不上你们的询盘说明。",
-    plainFix: "把这条转给做网站的同事：把询盘页里的关键句写成页面上的文字。",
+    plainFix: "把询盘页里的关键句写成页面上的文字。",
     plainColleague: "请不要把常见的 AI 访问挡在整站外面。",
   } : {
     plainProblem: "An AI cannot read the inquiry page.",
     plainImpact: "When a buyer asks for LED lighting manufacturers in China, those AIs cannot use your inquiry notes.",
-    plainFix: "Pass this to the person who edits the site: put the key sentences from the inquiry page into the page text.",
+    plainFix: "Put the key sentences from the inquiry page into the page text.",
     plainColleague: "Do not keep common AI visits out of the whole site.",
   });
 

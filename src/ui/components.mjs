@@ -251,7 +251,7 @@ export function sopCard(card, labels) {
     </article>`;
   }
   const handoff = voice.colleague
-    ? `<p>${esc(labels.handOff || "")}</p><details><summary>${esc(labels.colleague || "")}</summary><p>${esc(voice.colleague)}</p></details>`
+    ? `<details><summary>${esc(labels.colleague || "")}</summary><p>${esc(voice.colleague)}</p></details>`
     : "";
   return `<article class="sop-card${card.worked ? " sop-card--worked" : ""}" data-component="sop-card" data-severity="${esc(card.severity)}" data-code="${esc(card.code)}">
     <p class="pills"><span class="pill pill--${esc(card.severity)}">${esc(card.severityLabel || labels.unverified || "")}</span></p>

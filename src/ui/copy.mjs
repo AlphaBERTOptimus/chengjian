@@ -47,7 +47,7 @@ export function copy(lang) {
     meta: {
       title: zh ? "网站诊断与行动计划 · 澄见" : "Site diagnosis and action plan · Chengjian",
       description: zh
-        ? "看看 ChatGPT、Perplexity、Gemini、DeepSeek 会不会提到你的品牌，页面哪里要改、怎么改。"
+        ? "看看 DeepSeek、豆包、通义千问、智谱 GLM、ChatGPT、Perplexity、Gemini 会不会提到你的品牌，页面哪里要改、怎么改。"
         : "See whether ChatGPT, Perplexity, Gemini, and DeepSeek mention your brand, what to change, and how.",
     },
     nav: [
@@ -159,7 +159,7 @@ export function copy(lang) {
         ? "想要修改建议时，再写你们是做什么的、卖给谁、买家常问什么。"
         : "Add what you sell, who buys it, and what buyers ask, when you want edit suggestions.",
       promise: zh
-        ? "贴上你的网址，约 30 秒，看到 ChatGPT、Perplexity、Gemini、DeepSeek 有没有提到你的品牌，以及页面上先改哪一句。"
+        ? "贴上你的网址，约 30 秒，看到 DeepSeek、豆包、通义千问、智谱 GLM 等国内外 AI 有没有提到你的品牌，以及页面上先改哪一句。"
         : "Paste your URL. In about 30 seconds, see whether ChatGPT, Perplexity, Gemini, and DeepSeek mention your brand, and which sentence to change first.",
       notes: zh ? "免费 · 不用注册 · 不会存你的网址和报告" : "Free · no account · the URL and the report are not saved",
     },

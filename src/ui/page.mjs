@@ -981,9 +981,9 @@ const DOCS = {
       blocks: [
         { p: "这页讲清报告里的数字是怎么来的。测的不是你在 ChatGPT 网页里看到的原样，而是通过各家官方 API 以目标国买家身份提问得到的结果；两者会有差异，差异本身也写在下面。" },
         { h: "问哪些 AI，怎么问", items: [
-          "共 7 家：ChatGPT、Perplexity、Gemini、DeepSeek、Kimi、豆包、通义千问。实际能选哪几家，取决于我们为哪几家配好了接口；没配好的不会出现在选择里。",
+          "共 8 家：ChatGPT、Perplexity、Gemini、DeepSeek（deepseek-flash）、豆包（doubao-seed-evolving）、通义千问（qwen-plus）、智谱 GLM（glm-4-flash）、Kimi。报告中标注每家实际测试的模型型号。实际能选哪几家，取决于我们为哪几家配好了接口；没配好的不会出现在选择里。",
           "联网搜索型：Perplexity、Gemini（Google 搜索 grounding），以及模型名带 search 的 ChatGPT。这类回答会联网并带引用来源。",
-          "模型记忆型：普通 ChatGPT、DeepSeek、Kimi、豆包、通义千问。这类回答来自模型训练记忆，不联网、没有引用，反映的是 AI「记住的你」，不是它上网查到的你。",
+          "模型记忆型：普通 ChatGPT、DeepSeek、豆包、通义千问、智谱 GLM、Kimi。这类回答来自模型训练记忆，不联网、没有引用，反映的是 AI「记住的你」，不是它上网查到的你。",
           "我们不提供 Google AI Overviews、AI Mode、Bing、Claude、Grok 的监测。外贸买家在 Google 上看到的 AI 摘要不在本报告范围内。",
         ] },
         { h: "国家与语言如何注入", p: "项目里填的目标国家和语言会以买家身份注入提问（系统提示：你是在该国采购的买家，考虑运费、认证、起订量、交期，并用该语言回答），问题原文不改。报告会保存每次提问的国家、语言和注入文本，原始答案里可查。这是身份注入，不是当地 IP 实测：同一问题在当地真实用户界面里的答案可能不同。" },
@@ -1001,7 +1001,7 @@ const DOCS = {
           "引用页面：联网型 AI 回答里引用的具体页面（URL 级），按被引次数排列，标出是你的网站、竞品网站还是第三方，并给出平均引用位置、首次/最近被引日期和每个问题引用了哪些页面。竞品网站按项目里登记的竞品域名识别，没登记的按第三方算。模型记忆型 AI 没有引用，这个指标对它们不适用，不会算成零分。",
         ] },
         { h: "额度怎么算", items: [
-          "额度按 AI 加权：DeepSeek、Kimi、豆包、通义千问每组 1 个；Gemini、普通 ChatGPT 每组 2 个；Perplexity 每组 3 个；联网版 ChatGPT 每组 4 个。",
+          "额度按 AI 加权：DeepSeek、豆包、通义千问、智谱 GLM、Kimi 每组 1 个；Gemini、普通 ChatGPT 每组 2 个；Perplexity 每组 3 个；联网版 ChatGPT 每组 4 个。",
           "一组 = 1 个问题在 1 家 AI 上采样 3 次，按权重的 2 倍收费（深采折扣：采样 3 次不收 3 倍）。整组都没有取得回答时不收费。",
           "定价页「每天可放的问题」按 DeepSeek + Gemini + Perplexity 三家、每天查、每题采样 3 次估算；选更贵的 AI 或更多家，问题数相应减少。",
         ] },
@@ -1024,9 +1024,9 @@ const DOCS = {
       blocks: [
         { p: "This page explains where the numbers in a report come from. We do not reproduce exactly what you see in the ChatGPT web UI. We ask through each provider's official API as a buyer in your target country, and the differences are spelled out below." },
         { h: "Which AIs, and how we ask", items: [
-          "Seven AIs: ChatGPT, Perplexity, Gemini, DeepSeek, Kimi, Doubao, and Qwen. Which ones you can pick depends on which APIs we have configured; unconfigured AIs do not appear in the list.",
+          "Eight AIs: ChatGPT, Perplexity, Gemini, DeepSeek (deepseek-flash), Doubao (doubao-seed-evolving), Qwen (qwen-plus), Zhipu GLM (glm-4-flash), and Kimi. Reports name the exact model tested. Which ones you can pick depends on which APIs we have configured; unconfigured AIs do not appear in the list.",
           "Search-backed: Perplexity, Gemini (Google Search grounding), and ChatGPT when the model name includes search. These answers use live web search and cite sources.",
-          "Model-memory: regular ChatGPT, DeepSeek, Kimi, Doubao, and Qwen. These answers come from training memory, without live search or citations. They show what the AI remembers about you, not what it finds online.",
+          "Model-memory: regular ChatGPT, DeepSeek, Doubao, Qwen, Zhipu GLM, and Kimi. These answers come from training memory, without live search or citations. They show what the AI remembers about you, not what it finds online.",
           "We do not monitor Google AI Overviews, AI Mode, Bing, Claude, or Grok. The AI summary a buyer sees on Google is outside this report.",
         ] },
         { h: "Country and language injection", p: "The target country and language in your project are injected as buyer context (a system instruction: you are a buyer sourcing in that country, consider shipping, certification, minimum order, and lead time, and answer in that language). Your question text is unchanged. Each stored answer keeps the country, language, and injected context, visible in the raw answers. This is identity injection, not a local-IP measurement: a real user in that country may see a different answer." },
@@ -1044,7 +1044,7 @@ const DOCS = {
           "Cited pages: the exact pages (URL level) cited by search-backed AIs, ranked by citation count and marked as your site, a competitor site, or a third party, with average citation position, first/last cited dates, and which pages each question cited. Competitor sites are recognized from competitor domains registered on the project; unregistered ones count as third party. Model-memory AIs produce no citations, so this metric does not apply to them and is never scored as zero.",
         ] },
         { h: "How credits work", items: [
-          "Credits are weighted by AI: DeepSeek, Kimi, Doubao, and Qwen cost 1 per group; Gemini and regular ChatGPT cost 2; Perplexity costs 3; search-backed ChatGPT costs 4.",
+          "Credits are weighted by AI: DeepSeek, Doubao, Qwen, Zhipu GLM, and Kimi cost 1 per group; Gemini and regular ChatGPT cost 2; Perplexity costs 3; search-backed ChatGPT costs 4.",
           "One group is one question sampled 3 times on one AI, charged at 2x the weight (a deep-sampling discount: 3 samples do not cost 3x). A group with no successful answer is not charged.",
           "The published questions-per-day numbers assume DeepSeek + Gemini + Perplexity, checked daily with 3 samples per question. Pricier or more AIs mean fewer questions.",
         ] },

@@ -275,6 +275,7 @@ function homeSample(lang) {
     [t("首位提及率", "Named first"), "12%", t("22/180 条 · 海岬 31%", "22 of 180 · Haijia 31%"), ""],
     [t("前三提及率", "In top three"), "31%", t("56/180 条 · 海岬 54%", "56 of 180 · Haijia 54%"), ""],
     [t("引用份额（自有）", "Citation share (own)"), "18%", t("17/96 个被引页面", "17 of 96 cited pages"), "down"],
+    [t("引用覆盖率（自有）", "Citation coverage (own)"), "14%", t("联网回答 15/108 条 · 海岬 35%", "15 of 108 browsing answers · Haijia 35%"), "down"],
     [t("情感倾向", "Sentiment"), t("正 46%", "46% positive"), t("中 38% · 负 16%（n=74）", "38% neutral · 16% negative (n=74)"), ""],
     [t("事实准确率", "Fact accuracy"), "82%", t("核对 61 条说法，11 条错/过时", "61 claims checked, 11 wrong or stale"), "down"],
   ];
@@ -376,7 +377,7 @@ function homeSample(lang) {
         <p class="home-gap">${zh ? "竞品胜出的问题（海岬被提、远帆缺席最多）：「有 CE 认证的 LED 面板灯厂家」缺席 13/15 条；「500 件起订的灯具工厂」缺席 11/15 条；「美国仓库现货的 LED 供应商」缺席 9/15 条。" : "Where competitors win (Haijia named, Yuanfan absent): “CE-certified LED panel makers” absent in 13 of 15 answers; “lighting factories with 500-pc MOQ” 11 of 15; “LED suppliers with US warehouse stock” 9 of 15."}</p>
       </div>
       <details class="home-more">
-        <summary>${zh ? "展开完整示例：分引擎 · 分问题 · 品牌感知 · 引用深挖 · 技术诊断 · 趋势" : "Expand the full sample: by engine · by question type · brand perception · citations · technical audit · trend"}</summary>
+        <summary>${zh ? "展开完整示例：分引擎 · 分问题 · 品牌感知 · 引用深挖 · 被替代 · 未知竞品 · 信源权威 · 推荐理由 · AI 引荐 · 技术诊断 · 趋势" : "Expand the full sample: by engine · by question type · brand perception · citations · substitution · untracked rivals · source authority · reasons · AI referrals · technical audit · trend"}</summary>
         <div class="home-monitor">
           <h3>${zh ? "按 AI 引擎拆分（每家 36 条回答）" : "By AI engine (36 answers each)"}</h3>
           <div class="home-table-wrap"><table class="home-table">
@@ -404,9 +405,89 @@ function homeSample(lang) {
             <ul>
               <li><i class="is-own"></i>${zh ? "远帆自己的页面 18%（平均引用位置 3.8）" : "Yuanfan's own pages 18% (avg. citation position 3.8)"}</li>
               <li><i class="is-rival"></i>${zh ? "竞品页面 47%（平均位置 1.9，多为带认证表的产品页）" : "Competitor pages 47% (avg. position 1.9, mostly product pages with certificate tables)"}</li>
-              <li><i class="is-third"></i>${zh ? "第三方 35%：行业目录 14% · 媒体测评 9% · 电商平台 8% · 论坛问答 4%" : "Third-party 35%: trade directories 14% · media reviews 9% · marketplaces 8% · forums 4%"}</li>
+              <li><i class="is-third"></i>${zh ? "第三方 35%：行业目录 14% · 媒体测评 7% · 百科 2% · 电商平台 8% · 论坛问答 4%" : "Third-party 35%: trade directories 14% · media reviews 7% · encyclopedia 2% · marketplaces 8% · forums 4%"}</li>
             </ul>
           </div>
+        </div>
+
+        <div class="home-monitor">
+          <h3>${zh ? "引用覆盖率：多少条回答用了你的页面" : "Citation coverage: how many answers used your pages"}</h3>
+          <p>${zh ? "联网型 AI 共 108 条回答（3 家 × 36 条）。远帆官网被引用的有 15 条，覆盖率 14%；海岬官网被引用 38 条，35%。带任意引用的回答 71 条（66%）。覆盖率和引用份额是两个数：份额看被引页面里你占多少（18%），覆盖率看买家看到的回答里有多少条真正用了你的页面。" : "The browsing AIs gave 108 answers (3 AIs × 36). Yuanfan's site was cited in 15 of them — 14% coverage. Haijia's site was cited in 38, or 35%. Seventy-one answers (66%) cited anything at all. Coverage and citation share differ: share splits cited pages (18% yours); coverage counts answers that actually used your pages."}</p>
+          <ul class="home-attrs">
+            <li class="is-neg"><span>${zh ? "远帆照明" : "Yuanfan Lighting"}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:40%"></span></span><strong>14%</strong></li>
+            <li class="is-pos"><span>${zh ? "海岬照明" : "Haijia Lighting"}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:100%"></span></span><strong>35%</strong></li>
+          </ul>
+        </div>
+        <div class="home-monitor">
+          <h3>${zh ? "被替代率与竞品胜出问题" : "Substitution rate and competitor-win questions"}</h3>
+          <p>${zh ? "被替代率 44%：180 条回答里 79 条竞品出现了、远帆没出现。买家在这些回答里只看到对手。下面是缺席最严重的问题（每题 15 条回答）： " : "Substitution rate 44%: in 79 of 180 answers a competitor appeared and Yuanfan did not — buyers saw only rivals. The worst questions (15 answers each):"}</p>
+          <div class="home-table-wrap"><table class="home-table">
+            <thead><tr><th scope="col">${zh ? "问题" : "Question"}</th><th scope="col">${zh ? "远帆缺席" : "Yuanfan absent"}</th><th scope="col">${zh ? "胜出竞品" : "Winning competitor"}</th><th scope="col">AI</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">${zh ? "有 CE 认证的 LED 面板灯厂家" : "CE-certified LED panel light makers"}</th><td>13/15（87%）</td><td>${zh ? "海岬照明 12 · 北礁照明 5" : "Haijia 12 · Beijiao 5"}</td><td>Perplexity · ChatGPT · Gemini · DeepSeek · ${zh ? "豆包" : "Doubao"}</td></tr>
+              <tr><th scope="row">${zh ? "500 件起订的灯具工厂" : "Lighting factories with 500-pc MOQ"}</th><td>11/15（73%）</td><td>${zh ? "海岬照明 10 · 北礁照明 4" : "Haijia 10 · Beijiao 4"}</td><td>Perplexity · ChatGPT · DeepSeek · ${zh ? "豆包" : "Doubao"}</td></tr>
+              <tr><th scope="row">${zh ? "美国仓库现货的 LED 供应商" : "LED suppliers with US warehouse stock"}</th><td>9/15（60%）</td><td>${zh ? "海岬照明 8 · 北礁照明 6" : "Haijia 8 · Beijiao 6"}</td><td>ChatGPT · Gemini · DeepSeek</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="home-monitor">
+          <h3>${zh ? "未知竞品发现：名单外的对手" : "Untracked rivals: competitors off your list"}</h3>
+          <p>${zh ? "回答里还出现了 3 家不在监测名单里的公司（虚构示例）：朗润照明出现 17 条回答、凯途灯饰 11 条、BrightNest Lighting 8 条。它们不进声量份额的分母，所以份额会显得比真实竞争格局好看。建议把朗润照明加入监测名单，下一轮就能看到它的提及率和位置。" : "Three companies outside the tracking list also appeared (fictional sample): Langrun Lighting in 17 answers, Kaitu Lighting in 11, BrightNest Lighting in 8. They are outside the share-of-voice denominator, which flatters your share versus the real field. Add Langrun to the tracking list and the next run will show its mention rate and position."}</p>
+        </div>
+        <div class="home-monitor">
+          <h3>${zh ? "信源权威分级（96 个被引页面）" : "Source authority tiers (96 cited pages)"}</h3>
+          <div class="home-cites">
+            <div class="home-cite-bar" aria-hidden="true"><span class="is-own" style="width:9%"></span><span class="is-rival" style="width:47%"></span><span class="is-third" style="width:44%"></span></div>
+            <ul>
+              <li><i class="is-own"></i>${zh ? "权威信源 9%：媒体测评 7% · 百科 2% · 机构 0%（占第三方被引的 26%）" : "Authoritative 9%: media reviews 7% · encyclopedia 2% · institution 0% (26% of third-party citations)"}</li>
+              <li><i class="is-rival"></i>${zh ? "竞品官网 47% · 远帆官网 18%" : "Competitor sites 47% · Yuanfan's site 18%"}</li>
+              <li><i class="is-third"></i>${zh ? "行业目录/平台 22%（目录 14% + 电商 8%）· 社交问答 4%" : "Directories / platforms 22% (directories 14% + marketplaces 8%) · social Q&A 4%"}</li>
+            </ul>
+          </div>
+          <p>${zh ? "AI 回答买家时主要在引用竞品官网和目录，权威媒体和百科几乎没有远帆。目录缺席（行动清单第 5 条）和媒体测评缺席，是引用份额上不去的两个源头。" : "AIs answer buyers mostly from competitor sites and directories; authoritative media and encyclopedias barely mention Yuanfan. Missing directories (action item 5) and missing media coverage are the two roots of the low citation share."}</p>
+        </div>
+        <div class="home-monitor">
+          <h3>${zh ? "推荐理由拆分：AI 为什么推荐" : "Recommendation reasons: why AIs recommend"}</h3>
+          <p>${zh ? "推荐远帆的理由靠价格，推荐海岬的理由靠认证和交期——买家下单前最看重的两件事，远帆都输。" : "Yuanfan is recommended for price; Haijia for certification and lead time — the two things buyers check before ordering, and Yuanfan loses both."}</p>
+          <div class="home-table-wrap"><table class="home-table">
+            <thead><tr><th scope="col">${zh ? "理由" : "Reason"}</th><th scope="col">${zh ? "远帆" : "Yuanfan"}</th><th scope="col">${zh ? "海岬" : "Haijia"}</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">${zh ? "价格/性价比" : "Price / value"}</th><td>32%</td><td>14%</td></tr>
+              <tr><th scope="row">${zh ? "认证齐全" : "Certification"}</th><td>6%</td><td>38%</td></tr>
+              <tr><th scope="row">${zh ? "交期明确/快" : "Clear, fast lead time"}</th><td>9%</td><td>27%</td></tr>
+              <tr><th scope="row">${zh ? "品类齐全" : "Wide range"}</th><td>25%</td><td>11%</td></tr>
+              <tr><th scope="row">${zh ? "工厂实力/出口经验" : "Factory scale / export experience"}</th><td>17%</td><td>10%</td></tr>
+              <tr><th scope="row">${zh ? "服务响应/起订灵活" : "Service / flexible MOQ"}</th><td>11%</td><td>0%</td></tr>
+            </tbody>
+          </table></div>
+          <p>${zh ? "占比为正面理由提及的构成（远帆 56 次、海岬 92 次）。" : "Shares of positive reason mentions (Yuanfan 56, Haijia 92)."}</p>
+        </div>
+        <div class="home-monitor">
+          <h3>${zh ? "AI 引荐流量：真有人从 AI 点进来" : "AI referral traffic: real visits from AI answers"}</h3>
+          <p>${zh ? "官网埋点近 30 天记录 1,575 次访问，其中从 AI 点进来的 126 次，占 8%：Perplexity 52 次、ChatGPT 41 次、Gemini 18 次、豆包 9 次、DeepSeek 6 次。AI 引荐占比从第 1 周的 6% 涨到最近一周的 9%。普通访问里搜索 640 次、社交 210 次、直接打开 430 次。" : "The site tag recorded 1,575 visits in 30 days; 126 arrived from an AI (8%): Perplexity 52, ChatGPT 41, Gemini 18, Doubao 9, DeepSeek 6. The AI-referred share rose from 6% in week one to 9% in the latest week. Other visits: search 640, social 210, direct 430."}</p>
+          <ul class="home-attrs">
+            <li class="is-pos"><span>Perplexity</span><span class="home-attr__bar" aria-hidden="true"><span style="width:100%"></span></span><strong>52${zh ? " 次" : ""}</strong></li>
+            <li class="is-pos"><span>ChatGPT</span><span class="home-attr__bar" aria-hidden="true"><span style="width:79%"></span></span><strong>41${zh ? " 次" : ""}</strong></li>
+            <li class="is-pos"><span>Gemini</span><span class="home-attr__bar" aria-hidden="true"><span style="width:35%"></span></span><strong>18${zh ? " 次" : ""}</strong></li>
+            <li class="is-pos"><span>${zh ? "豆包" : "Doubao"}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:17%"></span></span><strong>9${zh ? " 次" : ""}</strong></li>
+          </ul>
+          <p>${zh ? "AI 爬虫同期访问 409 次（GPTBot 214 · PerplexityBot 96 · Bytespider 61 · ClaudeBot 38，单独计数不算访客）。口径：按来源域名识别，有些浏览器会剥掉来源，所以 126 次是下限，只会少算。" : "AI crawlers hit the site 409 times in the same period (GPTBot 214 · PerplexityBot 96 · Bytespider 61 · ClaudeBot 38, counted separately). Method: recognized by referrer domain; some browsers strip it, so 126 is a floor."}</p>
+        </div>
+        <div class="home-monitor">
+          <h3>${zh ? "高风险信源：说错话的页面" : "Risky sources: pages that get you wrong"}</h3>
+          <p>${zh ? "被引页面里有 3 个和错误事实或负面说法绑在一起（虚构示例）：行业目录 A 的远帆条目被引 9 次，写着成立于 2012 年、UL 认证——都错；测评站 B 被引 6 次，引用了「交期不明确」的旧评价；电商平台 C 被引 4 次，最小起订量写成 100 件。动作：逐个联系更正，官网先发布可核对的事实清单，让更正有依据。" : "Three cited pages are tied to wrong facts or negative statements (fictional sample): directory A's Yuanfan listing, cited 9 times, claims a 2012 founding and UL certification — both wrong; review site B, cited 6 times, repeats a stale “lead time unclear” verdict; marketplace C, cited 4 times, lists a 100-pc MOQ. Action: ask each for a correction, backed by a checkable fact list on your own site."}</p>
+        </div>
+        <div class="home-monitor">
+          <h3>${zh ? "卖点传达率：你想说的话 AI 说了没" : "Selling-point delivery: does the AI say what you want said"}</h3>
+          <p>${zh ? "远帆想让 AI 重复 6 个卖点，实际传达到 3 个，传达率 50%：性价比高（18 次）、品类齐全（14 次）、出口美国（5 次）说了；CE 认证齐全、500 件起订、交期 18 天没传达——官网没写，AI 自然不说。这正是行动清单第 1 条要补的字段。" : "Yuanfan wants six selling points repeated; three actually land — 50% delivery. Good value (18 mentions), wide range (14), and exports to the US (5) are said. CE certification, 500-pc MOQ, and 18-day lead time are not — the site does not state them, so the AI cannot repeat them. Those are exactly the fields in action item 1."}</p>
+        </div>
+        <div class="home-monitor">
+          <h3>${zh ? "对比胜出率与环比" : "Comparison win rate and period change"}</h3>
+          <p>${zh ? "远帆和海岬同框出现 58 次，远帆排在海岬前面的只有 16 次，对比胜出率 28%；对北礁同框 41 次，胜出 19 次，46%。环比：本期提及率 41%（较上期 +3pt）、声量份额 29%（−2pt）、平均位置 2.6（上期 2.8，靠前了）、首位率 12%（+1pt）。提及在涨、份额在跌，说明竞品涨得更快。" : "Yuanfan and Haijia share 58 answers; Yuanfan is named first in only 16 — a 28% comparison win rate. Against Beijiao: 19 of 41, or 46%. Period change: mention rate 41% (+3pt), share of voice 29% (−2pt), average position 2.6 (was 2.8, earlier), named first 12% (+1pt). Mentions rise while share falls: competitors are rising faster."}</p>
+        </div>
+        <div class="home-monitor">
+          <h3>${zh ? "样本量与波动：这些数字有多稳" : "Sample size and swing: how steady are these numbers"}</h3>
+          <p>${zh ? "本轮 12 个问题 × 5 家 AI = 60 组，每组问 3 次，共 180 条。同题同 AI 的 60 组里 41 组结果一致（每次都提到或每次都没提到），一致率 68%——AI 回答本身会摇摆，问一次就下结论会误判。提及率 41%（n=180）的粗略波动约 ±7 个百分点；单家 AI 只有 36 条，波动约 ±16 个百分点，所以分引擎的排名只看大方向。较上期 +3pt 还在波动范围内，要结合 4 周趋势看，不能单说涨了。" : "This run: 12 questions × 5 AIs = 60 groups, 3 samples each, 180 answers. In 41 of 60 groups the outcome agreed every time (always mentioned or never) — 68% consistency. AI answers waver; one ask is not a verdict. The 41% mention rate (n=180) swings roughly ±7 points; a single AI has only 36 answers, about ±16 points, so per-engine rankings show direction only. The +3pt move versus last run sits inside the swing — read it with the 4-week trend, not as a proven rise."}</p>
         </div>
         <div class="home-monitor">
           <h3>${zh ? "网站技术诊断（逐项）" : "Site technical audit, item by item"}</h3>
@@ -1012,6 +1093,20 @@ const DOCS = {
           "事实准确率：你填写品牌事实卡（认证、最小起订量、成立年份、工厂城市、交期、出口市场）后，系统核对 AI 提及句里可机械提取的说法（认证名称、起订量/年份/交期数字、工厂城市），给出准确率和误述清单（原句加正确值）。没填事实卡时该指标未启用，不编造数字；提取不到的说法不计入分母，所以准确率只覆盖可核对的那部分。",
           "情感按 AI 拆分与网站技术诊断：报告头条情感之外，按引擎拆分给出正/中/负计数；网站技术诊断（爬虫可达性、结构化数据、内容完整度等 12 项评分）可在项目页一键重查并与监测指标同页呈现，标注检查日期，过期结果不冒充实时。",
           "引用页面：联网型 AI 回答里引用的具体页面（URL 级），按被引次数排列，标出是你的网站、竞品网站还是第三方，并给出平均引用位置、首次/最近被引日期和每个问题引用了哪些页面。竞品网站按项目里登记的竞品域名识别，没登记的按第三方算。模型记忆型 AI 没有引用，这个指标对它们不适用，不会算成零分。",
+          "引用覆盖率：联网型回答里至少引用了一次你的官网的回答占比，竞品同口径。它和引用份额不同：份额是被引页面里你的占比，覆盖率是买家看到的回答里有多少条真正用了你的页面。没有联网型回答时标注未测。",
+          "被替代率与竞品胜出问题：竞品出现而你没出现的回答占全部回答的比例，并逐题列出缺席次数、胜出竞品和出现的 AI，按缺席次数排序。这是离询盘最近的缺口清单。",
+          "未知竞品发现：从回答里用规则提取不在监测名单里的公司名（带行业后缀、至少在 2 条回答出现），列出频次和原句。它是候选名单，可能是真对手也可能只是被顺带提到；没加入名单的公司不进声量份额分母，报告会提醒这一点。",
+          "信源权威分级：被引页面按百科、媒体、机构、自有官网、竞品官网、社交/问答、行业目录/平台、其他分类；百科+媒体+机构算权威信源，给出占全部被引和占第三方被引的比例。自有和竞品官网单独列，不算进权威占比。分类按域名规则，认不出的归其他。",
+          "推荐理由拆分：把品牌感知属性里的正面提及归成价格/性价比、认证、交期、质量、服务、起订灵活、工厂实力、出口经验八类理由，你和竞品各按占比对比。理由来自提及句的属性提取（模型或词表，报告标注），反映 AI 怎么描述，不等于真实口碑。",
+          "AI 引荐流量：官网埋点按访问来源域名识别从 AI 点进来的访问（chatgpt.com、perplexity.ai、gemini.google.com、copilot.microsoft.com、claude.ai、deepseek.com、豆包、Kimi、通义千问、腾讯元宝、文心一言、智谱清言等），与搜索、社交、直接打开、其他网站分开统计，给出按来源拆分和按天趋势。局限：有些浏览器和平台会剥掉来源（referrer），这部分识别不出来，所以 AI 引荐数是下限，只会少算不会多算。隐私：只存来源域名和计数，不存完整来源链接和参数，不存 IP 地址。没装埋点时标注未测，不编造。",
+          "AI 爬虫计数：埋点请求里带 GPTBot、ClaudeBot、PerplexityBot、Bytespider 等已知 AI 爬虫标识的，单独计数，不算访客、不占访问额度。注意这只统计打到埋点入口的爬虫请求，你服务器日志里的全站爬虫量会比这个数大。",
+          "样本稳定性：同一问题在同一家 AI 上重复采样时，结果一致（每次都提到或每次都没提到）的组占比；并给出可见度的粗略波动范围（约 ±1.96 个标准误）。一致率低或样本少时，单轮变化小于波动范围应先当作没变，结合多轮趋势判断。",
+          "环比变化：以最近一次采样日为终点，本期为最近 7 天、上期为再往前 7 天，对比提及率、声量份额、平均位置和首位率的涨跌，并标注两期样本量。每期不到 10 条时标注样本少、只作参考；没有上期数据时标注未测。",
+          "机会问题：竞品出现而你缺席的问题清单，按缺席次数排序，带胜出竞品、出现的 AI 和建议动作。它和被替代率是同一组数据的两种看法：被替代率是总占比，机会问题是逐题清单。",
+          "高风险信源：被引页面中与已核对的误述（说错事实/过时信息）或负面提及句绑在一起的页面，按被引次数排序并标注风险类型和更正动作。绑定方式是同一条回答里同时出现误述原句（或负面句）和该引用；没有引用数据的回答无法绑定，不会硬凑。",
+          "卖点传达率：你在品牌事实卡里填的卖点清单中，至少在一条提及回答里被 AI 说到的卖点占比，并逐个给出被提及次数和未传达清单。匹配按卖点原文和其中的关键词；没填卖点时未启用，不编造。",
+          "对比胜出率：你和某个竞品同框出现的回答里，你排在该竞品之前的占比，逐竞品给出。它和首位率不同：首位率要求你在全部被监测品牌里第一个被提到，分母是全部回答；胜出率只看同框回答里你和单个竞品的先后。",
+          "引用信源 Top：被引页面按被引次数排序，每条带分类标注（自有官网/竞品官网/百科/媒体/机构/社交问答/行业目录平台/其他），分类口径同信源权威分级。",
         ] },
         { h: "额度怎么算", items: [
           "额度按 AI 加权：DeepSeek、豆包、通义千问、智谱 GLM、Kimi 每组 1 个；Gemini、普通 ChatGPT 每组 2 个；Perplexity 每组 3 个；联网版 ChatGPT 每组 4 个。",
@@ -1021,7 +1116,7 @@ const DOCS = {
         { h: "数据导出与计划中功能", items: [
           "报告可导出 CSV（含每条原始答案）和 PDF；标准版起可取报告数据 JSON，每月次数以定价页为准。",
           "CSV 可导入 Looker Studio 等看板工具；我们不提供 Looker Studio 官方连接器。",
-          "MCP 接入、AI 爬虫分类与引荐归因在计划中，尚未开放，定价页会标明。访客埋点目前只计数访问次数。",
+          "MCP 接入在计划中，尚未开放，定价页会标明。访客埋点已支持 AI 引荐识别与 AI 爬虫分类计数，口径见上。",
         ] },
         { h: "局限性", items: [
           "API 回答与用户端界面回答不完全一致：模型版本、系统提示、地区和个性化都会影响结果。",
@@ -1055,6 +1150,20 @@ const DOCS = {
           "Fact accuracy: after you fill in a brand fact card (certifications, MOQ, founding year, factory city, lead time, export markets), mechanically extractable claims in mentioning sentences (certification names, MOQ/year/lead-time numbers, factory city) are checked against it, with an accuracy rate and a misstatement list (original sentence plus the correct value). Without a fact card the metric is not enabled and no number is invented; claims that cannot be extracted are excluded from the denominator.",
           "Sentiment by AI and site technical audit: beyond the headline sentiment, counts are split per engine. The site technical audit (12 checks including crawler access, structured data, and content completeness) can be re-run from the project page and sits next to the monitoring metrics with its check date; stale results are never presented as live.",
           "Cited pages: the exact pages (URL level) cited by search-backed AIs, ranked by citation count and marked as your site, a competitor site, or a third party, with average citation position, first/last cited dates, and which pages each question cited. Competitor sites are recognized from competitor domains registered on the project; unregistered ones count as third party. Model-memory AIs produce no citations, so this metric does not apply to them and is never scored as zero.",
+          "Citation coverage: the share of search-backed answers that cite your site at least once, with competitors on the same denominator. It differs from citation share: share splits cited pages; coverage counts answers that actually used your pages. Labeled not measured when there are no search-backed answers.",
+          "Substitution rate and competitor-win questions: the share of all answers where a competitor appears and you do not, listed per question with absence counts, winning competitors, and the AIs involved, ranked by absence. This is the gap list closest to inquiries.",
+          "Untracked competitor discovery: company-like names extracted by rule from answers (industry suffix, in at least 2 answers) that are not on your tracking list, with frequency and the original sentence. It is a candidate list — real rivals or passing mentions. Companies off the list stay outside the share-of-voice denominator, and the report says so.",
+          "Source authority tiers: cited pages classified as encyclopedia, media, institution, your site, competitor sites, social/Q&A, directories/platforms, or other. Encyclopedia + media + institution count as authoritative, shown as a share of all citations and of third-party citations. Your and competitor sites are listed separately and never inflate the authority share. Classification is by domain rules; unrecognized domains fall into other.",
+          "Recommendation reasons: positive brand-perception attributes grouped into price/value, certification, lead time, quality, service, MOQ flexibility, factory scale, and export experience, compared as shares for you versus competitors. Reasons come from attribute extraction on mentioning sentences (model or lexicon, labeled in the report) and show how AI describes you, not your real reputation.",
+          "AI referral traffic: the site tag recognizes visits arriving from AI answer engines by referrer domain (chatgpt.com, perplexity.ai, gemini.google.com, copilot.microsoft.com, claude.ai, deepseek.com, Doubao, Kimi, Qwen, Tencent Yuanbao, ERNIE Bot, Zhipu ChatGLM, and others), counted separately from search, social, direct, and other sites, with a per-source split and daily trend. Limitation: some browsers and platforms strip the referrer, so AI-referred visits are a floor — undercounted, never overcounted. Privacy: only the source domain and counters are stored, never full referrer URLs, parameters, or IP addresses. Labeled not measured until the tag is installed.",
+          "AI crawler counting: tag requests carrying known AI crawler identifiers (GPTBot, ClaudeBot, PerplexityBot, Bytespider, and others) are counted separately, never as visitors and never against the visit quota. This only covers crawler requests that reach the tag endpoint; your server logs will show more crawler traffic site-wide.",
+          "Sampling stability: among repeated samples of the same question on the same AI, the share of groups that agree every time (always mentioned or never), plus a rough swing range around visibility (about ±1.96 standard errors). When consistency is low or samples are few, treat moves inside the swing as no change and read them with the multi-run trend.",
+          "Period-over-period change: anchored on the latest sampling day, the current period is the last 7 days and the previous period the 7 days before, comparing mention rate, share of voice, average position, and first-mention rate with both sample sizes shown. Under 10 answers per period it is labeled small-sample and indicative only; with no previous period it is labeled not measured.",
+          "Opportunity questions: questions where a competitor appears and you are absent, ranked by absence count with winning competitors, the AIs involved, and a suggested action. Same data as the substitution rate, viewed per question instead of as one share.",
+          "Risky sources: cited pages tied to a checked misstatement (wrong fact or stale information) or a negative mentioning sentence, ranked by citation count with the risk type and a correction action. A page is tied when the same answer carries both the misstatement (or negative sentence) and that citation; answers without citations cannot be tied and are never forced.",
+          "Selling-point delivery: of the selling points on your brand fact card, the share said at least once in answers that mention you, with per-point counts and the not-delivered list. Matching uses the point text and its keywords; not enabled until you fill in selling points.",
+          "Comparison win rate: in answers naming both you and a given competitor, how often you are named before that competitor, shown per rival. It differs from the first-mention rate, which requires you to lead every tracked brand over all answers; the win rate only compares order against one rival in shared answers.",
+          "Top cited sources: cited pages ranked by citation count, each labeled by class (your site, competitor sites, encyclopedia, media, institution, social/Q&A, directories/platforms, other), using the same classification as source authority tiers.",
         ] },
         { h: "How credits work", items: [
           "Credits are weighted by AI: DeepSeek, Doubao, Qwen, Zhipu GLM, and Kimi cost 1 per group; Gemini and regular ChatGPT cost 2; Perplexity costs 3; search-backed ChatGPT costs 4.",
@@ -1064,7 +1173,7 @@ const DOCS = {
         { h: "Exports and planned features", items: [
           "Reports export as CSV (including every raw answer) and PDF. Standard and above can fetch report data as JSON, up to the monthly count on the pricing page.",
           "The CSV can be imported into Looker Studio or another board. We do not provide an official Looker Studio connector.",
-          "An MCP connection, AI-crawler classification, and referral attribution are planned and not open yet; the pricing page labels them as such. The visit tag currently only counts visits.",
+          "An MCP connection is planned and not open yet; the pricing page labels it as such. The visit tag already supports AI-referral recognition and AI-crawler classification, as defined above.",
         ] },
         { h: "Limitations", items: [
           "API answers differ from consumer-UI answers: model version, system prompts, region, and personalization all matter.",

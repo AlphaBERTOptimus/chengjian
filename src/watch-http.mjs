@@ -22,6 +22,7 @@ import { renderProject, renderTrends, renderWatchHome, sampleProject } from "./u
 import { INTENT_IDS, normalizeFactCard } from "./geo-metrics.mjs";
 import { bankQuestionsByIds, fillQuestion } from "./question-bank.mjs";
 import { diagnose } from "./diagnose.mjs";
+import { classifyCrawler, recordVisit } from "./referral.mjs";
 
 function list(value) {
   return String(value || "").split(/[\n,，]/).map((item) => item.trim()).filter(Boolean);
@@ -72,13 +73,16 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
         jsonSend(res, 403, { ok: false, message: "这一档没有访客埋点计数。" });
         return true;
       }
-      if ((project.analyticsUsed || 0) >= plan.analyticsPerMonth) {
+      if (!classifyCrawler(req.headers["user-agent"] || "") && (project.analyticsUsed || 0) >= plan.analyticsPerMonth) {
         jsonSend(res, 429, { ok: false, message: "这个月的访客埋点计数次数已经用完。" });
         return true;
       }
-      project.analyticsUsed = (project.analyticsUsed || 0) + 1;
+      const hit = recordVisit(project, { from: payload.from || "", userAgent: req.headers["user-agent"] || "" });
+      if (hit.kind !== "crawler") project.analyticsUsed = (project.analyticsUsed || 0) + 1;
       await store.saveProject(project);
-      await store.addUsage({ projectId: project.id, kind: "analytics", month: project.month, path: payload.path || "", from: payload.from || "" });
+      // Privacy: only the referrer host and classification are kept,
+      // never the full referrer URL or its parameters.
+      await store.addUsage({ projectId: project.id, kind: "analytics", month: project.month, path: String(payload.path || "").slice(0, 200), from: hit.host || "", sourceKind: hit.kind, source: hit.source || hit.crawler || "" });
       jsonSend(res, 200, { ok: true });
       return true;
     }

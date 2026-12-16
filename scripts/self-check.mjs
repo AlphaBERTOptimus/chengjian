@@ -32,6 +32,8 @@ import { addPromptLines, blankProject, buildAdvice, citationKind, fanOut, judgeA
 import { INTENT_IDS, checkFacts, classifyIntent, extractAttributes, normalizeFactCard } from "../src/geo-metrics.mjs";
 import { INDUSTRIES, bankQuestionsByIds, bankStats, fillQuestion, loadIndustry, searchBank } from "../src/question-bank.mjs";
 import { barChart, donutChart, groupedBarChart, radarChart, trendChart } from "../src/ui/charts.mjs";
+import { classifyCrawler, classifyReferrer, recordVisit, referralSummary } from "../src/referral.mjs";
+import { sourceTier } from "../src/report-depth.mjs";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 
@@ -1005,6 +1007,42 @@ const attrRows = [{ mentioned: true, sentence: "甲性价比高，交期短。" 
 const attrJudged = await judgeAttributes({ rows: attrRows, project: p2Project, provider: { id: "deepseek", baseUrl: "https://api.deepseek.com", model: "deepseek-flash", key: "k" }, fetchImpl: async () => chatReply(JSON.stringify({ items: [{ id: "s0", attributes: [{ id: "value", polarity: "positive" }, { id: "nope", polarity: "positive" }] }] })) });
 check("model attributes validate ids and fall back without a model", attrJudged.model === 1 && attrRows[0].attributes.length === 1 && (await judgeAttributes({ rows: attrRows, project: p2Project, provider: null })).model === 0 && extractAttributes(["甲靠谱，认证齐全。"]).some((item) => item.id === "certification") && normalizeFactCard({ moq: "500 pcs" }).moq === 500);
 
+// Report depth: citation coverage, substitution, untracked rivals,
+// source authority, recommendation reasons, sampling, AI referrals.
+const depthProject = { brand: "远帆照明", aliases: [], competitors: ["海岬照明"], competitorDomains: { "海岬照明": "haijia.example" }, domain: "yuanfan.example" };
+const depth = summarize(depthProject, [
+  { prompt: "有 CE 认证的厂家", engine: "perplexity", engineName: "Perplexity", collection: "search", mentioned: false, competitors: ["海岬照明"], citations: ["https://haijia.example/guide", "https://en.wikipedia.org/wiki/LED", "https://www.alibaba.com/list"], text: "海岬照明认证齐全，交期短。朗润照明也可以看看。", at: "2026-12-12T00:00:00.000Z" },
+  { prompt: "有 CE 认证的厂家", engine: "perplexity", engineName: "Perplexity", collection: "search", mentioned: true, mentionPosition: 2, competitors: ["海岬照明"], citations: ["https://yuanfan.example/products", "https://36kr.com/news/1"], text: "海岬照明认证齐全。远帆照明性价比高。朗润照明价格也低。", sentence: "远帆照明性价比高。", sentiment: "positive", sentimentMethod: "lexicon", at: "2026-12-12T00:00:00.000Z" },
+  { prompt: "有 CE 认证的厂家", engine: "perplexity", engineName: "Perplexity", collection: "search", mentioned: true, mentionPosition: 1, competitors: [], citations: [], text: "远帆照明性价比高，交货快。", sentence: "远帆照明性价比高，交货快。", sentiment: "positive", sentimentMethod: "lexicon", at: "2026-12-12T00:00:00.000Z" },
+]).depth;
+check("citation coverage counts answers citing own site", depth.citationCoverage.measured === true && depth.citationCoverage.searchAnswers === 3 && depth.citationCoverage.ownAnswers === 1 && depth.citationCoverage.ownRate === 33 && depth.citationCoverage.competitors[0].rate === 33 && depth.citationCoverage.anyRate === 67);
+check("substitution rate and win questions rank absence", depth.substitution.rate === 33 && depth.substitution.questions[0].absent === 1 && depth.substitution.questions[0].rivals[0].name === "海岬照明" && depth.substitution.questions[0].engines.includes("Perplexity"));
+check("untracked competitors are discovered by rule", depth.unknownCompetitors.length === 1 && depth.unknownCompetitors[0].name === "朗润照明" && depth.unknownCompetitors[0].answers === 2);
+check("source authority tiers classify and share", depth.sourceAuthority.total === 5 && depth.sourceAuthority.authoritative === 2 && depth.sourceAuthority.authoritativeShare === 40 && depth.sourceAuthority.tiers.find((t) => t.id === "directory").count === 1 && sourceTier("zhihu.com", "third-party") === "social" && sourceTier("x.gov.cn", "third-party") === "institution" && sourceTier("yuanfan.example", "yours") === "own");
+check("recommendation reasons compare brand and rivals", depth.recommendationReasons.measured === true && depth.recommendationReasons.brand.rows.find((r) => r.id === "value").share >= 50 && depth.recommendationReasons.competitors.rows.some((r) => r.id === "certification"));
+check("sampling stability reports consistency and margin", depth.sampling.answers === 3 && depth.sampling.repeatedGroups === 1 && depth.sampling.consistencyRate === 0 && depth.sampling.marginPoints > 0 && summarize({ brand: "甲", competitors: [] }, []).depth.citationCoverage.measured === false);
+check("ai referrers classify by domain, bing search stays search", classifyReferrer("https://chatgpt.com/c/abc?x=1").kind === "ai" && classifyReferrer("https://www.perplexity.ai/search?q=a").source === "perplexity" && classifyReferrer("https://www.doubao.com/chat").source === "doubao" && classifyReferrer("https://gemini.google.com/app").source === "gemini" && classifyReferrer("https://www.bing.com/search?q=a").kind === "search" && classifyReferrer("https://copilot.microsoft.com/").kind === "ai" && classifyReferrer("").kind === "direct" && classifyReferrer("https://example.com/page?token=secret").host === "example.com");
+check("ai crawlers classify by user agent", classifyCrawler("Mozilla/5.0 (compatible; GPTBot/1.2)") === "GPTBot" && classifyCrawler("PerplexityBot/1.0") === "PerplexityBot" && classifyCrawler("Bytespider") === "Bytespider" && classifyCrawler("Mozilla/5.0 Chrome/120") === "");
+const refProject = { brand: "甲", competitors: [] };
+recordVisit(refProject, { from: "https://chatgpt.com/c/xyz?secret=1", userAgent: "Mozilla/5.0 Chrome/120", at: "2026-12-12T00:00:00.000Z" });
+recordVisit(refProject, { from: "https://www.google.com/search?q=a", userAgent: "Mozilla/5.0 Chrome/120", at: "2026-12-12T00:00:00.000Z" });
+recordVisit(refProject, { from: "", userAgent: "GPTBot/1.2", at: "2026-12-12T00:00:00.000Z" });
+const refs = referralSummary(refProject);
+check("referral recording stores host counters only, crawlers separate", refs.total === 2 && refs.ai === 1 && refs.aiShare === 50 && refs.sources[0].id === "chatgpt" && refs.crawlerTotal === 1 && !JSON.stringify(refProject.referrals).includes("secret") && referralSummary({}).measured === false);
+check("pdf lines carry the deeper layer", pdfLines(depthProject, summarize(depthProject, [{ prompt: "q", engine: "deepseek", mentioned: true, competitors: [], citations: [], text: "远帆照明。", at: "2026-12-12T00:00:00.000Z" }])).some((line) => line.includes("引用覆盖率未测")) && pdfLines(refProject, summarize(refProject, [])).some((line) => line.includes("AI 引荐访问 1 次")));
+
+const periodRows = [];
+for (let i = 0; i < 10; i += 1) periodRows.push({ prompt: "q", engine: "deepseek", mentioned: i < 3, mentionPosition: i < 3 ? 2 : null, competitors: ["海岬照明"], citations: [], text: i < 3 ? "海岬照明在前，远帆照明在后。" : "海岬照明。", at: "2026-12-01T00:00:00.000Z" });
+for (let i = 0; i < 10; i += 1) periodRows.push({ prompt: "q", engine: "deepseek", mentioned: i < 6, mentionPosition: i < 6 ? 1 : null, competitors: ["海岬照明"], citations: [], text: i < 6 ? "远帆照明在前，海岬照明在后。" : "海岬照明。", at: "2026-12-10T00:00:00.000Z" });
+const periodDepth = summarize({ ...depthProject, factCard: { sellingPoints: ["性价比高", "CE 认证", "交期 18 天"] } }, [
+  ...periodRows,
+  { prompt: "q2", engine: "perplexity", engineName: "Perplexity", collection: "search", mentioned: true, mentionPosition: 1, competitors: [], citations: ["https://directory.example/yuanfan"], sentiment: "negative", sentimentMethod: "lexicon", sentence: "远帆照明交期久。", text: "远帆照明性价比高，但交期久。", at: "2026-12-10T00:00:00.000Z" },
+]).depth;
+check("period comparison shows change with sample sizes", periodDepth.period.measured === true && periodDepth.period.current.asked === 11 && periodDepth.period.previous.asked === 10 && periodDepth.period.delta.visibility > 0 && periodDepth.period.enough === true);
+check("comparison win rate is per rival and distinct from first rate", periodDepth.comparisonWin.rivals[0].both === 9 && periodDepth.comparisonWin.rivals[0].wins === 6 && periodDepth.comparisonWin.rate === 67);
+check("risky sources tie negative answers to citations", periodDepth.riskySources.length === 1 && periodDepth.riskySources[0].risks.includes("negative") && periodDepth.riskySources[0].tier === "directory");
+check("selling point delivery counts delivered and missing", periodDepth.sellingPoints.enabled === true && periodDepth.sellingPoints.rate === 33 && periodDepth.sellingPoints.missing.includes("CE 认证") && summarize({ brand: "甲", competitors: [] }, []).depth.sellingPoints.enabled === false);
+
 // Question bank: 12 industries x 200+ base questions, variables to 10k+.
 const bank = bankStats();
 check("question bank covers 12 industries with 200+ each", bank.industries.length === 12 && bank.industries.every((item) => item.base >= 200) && bank.baseTotal >= 2400);
@@ -1113,11 +1151,13 @@ const cronOk = await fetch(`http://127.0.0.1:${port}/api/cron/daily`, { method: 
 const watchHome = await get("/watch");
 check("a private link opens the guided project", madeJson.ok === true && onboard.status === 200 && onboard.text.includes("写下品牌") && onboard.text.includes("远帆照明") && onboard.text.includes("还剩") && onboard.text.includes("还没有结果") && !onboard.text.includes("声量份额 0%") && !onboard.text.includes("<p>0%</p>") && !onboard.text.includes("示例流程"));
 check("starting a project is not marked as a sample", watchHome.status === 200 && !watchHome.text.includes("示例流程") && watchHome.text.includes("先看远帆照明的示例项目"));
+check("sample project shows depth and referrals", watchSample.text.includes("引用覆盖率") && watchSample.text.includes("被替代率") && watchSample.text.includes("未知竞品发现") && watchSample.text.includes("朗润照明") && watchSample.text.includes("信源权威分级") && watchSample.text.includes("推荐理由拆分") && watchSample.text.includes("AI 引荐流量") && watchSample.text.includes("GPTBot") && watchSample.text.includes("环比变化") && watchSample.text.includes("高风险信源") && watchSample.text.includes("卖点传达率") && watchSample.text.includes("对比胜出率") && watchSample.text.includes("机会问题") && watchSample.text.includes("引用信源 Top"));
 check("sample project and trend are labeled as fiction", watchSample.status === 200 && watchSample.text.includes("示例") && watchSample.text.includes("远帆照明") && sampleTrend.status === 200 && sampleTrend.text.includes("趋势") && !sampleTrend.text.includes("还没有结果"));
 check("report shows raw answers and how it was measured", watchSample.text.includes("原始答案") && watchSample.text.includes("中国 LED 灯具供应商里") && watchSample.text.includes("采样 1/3") && watchSample.text.includes("这份报告怎么测的") && watchSample.text.includes("声量份额 = 品牌提及"));
 const methodology = await get("/methodology");
 const methodologyEn = await get("/en/methodology");
-check("methodology page explains collection types and limits", methodology.status === 200 && methodology.text.includes("联网搜索型") && methodology.text.includes("模型记忆型") && methodology.text.includes("采样 3 次") && methodology.text.includes("不是当地 IP 实测") && methodologyEn.status === 200 && methodologyEn.text.includes("Search-backed") && methodologyEn.text.includes("Model-memory"));
+check("home sample shows the deeper report layer", home.text.includes("引用覆盖率") && home.text.includes("被替代率 44%") && home.text.includes("未知竞品发现") && home.text.includes("信源权威分级") && home.text.includes("推荐理由拆分") && home.text.includes("AI 引荐流量") && home.text.includes("样本量与波动") && en.text.includes("Citation coverage") && en.text.includes("Substitution rate 44%") && en.text.includes("AI referral traffic") && home.text.includes("高风险信源") && home.text.includes("卖点传达率") && home.text.includes("对比胜出率"));
+check("methodology page explains collection types and limits", methodology.status === 200 && methodology.text.includes("联网搜索型") && methodology.text.includes("模型记忆型") && methodology.text.includes("采样 3 次") && methodology.text.includes("不是当地 IP 实测") && methodologyEn.status === 200 && methodologyEn.text.includes("Search-backed") && methodologyEn.text.includes("Model-memory") && methodology.text.includes("引用覆盖率") && methodology.text.includes("AI 引荐流量") && methodology.text.includes("下限") && !methodology.text.includes("引荐归因在计划中") && methodologyEn.text.includes("Citation coverage") && methodologyEn.text.includes("AI referral traffic"));
 check("pricing copy does not overclaim engines or integrations", !home.text.includes("11 家") && !en.text.includes("11 AIs") && home.text.includes("最多选 7 家 AI") && home.text.includes("MCP 接入尚未开放") && home.text.includes("可导入 Looker Studio"));
 check("the daily entrance rejects a missing token", cronDenied.status === 401 && (await cronOk.json()).ok === true);
 

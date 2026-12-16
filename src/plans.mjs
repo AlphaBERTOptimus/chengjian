@@ -409,7 +409,7 @@ export function planCard(plan, lang = "zh") {
         line("竞品对比", "列出竞品出现了、你没出现的问题"),
         line("引用来源", "标出是不是你的网站，并按次数排列"),
         line("可以加购额度", `一次加 ${money(plan.extraCredits)} 个`),
-        line("访客埋点计数", `每月最多记录 ${visitsLabel(plan.analyticsPerMonth, lang)}访问；AI 爬虫分类尚未开放`),
+        line("访客埋点计数", `每月最多记录 ${visitsLabel(plan.analyticsPerMonth, lang)}访问，含 AI 引荐识别与 AI 爬虫分类`),
         line("CSV 表格", "可导入 Looker Studio 等看板工具"),
       ]
       : [
@@ -419,7 +419,7 @@ export function planCard(plan, lang = "zh") {
         line("Competitor gaps", "Lists questions where a competitor showed up and you did not"),
         line("Cited pages", "Marked as yours or not, ranked by how often they appear"),
         line("Add more credits", `${money(plan.extraCredits)} at a time`),
-        line("Visit counting (tag)", `Records up to ${visitsLabel(plan.analyticsPerMonth, lang)} visits a month; AI-crawler classification is not open yet`),
+        line("Visit counting (tag)", `Records up to ${visitsLabel(plan.analyticsPerMonth, lang)} visits a month, with AI-referral recognition and AI-crawler classification`),
         line("CSV table", "Import it into Looker Studio or another board"),
       ],
     premium: zh
@@ -552,7 +552,7 @@ export function planComparison(lang = "zh") {
       row(zh ? "加购额度" : "Extra credits", plans.map((plan) => (plan.extraCredits ? money(plan.extraCredits) : no)).concat(no)),
       row(zh ? "报告数据文件，每月可取次数" : "Report data file, fetches a month", plans.map((plan) => (plan.apiPerMonth ? money(plan.apiPerMonth) : no)).concat(no)),
       row(zh ? "MCP 接入（尚未开放）" : "MCP connection (not open yet)", [no, no, no, no, no]),
-      row(zh ? "访客埋点计数，每月上限（AI 爬虫分类尚未开放）" : "Visit counting by tag, monthly cap (AI-crawler classification not open yet)", plans.map((plan) => (plan.analyticsPerMonth ? visitsLabel(plan.analyticsPerMonth, lang) : no)).concat(no)),
+      row(zh ? "访客埋点计数，每月上限（含 AI 引荐与爬虫分类）" : "Visit counting by tag, monthly cap (with AI referral and crawler classification)", plans.map((plan) => (plan.analyticsPerMonth ? visitsLabel(plan.analyticsPerMonth, lang) : no)).concat(no)),
       row(zh ? "CSV 表格（可导入 Looker Studio）" : "CSV table (import into Looker Studio)", plans.map((plan) => (plan.looker ? yes : no)).concat(no)),
       row(zh ? "只查一次公开页面" : "One check of a public page", [no, no, no, no, yes]),
       row(zh ? "写出每一条该怎么改" : "Writes what to change, point by point", [no, no, no, no, yes]),

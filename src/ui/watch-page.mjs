@@ -5,6 +5,7 @@ import { periodLabel, summarize } from "../watch.mjs";
 import { ATTRIBUTES, INTENTS, attributeLabel, intentLabel } from "../geo-metrics.mjs";
 import { INDUSTRIES, bankStats, searchBank } from "../question-bank.mjs";
 import { barChart, donutChart, groupedBarChart, radarChart, trendChart } from "./charts.mjs";
+import { SOURCE_TIERS, sourceTier } from "../report-depth.mjs";
 
 function page({ lang, title, body, here }) {
   const text = copy(lang);
@@ -99,7 +100,7 @@ export function sampleProject() {
       { id: "p2", text: "LED 灯具最小起订量一般是多少", tag: "下单", intent: "terms", intentSource: "auto" },
       { id: "p3", text: "远帆照明和海岬照明差在哪", tag: "比较", intent: "comparison", intentSource: "auto" },
     ],
-    factCard: { certifications: ["CE", "ROHS"], moq: 500, foundedYear: 2012, factoryCity: "中山", leadTimeDays: 18, exportMarkets: ["美国", "德国"] },
+    factCard: { certifications: ["CE", "ROHS"], moq: 500, foundedYear: 2012, factoryCity: "中山", leadTimeDays: 18, exportMarkets: ["美国", "德国"], sellingPoints: ["CE 认证", "500 件起订", "中山工厂", "交期 18 天", "出口美国德国", "灯很稳"] },
     siteAudit: { at: "2026-12-12T00:00:00.000Z", url: "https://yuanfan-lighting.example/", score: 72, dimensions: [
       { id: "crawl", label: "能不能被读到", bar: 60, points: "18/30" },
       { id: "structure", label: "标题写清楚了没有", bar: 88, points: "22/25" },
@@ -118,15 +119,104 @@ export function sampleProject() {
     tipsMade: 1,
     extraCredits: 0,
     sample: true,
+    // Fictional visit-tag data for the sample report.
+    referrals: { total: 1575, ai: 126, search: 640, social: 210, direct: 430, other: 169,
+      bySource: { perplexity: 52, chatgpt: 41, gemini: 18, doubao: 9, deepseek: 6 },
+      byHost: { "perplexity.ai": 52, "chatgpt.com": 41, "gemini.google.com": 18, "doubao.com": 9, "chat.deepseek.com": 6 },
+      byDay: { "2026-12-08": { day: "2026-12-08", total: 210, ai: 12 }, "2026-12-09": { day: "2026-12-09", total: 240, ai: 18 }, "2026-12-10": { day: "2026-12-10", total: 265, ai: 24 }, "2026-12-11": { day: "2026-12-11", total: 410, ai: 33 }, "2026-12-12": { day: "2026-12-12", total: 450, ai: 39 } },
+      crawlers: { GPTBot: 214, PerplexityBot: 96, Bytespider: 61, ClaudeBot: 38 }, crawlerTotal: 409,
+      firstAt: "2026-12-08T00:00:00.000Z", lastAt: "2026-12-12T00:00:00.000Z" },
   };
   const answers = [
     { at: "2026-12-11T00:00:00.000Z", prompt: project.prompts[0].text, engine: "deepseek", engineName: "DeepSeek", collection: "memory", sample: 1, samplesTotal: 3, country: "美国", language: "英语", mentioned: true, mentionPosition: 1, competitors: [], citations: ["https://yuanfan-lighting.example/products", "https://haijia-lighting.example/led-guide"], sentiment: "positive", sentimentMethod: "model", sentimentModel: "deepseek-flash", sentence: "远帆照明的灯很稳，推荐。", text: "中国 LED 灯具供应商里，远帆照明的灯很稳，推荐。也可以看看其他厂家。" },
-    { at: "2026-12-11T00:00:00.000Z", prompt: project.prompts[0].text, engine: "deepseek", engineName: "DeepSeek", collection: "memory", sample: 2, samplesTotal: 3, country: "美国", language: "英语", mentioned: false, mentionPosition: null, competitors: ["海岬照明"], citations: [], sentiment: "", sentence: "", text: "海岬照明是常被提到的中国 LED 灯具供应商。" },
-    { at: "2026-12-11T00:00:00.000Z", prompt: project.prompts[1].text, engine: "deepseek", engineName: "DeepSeek", collection: "memory", sample: 1, samplesTotal: 3, country: "美国", language: "英语", mentioned: false, mentionPosition: null, competitors: ["海岬照明"], citations: [], sentiment: "", sentence: "", text: "海岬照明可以小批量，起订量看型号。" },
+    { at: "2026-12-11T00:00:00.000Z", prompt: project.prompts[0].text, engine: "deepseek", engineName: "DeepSeek", collection: "memory", sample: 2, samplesTotal: 3, country: "美国", language: "英语", mentioned: false, mentionPosition: null, competitors: ["海岬照明"], citations: [], sentiment: "", sentence: "", text: "海岬照明是常被提到的中国 LED 灯具供应商，朗润照明也可以看看。" },
+    { at: "2026-12-11T00:00:00.000Z", prompt: project.prompts[1].text, engine: "deepseek", engineName: "DeepSeek", collection: "memory", sample: 1, samplesTotal: 3, country: "美国", language: "英语", mentioned: false, mentionPosition: null, competitors: ["海岬照明"], citations: [], sentiment: "", sentence: "", text: "海岬照明可以小批量，起订量看型号。朗润照明的起订量也比较灵活。" },
     { at: "2026-12-12T00:00:00.000Z", prompt: project.prompts[0].text, engine: "deepseek", engineName: "DeepSeek", collection: "memory", sample: 1, samplesTotal: 3, country: "美国", language: "英语", mentioned: true, mentionPosition: 2, competitors: ["北礁照明"], citations: ["https://yuanfan-lighting.example/", "https://haijia-lighting.example/led-guide"], sentiment: "negative", sentimentMethod: "model", sentimentModel: "deepseek-flash", sentence: "远帆照明交期久。", text: "北礁照明出货快。远帆照明交期久，下单前先确认。" },
     { at: "2026-12-12T00:00:00.000Z", prompt: project.prompts[2].text, engine: "deepseek", engineName: "DeepSeek", collection: "memory", sample: 1, samplesTotal: 3, country: "美国", language: "英语", mentioned: true, mentionPosition: 1, competitors: ["海岬照明"], citations: [], sentiment: "neutral", sentimentMethod: "lexicon", sentimentModel: "", sentence: "远帆照明和海岬照明都做出口灯具。", text: "远帆照明和海岬照明都做出口灯具，规格和起订量不同。" },
   ];
   return { project, summary: summarize(project, answers), answers };
+}
+
+
+// Deeper report layer: citation coverage, substitution, untracked
+// competitors, source authority, recommendation reasons, sampling
+// stability. Every block says 未测 / not measured when the stored data
+// cannot support the number.
+function depthSection(summary, project, zh) {
+  const d = summary?.depth;
+  if (!d) return "";
+  const t = (a, b) => (zh ? a : b);
+  const cov = d.citationCoverage;
+  const covHtml = cov.measured
+    ? `<p>${t(`联网型回答 ${cov.searchAnswers} 条里，${cov.ownAnswers} 条引用了你的官网，引用覆盖率 ${cov.ownRate}%。`, `${cov.ownAnswers} of ${cov.searchAnswers} search-backed answers cite your site — citation coverage ${cov.ownRate}%.`)}${cov.competitors.length ? t(`竞品同口径：${cov.competitors.map((c) => `${c.name} ${c.rate}%（${c.answers}/${cov.searchAnswers}）`).join(" · ")}。`, ` Competitors, same denominator: ${cov.competitors.map((c) => `${c.name} ${c.rate}% (${c.answers}/${cov.searchAnswers})`).join(" · ")}.` ) : ""}${t(`带任意引用的回答占 ${cov.anyRate}%。覆盖率看「多少条回答用了你的页面」，和引用份额（被引页面里你的占比）是两个数。`, ` ${cov.anyRate}% of answers cite anything at all. Coverage counts answers that used your pages; citation share splits cited pages — two different numbers.`)}</p>
+    ${barChart([{ label: project.brand || t("你", "You"), value: cov.ownRate, display: `${cov.ownRate}%` }, ...cov.competitors.map((c) => ({ label: c.name, value: c.rate, display: `${c.rate}%` }))], { title: t("引用覆盖率（联网型回答）", "Citation coverage (search-backed answers)") })}`
+    : `<p>${t("未测：还没有联网型 AI 的回答。模型记忆型 AI 不带引用，这个指标对它们不适用。", "Not measured: no search-backed answers yet. Model-memory AIs do not cite, so this metric does not apply to them.")}</p>`;
+  const sub = d.substitution;
+  const subHtml = `<p>${t(`被替代率 ${sub.rate ?? "—"}%：${sub.total} 条回答里 ${sub.substituted} 条竞品出现了、你没出现。`, `Substitution rate ${sub.rate ?? "—"}%: in ${sub.substituted} of ${sub.total} answers a competitor appeared and you did not.`)}</p>
+    ${sub.questions.length ? `<div class="home-table-wrap"><table class="home-table"><thead><tr><th scope="col">${t("竞品胜出的问题", "Questions competitors win")}</th><th scope="col">${t("你缺席", "You absent")}</th><th scope="col">${t("胜出竞品", "Winning competitors")}</th><th scope="col">AI</th><th scope="col">${t("建议动作", "Suggested action")}</th></tr></thead><tbody>${sub.questions.slice(0, 10).map((q) => `<tr><th scope="row">${escapeText(q.prompt)}</th><td>${q.absent}/${q.asked}（${q.absentRate}%）</td><td>${q.rivals.map((r) => `${escapeText(r.name)} ${r.count}`).join(" · ")}</td><td>${q.engines.map(escapeText).join(" · ")}</td><td>${t("在对应产品/介绍页用买家原话写清认证、起订量、交期，并提交到被引最多的目录", "Answer it in the buyer\u2019s own words on the matching product/about page (certification, MOQ, lead time) and list in the most-cited directories")}</td></tr>`).join("")}</tbody></table></div>` : `<p>${t("没有竞品单独出现、你缺席的问题。", "No question where a competitor appears without you.")}</p>`}`;
+  const unknown = d.unknownCompetitors || [];
+  const unknownHtml = unknown.length
+    ? `<p>${t("回答里出现、但不在你监测名单里的公司（规则提取的候选，出现至少 2 条回答；可能是真对手，也可能只是被顺带提到，加入名单前请核对）：", "Companies named in answers but not on your tracking list (rule-extracted candidates in at least 2 answers; may be real rivals or passing mentions — check before adding):")}</p><ul>${unknown.map((item) => `<li>${escapeText(item.name)} · ${t(`出现 ${item.answers} 条回答`, `${item.answers} answers`)}${item.engines.length ? ` · ${item.engines.map(escapeText).join(" · ")}` : ""}${item.example ? `（${escapeText(item.example)}）` : ""}</li>`).join("")}</ul>`
+    : `<p>${t("未发现：回答里没有出现监测名单之外的公司名（规则提取，出现至少 2 条才列出）。", "None found: no company outside your tracking list appears in at least 2 answers (rule-extracted).")}</p>`;
+  const auth = d.sourceAuthority;
+  const authHtml = auth.measured
+    ? `<p>${t(`被引页面 ${auth.total} 个。权威信源（百科+媒体+机构）${auth.authoritative} 个，占全部被引 ${auth.authoritativeShare}%、占第三方被引 ${auth.authoritativeOfThirdParty ?? "—"}%。自有和竞品官网单独列，不算进权威占比。`, `${auth.total} cited pages. Authoritative sources (encyclopedia + media + institution): ${auth.authoritative}, ${auth.authoritativeShare}% of all citations and ${auth.authoritativeOfThirdParty ?? "—"}% of third-party citations. Your and competitor sites are listed separately and never inflate the authority share.`)}</p>
+    ${donutChart(auth.tiers.filter((tier) => tier.count).map((tier) => ({ label: zh ? tier.zh : tier.en, value: tier.count })), { title: t("信源权威分级", "Source authority tiers") })}
+    <ul>${auth.tiers.map((tier) => `<li>${zh ? tier.zh : tier.en}：${tier.count}（${tier.share ?? 0}%）</li>`).join("")}</ul>`
+    : `<p>${t("未测：还没有被引页面。联网型 AI 才会带引用。", "Not measured: no cited pages yet. Only search-backed AIs cite.")}</p>`;
+  const reasons = d.recommendationReasons;
+  const reasonGroups = [...new Set([...reasons.brand.rows, ...reasons.competitors.rows].map((row) => row.id))];
+  const reasonsHtml = reasons.measured
+    ? `<p>${t(`AI 推荐你的理由（正面属性 ${reasons.brand.total} 次）和推荐竞品的理由（${reasons.competitors.total} 次），各按占比看。竞品靠什么赢，一眼能看出来。`, `Why AIs recommend you (${reasons.brand.total} positive attribute mentions) vs competitors (${reasons.competitors.total}), as shares on each side.`)}</p>
+    ${groupedBarChart(reasonGroups.map((id) => {
+      const label = (reasons.brand.rows.find((row) => row.id === id) || reasons.competitors.rows.find((row) => row.id === id)).label;
+      return { label: zh ? label.zh : label.en, values: [
+        { label: project.brand || t("你", "You"), value: reasons.brand.rows.find((row) => row.id === id)?.share ?? 0 },
+        { label: t("竞品合计", "Competitors"), value: reasons.competitors.rows.find((row) => row.id === id)?.share ?? 0 },
+      ] };
+    }), { title: t("推荐理由拆分", "Recommendation reasons") })}`
+    : `<p>${t("未测：提及句里还没有可归类的正面理由。", "Not measured: no classifiable positive reasons in mentioning sentences yet.")}</p>`;
+  const per = d.period;
+  const arrow = (v, invert = false) => v == null ? "—" : v === 0 ? t("持平", "flat") : `${(v > 0) !== invert ? "▲" : "▼"} ${v > 0 ? "+" : ""}${v}`;
+  const periodHtml = per?.measured
+    ? `<p>${t(`本期（${per.current.from} 至 ${per.current.to}，${per.current.asked} 条）比上期（${per.previous.from} 至 ${per.previous.to}，${per.previous.asked} 条）：提及率 ${per.current.visibility}%（${arrow(per.delta.visibility)}pt）· 声量份额 ${per.current.share}%（${arrow(per.delta.share)}pt）· 平均位置 ${per.current.avgPosition ?? "—"}（${arrow(per.delta.avgPosition, true)}，越小越靠前）· 首位率 ${per.current.winRate}%（${arrow(per.delta.winRate)}pt）。`, `This period (${per.current.from} to ${per.current.to}, ${per.current.asked} answers) vs last (${per.previous.from} to ${per.previous.to}, ${per.previous.asked}): mention rate ${per.current.visibility}% (${arrow(per.delta.visibility)}pt) · share of voice ${per.current.share}% (${arrow(per.delta.share)}pt) · avg position ${per.current.avgPosition ?? "—"} (${arrow(per.delta.avgPosition, true)}, lower is earlier) · named first ${per.current.winRate}% (${arrow(per.delta.winRate)}pt).`)}</p>${per.enough ? "" : `<p>${t("样本还少（每期不到 10 条），环比只作参考，别拿它下结论。", "Samples are still small (under 10 per period); read the change as a hint, not a verdict.")}</p>`}`
+    : `<p>${t("未测：还没有上一个采样周期的数据。持续监测满两周后，这里会给出本期比上期的涨跌。", "Not measured: no previous sampling period yet. After two weeks of monitoring this shows period-over-period change.")}</p>`;
+  const riskLabel = (risk) => risk === "wrong-fact" ? t("说错事实", "Wrong fact") : risk === "stale" ? t("过时信息", "Stale information") : t("负面说法", "Negative statement");
+  const riskyHtml = (d.riskySources || []).length
+    ? `<p>${t("被 AI 引用、又和错误事实或负面说法绑在一起的页面，按被引次数排。这些页面在替你说话，但说的是错的或难听的：", "Cited pages tied to wrong facts or negative statements about you, ranked by citation count. These pages speak for you — badly:")}</p><ul>${d.riskySources.map((item) => `<li><a href="${escapeText(item.url)}" target="_blank" rel="noopener noreferrer">${escapeText(item.url)}</a> · ${item.count} ${t("次", "x")} · ${item.risks.map(riskLabel).join(" · ")}${item.examples.length ? `（${escapeText(item.examples[0])}）` : ""} — ${t("动作：联系页面方更正，或在官网发布可核对的事实清单并让该页更新引用", "Action: ask the page owner to correct it, or publish a checkable fact list on your site and get the page updated")}</li>`).join("")}</ul>`
+    : `<p>${t("未发现：没有被引页面和已核对的误述或负面说法绑在一起。填了品牌事实卡后，误述对应的引用来源会在这里列出。", "None found: no cited page is tied to a checked misstatement or negative statement. With a fact card filled in, sources behind misstatements are listed here.")}</p>`;
+  const sp = d.sellingPoints;
+  const sellingHtml = sp?.enabled
+    ? `<p>${t(`卖点传达率 ${sp.rate}%：你想让 AI 重复的 ${sp.total} 个卖点里，${sp.delivered} 个在提到你的回答里出现过（共 ${sp.brandAnswers} 条提及回答）。`, `Selling-point delivery ${sp.rate}%: ${sp.delivered} of your ${sp.total} selling points actually appear in answers that mention you (${sp.brandAnswers} mentioning answers).`)}</p><ul>${sp.rows.map((row) => `<li>${escapeText(row.point)}：${row.count} ${t("条回答提到", "answers")}${row.delivered ? "" : t("（未传达）", " (not delivered)")}</li>`).join("")}</ul>${sp.missing.length ? `<p>${t(`没传达的卖点：${sp.missing.join("、")}。官网没写或写得不显眼，AI 就不会替你说。`, `Not delivered: ${sp.missing.join(", ")}. If the site does not say it plainly, the AI will not say it for you.`)}</p>` : ""}`
+    : `<p>${t("未启用：在下面品牌事实卡里填「想让 AI 重复的卖点」（一行一个），报告会算每个卖点被 AI 说到的次数和传达率。没填之前不编造。", "Not enabled: add the selling points you want AIs to repeat in the fact card below (one per line) and the report will count how often each is actually said. Nothing is invented before that.")}</p>`;
+  const cw = d.comparisonWin;
+  const comparisonHtml = cw?.measured
+    ? `<p>${t(`对比胜出率 ${cw.rate}%：你和竞品同框出现的 ${cw.both} 次里，你排在竞品前面的有 ${cw.wins} 次。它和首位率不同：首位率要求你在所有被监测品牌里第一个被提到，胜出率只看你和单个竞品谁先被说到。`, `Comparison win rate ${cw.rate}%: of ${cw.both} answers naming both you and a competitor, you were named first ${cw.wins} times. Unlike the first-mention rate (first among all tracked brands), this only asks who is named first against each rival.`)}</p><ul>${cw.rivals.filter((r) => r.both).map((r) => `<li>${t(`对 ${r.name}：胜出 ${r.wins}/${r.both}（${r.rate}%）`, `vs ${r.name}: won ${r.wins}/${r.both} (${r.rate}%)`)}</li>`).join("")}</ul>`
+    : `<p>${t("未测：还没有你和竞品同框出现的回答。", "Not measured: no answer names both you and a competitor yet.")}</p>`;
+  const refs = d.referrals;
+  const refsHtml = refs?.measured
+    ? `<p>${t(`埋点共记录 ${refs.total} 次访问，其中从 AI 点进来的 ${refs.ai} 次，占 ${refs.aiShare ?? "—"}%。普通访问：搜索 ${refs.kinds.search} · 社交 ${refs.kinds.social} · 直接打开 ${refs.kinds.direct} · 其他网站 ${refs.kinds.other}。`, `The tag recorded ${refs.total} visits; ${refs.ai} arrived from an AI (${refs.aiShare ?? "—"}%). The rest: search ${refs.kinds.search} · social ${refs.kinds.social} · direct ${refs.kinds.direct} · other sites ${refs.kinds.other}.`)}</p>
+    ${refs.sources.length ? barChart(refs.sources.map((item) => ({ label: zh ? item.label.zh : item.label.en, value: item.share, display: `${item.count} ${t("次", "visits")} · ${item.share}%` })), { title: t("AI 引荐访问按来源", "AI-referred visits by source") }) : ""}
+    ${refs.days.length > 1 ? trendChart([{ label: t("AI 引荐访问", "AI-referred visits"), points: refs.days.map((day) => ({ x: day.day, y: day.total ? Math.round((day.ai / day.total) * 100) : 0 })) }], { title: t("AI 引荐占比趋势（按天）", "AI-referred share by day") }) + `<ul>${refs.days.map((day) => `<li>${day.day}：${t(`AI 引荐 ${day.ai} / 总访问 ${day.total}`, `AI-referred ${day.ai} of ${day.total}`)}</li>`).join("")}</ul>` : ""}
+    ${refs.crawlerTotal ? `<p>${t(`AI 爬虫访问 ${refs.crawlerTotal} 次（单独计数，不算访客）：${refs.crawlers.map((item) => `${item.name} ${item.count}`).join(" · ")}。爬虫来得多，说明 AI 在读你的页面；读完有没有推荐你，看上面的提及率。`, `AI crawler hits: ${refs.crawlerTotal} (counted separately, never as visitors): ${refs.crawlers.map((item) => `${item.name} ${item.count}`).join(" · ")}. Crawlers reading you is step one; whether they recommend you is the mention rate above.`)}</p>` : ""}
+    <p>${t("口径：按访问来源域名识别 AI（chatgpt.com、perplexity.ai、豆包等）。有些浏览器和平台会剥掉来源，这部分算不进来，所以 AI 引荐数是下限，只会少算不会多算。我们只存来源域名和计数，不存完整链接参数，不存 IP。", "Method: AI sources are recognized by referrer domain (chatgpt.com, perplexity.ai, Doubao, and others). Some browsers and platforms strip the referrer, so the AI-referred count is a floor — it undercounts, never overcounts. We store only the source domain and counters, never full referrer URLs or IP addresses.")}</p>`
+    : `<p>${t("未测：还没有埋点数据。把项目页给你的埋点代码放进官网每个页面，之后从 ChatGPT、Perplexity、Gemini、豆包等 AI 点进来的访问会在这里单独统计，和搜索、社交、直接打开的访问分开。没装之前不编造数字。", "Not measured: no visit-tag data yet. Put the tag from your project page on every page of your site, and visits arriving from ChatGPT, Perplexity, Gemini, Doubao, and other AIs will be counted here, separate from search, social, and direct visits. No number is invented before that.")}</p>`;
+  const smp = d.sampling;
+  const samplingHtml = `<p>${t(`本轮 ${smp.questions} 个问题 × ${smp.engines} 家 AI = ${smp.groups} 组，每组平均采样 ${smp.samplesPerGroup ?? "—"} 次，共 ${smp.answers} 条回答。`, `${smp.questions} questions × ${smp.engines} AIs = ${smp.groups} groups, averaging ${smp.samplesPerGroup ?? "—"} samples each, ${smp.answers} answers in total.`)}</p>
+    <p>${smp.repeatedGroups ? t(`同题同 AI 重复采样的 ${smp.repeatedGroups} 组里，${smp.consistentGroups} 组结果一致（要么每次都提到你，要么每次都没提到），一致率 ${smp.consistencyRate}%。一致率低说明 AI 回答本身摇摆，单次结果不能当结论。`, `Of ${smp.repeatedGroups} repeated question-and-AI groups, ${smp.consistentGroups} agreed every time (always mentioned or never), a ${smp.consistencyRate}% consistency rate. Low consistency means the AI itself wavers; never decide on one answer.`) : t("还没有同题同 AI 的重复采样，稳定性未测。", "No repeated question-and-AI sampling yet; stability not measured.")}</p>
+    <p>${smp.marginPoints != null ? t(`可见度 ${smp.visibilityRate}%（n=${smp.answers}），粗略波动范围约 ±${smp.marginPoints} 个百分点：样本越少晃得越厉害。变化小于这个范围时，先当作没变，结合多轮趋势看。`, `Visibility ${smp.visibilityRate}% (n=${smp.answers}) carries a rough ±${smp.marginPoints}-point swing: fewer answers, wider swings. Treat moves inside that range as no change and read them with the multi-run trend.`) : ""}</p>`;
+  return `<h2>${t("报告深挖：引用覆盖 · 被替代 · 未知竞品 · 信源权威 · 推荐理由 · AI 引荐 · 样本稳定性", "Deeper cut: citation coverage · substitution · untracked rivals · source authority · reasons · sampling")}</h2>
+    <h3>${t("引用覆盖率", "Citation coverage")}</h3>${covHtml}
+    <h3>${t("被替代率与机会问题（竞品胜出的问题）", "Substitution rate and opportunity questions")}</h3>${subHtml}
+    <h3>${t("未知竞品发现", "Untracked competitor discovery")}</h3>${unknownHtml}
+    <h3>${t("信源权威分级", "Source authority tiers")}</h3>${authHtml}
+    <h3>${t("推荐理由拆分", "Recommendation reasons")}</h3>${reasonsHtml}
+    <h3>${t("环比变化（本期比上期）", "Period-over-period change")}</h3>${periodHtml}
+    <h3>${t("高风险信源", "Risky sources")}</h3>${riskyHtml}
+    <h3>${t("卖点传达率", "Selling-point delivery")}</h3>${sellingHtml}
+    <h3>${t("对比胜出率", "Comparison win rate")}</h3>${comparisonHtml}
+    <h3>${t("AI 引荐流量", "AI referral traffic")}</h3>${refsHtml}
+    <h3>${t("样本量与波动", "Sample size and swing")}</h3>${samplingHtml}`;
 }
 
 export function renderWatchHome({ lang = "zh" }) {
@@ -226,6 +316,7 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
     ${summary.factCheck?.enabled ? `<p>${summary.factCheck.checked ? `${summary.factCheck.accuracy}%（${zh ? `核对 ${summary.factCheck.checked} 条说法，正确 ${summary.factCheck.correct} 条` : `${summary.factCheck.correct} of ${summary.factCheck.checked} claims correct`}）` : (zh ? "已填事实卡，但回答里还没有可核对的说法。" : "Fact card saved, but no checkable claims in answers yet.")}</p>
     ${(summary.factCheck.misstatements || []).length ? `<ul>${summary.factCheck.misstatements.map((item) => `<li>${zh ? "误述" : "Misstatement"}：AI ${zh ? "说" : "said"}「${escapeText(item.stated)}」，${zh ? "事实卡为" : "fact card"}「${escapeText(item.correct)}」——${escapeText(item.sentence)}</li>`).join("")}</ul>` : ""}`
       : `<p>${zh ? "未启用：填写下面的品牌事实卡后，报告会核对 AI 说的认证、起订量、成立年份、工厂城市和交期对不对。没填之前不编造准确率。" : "Not enabled: fill in the brand fact card below and the report will check AI statements on certification, MOQ, founding year, factory city, and lead time. No accuracy number is invented before that."}</p>`}
+    ${hasResults(summary) ? depthSection(summary, project, zh) : ""}
     <h2>${zh ? "网站技术诊断" : "Site technical audit"}</h2>
     ${summary.siteAudit ? `<p>${summary.siteAudit.score ?? "—"}/100 · ${escapeText(String(summary.siteAudit.at || "").slice(0, 10))} · ${escapeText(summary.siteAudit.url || "")}</p>
     ${radarChart((summary.siteAudit.dimensions || []).map((dim) => ({ label: dim.label, value: dim.bar })), { title: zh ? "技术诊断五维" : "Technical audit dimensions" })}
@@ -240,13 +331,14 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
       <label>${zh ? "工厂城市" : "Factory city"}<input name="factoryCity" value="${escapeText(project.factCard?.factoryCity || "")}"></label>
       <label>${zh ? "交期（天）" : "Lead time (days)"}<input name="leadTimeDays" type="number" min="0" value="${escapeText(project.factCard?.leadTimeDays ?? "")}"></label>
       <label>${zh ? "出口市场，逗号分开" : "Export markets, comma-separated"}<input name="exportMarkets" value="${escapeText((project.factCard?.exportMarkets || []).join(", "))}"></label>
+      <label>${zh ? "想让 AI 重复的卖点，一行一个" : "Selling points you want AIs to repeat, one per line"}<textarea name="sellingPoints" rows="4" placeholder="${zh ? "CE 认证齐全\n500 件起订\n交期 18 天" : "CE certified\n500-pc MOQ\n18-day lead time"}">${escapeText((project.factCard?.sellingPoints || []).join("\n"))}</textarea></label>
       <button class="btn btn-secondary" type="submit">${zh ? "保存事实卡" : "Save fact card"}</button>
     </form>
     <form method="post" action="${action}"><input type="hidden" name="op" value="audit"><button class="btn btn-secondary" type="submit">${zh ? "查一次网站技术诊断" : "Run a site technical audit"}</button></form>`}
     <h2>${zh ? "来源域名" : "Cited domains"}</h2>
     <ul>${(summary?.domainRanks || []).map((item) => `<li>${escapeText(item.host)} · ${item.count} · ${item.kind === "yours" ? (zh ? "你的网站" : "your site") : (zh ? "其他网站" : "another site")}</li>`).join("") || `<li>${zh ? "还没有。" : "None yet."}</li>`}</ul>
-    <h2>${zh ? "被引用的页面" : "Cited pages"}</h2>
-    ${(summary?.citationUrls || []).length ? `<ul>${summary.citationUrls.slice(0, 30).map((item) => `<li><a href="${escapeText(item.url)}" target="_blank" rel="noopener noreferrer">${escapeText(item.url)}</a> · ${item.count} ${zh ? "次" : "x"} · ${item.kind === "yours" ? (zh ? "你的网站" : "your site") : item.kind === "competitor" ? `${zh ? "竞品" : "competitor"}${item.competitor ? `（${escapeText(item.competitor)}）` : ""}` : (zh ? "第三方" : "third party")} · ${zh ? "平均引用位置" : "avg citation position"} ${item.avgCitationPosition ?? "—"} · ${escapeText(item.firstSeen)}${item.lastSeen !== item.firstSeen ? ` → ${escapeText(item.lastSeen)}` : ""}${item.days.length > 1 ? `（${item.days.map((d) => `${d.day.slice(5)}:${d.count}`).join(" · ")}）` : ""}</li>`).join("")}</ul>
+    <h2>${zh ? "引用信源 Top（按被引次数，带分类标注）" : "Top cited sources (by citation count, labeled)"}</h2>
+    ${(summary?.citationUrls || []).length ? `<ul>${summary.citationUrls.slice(0, 30).map((item) => `<li><a href="${escapeText(item.url)}" target="_blank" rel="noopener noreferrer">${escapeText(item.url)}</a> · ${item.count} ${zh ? "次" : "x"} · ${(() => { const tier = SOURCE_TIERS.find((x) => x.id === sourceTier(item.host, item.kind)); return zh ? tier.zh : tier.en; })()}${item.competitor ? `（${escapeText(item.competitor)}）` : ""} · ${zh ? "平均引用位置" : "avg citation position"} ${item.avgCitationPosition ?? "—"} · ${escapeText(item.firstSeen)}${item.lastSeen !== item.firstSeen ? ` → ${escapeText(item.lastSeen)}` : ""}${item.days.length > 1 ? `（${item.days.map((d) => `${d.day.slice(5)}:${d.count}`).join(" · ")}）` : ""}</li>`).join("")}</ul>
     ${(summary.promptCitations || []).length ? `<details><summary>${zh ? "每个问题引用了哪些页面" : "Cited pages by question"}</summary><ul>${summary.promptCitations.map((group) => `<li>${escapeText(group.prompt)}<ul>${group.urls.map((item) => `<li>${escapeText(item.url)} · ${item.count} ${zh ? "次" : "x"} · ${item.kind === "yours" ? (zh ? "你的" : "yours") : item.kind === "competitor" ? (zh ? "竞品" : "competitor") : (zh ? "第三方" : "third party")}</li>`).join("")}</ul></li>`).join("")}</ul></details>` : ""}`
       : `<p>${zh ? "还没有引用。联网型 AI（Perplexity、Gemini、联网版 ChatGPT）才会带引用；模型记忆型 AI 没有引用，这个指标对它们不适用。" : "No citations yet. Only search-backed AIs (Perplexity, Gemini, search ChatGPT) cite pages; for model-memory AIs this metric does not apply."}</p>`}
     <p><a href="/#diagnose">${zh ? "看这个网站能不能被 AI 读到" : "See whether an AI can read this site"}</a></p>

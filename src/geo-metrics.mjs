@@ -116,7 +116,7 @@ export function extractAttributes(sentences) {
 // ---- Brand fact card -----------------------------------------------------
 // User-maintained ground truth. Without a card the accuracy metric is
 // reported as not enabled; nothing is inferred or invented.
-export const FACT_FIELDS = ["certifications", "moq", "foundedYear", "factoryCity", "leadTimeDays", "exportMarkets"];
+export const FACT_FIELDS = ["certifications", "moq", "foundedYear", "factoryCity", "leadTimeDays", "exportMarkets", "sellingPoints"];
 
 export function normalizeFactCard(raw = {}) {
   const list = (value) => (Array.isArray(value) ? value : String(value || "").split(/[\n,，]/))
@@ -132,6 +132,7 @@ export function normalizeFactCard(raw = {}) {
     factoryCity: String(raw.factoryCity || "").trim().slice(0, 60),
     leadTimeDays: num(raw.leadTimeDays),
     exportMarkets: list(raw.exportMarkets),
+    sellingPoints: list(raw.sellingPoints),
   };
 }
 

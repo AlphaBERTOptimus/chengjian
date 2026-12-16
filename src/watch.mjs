@@ -4,6 +4,8 @@ import { askEngine } from "./ask-engine.mjs";
 import { buyerContext, postChatCompletion } from "./monitor.mjs";
 import { ATTRIBUTE_IDS, INTENTS, checkFacts, classifyIntent, extractAttributes, intentLabel, normalizeFactCard, promptIntent } from "./geo-metrics.mjs";
 import { parseModelJson } from "./json-model.mjs";
+import { depthMetrics } from "./report-depth.mjs";
+import { referralSummary } from "./referral.mjs";
 import { classifySentiment } from "./sentiment.mjs";
 import { BILLING, SAMPLING, checksInPeriod, effectivePlanId, engineWeight, expiredMessage, overQuotaMessage, planById, promptCap, quotaView, runCredits } from "./plans.mjs";
 import { newId, newToken } from "./store.mjs";
@@ -506,6 +508,25 @@ export function summarize(project, answers) {
     top3Rate: point.asked ? Math.round((point.top3 / point.asked) * 100) : 0,
   }));
   const allMentions = brandHits + rivalHits;
+  const brandAttributes = (() => {
+    const merged = new Map();
+    for (const item of extractAttributes(brandAttributeSentences)) merged.set(item.id, { ...item, method: attributeModelRows ? "mixed" : "lexicon" });
+    for (const item of modelAttributes) {
+      const bucket = merged.get(item.id) || { id: item.id, positive: 0, negative: 0, examples: [], method: "mixed" };
+      if (item.polarity === "negative") bucket.negative += 1; else bucket.positive += 1;
+      if (item.sentence && bucket.examples.length < 3 && !bucket.examples.includes(item.sentence)) bucket.examples.push(item.sentence);
+      merged.set(item.id, bucket);
+    }
+    return [...merged.values()].map((item) => ({ ...item, total: item.positive + item.negative }))
+      .sort((a, b) => b.total - a.total || a.id.localeCompare(b.id));
+  })();
+  const rivalAttributes = [...rivalAttributeSentences.entries()]
+    .map(([name, sentences]) => ({ name, attributes: extractAttributes(sentences) }))
+    .filter((item) => item.attributes.length);
+  const factCheck = checkFacts(project, answers);
+  const depth = depthMetrics(project, answers,
+    { brandNames, brandSentences, citationKind, normalizeCitationUrl, trackedPositions },
+    { attributes: brandAttributes, competitorAttributes: rivalAttributes, factCheck });
   return {
     asked: total,
     samples: total,
@@ -566,23 +587,10 @@ export function summarize(project, answers) {
       const weakest = [...rows].sort((a, b) => (a.mentioned / a.asked) - (b.mentioned / b.asked) || b.asked - a.asked)[0];
       return { intent: weakest.intent, visibility: Math.round((weakest.mentioned / weakest.asked) * 100), asked: weakest.asked };
     })(),
-    attributes: (() => {
-      const merged = new Map();
-      for (const item of extractAttributes(brandAttributeSentences)) merged.set(item.id, { ...item, method: attributeModelRows ? "mixed" : "lexicon" });
-      for (const item of modelAttributes) {
-        const bucket = merged.get(item.id) || { id: item.id, positive: 0, negative: 0, examples: [], method: "mixed" };
-        if (item.polarity === "negative") bucket.negative += 1; else bucket.positive += 1;
-        if (item.sentence && bucket.examples.length < 3 && !bucket.examples.includes(item.sentence)) bucket.examples.push(item.sentence);
-        merged.set(item.id, bucket);
-      }
-      return [...merged.values()].map((item) => ({ ...item, total: item.positive + item.negative }))
-        .sort((a, b) => b.total - a.total || a.id.localeCompare(b.id));
-    })(),
+    attributes: brandAttributes,
     attributeMethod: attributeModelRows ? (brandAttributeSentences.length ? "mixed" : "model") : "lexicon",
-    competitorAttributes: [...rivalAttributeSentences.entries()]
-      .map(([name, sentences]) => ({ name, attributes: extractAttributes(sentences) }))
-      .filter((item) => item.attributes.length),
-    factCheck: checkFacts(project, answers),
+    competitorAttributes: rivalAttributes,
+    factCheck,
     siteAudit: project.siteAudit || null,
     citationTotal,
     citationUrls,
@@ -596,6 +604,7 @@ export function summarize(project, answers) {
     days,
     competitors,
     domainRanks,
+    depth: { ...depth, referrals: referralSummary(project) },
   };
 }
 
@@ -688,12 +697,76 @@ export function pdfFonts() {
   return { latin, cjk };
 }
 
+
+function depthPdfLines(summary, zh) {
+  const d = summary?.depth;
+  if (!d) return [];
+  const lines = [];
+  const cov = d.citationCoverage;
+  lines.push(cov.measured
+    ? (zh ? `引用覆盖率 ${cov.ownRate}%（联网型回答 ${cov.searchAnswers} 条里 ${cov.ownAnswers} 条引用你的官网；竞品 ${cov.competitors.map((c) => `${c.name} ${c.rate}%`).join("、") || "无"}）`
+      : `Citation coverage ${cov.ownRate}% (${cov.ownAnswers} of ${cov.searchAnswers} search-backed answers cite your site; competitors ${cov.competitors.map((c) => `${c.name} ${c.rate}%`).join(", ") || "none"})`)
+    : (zh ? "引用覆盖率未测（还没有联网型回答）" : "Citation coverage not measured (no search-backed answers yet)"));
+  const sub = d.substitution;
+  lines.push(zh ? `被替代率 ${sub.rate ?? "—"}%（${sub.substituted}/${sub.total} 条回答竞品出现、你没出现）`
+    : `Substitution rate ${sub.rate ?? "—"}% (${sub.substituted} of ${sub.total} answers name a competitor without you)`);
+  for (const q of sub.questions.slice(0, 5)) {
+    lines.push(zh ? `竞品胜出：${q.prompt}（你缺席 ${q.absent}/${q.asked}，胜出 ${q.rivals.map((r) => r.name).join("、")}）`
+      : `Competitor-win question: ${q.prompt} (you absent ${q.absent}/${q.asked}; winners ${q.rivals.map((r) => r.name).join(", ")})`);
+  }
+  lines.push((d.unknownCompetitors || []).length
+    ? (zh ? `未知竞品候选（规则提取）：${d.unknownCompetitors.map((item) => `${item.name} ${item.answers} 条`).join("、")}`
+      : `Untracked competitor candidates (rule-extracted): ${d.unknownCompetitors.map((item) => `${item.name} in ${item.answers}`).join(", ")}`)
+    : (zh ? "未知竞品：未发现名单外公司（出现至少 2 条才列出）" : "Untracked competitors: none found in at least 2 answers"));
+  const auth = d.sourceAuthority;
+  lines.push(auth.measured
+    ? (zh ? `信源权威：被引 ${auth.total} 页，权威信源（百科+媒体+机构）占 ${auth.authoritativeShare}%（第三方中占 ${auth.authoritativeOfThirdParty ?? "—"}%）；${auth.tiers.filter((tier) => tier.count).map((tier) => `${tier.zh} ${tier.count}`).join("、")}`
+      : `Source authority: ${auth.total} cited pages, authoritative (encyclopedia+media+institution) ${auth.authoritativeShare}% (${auth.authoritativeOfThirdParty ?? "—"}% of third-party); ${auth.tiers.filter((tier) => tier.count).map((tier) => `${tier.en} ${tier.count}`).join(", ")}`)
+    : (zh ? "信源权威未测（还没有被引页面）" : "Source authority not measured (no cited pages yet)"));
+  const reasons = d.recommendationReasons;
+  if (reasons.measured) {
+    lines.push(zh ? `推荐理由·你：${reasons.brand.rows.map((row) => `${row.label.zh} ${row.share}%`).join("、") || "无"}；竞品：${reasons.competitors.rows.map((row) => `${row.label.zh} ${row.share}%`).join("、") || "无"}`
+      : `Recommendation reasons, you: ${reasons.brand.rows.map((row) => `${row.label.en} ${row.share}%`).join(", ") || "none"}; competitors: ${reasons.competitors.rows.map((row) => `${row.label.en} ${row.share}%`).join(", ") || "none"}`);
+  }
+  const refs = d.referrals;
+  if (refs?.measured) {
+    lines.push(zh ? `AI 引荐访问 ${refs.ai} 次（占埋点总访问 ${refs.total} 次的 ${refs.aiShare ?? "—"}%）：${refs.sources.map((item) => `${item.label.zh} ${item.count}`).join("、") || "暂无来源拆分"}。referrer 可能被浏览器或平台剥离，这个数是下限。`
+      : `AI-referred visits ${refs.ai} (${refs.aiShare ?? "—"}% of ${refs.total} tagged visits): ${refs.sources.map((item) => `${item.label.en} ${item.count}`).join(", ") || "no source split yet"}. Referrers can be stripped by browsers or platforms, so this is a floor.`);
+    if (refs.crawlerTotal) lines.push(zh ? `AI 爬虫访问 ${refs.crawlerTotal} 次：${refs.crawlers.map((item) => `${item.name} ${item.count}`).join("、")}。`
+      : `AI crawler hits ${refs.crawlerTotal}: ${refs.crawlers.map((item) => `${item.name} ${item.count}`).join(", ")}.`);
+  } else {
+    lines.push(zh ? "AI 引荐流量未测：把埋点代码放进官网页面后，报告会统计从 ChatGPT、Perplexity、豆包等 AI 点进来的访问。" : "AI referral traffic not measured: add the visit tag to your site and the report will count visits arriving from ChatGPT, Perplexity, Doubao, and other AIs.");
+  }
+  const per = d.period;
+  lines.push(per?.measured
+    ? (zh ? `环比：本期提及率 ${per.current.visibility}%（${per.delta.visibility > 0 ? "+" : ""}${per.delta.visibility ?? "—"}pt）· 声量份额 ${per.current.share}%（${per.delta.share > 0 ? "+" : ""}${per.delta.share ?? "—"}pt）· 平均位置 ${per.current.avgPosition ?? "—"} · 首位率 ${per.current.winRate}%（${per.delta.winRate > 0 ? "+" : ""}${per.delta.winRate ?? "—"}pt）${per.enough ? "" : "（样本少，只作参考）"}`
+      : `Period change: mention rate ${per.current.visibility}% (${per.delta.visibility > 0 ? "+" : ""}${per.delta.visibility ?? "—"}pt), share ${per.current.share}% (${per.delta.share > 0 ? "+" : ""}${per.delta.share ?? "—"}pt), avg position ${per.current.avgPosition ?? "—"}, named first ${per.current.winRate}% (${per.delta.winRate > 0 ? "+" : ""}${per.delta.winRate ?? "—"}pt)${per.enough ? "" : " (small samples, indicative only)"}`)
+    : (zh ? "环比未测（还没有上一个采样周期）" : "Period change not measured (no previous period yet)"));
+  for (const item of (d.riskySources || []).slice(0, 5)) {
+    lines.push(zh ? `高风险信源 ${item.url} · ${item.count} 次 · ${item.risks.map((r) => r === "wrong-fact" ? "说错事实" : r === "stale" ? "过时信息" : "负面说法").join("、")}——联系更正或在官网发布事实清单`
+      : `Risky source ${item.url} · ${item.count}x · ${item.risks.join(", ")} — ask for a correction or publish a fact list`);
+  }
+  const sp = d.sellingPoints;
+  lines.push(sp?.enabled
+    ? (zh ? `卖点传达率 ${sp.rate}%（${sp.delivered}/${sp.total} 个卖点被 AI 说到${sp.missing.length ? `；未传达：${sp.missing.join("、")}` : ""}）`
+      : `Selling-point delivery ${sp.rate}% (${sp.delivered} of ${sp.total} points said by AIs${sp.missing.length ? `; missing: ${sp.missing.join(", ")}` : ""})`)
+    : (zh ? "卖点传达未启用（事实卡未填卖点）" : "Selling-point delivery not enabled (no selling points on the fact card)"));
+  const cw = d.comparisonWin;
+  lines.push(cw?.measured
+    ? (zh ? `对比胜出率 ${cw.rate}%（同框 ${cw.both} 次里你排竞品前面 ${cw.wins} 次）` : `Comparison win rate ${cw.rate}% (named before the competitor in ${cw.wins} of ${cw.both} shared answers)`)
+    : (zh ? "对比胜出率未测（还没有同框回答）" : "Comparison win rate not measured (no shared answers yet)"));
+  const smp = d.sampling;
+  lines.push(zh ? `样本：${smp.questions} 题 × ${smp.engines} 家 AI，每组平均 ${smp.samplesPerGroup ?? "—"} 次，共 ${smp.answers} 条；重复采样一致率 ${smp.consistencyRate ?? "未测"}${smp.consistencyRate != null ? "%" : ""}；可见度 ${smp.visibilityRate}% 粗略波动 ±${smp.marginPoints ?? "—"} 个百分点，小样本别拿单轮下结论。`
+    : `Sampling: ${smp.questions} questions x ${smp.engines} AIs, ${smp.samplesPerGroup ?? "—"} samples per group, ${smp.answers} answers; repeat consistency ${smp.consistencyRate ?? "not measured"}${smp.consistencyRate != null ? "%" : ""}; visibility ${smp.visibilityRate}% swings roughly ±${smp.marginPoints ?? "—"} points — do not decide on one small run.`);
+  return lines;
+}
+
 export function pdfLines(project, summary) {
   const zh = reportLanguage(project) !== "en";
   const name = project.reportName || project.brand || (zh ? "澄见" : "Chengjian");
   const lines = [project.sample ? `${name}  ${zh ? "示例" : "Sample"}` : name];
   if (!summary?.asked) {
-    lines.push(zh ? "还没有结果" : "No results yet");
+    lines.push(zh ? "还没有结果" : "No results yet", ...depthPdfLines(summary, zh).filter((line) => line.includes("引荐") || line.toLowerCase().includes("referral")));
     return lines;
   }
   lines.push(
@@ -741,6 +814,7 @@ export function pdfLines(project, summary) {
     ...(summary.gaps || []).slice(0, 8).map((gap) => (
       zh ? `竞品出现了、你没有：${gap.prompt}` : `A competitor showed up and you did not: ${gap.prompt}`
     )),
+    ...depthPdfLines(summary, zh),
   );
   return lines;
 }

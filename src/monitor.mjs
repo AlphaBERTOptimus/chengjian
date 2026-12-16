@@ -221,7 +221,7 @@ function readChoice(response) {
   };
 }
 
-export const TOOL_BUDGET_MS = 36_000;
+export const TOOL_BUDGET_MS = 90_000;
 
 export async function postChatCompletion({ provider, messages, fetchImpl = fetch, maxTokens = CHAT_MAX_TOKENS, timeoutMs = CHAT_TIMEOUT_MS, deadline = 0 }) {
   const url = `${provider.baseUrl.replace(/\/$/, "")}/chat/completions`;
@@ -265,7 +265,7 @@ async function askOnce(provider, question, fetchImpl, deadline, context = "") {
       provider,
       messages,
       fetchImpl,
-      timeoutMs: 16_000,
+      timeoutMs: 60_000,
       deadline,
     });
   } catch (err) {

@@ -73,7 +73,7 @@ export function enabledProviders(env = process.env) {
     if (!key || !model) return null;
     const search = Boolean(item.search) || /search/i.test(model);
     return {
-      id: item.id, name: item.name, baseUrl: item.baseUrl, model, key, search,
+      id: item.id, name: item.name, baseUrl: String(env[`${item.id.toUpperCase()}_BASE_URL`] || env.DASHSCOPE_BASE_URL && item.id === "qwen" ? (env[`${item.id.toUpperCase()}_BASE_URL`] || env.DASHSCOPE_BASE_URL) : item.baseUrl), model, key, search,
       collection: search ? "search" : "memory",
       creditWeight: engineWeight(item.id, search),
     };

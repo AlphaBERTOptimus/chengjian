@@ -259,13 +259,19 @@ async function askOnce(provider, question, fetchImpl, deadline, context = "") {
   const messages = context
     ? [{ role: "system", content: context }, { role: "user", content: question }]
     : [{ role: "user", content: question }];
-  const result = await postChatCompletion({
-    provider,
-    messages,
-    fetchImpl,
-    timeoutMs: 16_000,
-    deadline,
-  });
+  let result;
+  try {
+    result = await postChatCompletion({
+      provider,
+      messages,
+      fetchImpl,
+      timeoutMs: 16_000,
+      deadline,
+    });
+  } catch (err) {
+    logChatFail(0, "exception", provider.id, String(err && err.message || err));
+    return "";
+  }
   if (!result.ok) return "";
   return result.content;
 }

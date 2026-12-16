@@ -174,11 +174,13 @@ const CHAT_TIMEOUT_MS = 45_000;
 export const CHAT_MAX_TOKENS = 2000;
 export const CHAT_RETRY_MAX_TOKENS = 8000;
 
-function logChatFail(status, finishReason) {
+function logChatFail(status, finishReason, providerId = "", detail = "") {
   console.log(JSON.stringify({
     event: "chat-fail",
+    provider: String(providerId || ""),
     status: Number(status) || 0,
     finishReason: finishReason == null ? "" : String(finishReason),
+    detail: String(detail || "").slice(0, 300),
   }));
 }
 
@@ -236,14 +238,14 @@ export async function postChatCompletion({ provider, messages, fetchImpl = fetch
       response = await postChat(url, provider.key, requestBody(provider, base, tokenField, limit), fetchImpl, budget);
     }
     const read = readChoice(response);
-    return { ...read, status: response.status, ok: response.ok && Boolean(read.content.trim()) };
+    return { ...read, status: response.status, text: response.text, ok: response.ok && Boolean(read.content.trim()) };
   };
   let result = await attempt(firstLimit);
   if (result.status === 200 && !result.content.trim() && result.finishReason === "length" && left() > 8000) {
     logChatFail(result.status, result.finishReason);
     result = await attempt(Math.max(CHAT_RETRY_MAX_TOKENS, firstLimit + 1));
   }
-  if (!result.ok) logChatFail(result.status, result.finishReason);
+  if (!result.ok) logChatFail(result.status, result.finishReason, provider.id, result.text || "");
   return {
     ok: result.ok,
     status: result.status,

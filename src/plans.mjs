@@ -387,7 +387,7 @@ export function planCard(plan, lang = "zh") {
     lite: zh
       ? [
         line("每天自动查", `约 ${money(cap)} 个问题（按 3 家 AI 估算），每天每题问 3 次`),
-        line("最多选 7 家 AI", "含 DeepSeek、豆包、Kimi、通义等中文 AI"),
+        line("最多选 7 家 AI", "含 DeepSeek、豆包、通义、智谱 GLM 等中文 AI"),
         line(`每月 ${money(plan.credits)} 个额度`, "按 AI 加权：中文 AI 1 个、联网 AI 2–4 个；每题问 3 次按 2 倍计"),
         line("可见度和情感", "AI 怎么说你，是夸还是批评"),
         line(`每周 ${plan.tipsPerWeek} 条建议`, "告诉你先改哪里"),
@@ -395,7 +395,7 @@ export function planCard(plan, lang = "zh") {
       ]
       : [
         line("Checked every day", `About ${money(cap)} questions (on 3 AIs), each sampled 3 times a day`),
-        line("Up to 7 AIs", "Including DeepSeek, Doubao, Kimi, and Qwen"),
+        line("Up to 7 AIs", "Including DeepSeek, Doubao, Qwen, and Zhipu GLM"),
         line(`${money(plan.credits)} credits a month`, "Weighted by AI: Chinese AIs 1, search-backed AIs 2-4; 3 samples count as 2x"),
         line("Visibility and sentiment", "How an AI talks about you: praise or criticism"),
         line(`${plan.tipsPerWeek} suggestions a week`, "What to change first"),

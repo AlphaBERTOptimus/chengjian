@@ -676,8 +676,8 @@ function anyModelAnswer(result, kind) {
 }
 
 function dailyCap() {
-  const cap = Number(process.env.MONITOR_DAILY_CALLS || 200);
-  return Number.isFinite(cap) && cap > 0 ? cap : 200;
+  const cap = Number(process.env.MONITOR_DAILY_CALLS || 5000);
+  return Number.isFinite(cap) && cap > 0 ? cap : 5000;
 }
 
 function withLabels(lang, body, kind) {

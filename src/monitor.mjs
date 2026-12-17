@@ -144,7 +144,7 @@ export function analyze(answer, { brand, aliases = [], competitors = [], domain 
   };
 }
 
-export function reserveMonitor({ ip, tool = "ai", calls, now = Date.now(), dailyCap = 200 }) {
+export function reserveMonitor({ ip, tool = "ai", calls, now = Date.now(), dailyCap = 5000 }) {
   const key = String(ip || "unknown").slice(0, 80);
   const toolKey = `${key}|${String(tool || "ai").slice(0, 40)}`;
   const tenMin = 10 * 60 * 1000;
@@ -156,7 +156,7 @@ export function reserveMonitor({ ip, tool = "ai", calls, now = Date.now(), daily
     dayKey = today;
     dayCount = 0;
   }
-  if (toolStamps.length >= 3 || hourStamps.length >= 12) {
+  if (toolStamps.length >= 60 || hourStamps.length >= 300) {
     toolRuns.set(toolKey, toolStamps);
     hourRuns.set(key, hourStamps);
     return { ok: false, error: "rate-limit" };

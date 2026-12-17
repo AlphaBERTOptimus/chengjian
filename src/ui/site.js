@@ -310,7 +310,7 @@ monitorForm?.addEventListener("submit", async (event) => {
         language: String(data.get("language") || "").trim(),
         providers,
         sentiment: monitorForm.querySelector("input[name=sentiment]")?.checked === true,
-        lang: data.get("lang") === "en" ? "en" : "zh",
+        lang: data.get("lang") === "en" ? "en" : data.get("lang") === "tw" ? "tw" : "zh",
       }),
     });
     const payload = await response.json();
@@ -359,7 +359,7 @@ document.querySelectorAll("form[data-tool]").forEach((toolForm) => {
     if (button) button.disabled = true;
     const providers = [...toolForm.querySelectorAll("input[name=providers]:checked")].map((item) => item.value);
     const body = {
-      lang: data.get("lang") === "en" ? "en" : "zh",
+      lang: data.get("lang") === "en" ? "en" : data.get("lang") === "tw" ? "tw" : "zh",
       brand: String(data.get("brand") || "").trim(),
       aliases: String(data.get("aliases") || ""),
       competitors: String(data.get("competitors") || ""),
@@ -445,7 +445,7 @@ form?.addEventListener("submit", (event) => {
     description: String(data.get("description") || "").trim(),
     audience: String(data.get("audience") || "").trim(),
     questions: String(data.get("questions") || "").split(/\n/).map((item) => item.trim()).filter(Boolean),
-    lang: data.get("lang") === "en" ? "en" : "zh",
+    lang: data.get("lang") === "en" ? "en" : data.get("lang") === "tw" ? "tw" : "zh",
   };
   run(input, false);
 });

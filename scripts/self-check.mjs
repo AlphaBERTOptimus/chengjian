@@ -837,6 +837,20 @@ check("honesty section is back on the homepage", home.text.includes('id="scope"'
 check("home sample report is thick: dimensions, monitoring, evidence, draft, citations, methodology", home.text.includes("AI 可见度") && home.text.includes("转化路径") && home.text.includes("180 条回答") && home.text.includes("声量份额") && home.text.includes("平均提及位置") && home.text.includes("证据") && home.text.includes("最高优先级1 · 预计半天") && home.text.includes("MOQ 500 pcs") && home.text.includes("竞品页面 47%") && home.text.includes('href="/methodology"') && en.text.includes("AI visibility") && en.text.includes("Share of voice") && en.text.includes("MOQ 500 pcs") && en.text.includes('href="/en/methodology"'));
 const twHome = await get("/tw/");
 check("traditional home for HK/Macau/Taiwan keeps 生意 wording", twHome.status === 200 && twHome.text.includes('lang="zh-Hant"') && twHome.text.includes("對生意的影響") && twHome.text.includes("萬級買家問題庫") && !twHome.text.includes("对业务的影响") && home.text.includes("对业务的影响") && !home.text.includes("对生意") && home.text.includes('hreflang="zh-Hant"') && twHome.text.includes("繁體"));
+const twSample = await get("/tw/sample");
+check("traditional sample report labels are traditional", twSample.status === 200 && twSample.text.includes("問題是什麼") && twSample.text.includes("對生意的影響") && !twSample.text.includes("问题是什么") && !twSample.text.includes("对业务的影响") && samplePage.text.includes("问题是什么"));
+async function postBot(lang) {
+  const response = await fetch(`http://127.0.0.1:${port}/api/bots`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json", "Sec-Fetch-Site": "same-origin" },
+    body: JSON.stringify({ text: "203.0.113.9 GPTBot", lang }),
+  });
+  return response.json();
+}
+const twBot = await postBot("tw");
+const zhBot = await postBot("zh");
+const enBot = await postBot("en");
+check("traditional tool result labels are traditional, zh/en unchanged", twBot.labels?.unverified === "待驗證" && String(twBot.methodNote || "").includes("結論") && !JSON.stringify(twBot.labels).includes("待验证") && zhBot.labels?.unverified === "待验证" && enBot.labels?.unverified === "Not yet verified");
 check("home sample is a full professional report: KPIs, engine/funnel splits, perception, tech audit, trend", home.text.includes("首位提及率") && home.text.includes("事实准确率") && home.text.includes("按 AI 引擎拆分") && home.text.includes("按问题意图拆分") && home.text.includes("品牌感知") && home.text.includes("网站技术诊断") && home.text.includes("近 4 周趋势") && home.text.includes("机会清单") && home.text.includes("展开完整示例") && en.text.includes("Named first") && en.text.includes("Fact accuracy") && en.text.includes("By AI engine") && en.text.includes("Brand perception"));
 function cardHtml(html, id) {
   const marker = `data-feature="${id}"`;

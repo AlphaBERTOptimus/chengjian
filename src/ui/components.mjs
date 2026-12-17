@@ -220,6 +220,17 @@ const PLAIN_EN = {
 
 function plainVoice(card, labels) {
   const en = labels.problem === "What is wrong";
+  if (labels.problem === "問題是什麼" && !card.plainProblem) {
+    // 繁體版：服務端已把卡片文案轉成繁體，直接用卡片原文，
+    // 不要落回下面的簡體白話表。
+    return {
+      problem: card.title || card.detail || "",
+      impact: card.why || "",
+      fix: card.task || "",
+      colleague: "",
+      draft: card.draft || card.plainDraft || "",
+    };
+  }
   if (card.plainProblem) {
     return {
       problem: card.plainProblem,

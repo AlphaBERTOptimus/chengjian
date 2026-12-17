@@ -63,6 +63,34 @@ export function toZhHant(text) {
   return out;
 }
 
+// Convert a tool API result for the 繁體版： generated labels and copy become
+// Traditional, while user input, brand/competitor names, URLs and quoted
+// evidence (excerpts/previews/questions) stay exactly as submitted/returned.
+const KEEP_AS_IS = new Set([
+  "url", "href", "page", "evidencePage", "excerpt", "evidenceExcerpt",
+  "preview", "question", "subject", "brand", "aliases", "competitors",
+  "domain", "before", "ip", "model", "id", "code", "error", "kind",
+  "state", "severity", "group",
+]);
+
+export function convertValueToZhHant(value, key = "", inLabels = false) {
+  if (!inLabels && KEEP_AS_IS.has(key)) return value;
+  if (typeof value === "string") {
+    if (key === "lang") return "tw";
+    return /[\u3400-\u9fff]/.test(value) ? toZhHant(value) : value;
+  }
+  if (Array.isArray(value)) return value.map((item) => convertValueToZhHant(item, key, inLabels));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [
+        name,
+        convertValueToZhHant(item, name, inLabels || name === "labels"),
+      ]),
+    );
+  }
+  return value;
+}
+
 const CONVERT_ATTRS = new Set(["title", "placeholder", "aria-label", "alt", "content", "data-copied"]);
 const SKIP_CONTENT = new Set(["style", "pre", "code", "textarea"]);
 

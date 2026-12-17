@@ -21,7 +21,7 @@ import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
 import { openStore } from "./store.mjs";
 import { createWatchRoutes } from "./watch-http.mjs";
 import { createAccountRoutes, sessionUser } from "./account-http.mjs";
-import { convertHtmlToZhHant } from "./zh-hant.mjs";
+import { convertHtmlToZhHant, convertValueToZhHant } from "./zh-hant.mjs";
 
 function langOfPath(path) {
   if (path === "/en" || path.startsWith("/en/")) return "en";
@@ -201,11 +201,11 @@ function toolMessage(body, lang) {
 }
 
 function toolHtml({ lang, title, message, back }) {
-  const home = lang === "en" ? "/en/tools" : "/tools";
+  const home = lang === "en" ? "/en/tools" : lang === "tw" ? "/tw/tools" : "/tools";
   const backHref = back ? `${home}${back}` : home;
   const backLabel = lang === "en" ? "Back to the tools" : "返回工具页";
   return `<!DOCTYPE html>
-<html lang="${lang === "en" ? "en" : "zh-Hans"}">
+<html lang="${lang === "en" ? "en" : lang === "tw" ? "zh-Hant" : "zh-Hans"}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -239,25 +239,26 @@ const toolBack = {
 
 function replyNamed(req, res, name, status, body, lang) {
   replyTool(req, res, status, body, {
-    lang: lang === "en" ? "en" : "zh",
+    lang: lang === "en" ? "en" : lang === "tw" ? "tw" : "zh",
     title: lang === "en" ? "This submit" : "这次提交",
     back: toolBack[name] || "",
   });
 }
 
 function replyTool(req, res, status, body, { lang = "zh", title, back }) {
+  const language = lang === "en" ? "en" : lang === "tw" ? "tw" : "zh";
   if (wantsToolJson(req)) {
-    jsonSend(res, status, body);
+    jsonSend(res, status, language === "tw" ? convertValueToZhHant(body) : body);
     return;
   }
-  const language = lang === "en" ? "en" : "zh";
   const pageTitle = title || (language === "en" ? "This submit" : "这次提交");
-  send(res, status, toolHtml({
+  const html = toolHtml({
     lang: language,
     title: pageTitle,
     message: toolMessage(body, language),
     back,
-  }), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+  });
+  send(res, status, language === "tw" ? convertHtmlToZhHant(html) : html, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
 }
 
 const watchStore = await openStore(process.env, root);
@@ -451,22 +452,22 @@ const server = createServer(async (req, res) => {
       const slot = reserveMonitor({ ip: clientIp(req), tool: "monitor", calls, dailyCap: dailyCap() });
       if (!slot.ok) {
         logEvent(slot.error === "budget" ? "monitor-budget" : "monitor-limit");
-        replyNamed(req, res, "monitor", 429, { ok: false, error: slot.error }, normalized.value.lang);
+        replyNamed(req, res, "monitor", 429, { ok: false, error: slot.error }, payload.lang);
         return;
       }
       try {
         const result = await runMonitor({ input: normalized.value, providers });
         if (!anyModelAnswer(result, "monitor")) {
           logEvent("monitor-error");
-          replyNamed(req, res, "monitor", 502, { ok: false, error: "retry" }, normalized.value.lang);
+          replyNamed(req, res, "monitor", 502, { ok: false, error: "retry" }, payload.lang);
           return;
         }
         if (sentiment) await attachSentiment(result, normalized.value, providers);
         logEvent("monitor-ok");
-        replyNamed(req, res, "monitor", 200, withLabels(normalized.value.lang, result, "monitor"), normalized.value.lang);
+        replyNamed(req, res, "monitor", 200, withLabels(normalized.value.lang, result, "monitor"), payload.lang);
       } catch {
         logEvent("monitor-error");
-        replyNamed(req, res, "monitor", 502, { ok: false, error: "retry" }, normalized.value.lang);
+        replyNamed(req, res, "monitor", 502, { ok: false, error: "retry" }, payload.lang);
       }
       return;
     }
@@ -557,7 +558,7 @@ const server = createServer(async (req, res) => {
         if (!slot.ok) return { status: 429, body: { ok: false, error: "rate-limit", retryAfterSeconds: slot.retryAfterSeconds } };
         const result = await probeCrawlers({ url: payload.url, lang: payload.lang === "en" ? "en" : "zh" });
         if (!result.ok) return { status: statusFor(result.error), body: result };
-        const lang = payload.lang === "en" ? "en" : "zh";
+        const lang = payload.lang === "en" ? "en" : payload.lang === "tw" ? "tw" : "zh";
         return { status: 200, body: withLabels(lang, { ...result, title: copy(lang).tools.crawlerTitle }, "crawlers") };
       });
       return;
@@ -566,7 +567,7 @@ const server = createServer(async (req, res) => {
       await handlePlain(req, res, "bots", async (payload) => {
         const slot = takeSlot(clientIp(req));
         if (!slot.ok) return { status: 429, body: { ok: false, error: "rate-limit", retryAfterSeconds: slot.retryAfterSeconds } };
-        const lang = payload.lang === "en" ? "en" : "zh";
+        const lang = payload.lang === "en" ? "en" : payload.lang === "tw" ? "tw" : "zh";
         const result = await checkBotText(payload.text, {});
         if (!result.ok) return { status: 400, body: result };
         const text = copy(lang);
@@ -622,9 +623,10 @@ function respondCheck(req, res, result, lang = "zh") {
   const headers = { "Cache-Control": "no-store" };
   if (result.error === "rate-limit" && result.retryAfterSeconds) headers["Retry-After"] = String(result.retryAfterSeconds);
   if (wantsJson(req)) {
-    const body = result.ok
+    const rawBody = result.ok
       ? result
       : { ok: false, error: result.error || "unreachable", retryAfterSeconds: result.retryAfterSeconds || 0 };
+    const body = lang === "tw" ? convertValueToZhHant(rawBody) : rawBody;
     send(res, status, JSON.stringify(body), { ...headers, "Content-Type": "application/json; charset=utf-8" });
     return;
   }

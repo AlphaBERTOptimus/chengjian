@@ -726,3 +726,7 @@ label.check-line { display: flex; flex-direction: row; align-items: center; widt
 .chart-bar__value{flex:0 0 auto;min-width:4em}
 @media (max-width:640px){.chart-bar__label{flex-basis:6.5em}.chart svg{max-width:100%;height:auto}}
 @media print{.chart{break-inside:avoid}}
+
+.metric-glossary__table { min-width: 880px; }
+.metric-glossary__table th, .metric-glossary__table td { white-space: normal; vertical-align: top; line-height: 1.55; }
+.metric-glossary__table tbody th { min-width: 7.5rem; }

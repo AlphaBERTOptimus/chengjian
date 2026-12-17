@@ -3,6 +3,7 @@ import { bankStats } from "../question-bank.mjs";
 import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
 import { renderCaseReport } from "./case-report.mjs";
+import { renderMetricGlossary } from "./metric-glossary.mjs";
 
 export function langPrefix(lang) {
   return lang === "en" ? "/en" : lang === "tw" ? "/tw" : "";
@@ -1140,6 +1141,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <main id="doc" class="wrap section prose">
     <h1>${escapeText(page.title)}</h1>
     ${blocks}
+    ${id === "methodology" ? renderMetricGlossary(lang) : ""}
     ${faq}
     ${contact}
   </main>

@@ -6,6 +6,7 @@
 // compute are labeled not measured with the reason; nothing is invented.
 import { renderOpportunityCards } from "./opportunity-card.mjs";
 import { barChart, donutChart, groupedBarChart, radarChart, trendChart } from "./charts.mjs";
+import { renderMetricGlossary } from "./metric-glossary.mjs";
 
 function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -319,6 +320,7 @@ return `<section${id ? ` id="${id}"` : ""} class="wrap section home-sample">
 <div class="home-score" role="img" aria-label="${t("五维平均约 56 / 100", "Five-dimension average about 56 / 100")}"><p class="home-score__num"><span>56</span><small>/100</small></p></div>
 </header>
 <div class="home-kpis" aria-label="${t("核心指标", "Headline metrics")}">${kpiRows}</div>
+<p><a href="#metric-glossary">${t("每个指标是什么意思：公式、怎么读、本案例数 ↓", "What each metric means: formula, how to read it, this case ↓")}</a></p>
 <p>${t("引用份额和引用覆盖率都是 0%，这是联网补测的真实数：2026-12-17 用智谱 GLM 联网版和通义千问联网版同 12 题 × 每题 3 次采了 72 条回答（GLM 36 条、千问 36 条）、671 条引用（GLM 360 条、千问 311 条），自有官网被引 0 条（0/671）、引用自有官网的回答 0 条（0/72）；分引擎看 GLM 0/360、千问 0/311，同业 A/B/C 和股份行官网同样 0 条。联网口径与记忆采样分开不混算。事实准确率带星号：只抽查了 3 条说法，样本小，只作信号。", "Citation share and coverage are both 0%, measured in a browsing run: on 2026-12-17, Zhipu GLM search and Qwen search answered the same 12 questions x 3 samples — 72 answers (GLM 36, Qwen 36), 671 citations (GLM 360, Qwen 311), zero from the bank's own site (0/671) and zero answers citing it (0/72). By engine: GLM 0/360, Qwen 0/311. Peers A/B/C and the joint-stock peer also scored zero. Browsing basis is kept separate from memory sampling. Fact accuracy carries an asterisk: only 3 claims spot-checked.")}</p>
 <div class="home-dims" aria-label="${t("五维评分", "Five-dimension scores")}">${dimRows}</div>
 <p>${t("五维由实测推导，总分是五维平均约 56。技术可读性 30 分是短板：地基三样全 404。信任信号 80 分靠品牌记忆撑着——品牌够大，但解释权不在自己手里。", "The five dimensions are derived from the measurements; the headline is their average, about 56. Technical readability at 30 is the weak leg: all three foundation files return 404. Trust signals at 80 rest on brand memory — the brand is big, but it does not hold the right to explain itself.")}</p>
@@ -421,6 +423,7 @@ ${chartRow2}
 <summary><strong>${t("展开深挖：口径、样本与原始记录", "Deep dive: method, sample and raw records")}</strong></summary>
 <p>${t("记忆采样：12 题 × 4 家国内 AI × 每题 3 次，138 条有效回答（豆包 6 条未返回），2026-12-17，API 模型记忆、非联网。联网补测：同 12 题 × GLM 联网/千问联网 × 每题 3 次，72 条回答、671 条引用、111 个域名，原始记录逐条保存。官网抓取：2026-12-16 19:32 公开信息。情感与属性为词典法对提及摘录判定，口径保守；事实准确率只抽查 3 条。算不出的指标（情感分引擎、AI 引荐、环比、竞品对比意图）逐项标待测并写明原因。", "Memory sampling: 12 questions x 4 Chinese AIs x 3 samples, 138 valid answers (6 Doubao missing), 2026-12-17, API model memory, no browsing. Browsing run: same 12 questions x GLM/Qwen search x 3 samples, 72 answers, 671 citations, 111 domains, raw records kept per answer. Site crawl: public information, 2026-12-16 19:32. Sentiment and attributes use a lexicon method on mentioning excerpts, conservatively; fact accuracy spot-checked 3 claims. Metrics that cannot be computed (sentiment by engine, AI referrals, period change, comparison intent) are each marked not measured with the reason.")}</p>
 </details>
+${renderMetricGlossary(lang)}
 <div class="home-monitor">
 <h3>${t("机会清单（按影响 × 工作量排序）", "Opportunity list, ranked by impact × effort")}</h3>
 <p>${t("排序逻辑一句话：先改影响大、工作量小的——地基不补，后面的口径和问答都无处落地。每条都是完整行动卡：证据、步骤、可粘贴改稿、谁来做、预期收益及依据、怎么验收、不改的风险和复测安排。", "How the ranking works, in one line: biggest impact for the least effort first — without the foundation, wording and Q&A have nowhere to land. Every item is a full action card: evidence, steps, paste-ready drafts, owner, expected benefit with its basis, acceptance checks, risk of doing nothing, and a retest plan.")}</p>

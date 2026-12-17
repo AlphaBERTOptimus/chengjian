@@ -691,7 +691,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
           </details>
           <p class="hero-notes">${escapeText(text.hero.notes)}</p>
           ${(() => { const bank = bankStats(); const fmt = (n) => n.toLocaleString("en-US"); return `<p class="hero-bank"><strong>${lang === "en" ? `A 10,000+ buyer-question bank` : "万级买家问题库，选行业就能开始监测"}</strong> · ${lang === "en" ? `${bank.industries.length} industries, ${fmt(bank.baseTotal)} hand-written base questions × market / budget / scenario variables = ${fmt(bank.variantTotal)} question variants` : `${bank.industries.length} 个行业、${fmt(bank.baseTotal)} 道手写基础问题 × 市场/预算/场景变量 = ${fmt(bank.variantTotal)} 种问法`}（${bank.industries.map((item) => lang === "en" ? item.en : item.zh).join(lang === "en" ? ", " : "、")}）</p>`; })()}
-          <p class="hero-links"><a href="#home-sample">${escapeText(text.form.sample)}</a> · <a href="${prefix}/case/icbc">${lang === "en" ? "Real case: ICBC GEO diagnosis" : "真实案例：工商银行 GEO 诊断"}</a></p>
+          <p class="hero-links"><a href="#home-sample">${escapeText(text.form.sample)}</a> · <a href="${prefix}/case/icbc">${lang === "en" ? "Real case: a major state-owned bank GEO diagnosis" : "真实案例：某国有大行 GEO 诊断"}</a></p>
           ${errorHtml}
         </form>
       </div>
@@ -1420,7 +1420,7 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
     [zh ? "澄见怎么用" : "How to use Chengjian", `${prefix}/how`],
     [zh ? "价格" : "Pricing", `${home}#pricing`],
     [zh ? "示例报告" : "Sample report", sampleHref],
-    [zh ? "真实案例：工商银行" : "Real case: ICBC", `${prefix}/case/icbc`],
+    [zh ? "真实案例：某国有大行" : "Real case: a major state-owned bank", `${prefix}/case/icbc`],
     [zh ? "方法论" : "Methodology", `${prefix}/methodology`],
     [zh ? "隐私政策" : "Privacy Policy", `${prefix}/privacy`],
     [zh ? "服务条款" : "Terms of Service", `${prefix}/terms`],

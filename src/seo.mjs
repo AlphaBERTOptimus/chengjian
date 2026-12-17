@@ -105,7 +105,7 @@ export function llmsTxt(site) {
 - [免费工具](${site}/tools): 品牌、引用、问题和情感这些免费工具
 - [Free tools](${site}/en/tools): the same tools in English
 - [虚构示例](${site}/sample): 远帆照明，不是客户，没有真实抓取
-- [真实案例](${site}/case/icbc): 工商银行 GEO 诊断，12 个问题 × 4 家国内 AI 实测，口径逐项标注
+- [真实案例](${site}/case/icbc): 某国有大行 GEO 诊断，12 个问题 × 4 家国内 AI 实测，口径逐项标注
 - [关于澄见](${site}/about): 给外贸公司看品牌会不会被提到，以及网页该改哪一句
 - [联系](${site}/contact): 邮箱和复制按钮
 - [什么是 GEO](${site}/geo)

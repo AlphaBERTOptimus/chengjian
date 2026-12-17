@@ -1,7 +1,7 @@
-// Real case page: ICBC GEO diagnosis, measured data only.
+// Real case page: Major state-owned bank GEO diagnosis, measured data only.
 // Sources (2026-12-16/17): 12 questions x 4 domestic AIs, API model-memory
-// sampling, 1 sample per question (34 valid answers for ICBC headline rate);
-// icbc.com.cn crawl 2026-12-16 19:32 (robots/sitemap/llms.txt all 404).
+// sampling, 1 sample per question (34 valid answers for the headline rate);
+// official-site crawl 2026-12-16 19:32 (robots/sitemap/llms.txt all 404).
 // No fictional sample numbers. Metrics that cannot be computed from this
 // run are labeled as not measured, with the reason.
 import { copy} from "./copy.mjs";
@@ -15,25 +15,25 @@ return [
 {
 meta: t("最高优先级1 · 预计 1 天 · 补地基三件套", "Top priority 1 · about 1 day · lay the three foundation files"),
 problem: t("爬虫规则文件、页面地图、AI 简介卡全是 404，AI 没有目录可读。", "The crawler-rules file, the page map and the AI summary card all return 404 — AIs have no directory to read."),
-evidence: t("2026-12-16 19:32 实测：icbc.com.cn 的 robots.txt、sitemap.xml、llms.txt 三个文件全部 404，首页结构化数据 0 个、canonical 0 个、hreflang 0 个，title 只有 10 个字。", "Measured 2026-12-16 19:32: robots.txt, sitemap.xml and llms.txt on icbc.com.cn all return 404; the homepage has zero structured data, zero canonical, zero hreflang, and a 10-character title."),
-impact: t("品牌记忆强，但解释权不在自己手里：AI 回答工行问题时只能引用第三方内容。通义千问 3 题 0 提及，就是地基缺失的信号。", "Brand memory is strong, but the bank does not hold the right to explain itself: AIs answering ICBC questions can only cite third-party content. Qwen mentioning ICBC in 0 of 3 answers is the signal."),
+evidence: t("2026-12-16 19:32 实测：该行官网的 robots.txt、sitemap.xml、llms.txt 三个文件全部 404，首页结构化数据 0 个、canonical 0 个、hreflang 0 个，title 只有 10 个字。", "Measured 2026-12-16 19:32: robots.txt, sitemap.xml and llms.txt on the bank's official site all return 404; the homepage has zero structured data, zero canonical, zero hreflang, and a 10-character title."),
+impact: t("品牌记忆强，但解释权不在自己手里：AI 回答该行问题时只能引用第三方内容。通义千问 3 题 0 提及，就是地基缺失的信号。", "Brand memory is strong, but the bank does not hold the right to explain itself: AIs answering questions about the bank can only cite third-party content. Qwen mentioning the bank in 0 of 3 answers is the signal."),
 fix: t("一天补齐地基，让 AI 抓得到、读得懂、引得准。", "Lay the foundation in a day so AIs can crawl, read and cite the official site."),
 steps: zh? [
 "上线 robots.txt，显式放行常见 AI 爬虫，并声明页面地图地址。",
 "生成 sitemap.xml，带每个页面的更新日期，中英文页面互相对照。",
 "写 llms.txt 机构简介卡：机构全称、客服电话、主要业务入口、官方口径页链接。",
-"首页加机构结构化名片（名称、备用域名、客服电话），和招行已有的同口径。",
+"首页加机构结构化名片（名称、备用域名、客服电话），和一家股份行已有的同口径。",
 "补 canonical 和 hreflang，title 写全机构名加业务关键词。",
 ]: [
 "Publish robots.txt explicitly allowing common AI crawlers, and declare the sitemap URL.",
 "Generate sitemap.xml with last-updated dates, pairing Chinese and English pages.",
 "Write an llms.txt institution card: full name, service hotline, main business entry points, links to official wording pages.",
-"Add an Organization structured-data card to the homepage (name, alternate domain, hotline) — the same layer CMB already has.",
+"Add an Organization structured-data card to the homepage (name, alternate domain, hotline) — the same layer a joint-stock peer already has.",
 "Add canonical and hreflang; write a full title with the institution name and business keywords.",
 ],
 drafts: [{
 label: t("爬虫规则文件片段（robots.txt）", "Crawler-rules snippet (robots.txt)"),
-text: "User-agent: GPTBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Bytespider\nAllow: /\n\nSitemap: https://www.icbc.com.cn/sitemap.xml",
+text: "User-agent: GPTBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Bytespider\nAllow: /\n\nSitemap: https://【官网域名】/sitemap.xml",
 }],
 effort: t("预计 1 天", "About 1 day"),
 owner: t("网站同事来做，品牌同事确认简介卡口径", "Web team builds it; brand team confirms the card wording"),
@@ -48,7 +48,7 @@ acceptance: zh? [
 "The homepage carries an Organization card, plus at least one canonical and one hreflang.",
 "Fetching the homepage and key product pages as an AI crawler returns readable static text.",
 ],
-risk: t("AI 继续靠第三方拼凑工行的费率、权益和口径，错误说法没人纠正。", "AIs keep assembling ICBC's fees, benefits and wording from third parties, and wrong statements go uncorrected."),
+risk: t("AI 继续靠第三方拼凑该行的费率、权益和口径，错误说法没人纠正。", "AIs keep assembling the bank's fees, benefits and wording from third parties, and wrong statements go uncorrected."),
 retest: t("2 周后同口径复测：同一组 12 个问题、同一批 4 家 AI，对比提及率和千问提及数。", "Retest in 2 weeks on the same basis: same 12 questions, same 4 AIs, compare mention rate and the Qwen count."),
 },
 {
@@ -85,31 +85,31 @@ acceptance: zh? [
 "Ask 10 product questions; the fees and benefits in the answers match the cards.",
 "Every card shows a last-updated date matching the official notice.",
 ],
-risk: t("第三方旧页面继续定义工行的价格和权益，官网说了不算。", "Stale third-party pages keep defining ICBC's prices and benefits; the official site does not get the final word."),
+risk: t("第三方旧页面继续定义该行的价格和权益，官网说了不算。", "Stale third-party pages keep defining the bank's prices and benefits; the official site does not get the final word."),
 retest: t("4 周后全量对比：同组问题复测，事实抽查扩到每类产品至少 5 条说法。", "Full comparison in 4 weeks: same questions, fact check expanded to at least 5 claims per product group."),
 },
 {
 meta: t("最高优先级3 · 预计 1 周 · 问答库与持续监测", "Top priority 3 · about 1 week · Q&A library and ongoing monitoring"),
-problem: t("高频问题没有标准答案，工资卡题被招商银行替代。", "High-frequency questions have no standard answers; on the salary-card question, CMB took the slot."),
-evidence: t("本轮采样：工资卡题工行未被提及，招商银行占位（名单外竞品）。开户、限额、手续费等问答层官网无标准答案页。", "This run: ICBC was not mentioned on the salary-card question; CMB, outside the tracking list, took the slot. The site has no standard-answer pages for account opening, limits or fees."),
+problem: t("高频问题没有标准答案，工资卡题被一家股份行替代。", "High-frequency questions have no standard answers; on the salary-card question, a joint-stock bank took the slot."),
+evidence: t("本轮采样：工资卡题该行未被提及，一家股份行占位（名单外竞品）。开户、限额、手续费等问答层官网无标准答案页。", "This run: the bank was not mentioned on the salary-card question; a joint-stock bank outside the tracking list took the slot. The site has no standard-answer pages for account opening, limits or fees."),
 impact: t("客户问「工资卡办哪家」时 AI 只推荐别人，等于把开户入口让给竞品。这类问题离办业务最近，缺席一次丢一批客户。", "When a customer asks which bank for a salary card and the AI names only rivals, the account-opening entry goes to competitors. These questions sit closest to a transaction; each absence loses a batch of customers."),
 fix: t("建问答库覆盖高频问题，并把监测做成持续基线。", "Build a Q&A library for high-frequency questions and turn monitoring into a standing baseline."),
 steps: zh? [
 "从金融问题库 455 道里按 6 类意图选监测题，先覆盖开户、限额、手续费、信用卡、存款、汇款。",
 "每题问 3 次、每周采样一次，先跑出基线，再看变化。",
 "问答库每条一页：问题原话、标准答案、适用条件、更新时间。",
-"把招商银行加入竞品名单，未知竞品每轮复查。",
+"把这家股份行加入竞品名单，未知竞品每轮复查。",
 ]: [
 "Pick monitoring questions from the 455-question finance bank across the 6 intents, starting with account opening, limits, fees, cards, deposits and remittance.",
 "Sample each question 3 times, weekly, to establish a baseline before reading changes.",
 "One page per Q&A: the question as asked, the standard answer, eligibility, last-updated date.",
-"Add CMB to the competitor list and re-check untracked rivals every run.",
+"Add that joint-stock bank to the competitor list and re-check untracked rivals every run.",
 ],
 drafts: [{
 label: t("问答页模板", "Q&A page template"),
 text: zh
-? "问：工资卡办工商银行怎么样？\n答：\n适用条件：\n更新时间："
-: "Q: Is ICBC a good choice for a salary card?\nA: [to be filled in: branches, payroll timing, fees, official wording]\nEligibility: [to be filled in]\nLast updated: [date]",
+? "问：工资卡办某国有大行怎么样？\n答：\n适用条件：\n更新时间："
+: "Q: Is this bank a good choice for a salary card?\nA: [to be filled in: branches, payroll timing, fees, official wording]\nEligibility: [to be filled in]\nLast updated: [date]",
 }],
 effort: t("预计 1 周（基线加首批问答页）", "About 1 week for the baseline and first Q&A pages"),
 owner: t("运营同事维护问答库，网站同事上页", "Operations maintains the Q&A library; web team publishes"),
@@ -117,10 +117,10 @@ benefit: t("被替代的问题逐题改善，监测从一次性采样变成可�
 benefitWhy: t("本轮每题只问 1 次、千问只有 3 题，数字会晃；每题 3 次、每周采样后，变化是真涨还是波动才分得清。", "This run asked each question once and Qwen only got 3, so the numbers wobble. Three samples weekly separate real movement from noise."),
 acceptance: zh? [
 "基线报告产出：提及率、被替代率、机会问题逐题清单齐全。",
-"工资卡题复测时工行进入回答，位置和说法记录在案。",
+"工资卡题复测时该行进入回答，位置和说法记录在案。",
 ]: [
 "Baseline report produced: mention rate, substitution rate and per-question opportunity list complete.",
-"On retest, ICBC appears in the salary-card answer, with position and wording recorded.",
+"On retest, the bank appears in the salary-card answer, with position and wording recorded.",
 ],
 risk: t("高频问题继续被竞品和论坛回答，客户入口持续流失。", "High-frequency questions keep being answered by competitors and forums, and the customer entry keeps leaking."),
 retest: t("每周同口径采样，4 周看被替代率和机会问题清单的变化。", "Weekly sampling on the same basis; review substitution rate and the opportunity list after 4 weeks."),
@@ -138,10 +138,10 @@ const home = `${prefix}/`;
 const here = `${prefix}/case/icbc`;
 const sampleHref = `${prefix}/sample`;
 const switchPaths = { zh: "/case/icbc", tw: "/tw/case/icbc", en: "/en/case/icbc"};
-const title = t("真实案例：工商银行 GEO 诊断", "Real case: ICBC GEO diagnosis");
+const title = t("真实案例：某国有大行 GEO 诊断", "Real case: a major state-owned bank GEO diagnosis");
 const description = t(
-"工商银行真实 GEO 诊断：12 个问题 × 4 家国内 AI 实测提及率 64%，官网地基三件套全 404。真实数据，口径逐项标注。",
-"A real GEO diagnosis of ICBC: 64% mention rate across 12 questions and 4 Chinese AIs, with the site's three foundation files all returning 404. Measured data, method labeled item by item.",
+"某国有大行真实 GEO 诊断：12 个问题 × 4 家国内 AI 实测提及率 64%，官网地基三件套全 404。真实数据，口径逐项标注。",
+"A real GEO diagnosis of a major state-owned bank: 64% mention rate across 12 questions and 4 Chinese AIs, with the site's three foundation files all returning 404. Measured data, method labeled item by item.",
 );
 const kpis = [
 [t("提及率（综合）", "Mention rate (overall)"), "64%", t("22/34 条有效回答", "22 of 34 valid answers"), ""],
@@ -161,9 +161,9 @@ const kpiRows = kpis.map(([name, value, note, dir]) => `<div class="home-kpi">
 const dimensions = [
 [t("AI 可见度", "AI visibility"), 64, t("提及率综合 64%，千问 0/3 拉低", "64% overall mention rate, dragged down by Qwen 0/3")],
 [t("内容完整度", "Content completeness"), 45, t("产品口径与问答层缺失", "Product wording and Q&A layer missing")],
-[t("技术可读性", "Technical readability"), 30, t("地基三样 404、结构化 0；招行已有机构结构化", "Three foundation files 404, zero structured data; CMB already has an Organization card")],
+[t("技术可读性", "Technical readability"), 30, t("地基三样 404、结构化 0；一家股份行已有机构结构化", "Three foundation files 404, zero structured data; a joint-stock peer already has an Organization card")],
 [t("信任信号", "Trust signals"), 80, t("品牌记忆强，GLM 首位", "Strong brand memory, named first on GLM")],
-[t("转化路径", "Conversion path"), 55, t("工资卡题被招行替代", "Substituted by CMB on the salary-card question")],
+[t("转化路径", "Conversion path"), 55, t("工资卡题被一家股份行替代", "Substituted by a joint-stock bank on the salary-card question")],
 ];
 const dimRows = dimensions.map(([name, score, gap]) => `<div class="home-dim">
 <span class="home-dim__name">${escapeText(name)}</span>
@@ -172,10 +172,10 @@ const dimRows = dimensions.map(([name, score, gap]) => `<div class="home-dim">
 <small>${escapeText(gap)}</small>
 </div>`).join("");
 const rivals = [
-[t("工商银行", "ICBC"), "7/12", "4/10", "11/12", "0/3*"],
-[t("建设银行", "CCB"), "8/12", "2/12", "12/12", "2/3*"],
-[t("农业银行", "ABC"), "3/12", "5/11", "10/12", "0/3*"],
-[t("中国银行", "BOC"), "7/12", "5/12", "12/12", "3/12"],
+[t("某国有大行", "The bank"), "7/12", "4/10", "11/12", "0/3*"],
+[t("同业 A", "Peer A"), "8/12", "2/12", "12/12", "2/3*"],
+[t("同业 B", "Peer B"), "3/12", "5/11", "10/12", "0/3*"],
+[t("同业 C", "Peer C"), "7/12", "5/12", "12/12", "3/12"],
 ];
 const rivalRows = rivals.map((r, i) => `<tr${i === 0? ' class="is-you"': ""}><th scope="row">${escapeText(r[0])}</th>${r.slice(1).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("");
 const engines = [
@@ -187,7 +187,7 @@ const engines = [
 const engineRows = engines.map((r) => `<tr><th scope="row">${escapeText(r[0])}</th><td>${escapeText(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
 const tech = [
 [t("AI 爬虫可达性", "AI crawler access"), t("robots.txt 404、sitemap.xml 404、llms.txt 404", "robots.txt 404, sitemap.xml 404, llms.txt 404"), t("AI 找不到目录", "AIs find no directory"), "bad"],
-[t("结构化数据", "Structured data"), t("首页 JSON-LD 0 个；招行已有机构结构化", "Zero JSON-LD on the homepage; CMB already has an Organization card"), t("名片层缺失", "No identity card layer"), "bad"],
+[t("结构化数据", "Structured data"), t("首页 JSON-LD 0 个；一家股份行已有机构结构化", "Zero JSON-LD on the homepage; a joint-stock peer already has an Organization card"), t("名片层缺失", "No identity card layer"), "bad"],
 [t("页面标识", "Page identity"), t("canonical 0、hreflang 0，title 10 字", "Zero canonical, zero hreflang, 10-character title"), t("中英文分不清", "Chinese and English pages not distinguished"), "bad"],
 [t("交易层", "Transaction layer"), t("费率/权益/利率无结构化口径", "No structured wording for fees, benefits or rates"), t("AI 报价易过期编造", "AI quotes go stale or get invented"), "warn"],
 [t("问答层", "Q&A layer"), t("开户/限额/手续费无标准答案", "No standard answers for account opening, limits, fees"), t("被竞品和论坛回答", "Answered by competitors and forums"), "warn"],
@@ -237,12 +237,12 @@ ${langSwitch(lang, switchPaths)}
 <section class="wrap section home-sample">
 <p class="kicker">${t("真实案例", "Real case")}</p>
 <h1>${t("一份报告，只回答三件事", "One report, three answers")}</h1>
-<p>${t("AI 看得见你吗？说得对吗？客人最后订了吗？下面是工商银行的真实诊断，数字全部实测，口径逐项标注；算不出的指标写明待测原因，不拿虚构数填。", "Can AIs see you? Do they get you right? Do customers end up booking? Below is a real diagnosis of ICBC. Every number is measured, the method is labeled item by item, and metrics this run cannot compute say so instead of borrowing invented numbers.")}</p>
+<p>${t("AI 看得见你吗？说得对吗？客人最后订了吗？下面是某国有大行的真实诊断，案例主体与竞品均已匿名，数字全部实测，口径逐项标注；算不出的指标写明待测原因，不拿虚构数填。", "Can AIs see you? Do they get you right? Do customers end up booking? Below is a real diagnosis of a major state-owned bank. The bank and its competitors are anonymized; every number is measured, the method is labeled item by item, and metrics this run cannot compute say so instead of borrowing invented numbers.")}</p>
 <div class="home-report">
 <header class="home-report__top">
 <div>
 <p class="stamp">${t("实测", "Measured")}</p>
-<h2>${t("工商银行 · 网站诊断", "ICBC · site check")}</h2>
+<h2>${t("某国有大行 · 网站诊断", "A major state-owned bank · site check")}</h2>
 <p class="home-report__sub">${t("目标市场：中国 · 中文提问 · 本轮 12 个问题 × 4 家国内 AI（DeepSeek、豆包、通义千问、智谱 GLM）· API 模型记忆采样、非联网、每题问 1 次 · 采样日期 2026-12-16/17 · 官网抓取 2026-12-16 19:32", "Target market: China · asked in Chinese · this run: 12 questions × 4 Chinese AIs (DeepSeek, Doubao, Qwen, Zhipu GLM) · API model-memory sampling, no browsing, 1 sample per question · sampled 2026-12-16/17 · site crawl 2026-12-16 19:32")}</p>
 </div>
 <div class="home-score" role="img" aria-label="${t("五维平均约 55 / 100", "Five-dimension average about 55 / 100")}"><p class="home-score__num"><span>55</span><small>/100</small></p></div>
@@ -253,7 +253,7 @@ ${langSwitch(lang, switchPaths)}
 <p>${t("五维由实测推导，总分是五维平均约 55。技术可读性 30 分是短板：地基三样全 404。信任信号 80 分靠品牌记忆撑着——品牌够大，但解释权不在自己手里。", "The five dimensions are derived from the measurements; the headline is their average, about 55. Technical readability at 30 is the weak leg: all three foundation files return 404. Trust signals at 80 rest on brand memory — the brand is big, but it does not hold the right to explain itself.")}</p>
 <div class="home-monitor">
 <h3>${t("AI 提及实测 · 竞品全景", "What the AIs said · competitor landscape")}</h3>
-<p>${t("同一组 12 个问题，四家国有大行同口径。工行综合提及率 64%（22/34 条有效回答），声量份额 25%。千问只有 3 题小样本，带星号；GLM 几乎全覆盖、区分度低，DeepSeek 区分度最高，农行最弱。名单外竞品：工资卡题招商银行占位。", "The same 12 questions, four big state banks on one basis. ICBC's overall mention rate is 64% (22 of 34 valid answers) with 25% share of voice. Qwen has only 3 answers, marked with an asterisk; GLM covers almost everything and barely discriminates, DeepSeek discriminates most, ABC is weakest. Off-list rival: CMB took the salary-card question.")}</p>
+<p>${t("同一组 12 个问题，四家国有大行同口径，竞品以同业 A/B/C 匿名标注，数据真实。该行综合提及率 64%（22/34 条有效回答），声量份额 25%。千问只有 3 题小样本，带星号；GLM 几乎全覆盖、区分度低，DeepSeek 区分度最高，同业 B 最弱。名单外竞品：工资卡题一家股份行占位。", "The same 12 questions, four big state banks on one basis; competitors are anonymized as Peers A/B/C and the data are real. The bank's overall mention rate is 64% (22 of 34 valid answers) with 25% share of voice. Qwen has only 3 answers, marked with an asterisk; GLM covers almost everything and barely discriminates, DeepSeek discriminates most, Peer B is weakest. Off-list rival: a joint-stock bank took the salary-card question.")}</p>
 <div class="home-table-wrap"><table class="home-table">
 <thead><tr><th scope="col">${t("品牌", "Brand")}</th><th scope="col">DeepSeek</th><th scope="col">${t("豆包", "Doubao")}</th><th scope="col">GLM</th><th scope="col">${t("千问", "Qwen")}</th></tr></thead>
 <tbody>${rivalRows}</tbody>
@@ -265,14 +265,14 @@ ${langSwitch(lang, switchPaths)}
 <thead><tr><th scope="col">AI</th><th scope="col">${t("采集方式", "Collection")}</th><th scope="col">${t("提及率", "Mention rate")}</th><th scope="col">${t("提及条数", "Mentions")}</th></tr></thead>
 <tbody>${engineRows}</tbody>
 </table></div>
-<p>${t("四家都是模型记忆型：回答来自训练记忆，不联网、没有引用，反映的是 AI「记住的工行」。GLM 提及率 92%、首位为主；千问 0/3 是本轮最明显的信号，但只有 3 题，正式监测要补满样本再下结论。", "All four are model-memory AIs: answers come from training memory, without browsing or citations — they show the ICBC the AIs remember. GLM mentions ICBC in 92%, mostly first; Qwen's 0 of 3 is this run's clearest signal, but with only 3 answers it needs a full sample before it becomes a conclusion.")}</p>
+<p>${t("四家都是模型记忆型：回答来自训练记忆，不联网、没有引用，反映的是 AI「记住的该行」。GLM 提及率 92%、首位为主；千问 0/3 是本轮最明显的信号，但只有 3 题，正式监测要补满样本再下结论。", "All four are model-memory AIs: answers come from training memory, without browsing or citations — they show the bank the AIs remember. GLM mentions the bank in 92%, mostly first; Qwen's 0 of 3 is this run's clearest signal, but with only 3 answers it needs a full sample before it becomes a conclusion.")}</p>
 </div>
 <div class="home-monitor">
 <h3>${t("按问题意图拆分", "By question intent")}</h3>
-<p>${t("待测：本轮 12 个问题没有按意图汇总出分项提及率，不编数。正式监测按 6 类意图建基线——品类发现、选型推荐、规格认证、交易条件、品牌信任、竞品对比——每题问 3 次、每周采样，分意图数字下一轮报告给出。已知的单题信号：工资卡题（选型推荐）工行缺席、招行占位。", "Not measured yet: this run's 12 questions were not aggregated by intent, so no numbers are invented here. Formal monitoring builds the baseline across 6 intents — category discovery, shortlist recommendation, specifications and certification, transaction terms, brand trust, competitor comparison — 3 samples per question, weekly. The one known single-question signal: on the salary-card question (shortlist recommendation) ICBC was absent and CMB took the slot.")}</p>
+<p>${t("待测：本轮 12 个问题没有按意图汇总出分项提及率，不编数。正式监测按 6 类意图建基线——品类发现、选型推荐、规格认证、交易条件、品牌信任、竞品对比——每题问 3 次、每周采样，分意图数字下一轮报告给出。已知的单题信号：工资卡题（选型推荐）该行缺席、一家股份行占位。", "Not measured yet: this run's 12 questions were not aggregated by intent, so no numbers are invented here. Formal monitoring builds the baseline across 6 intents — category discovery, shortlist recommendation, specifications and certification, transaction terms, brand trust, competitor comparison — 3 samples per question, weekly. The one known single-question signal: on the salary-card question (shortlist recommendation) the bank was absent and a joint-stock bank took the slot.")}</p>
 </div>
 <div class="home-monitor">
-<h3>${t("品牌感知：AI 怎么形容工商银行", "Brand perception: how AIs describe ICBC")}</h3>
+<h3>${t("品牌感知：AI 怎么形容某国有大行", "Brand perception: how AIs describe the bank")}</h3>
 <ul class="home-attrs">
 <li class="is-pos"><span>${t("网点多", "Many branches")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:100%"></span></span><strong>${t("抽查属实", "verified")}</strong></li>
 <li class="is-pos"><span>${t("种类多", "Wide product range")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:100%"></span></span><strong>${t("抽查属实", "verified")}</strong></li>
@@ -286,7 +286,7 @@ ${langSwitch(lang, switchPaths)}
 <thead><tr><th scope="col">${t("检查项", "Check")}</th><th scope="col">${t("发现", "Finding")}</th><th scope="col">${t("影响", "Impact")}</th></tr></thead>
 <tbody>${techRows}</tbody>
 </table></div>
-<p>${t("同日竞品对照：建行三项同样缺失，农行、中行有跳转处理，招行首页已有机构结构化名片（机构名、备用域名、客服电话 95555），五家中最完整。国有大行普遍没做这层建设，谁先补，谁先拿解释权。", "Same-day competitor check: CCB is missing the same three files, ABC and BOC at least redirect, and CMB's homepage already carries an Organization card (name, alternate domain, hotline 95555) — the most complete of the five. The big state banks have broadly skipped this layer; whoever builds it first takes the right to explain itself.")}</p>
+<p>${t("同日竞品对照：同业 A 三项同样缺失，同业 B、同业 C 有跳转处理，一家股份行首页已有机构结构化名片（机构名、备用域名、客服电话），五家中最完整。国有大行普遍没做这层建设，谁先补，谁先拿解释权。", "Same-day competitor check: Peer A is missing the same three files, Peers B and C at least redirect, and a joint-stock peer's homepage already carries an Organization card (name, alternate domain, hotline) — the most complete of the five. The big state banks have broadly skipped this layer; whoever builds it first takes the right to explain itself.")}</p>
 </div>
 <div class="home-monitor">
 <h3>${t("机会清单（按影响 × 工作量排序）", "Opportunity list, ranked by impact × effort")}</h3>
@@ -294,8 +294,8 @@ ${langSwitch(lang, switchPaths)}
 </div>
 <div class="home-findings">${cards}</div>
 <p class="home-report__foot">${t(
-`方法与口径：提及率是提到工行的回答占有效回答的比例；声量份额是四家国有大行被提及次数里工行占的比例；平均位置、首位率、前三率基于 DeepSeek 与 GLM 的 10 条提及回答。本轮每题问 1 次、千问仅 3 题，数字会晃，只作基线信号；正式监测每题问 3 次、每周采样。官网数据为 2026-12-16 19:32 对 icbc.com.cn 的公开抓取，只用公开信息。完整口径见<a href="/methodology">方法论</a>，虚构示例见<a href="/sample">示例报告</a>。`,
-`Method: mention rate is answers naming ICBC over valid answers; share of voice is ICBC's share of mentions across the four big state banks; average position, named-first and top-three rates rest on 10 mentioning answers from DeepSeek and GLM. Each question was asked once and Qwen got only 3, so the numbers wobble — a baseline signal. Formal monitoring samples each question 3 times, weekly. Site data is a public crawl of icbc.com.cn on 2026-12-16 19:32, public information only. Full definitions in the <a href="/en/methodology">methodology</a>; the fictional sample is <a href="/en/sample">here</a>.`,
+`方法与口径：提及率是提到该行的回答占有效回答的比例；声量份额是四家国有大行被提及次数里该行占的比例；平均位置、首位率、前三率基于 DeepSeek 与 GLM 的 10 条提及回答。本轮每题问 1 次、千问仅 3 题，数字会晃，只作基线信号；正式监测每题问 3 次、每周采样。官网数据为 2026-12-16 19:32 对该行官网的公开抓取，只用公开信息。完整口径见<a href="/methodology">方法论</a>，虚构示例见<a href="/sample">示例报告</a>。`,
+`Method: mention rate is answers naming the bank over valid answers; share of voice is the bank's share of mentions across the four big state banks; average position, named-first and top-three rates rest on 10 mentioning answers from DeepSeek and GLM. Each question was asked once and Qwen got only 3, so the numbers wobble — a baseline signal. Formal monitoring samples each question 3 times, weekly. Site data is a public crawl of the bank's official site on 2026-12-16 19:32, public information only. Full definitions in the <a href="/en/methodology">methodology</a>; the fictional sample is <a href="/en/sample">here</a>.`,
 )}</p>
 </div>
 </section>

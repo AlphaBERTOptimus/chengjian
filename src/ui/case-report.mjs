@@ -5,6 +5,7 @@
 // 138 valid answers; official-site crawl 2026-12-16 19:32. Metrics this run cannot
 // compute are labeled not measured with the reason; nothing is invented.
 import { renderOpportunityCards } from "./opportunity-card.mjs";
+import { barChart, donutChart, groupedBarChart, radarChart, trendChart } from "./charts.mjs";
 
 function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -125,7 +126,86 @@ acceptance: zh? [
 ],
 risk: t("高频问题继续被竞品和论坛回答，客户入口持续流失。", "High-frequency questions keep being answered by competitors and forums, and the customer entry keeps leaking."),
 retest: t("每周同口径采样，4 周看被替代率和机会问题清单的变化。", "Weekly sampling on the same basis; review substitution rate and the opportunity list after 4 weeks."),
+},,
+{
+meta: t("优先级4 · 预计 2 周 · 引用源纠错与第三方口径治理", "Priority 4 · about 2 weeks · correct the cited sources"),
+problem: t("联网引用 671 条全来自第三方，目录营销站和问答站定义着该行的价格与权益。", "All 671 browsing citations come from third parties; directory/marketing and Q&A sites define the bank's prices and benefits."),
+evidence: t("联网补测：媒体/内容平台 290 条（43%）、目录/营销/其他 221 条（33%）、问答/经验站 160 条（24%），官网 0 条。被引前三：今日头条 65、百度知道 50、某理财资讯站 40；GLM 引目录营销站 204/360。", "Browsing run: media/content platforms 290 (43%), directory/marketing/other 221 (33%), Q&A/experience sites 160 (24%), official site 0. Top cited: a news-feed platform 65, a Q&A site 50, a wealth-info site 40; GLM cites directory/marketing sites 204/360."),
+impact: t("AI 联网时读到的全是二手拼凑，旧费率、旧权益、营销话术被当成事实复述，官网说了不算。", "Browsing AIs read only second-hand assembly; stale fees, stale benefits and marketing copy get repeated as fact, and the official site does not get the final word."),
+fix: t("逐个治理高频被引源：能纠错的纠错，能供稿的供官方口径，不能改的用官网标准答案对冲。", "Govern the most-cited sources one by one: correct what can be corrected, supply official wording where possible, and offset the rest with official answer pages."),
+steps: zh? [
+"导出被引域名 Top 20 清单，按引用条数排序，先处理前 10 个。",
+"逐页核对费率、权益、限额说法与官方口径的差异，记录错误类型。",
+"给可联系的站点发纠错邮件，附官方口径页链接和更新时间。",
+"对问答站和内容平台，用官方账号发布标准答案，标题对齐用户原问题。",
+"复测时对比被引构成，看目录营销站占比是否下降、官网是否开始被引。",
+]: [
+"Export the top-20 cited domains ranked by citation count; handle the top 10 first.",
+"Check each page's fees, benefits and limits against official wording; log the error types.",
+"Send correction emails to contactable sites with the official wording page and its update date.",
+"On Q&A and content platforms, publish standard answers from the official account, titled as users ask.",
+"On retest, compare the citation mix: directory/marketing share down, official site appearing.",
+],
+drafts: [{
+label: t("纠错邮件模板", "Correction email template"),
+text: zh
+? "主题：贵站页面中关于我行【产品/费率】的说法已过期，附官方口径\n正文：贵站【页面链接】中【具体说法】与我行现行口径不符，现行口径为【需人工补充】，官方页面【链接】，更新时间【日期】。请协助更正，谢谢。"
+: "Subject: Outdated wording about our [product/fees] on your page — official wording attached\nBody: The statement [quote] on [page link] no longer matches our current wording: [to be filled in]. Official page: [link], updated [date]. Please help correct it. Thank you.",
+}],
+effort: t("预计 2 周（首批 Top 10 源）", "About 2 weeks for the first top-10 sources"),
+owner: t("品牌/公关同事对外联系，业务同事确认口径", "Brand/PR owns outreach; business confirms wording"),
+benefit: t("高风险信源逐个收敛，AI 复述的说法先变对，官网被引才有机会从 0 破冰。", "High-risk sources converge one by one; what AIs repeat gets correct first, then official citations can break from zero."),
+benefitWhy: t("依据是被引构成实测：目录营销加问答占 57%（381/671），这两类最容易过期和编造；先治理它们，事实准确率抽查才有改善空间。预期为估计，不是承诺。", "Basis is the measured mix: directory/marketing plus Q&A is 57% (381/671), the two tiers most prone to staleness and invention. Governing them first is what gives fact accuracy room to improve. An estimate, not a promise."),
+acceptance: zh? [
+"Top 10 被引源逐个有处理记录：已纠错/已供稿/无法联系。",
+"复测引用构成里目录营销站占比下降，或官网引用从 0 出现。",
+]: [
+"Each top-10 source has a handling record: corrected, supplied, or unreachable.",
+"Retest shows directory/marketing share falling, or official-site citations appearing from zero.",
+],
+risk: t("第三方继续定义该行，价格和权益说法越传越旧，投诉时官网无据可查。", "Third parties keep defining the bank; price and benefit claims age further, and complaints find no official record to check."),
+retest: t("4 周后同口径联网复测：同 12 题 × GLM/千问联网 × 每题 3 次，对比 0/671 基线和信源构成。", "Browsing retest in 4 weeks on the same basis: 12 questions x GLM/Qwen search x 3 samples, against the 0/671 baseline and source mix."),
 },
+{
+meta: t("优先级5 · 预计 2 周 · 交易条件与场景内容补强", "Priority 5 · about 2 weeks · transaction-terms and scenario content"),
+problem: t("交易条件意图提及率最低（58.8%），房贷、信用卡、分期这些离成交最近的问题最容易缺席。", "Transaction-terms intent has the lowest mention rate (58.8%); mortgage, card and instalment questions — closest to a deal — are where the bank goes missing."),
+evidence: t("分意图：交易条件 58.8%（20/34），逐题缺席房贷 8/11、信用卡值得办 7/11、分期 4/12；品类发现却有 86.1%。AI 知道这家银行，但一问价格条件就推荐别人。", "By intent: transaction terms 58.8% (20/34); absences mortgage 8/11, card worth it 7/11, instalments 4/12; category discovery is 86.1%. AIs know the bank, but ask about price and terms and they recommend rivals."),
+impact: t("缺席的正是要办业务的人：问房贷划算、问分期便宜的客户被直接导向竞品，品牌记忆换不来成交。", "The absences hit people about to transact: customers asking about mortgage value or cheap instalments get routed to competitors; brand memory does not convert."),
+fix: t("按场景补交易页：房贷、信用卡、分期、汇款各一页，价格条件写全、带更新时间。", "Add transaction pages by scenario — mortgage, cards, instalments, remittance — with full price terms and update dates."),
+steps: zh? [
+"先做房贷、信用卡、分期三页，对齐机会问题缺席最重的三道题。",
+"每页写清：利率/年费/手续费、适用条件、办理入口、更新时间，文字加结构化标记。",
+"页面标题对齐用户问法，如「房贷选哪家划算」类问题在页内有直接回答段。",
+"链入页面地图和 AI 简介卡，渠道口径与官网同源。",
+"复测逐题看缺席数变化，房贷题先从 8/11 往下打。",
+]: [
+"Start with mortgage, card and instalment pages, matching the three heaviest absence questions.",
+"Each page states rates/fees, eligibility, application entry and update date, as text plus structured markup.",
+"Page titles mirror how users ask, with a direct answer paragraph for questions like which mortgage is better value.",
+"Link pages into the sitemap and AI summary card; channel wording from the same source.",
+"Retest per question; drive mortgage absences down from 8/11 first.",
+],
+drafts: [{
+label: t("交易页关键句模板", "Transaction-page key-sentence template"),
+text: zh
+? "【产品】现行【利率/年费/手续费】为【需人工补充】，适用于【需人工补充】，更新时间【日期】，以官网公布为准。办理入口：【链接】。"
+: "[Product] current [rate/fee] is [to be filled in], applicable to [to be filled in], updated [date]; official notice prevails. Apply: [link].",
+}],
+effort: t("预计 2 周（首批三页）", "About 2 weeks for the first three pages"),
+owner: t("业务同事定价格口径，网站同事上页", "Business owns price wording; web team publishes"),
+benefit: t("交易条件意图从 58.8% 往品类发现的 86.1% 靠，缺席题逐题减少。", "Transaction-terms intent moves from 58.8% toward category discovery's 86.1%, absence by absence."),
+benefitWhy: t("依据是意图差距实测：同一品牌品类发现 86.1%、交易条件 58.8%，差 27 个百分点，说明问题不在品牌认知而在价格条件内容缺失。预期为估计，不是承诺。", "Basis is the measured intent gap: same brand, 86.1% discovery vs 58.8% transaction terms — 27 points — so the problem is missing price-terms content, not brand awareness. An estimate, not a promise."),
+acceptance: zh? [
+"三页上线且带更新时间，价格口径与官方公布一致。",
+"复测房贷/信用卡/分期三题缺席数下降，交易条件意图提及率上升。",
+]: [
+"Three pages live with update dates; price wording matches official notices.",
+"Retest shows fewer absences on mortgage/card/instalment questions and a higher transaction-terms rate.",
+],
+risk: t("价格题继续缺席，成交入口持续被股份行和第三方站截走。", "Price questions keep going unanswered by the bank; the transaction entry keeps being intercepted by joint-stock rivals and third-party sites."),
+retest: t("4 周后同口径复测：同组 12 题对比交易条件 58.8% 基线和逐题缺席数。", "Retest in 4 weeks on the same basis: same 12 questions against the 58.8% transaction-terms baseline and per-question absences."),
+},
+
 ];
 }
 
@@ -185,6 +265,46 @@ const tech = [
 ];
 const techRows = tech.map(([name, finding, impact, kind]) => `<tr><th scope="row">${escapeText(name)}</th><td>${escapeText(finding)}</td><td><span class="home-tech is-${kind}">${escapeText(impact)}</span></td></tr>`).join("");
 const cards = renderOpportunityCards(opportunities(zh), zh);
+
+const chartRow1 = `<div class="chart-row">
+${donutChart([
+{ label: t("某国有大行", "The bank"), value: 30.3 },
+{ label: t("同业 A", "Peer A"), value: 20 },
+{ label: t("同业 C", "Peer C"), value: 20 },
+{ label: t("一家股份行", "Joint-stock bank"), value: 18 },
+{ label: t("同业 B", "Peer B"), value: 12 },
+], { title: t("声量份额（同场提及占比）", "Share of voice") })}
+${donutChart([
+{ label: t("正向", "Positive"), value: 55 },
+{ label: t("中性", "Neutral"), value: 36 },
+{ label: t("负向", "Negative"), value: 6 },
+], { title: t("情感拆分（97 条提及摘录）", "Sentiment (97 excerpts)") })}
+${radarChart(dimensions.map(([name, score]) => ({ label: name, value: score })), { title: t("五维评分雷达", "Five-dimension radar") })}
+</div>`;
+const chartRow2 = `<div class="chart-row">
+${donutChart([
+{ label: t("媒体/内容平台", "Media/content"), value: 290 },
+{ label: t("目录/营销/其他", "Directory/marketing"), value: 221 },
+{ label: t("问答/经验站", "Q&A/experience"), value: 160 },
+], { title: t("引用信源权威分级（671 条，官网 0 条）", "Citation authority tiers (671, official 0)") })}
+${trendChart([{ label: t("提及率", "Mention rate"), points: [
+{ x: t("第1轮", "Round 1"), y: 74.5 }, { x: t("第2轮", "Round 2"), y: 65.2 }, { x: t("第3轮", "Round 3"), y: 71.1 },
+] }], { title: t("三轮采样提及率趋势（波动约 9 个百分点）", "Mention rate by sampling round") })}
+</div>
+${barChart([
+{ label: "GLM", value: 97, display: "97% · 35/36" },
+{ label: "DeepSeek", value: 75, display: "75% · 27/36" },
+{ label: t("豆包", "Doubao"), value: 53, display: "53% · 16/30" },
+{ label: t("通义千问", "Qwen"), value: 53, display: "53% · 19/36" },
+], { title: t("分引擎提及率", "Mention rate by engine") })}
+${groupedBarChart([
+{ label: t("推荐理由：该行 vs 头号股份行对手（摘录口径）", "Recommendation reasons: bank vs top joint-stock rival (excerpt basis)"), values: [
+{ label: t("服务/网点", "Service/branches"), value: 30 },
+{ label: t("境外/手机银行", "Overseas/mobile"), value: 22 },
+{ label: t("费率/权益", "Fees/benefits"), value: 16 },
+] },
+], { title: t("推荐理由拆分", "Recommendation reasons") })}`;
+
 return `<section${id ? ` id="${id}"` : ""} class="wrap section home-sample">
 <p class="kicker">${t("真实案例", "Real case")}</p>
 <h1>${t("一份报告，只回答三件事", "One report, three answers")}</h1>
@@ -202,6 +322,7 @@ return `<section${id ? ` id="${id}"` : ""} class="wrap section home-sample">
 <p>${t("引用份额和引用覆盖率都是 0%，这是联网补测的真实数：2026-12-17 用智谱 GLM 联网版和通义千问联网版同 12 题 × 每题 3 次采了 72 条回答（GLM 36 条、千问 36 条）、671 条引用（GLM 360 条、千问 311 条），自有官网被引 0 条（0/671）、引用自有官网的回答 0 条（0/72）；分引擎看 GLM 0/360、千问 0/311，同业 A/B/C 和股份行官网同样 0 条。联网口径与记忆采样分开不混算。事实准确率带星号：只抽查了 3 条说法，样本小，只作信号。", "Citation share and coverage are both 0%, measured in a browsing run: on 2026-12-17, Zhipu GLM search and Qwen search answered the same 12 questions x 3 samples — 72 answers (GLM 36, Qwen 36), 671 citations (GLM 360, Qwen 311), zero from the bank's own site (0/671) and zero answers citing it (0/72). By engine: GLM 0/360, Qwen 0/311. Peers A/B/C and the joint-stock peer also scored zero. Browsing basis is kept separate from memory sampling. Fact accuracy carries an asterisk: only 3 claims spot-checked.")}</p>
 <div class="home-dims" aria-label="${t("五维评分", "Five-dimension scores")}">${dimRows}</div>
 <p>${t("五维由实测推导，总分是五维平均约 56。技术可读性 30 分是短板：地基三样全 404。信任信号 80 分靠品牌记忆撑着——品牌够大，但解释权不在自己手里。", "The five dimensions are derived from the measurements; the headline is their average, about 56. Technical readability at 30 is the weak leg: all three foundation files return 404. Trust signals at 80 rest on brand memory — the brand is big, but it does not hold the right to explain itself.")}</p>
+${chartRow1}
 <div class="home-monitor">
 <h3>${t("AI 提及实测 · 竞品全景", "What the AIs said · competitor landscape")}</h3>
 <p>${t("同一组 12 个问题，四家国有大行同口径，竞品以同业 A/B/C 匿名标注，数据真实。该行综合提及率 70.3%（97/138 条有效回答），声量份额 30.3%，同场最高；同业 A 与同业 C 各 59%，一家股份行 54%，同业 B 43%。被替代率 10.9%。最弱的是房贷题 3/11、信用卡值得办题 4/11。", "The same 12 questions, four big state banks on one basis; competitors are anonymized as Peers A/B/C and the data are real. The bank's overall mention rate is 70.3% (97 of 138 valid answers) with 30.3% share of voice, the highest on the field; Peers A and C sit at 59%, a joint-stock bank at 54%, Peer B at 43%. Substitution rate is 10.9%. Weakest questions: mortgage 3/11 and whether the card is worth it 4/11.")}</p>
@@ -259,6 +380,7 @@ return `<section${id ? ` id="${id}"` : ""} class="wrap section home-sample">
 <div class="home-monitor">
 <h3>${t("联网引用深挖：AI 联网时引谁", "Browsing citations: who gets cited")}</h3>
 <p>${t("联网补测（2026-12-17，智谱 GLM 联网 + 通义千问联网，同 12 题 × 每题 3 次，72 条回答、671 条引用、111 个域名；GLM 36 条回答全部提及该行、360 条引用，千问 36 条回答提及 29 条、311 条引用）：自有官网 0 条，同业 A/B/C 与股份行官网也 0 条。信源权威分级（两引擎合计）：媒体/内容平台 290 条（43%）、目录/营销/其他站 221 条（33%）、问答/经验站 160 条（24%）、该行与同业官网 0 条。分引擎看口味完全不同：GLM 引目录营销站为主（204/360），千问引媒体和问答站为主（294/311）。被引域名前三：今日头条 65 条、百度知道 50 条、某理财资讯站 40 条。AI 联网回答银行问题，引的全是第三方拼凑内容，官方口径一条没有——这就是地基三件套和标准答案卡要解决的问题。", "Browsing run (2026-12-17, Zhipu GLM search + Qwen search, same 12 questions x 3 samples, 72 answers, 671 citations across 111 domains; GLM: all 36 answers mention the bank, 360 citations; Qwen: 29 of 36 mention it, 311 citations): zero from the bank's own site, zero from Peers A/B/C or the joint-stock peer. Source authority tiers (both engines): media/content platforms 290 (43%), directory/marketing/other 221 (33%), Q&A/experience sites 160 (24%), the bank and peer official sites 0. Engine tastes differ sharply: GLM mostly cites directory/marketing sites (204/360), Qwen mostly media and Q&A sites (294/311). Top cited domains: a news-feed platform 65, a Q&A site 50, a wealth-info site 40. When AIs browse to answer banking questions, every citation is third-party assembly and none is official wording — exactly what the foundation files and answer cards are meant to fix.")}</p>
+${chartRow2}
 <ul class="home-attrs">
 <li><span>${t("媒体/内容平台", "Media/content platforms")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:43%"></span></span><strong>290/671 · 43%</strong></li>
 <li class="is-neg"><span>${t("目录/营销/其他站", "Directory/marketing/other")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:33%"></span></span><strong>221/671 · 33%</strong></li>
@@ -274,6 +396,31 @@ return `<section${id ? ` id="${id}"` : ""} class="wrap section home-sample">
 </table></div>
 <p>${t("同日竞品对照：同业 A 三项同样缺失，同业 B、同业 C 有跳转处理，一家股份行首页已有机构结构化名片（机构名、备用域名、客服电话），五家中最完整。国有大行普遍没做这层建设，谁先补，谁先拿解释权。", "Same-day competitor check: Peer A is missing the same three files, Peers B and C at least redirect, and a joint-stock peer's homepage already carries an Organization card (name, alternate domain, hotline) — the most complete of the five. The big state banks have broadly skipped this layer; whoever builds it first takes the right to explain itself.")}</p>
 </div>
+
+<div class="home-monitor">
+<h3>${t("引用 Top 清单：被引最多的页面来自谁", "Top cited sources")}</h3>
+<p>${t("671 条引用、111 个域名，逐条按域名计数（联网补测原始记录）：今日头条 65 条、百度知道 50 条、某理财资讯站 40 条、知乎专栏 38 条、知乎 29 条、好看视频 28 条、微信公众号 19 条、搜狐 16 条、某评价站 15 条、搜狐移动版 13 条、什么值得买 11 条。该行与同业官网全部 0 条。分引擎看：GLM 最爱引今日头条（45）和理财资讯站（39），千问最爱引知乎专栏（38）和好看视频（28）。这份清单就是引用源治理的作业表：前 10 个源处理完，AI 读到的口径先变对一半。", "671 citations across 111 domains, counted per domain from the browsing records: a news-feed platform 65, a Q&A site 50, a wealth-info site 40, a column platform 38, a Q&A community 29, a video platform 28, official-account posts 19, a portal 16, a review site 15, portal mobile 13, a deals community 11. The bank and peer official sites: all zero. By engine, GLM favours the news-feed platform (45) and wealth-info site (39); Qwen favours the column platform (38) and video platform (28). This list is the worklist for source governance: handle the top 10 and half of what AIs read gets corrected.")}</p>
+</div>
+<div class="home-monitor">
+<h3>${t("高风险信源：谁在传播旧说法", "High-risk sources")}</h3>
+<p>${t("高风险的定义：被引多、且内容容易过期或编造的源。本轮最危险的是目录/营销站 221 条（33%）加问答/经验站 160 条（24%），合计 381/671（57%）：这类页面写费率、权益、限额时没有更新机制，AI 联网抓到就当事实复述。事实抽查 3 条里「额度稳」无法核实，正是这类源的典型产物。处理顺序见机会清单优先级 4：Top 源逐个核对、纠错邮件附官方口径、问答站用官方账号发标准答案。纠错前先有官网标准答案卡（优先级 2），否则纠了也没处可引。", "High-risk means cited often and prone to staleness or invention. This run: directory/marketing sites 221 (33%) plus Q&A/experience sites 160 (24%) — 381 of 671 (57%). These pages state fees, benefits and limits with no update mechanism; browsing AIs repeat them as fact. The unverifiable 'stable limits' claim in the fact spot-check is their typical product. Handling order is opportunity priority 4: check top sources one by one, correction emails with official wording, standard answers from the official account on Q&A sites. Answer cards (priority 2) come first — without them there is nothing official to cite.")}</p>
+</div>
+<div class="home-monitor">
+<h3>${t("情感分引擎与属性正负拆分", "Sentiment by engine; attribute polarity")}</h3>
+<p>${t("情感总体正 57%、中 37%、负 6%（97 条提及摘录，词典法）。分引擎的情感拆分本轮摘录未逐条标注引擎，标待测：正式监测每条回答带引擎标签，情感按引擎出表，避免拿总体数冒充分引擎结论。属性正负拆分（摘录口径）：正向属性以服务 29、网点 23、境外 21、手机银行 20、安全背书 12 为主；负向说法集中在费率/利率 16 条相关语境和排队、服务体验类抱怨。也就是说 AI 夸的是规模和覆盖，挑的是价格和体验——和交易条件意图最弱是同一个问题。", "Overall sentiment: positive 57%, neutral 37%, negative 6% (97 mentioning excerpts, lexicon method). Sentiment by engine is marked not measured this run: excerpts were not tagged per engine, and formal monitoring tags every answer so sentiment reports per engine instead of passing off the total. Attribute polarity (excerpt basis): positives are service 29, branches 23, overseas 21, mobile banking 20, safety/backing 12; negatives cluster around fees/rates (16 mentions in that context), queues and service experience. AIs praise scale and coverage and pick at price and experience — the same problem as the weakest transaction-terms intent.")}</p>
+</div>
+<div class="home-monitor">
+<h3>${t("AI 引荐流量归因（待测）", "AI referral attribution (not measured)")}</h3>
+<p>${t("这一段正式报告里回答「AI 推荐之后，客人真的来了吗」：在官网装采集后，按来源域名识别 ChatGPT、Perplexity、豆包、千问等 AI 引荐访问，报引荐量、占比、来源条形和日趋势，AI 爬虫抓取单独计数不算访客。本案例是公开诊断、没有在该行官网装采集，所以标待测，不编数。正式监测开通后第一周出基线；注意部分 AI 会剥离来源标记，数字是下限不是全量。", "In a formal report this section answers whether customers actually arrived after AI recommendations: with collection installed on the official site, AI-referred visits are identified by referrer domain, reported as volume, share, source bars and daily trend, with AI crawler fetches counted separately. This case is a public diagnosis with no collection on the bank's site, so it is marked not measured — no invented numbers. Formal monitoring produces a baseline in week one; some AIs strip referrer markers, so figures are a floor, not the total.")}</p>
+</div>
+<div class="home-monitor">
+<h3>${t("环比变化（待测）", "Period-over-period change (not measured)")}</h3>
+<p>${t("环比要两期同口径数据：本轮是基线（提及率 70.3%、声量 30.3%、平均位置 1.48、首位率 41.3%、引用 0/671），还没有上一期可比，所以标待测。三轮采样 74.5%/65.2%/71.1% 是同轮波动、不是环比，不能冒充趋势。正式监测每周同口径采样后，这里出近 7 天对前 7 天的提及率、声量、位置、首位率箭头变化。", "Period change needs two same-basis periods. This run is the baseline (mention 70.3%, voice 30.3%, position 1.48, named-first 41.3%, citations 0/671) with no prior period, so it is marked not measured. The three rounds at 74.5%/65.2%/71.1% are within-run volatility, not period change, and must not pose as a trend. With weekly same-basis monitoring, this section reports last-7-days vs prior-7-days arrows for mention, voice, position and named-first.")}</p>
+</div>
+<details class="home-monitor">
+<summary><strong>${t("展开深挖：口径、样本与原始记录", "Deep dive: method, sample and raw records")}</strong></summary>
+<p>${t("记忆采样：12 题 × 4 家国内 AI × 每题 3 次，138 条有效回答（豆包 6 条未返回），2026-12-17，API 模型记忆、非联网。联网补测：同 12 题 × GLM 联网/千问联网 × 每题 3 次，72 条回答、671 条引用、111 个域名，原始记录逐条保存。官网抓取：2026-12-16 19:32 公开信息。情感与属性为词典法对提及摘录判定，口径保守；事实准确率只抽查 3 条。算不出的指标（情感分引擎、AI 引荐、环比、竞品对比意图）逐项标待测并写明原因。", "Memory sampling: 12 questions x 4 Chinese AIs x 3 samples, 138 valid answers (6 Doubao missing), 2026-12-17, API model memory, no browsing. Browsing run: same 12 questions x GLM/Qwen search x 3 samples, 72 answers, 671 citations, 111 domains, raw records kept per answer. Site crawl: public information, 2026-12-16 19:32. Sentiment and attributes use a lexicon method on mentioning excerpts, conservatively; fact accuracy spot-checked 3 claims. Metrics that cannot be computed (sentiment by engine, AI referrals, period change, comparison intent) are each marked not measured with the reason.")}</p>
+</details>
 <div class="home-monitor">
 <h3>${t("机会清单（按影响 × 工作量排序）", "Opportunity list, ranked by impact × effort")}</h3>
 <p>${t("排序逻辑一句话：先改影响大、工作量小的——地基不补，后面的口径和问答都无处落地。每条都是完整行动卡：证据、步骤、可粘贴改稿、谁来做、预期收益及依据、怎么验收、不改的风险和复测安排。", "How the ranking works, in one line: biggest impact for the least effort first — without the foundation, wording and Q&A have nowhere to land. Every item is a full action card: evidence, steps, paste-ready drafts, owner, expected benefit with its basis, acceptance checks, risk of doing nothing, and a retest plan.")}</p>

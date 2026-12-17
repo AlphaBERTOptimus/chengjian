@@ -252,7 +252,7 @@ function readChoice(response) {
   } catch {
     json = {};
   }
-  const choice = json.choices?.[0] || {};
+  const choice = json.choices?.[0] || json.output?.choices?.[0] || {};
   const raw = choice.message?.content;
   return {
     json,
@@ -264,6 +264,36 @@ function readChoice(response) {
 export const TOOL_BUDGET_MS = 90_000;
 
 export async function postChatCompletion({ provider, messages, fetchImpl = fetch, maxTokens = CHAT_MAX_TOKENS, timeoutMs = CHAT_TIMEOUT_MS, deadline = 0 }) {
+  // Qwen search: OpenAI-compatible mode does not return search sources
+  // (Alibaba docs); DashScope native endpoint returns
+  // output.search_info.search_results, so route qwen-search there.
+  if (provider?.searchMode === "qwen") {
+    const origin = new URL(provider.baseUrl).origin;
+    const url = `${origin}/api/v1/services/aigc/text-generation/generation`;
+    const budget = deadline ? Math.max(0, deadline - Date.now()) : timeoutMs;
+    if (budget >= 1000) {
+      try {
+        const response = await postChat(url, provider.key, {
+          model: provider.model,
+          input: { messages },
+          parameters: {
+            result_format: "message",
+            max_tokens: Math.max(1, Number(maxTokens) || CHAT_MAX_TOKENS),
+            enable_search: true,
+            search_options: { enable_source: true, enable_citation: true, forced_search: true },
+          },
+        }, fetchImpl, Math.min(timeoutMs, budget));
+        const read = readChoice(response);
+        if (response.ok && read.content.trim()) {
+          return { ok: true, status: response.status, content: read.content, finishReason: read.finishReason, json: read.json };
+        }
+        logChatFail(response.status, read.finishReason, provider.id, response.text || "");
+      } catch (err) {
+        logChatFail(0, "exception", provider.id, String(err && err.message || err));
+      }
+    }
+    // fall through to compatible-mode (answer without sources) on failure
+  }
   const url = `${provider.baseUrl.replace(/\/$/, "")}/chat/completions`;
   const base = { model: provider.model, messages };
   const firstLimit = Math.max(1, Number(maxTokens) || CHAT_MAX_TOKENS);

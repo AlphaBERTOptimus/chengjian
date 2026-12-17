@@ -39,7 +39,7 @@ text: "User-agent: GPTBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUs
 effort: t("预计 1 天", "About 1 day"),
 owner: t("网站同事来做，品牌同事确认简介卡口径", "Web team builds it; brand team confirms the card wording"),
 benefit: t("AI 可达性从无到有：爬虫有目录可循，引用才可能落回官网。", "AI reachability goes from none to present: crawlers get a directory, so citations can land back on the official site."),
-benefitWhy: t("本轮引用份额和引用覆盖率都是 0%，一部分原因是记忆采样不联网，另一部分是官网没给 AI 准备可读入口。地基补好后，联网型 AI 才有机会引用官网，复测时这两个数才测得出来。", "Citation share and coverage are both 0% this run — partly because memory sampling does not browse, partly because the site gives AIs no readable entry. With the foundation laid, browsing AIs can cite the official site and both numbers become measurable."),
+benefitWhy: t("联网补测实测：智谱 GLM 联网 12 题 × 3 次共 36 条回答、360 条引用，自有官网 0 条，同业 A/B/C 与股份行官网也都是 0 条——AI 联网时引的全是第三方站。地基补好后，联网型 AI 才有机会引用官网。", "Browsing run measured: Zhipu GLM search, 12 questions x 3 samples, 36 answers and 360 citations — zero from the bank's own site, and zero from Peers A/B/C or the joint-stock peer either. Every citation went to third-party sites. Laying the foundation is what gives browsing AIs a chance to cite the official site."),
 acceptance: zh? [
 "三个文件打开都是 200，不再 404。",
 "首页能检出机构结构化名片，canonical 和 hreflang 各至少 1 处。",
@@ -139,8 +139,8 @@ const kpis = [
 [t("首位提及率", "Named first"), "41.3%", t("57/138 首位", "57 of 138 named first"), ""],
 [t("前三提及率", "In top three"), "69.6%", t("96/138 前三", "96 of 138 in top three"), ""],
 [t("被替代率", "Substitution rate"), "10.9%", t("竞品出现、该行缺席", "Competitor present, bank absent"), ""],
-[t("引用份额（自有）", "Citation share (own)"), "0%", t("记忆采样无引用，联网后测", "Memory sampling cites nothing; measure after browsing runs"), "down"],
-[t("引用覆盖率（自有）", "Citation coverage (own)"), "0%", t("记忆采样无引用", "Memory sampling cites nothing"), "down"],
+[t("引用份额（自有）", "Citation share (own)"), "0%", t("联网补测 0/360 条引用", "0 of 360 citations in browsing run"), "down"],
+[t("引用覆盖率（自有）", "Citation coverage (own)"), "0%", t("联网补测 0/36 条回答", "0 of 36 browsing answers"), "down"],
 [t("情感倾向", "Sentiment"), t("正向为主", "Mostly positive"), t("网点多、额度稳", "Many branches, stable limits"), ""],
 [t("事实准确率", "Fact accuracy"), "2/3*", t("抽查：网点多✓ 种类多✓ 额度稳待核", "Spot-check: branches ✓ range ✓ limits to verify"), ""],
 ];
@@ -199,7 +199,7 @@ return `<section${id ? ` id="${id}"` : ""} class="wrap section home-sample">
 <div class="home-score" role="img" aria-label="${t("五维平均约 56 / 100", "Five-dimension average about 56 / 100")}"><p class="home-score__num"><span>56</span><small>/100</small></p></div>
 </header>
 <div class="home-kpis" aria-label="${t("核心指标", "Headline metrics")}">${kpiRows}</div>
-<p>${t("引用份额和引用覆盖率是 0%，先说清：本轮是模型记忆采样，AI 不联网、不带引用，所以这两个数测不出来，记 0 并标注；等联网型采样跑完再测。事实准确率带星号：只抽查了 3 条说法，样本小，只作信号。", "Citation share and coverage read 0%, with the reason stated plainly: this run is model-memory sampling — the AIs do not browse and cite nothing, so both numbers cannot be measured yet and are recorded as 0. The fact-accuracy figure carries an asterisk: only 3 claims were spot-checked, a signal, not a verdict.")}</p>
+<p>${t("引用份额和引用覆盖率都是 0%，这是联网补测的真实数：2026-12-17 用智谱 GLM 联网版同 12 题 × 每题 3 次采了 36 条回答、360 条引用，自有官网被引 0 条（0/360）、引用自有官网的回答 0 条（0/36）；同业 A/B/C 和股份行官网同样 0 条。千问联网版回答带引用角标但接口不回传来源链接（兼容模式限制，已改原生接口待复测），本轮引用口径只算 GLM 联网，与记忆采样分开不混算。事实准确率带星号：只抽查了 3 条说法，样本小，只作信号。", "Citation share and coverage are both 0%, measured in a browsing run: on 2026-12-17, Zhipu GLM with web search answered the same 12 questions x 3 samples — 36 answers, 360 citations, zero from the bank's own site (0/360) and zero answers citing it (0/36). Peers A/B/C and the joint-stock peer also scored zero. Qwen search answers carry citation markers but its compatible-mode API does not return source links (switched to the native endpoint, to be retested), so this citation basis is GLM search only, kept separate from memory sampling. Fact accuracy carries an asterisk: only 3 claims spot-checked.")}</p>
 <div class="home-dims" aria-label="${t("五维评分", "Five-dimension scores")}">${dimRows}</div>
 <p>${t("五维由实测推导，总分是五维平均约 56。技术可读性 30 分是短板：地基三样全 404。信任信号 80 分靠品牌记忆撑着——品牌够大，但解释权不在自己手里。", "The five dimensions are derived from the measurements; the headline is their average, about 56. Technical readability at 30 is the weak leg: all three foundation files return 404. Trust signals at 80 rest on brand memory — the brand is big, but it does not hold the right to explain itself.")}</p>
 <div class="home-monitor">
@@ -220,16 +220,51 @@ return `<section${id ? ` id="${id}"` : ""} class="wrap section home-sample">
 </div>
 <div class="home-monitor">
 <h3>${t("按问题意图拆分", "By question intent")}</h3>
-<p>${t("待测：本轮 12 个问题没有按意图汇总出分项提及率，不编数。正式监测按 6 类意图建基线——品类发现、选型推荐、规格认证、交易条件、品牌信任、竞品对比——每题问 3 次、每周采样，分意图数字下一轮报告给出。已知的单题信号：工资卡题（选型推荐）该行缺席、一家股份行占位。", "Not measured yet: this run's 12 questions were not aggregated by intent, so no numbers are invented here. Formal monitoring builds the baseline across 6 intents — category discovery, shortlist recommendation, specifications and certification, transaction terms, brand trust, competitor comparison — 3 samples per question, weekly. The one known single-question signal: on the salary-card question (shortlist recommendation) the bank was absent and a joint-stock bank took the slot.")}</p>
+<p>${t("12 道题按 6 类意图归类（每题一类主意图），分项提及率基于 138 条有效回答：品类发现 86.1%（31/36，工资卡/留学汇款/小微贷款题）、选型推荐 69.6%（16/23，信用卡/手机银行题）、品牌信任 66.7%（22/33，大额存款/理财/网点服务题）、规格认证 66.7%（8/12，对公账户题）、交易条件 58.8%（20/34，房贷/分期/跨境汇款题）最低——一问价格和条件，该行就容易缺席。竞品对比类本轮 12 题里没有对比题，标待测，下一轮题库补。", "The 12 questions map to 6 intents (one primary intent each); rates rest on 138 valid answers: category discovery 86.1% (31/36), shortlist recommendation 69.6% (16/23), brand trust 66.7% (22/33), specifications 66.7% (8/12), transaction terms 58.8% (20/34) — lowest: ask about price and terms and the bank goes missing. No competitor-comparison question was in this set of 12, so that intent is marked not measured and will be added next run.")}</p>
+<ul class="home-attrs">
+<li class="is-pos"><span>${t("品类发现", "Category discovery")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:86%"></span></span><strong>86.1% · 31/36</strong></li>
+<li class="is-pos"><span>${t("选型推荐", "Shortlist")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:70%"></span></span><strong>69.6% · 16/23</strong></li>
+<li class="is-pos"><span>${t("品牌信任", "Brand trust")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:67%"></span></span><strong>66.7% · 22/33</strong></li>
+<li class="is-pos"><span>${t("规格认证", "Specifications")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:67%"></span></span><strong>66.7% · 8/12</strong></li>
+<li class="is-neg"><span>${t("交易条件", "Transaction terms")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:59%"></span></span><strong>58.8% · 20/34</strong></li>
+<li class="is-neg"><span>${t("竞品对比", "Competitor comparison")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:0%"></span></span><strong>${t("待测 · 无对比题", "Not measured")}</strong></li>
+</ul>
 </div>
 <div class="home-monitor">
 <h3>${t("品牌感知：AI 怎么形容某国有大行", "Brand perception: how AIs describe the bank")}</h3>
+<p>${t("情感拆分（词典法，对 97 条提及回答的摘录句判定）：正向 57%（55/97）、中性 37%（36/97）、负向 6%（6/97）。AI 记住的是规模和网点，负向主要来自费率、排队、服务体验类说法。", "Sentiment split (lexicon method on the excerpt sentences of 97 mentioning answers): positive 57% (55/97), neutral 37% (36/97), negative 6% (6/97). What AIs remember is scale and branches; negatives cluster on fees, queues and service experience.")}</p>
 <ul class="home-attrs">
-<li class="is-pos"><span>${t("网点多", "Many branches")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:100%"></span></span><strong>${t("抽查属实", "verified")}</strong></li>
-<li class="is-pos"><span>${t("种类多", "Wide product range")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:100%"></span></span><strong>${t("抽查属实", "verified")}</strong></li>
-<li class="is-neg"><span>${t("额度稳", "Stable credit limits")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:50%"></span></span><strong>${t("待核", "to verify")}</strong></li>
+<li class="is-pos"><span>${t("正向", "Positive")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:57%"></span></span><strong>57% · 55/97</strong></li>
+<li><span>${t("中性", "Neutral")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:37%"></span></span><strong>37% · 36/97</strong></li>
+<li class="is-neg"><span>${t("负向", "Negative")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:6%"></span></span><strong>6% · 6/97</strong></li>
 </ul>
-<p>${t("情感正向为主，AI 记住的是规模和网点；涉及价格和额度的说法没有官方口径可对，抽查时只能标待核。这正是机会清单第 2 条要补的标准答案卡。", "Sentiment is mostly positive; what AIs remember is scale and branches. Claims about prices and limits have no official wording to check against, so the spot-check could only mark them to verify — exactly what the standard answer cards in action item 2 are for.")}</p>
+<p>${t("品牌属性词频（97 条提及回答摘录里出现的条数）：服务 29、网点覆盖 23、境外/跨境 21、手机银行/App 20、费率/利率 16、安全/国有背书 12、规模大 6、产品种类 5、额度 2、积分权益 2。推荐理由拆分同口径：AI 推荐该行时最常给的理由是服务与网点，其次境外与手机银行；额度、积分这类具体权益很少被说出来——官网没有标准答案卡，AI 就只会说大而空的理由。", "Brand attribute frequency (of 97 mentioning excerpts): service 29, branch coverage 23, overseas/cross-border 21, mobile banking/app 20, fees/rates 16, safety/state backing 12, scale 6, product range 5, credit limits 2, points/benefits 2. Recommendation reasons on the same basis: service and branches lead, then overseas and mobile banking; concrete benefits like limits and points are rarely voiced — without standard answer cards on the official site, AIs fall back on big, empty reasons.")}</p>
+<ul class="home-attrs">
+<li class="is-pos"><span>${t("服务", "Service")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:30%"></span></span><strong>29/97</strong></li>
+<li class="is-pos"><span>${t("网点覆盖", "Branches")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:24%"></span></span><strong>23/97</strong></li>
+<li class="is-pos"><span>${t("境外/跨境", "Overseas")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:22%"></span></span><strong>21/97</strong></li>
+<li class="is-pos"><span>${t("手机银行", "Mobile banking")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:21%"></span></span><strong>20/97</strong></li>
+<li><span>${t("费率/利率", "Fees/rates")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:16%"></span></span><strong>16/97</strong></li>
+<li><span>${t("安全/背书", "Safety/backing")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:12%"></span></span><strong>12/97</strong></li>
+</ul>
+<p>${t("卖点传达（摘录口径，保守）：想让 AI 重复的 6 个卖点在 97 条提及摘录里的出现——网点多 14、安全稳健 8、境外消费优势 3、产品种类多 2、积分权益 2、额度高 1。卖点不是没人说，是说得太散、太少。涉及价格和额度的说法没有官方口径可对，事实抽查 2/3 对、1 条待核，正是机会清单第 2 条要补的标准答案卡。", "Selling-point delivery (excerpt basis, conservative): of 6 points the bank would want repeated, mentions in 97 excerpts — many branches 14, safety/stability 8, overseas spending 3, wide range 2, points/benefits 2, high limits 1. The points are not absent, just scattered and thin. Price and limit claims have no official wording to check against; the fact spot-check found 2 of 3 correct, 1 to verify — what action item 2's answer cards fix.")}</p>
+</div>
+<div class="home-monitor">
+<h3>${t("机会问题逐题清单：哪道题在丢人", "Opportunity questions, one by one")}</h3>
+<p>${t("138 条有效回答里该行缺席 41 条。逐题缺席数：房贷选哪家划算 8/11、信用卡值得办 7/11、理财稳健 5/12、信用卡分期便宜 4/12、对公账户 4/12、工资卡 3/12、大额存款安全 3/10、网点服务 3/11、跨境汇款 2/11、留学汇款 1/12、小微贷款 1/12、手机银行 0/12 全提及。价格题（房贷、分期）和权益题（信用卡）是重灾区，先补这三类的标准答案卡。", "The bank is absent in 41 of 138 valid answers. Absences by question: mortgage value 8/11, card worth it 7/11, steady wealth products 5/12, cheap card instalments 4/12, corporate account 4/12, salary card 3/12, large-deposit safety 3/10, branch service 3/11, cross-border remittance 2/11, study-abroad remittance 1/12, SME loans 1/12, mobile banking 0/12 (mentioned every time). Price questions (mortgage, instalments) and benefit questions (cards) are the disaster zone — answer cards for those three first.")}</p>
+<p>${t("未知竞品发现（138 条回答正文里出现的名单外银行，匿名）：一家股份行出现 58 条（42%），是真正的头号对手；另一家股份行 26 条；其余股份行/城商行 13 条、8 条、8 条、8 条、7 条、7 条、6 条、5 条。监测名单只有同业 A/B/C 不够，这家股份行必须入列。", "Untracked competitors found in the 138 answer texts (anonymized): one joint-stock bank appears in 58 answers (42%) — the real number-one rival; another joint-stock bank in 26; other joint-stock and city banks in 13, 8, 8, 8, 7, 7, 6 and 5. A tracking list of Peers A/B/C is not enough; that joint-stock bank belongs on it.")}</p>
+<p>${t("对比胜出率（同框时谁排前面，按回答正文首次出现顺序）：对同业 A 胜出 90%（72/80）、对同业 B 100%（60/60）、对同业 C 73%（54/74）、对那家股份行 68%（41/60）。国有大行同框基本稳赢，输主要输给股份行。", "Head-to-head win rate (who is named first when both appear, by first occurrence in the answer text): vs Peer A 90% (72/80), vs Peer B 100% (60/60), vs Peer C 73% (54/74), vs that joint-stock bank 68% (41/60). Against state peers the bank mostly wins; the losses are to the joint-stock rival.")}</p>
+<p>${t("样本量与波动：138 条有效回答（12 题 × 4 家 AI × 每题 3 次，豆包 6 条未返回）。三轮提及率分别为 74.5%（35/47）、65.2%（30/46）、71.1%（32/45），轮间波动约 9 个百分点；同一题同一 AI 三次说法一致的占 67%（29/43 组）。单轮小样本别当结论，趋势要看同口径复测。", "Sample size and volatility: 138 valid answers (12 questions x 4 AIs x 3 samples; 6 Doubao answers missing). Mention rate by round: 74.5% (35/47), 65.2% (30/46), 71.1% (32/45) — about 9 points of round-to-round swing. Same question, same AI, same verdict across 3 samples in 67% of groups (29/43). Do not read a verdict into one small round; trends need same-basis retests.")}</p>
+</div>
+<div class="home-monitor">
+<h3>${t("联网引用深挖：AI 联网时引谁", "Browsing citations: who gets cited")}</h3>
+<p>${t("智谱 GLM 联网补测（2026-12-17，12 题 × 3 次，36 条回答全部提及该行，360 条引用、65 个域名）：自有官网 0 条，同业 A/B/C 与股份行官网也 0 条。信源权威分级：目录/营销/其他站 228 条（63%）、媒体/内容平台 69 条（19%）、问答/经验站 63 条（18%）、机构与银行官网 0 条。被引域名前三：今日头条 45 条、某理财资讯站 39 条、百度知道 27 条。AI 联网回答银行问题，引的全是第三方拼凑内容，官方口径一条没有——这就是地基三件套和标准答案卡要解决的问题。", "Zhipu GLM browsing run (2026-12-17, 12 questions x 3, all 36 answers mention the bank, 360 citations across 65 domains): zero from the bank's own site, zero from Peers A/B/C or the joint-stock peer. Source authority tiers: directory/marketing/other sites 228 (63%), media/content platforms 69 (19%), Q&A/experience sites 63 (18%), institutions and bank official sites 0. Top cited domains: a news-feed platform 45, a wealth-info site 39, a Q&A site 27. When AIs browse to answer banking questions, every citation is third-party assembly and none is official wording — exactly what the foundation files and answer cards are meant to fix.")}</p>
+<ul class="home-attrs">
+<li class="is-neg"><span>${t("目录/营销/其他站", "Directory/marketing/other")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:63%"></span></span><strong>228/360 · 63%</strong></li>
+<li><span>${t("媒体/内容平台", "Media/content platforms")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:19%"></span></span><strong>69/360 · 19%</strong></li>
+<li><span>${t("问答/经验站", "Q&A/experience sites")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:18%"></span></span><strong>63/360 · 18%</strong></li>
+<li class="is-neg"><span>${t("银行官网/机构", "Bank official/institution")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:0%"></span></span><strong>0/360 · 0%</strong></li>
+</ul>
 </div>
 <div class="home-monitor">
 <h3>${t("网站技术诊断逐项（2026-12-16 19:32 实测）", "Site technical audit, item by item (measured 2026-12-16 19:32)")}</h3>

@@ -270,7 +270,7 @@ export function sopCard(card, labels) {
     <div class="sop-row"><h4>${esc(labels.problem || "")}</h4><p>${esc(voice.problem)}</p></div>
     <div class="sop-row"><h4>${esc(labels.impact || "")}</h4><p>${esc(voice.impact)}</p></div>
     <div class="sop-row"><h4>${esc(labels.fix || "")}</h4><p>${esc(voice.fix)}</p>
-      ${voice.draft ? `<div class="copy-block"><pre>${esc(voice.draft)}</pre><button type="button" class="btn btn-secondary" data-copy data-copied="${esc(labels.copied || "已复制")}">${esc(labels.copy || "复制")}</button></div>` : ""}
+      ${voice.draft ? `<div class="copy-block"><pre data-tw-convert>${esc(voice.draft)}</pre><button type="button" class="btn btn-secondary" data-copy data-copied="${esc(labels.copied || "已复制")}">${esc(labels.copy || "复制")}</button></div>` : ""}
     </div>
     ${handoff}
   </article>`;

@@ -91,8 +91,13 @@ export function convertValueToZhHant(value, key = "", inLabels = false) {
   return value;
 }
 
-const CONVERT_ATTRS = new Set(["title", "placeholder", "aria-label", "alt", "content", "data-copied"]);
-const SKIP_CONTENT = new Set(["style", "pre", "code", "textarea"]);
+const CONVERT_ATTRS = new Set([
+  "title", "placeholder", "aria-label", "alt", "content",
+  "data-copied", "data-copy-text", "data-label",
+]);
+const SKIP_CONTENT = new Set(["pre", "code", "textarea"]);
+// Form defaults that are display copy, not user data: convert their value.
+const CONVERT_VALUE_NAMES = new Set(["country", "language"]);
 
 function rewriteHref(value) {
   if (!value.startsWith("/") || value.startsWith("//")) return value;
@@ -106,11 +111,14 @@ function convertTag(tag) {
   if (tag.startsWith("<!") || tag.startsWith("<?")) return tag;
   const isLangSwitch = tag.includes("data-lang-switch");
   const isAlternate = /rel="alternate"/.test(tag) || /rel="canonical"/.test(tag);
+  const fieldName = (tag.match(/\bname="([^"]*)"/) || [])[1] || "";
   return tag.replace(/([a-zA-Z-]+)="([^"]*)"/g, (whole, name, value) => {
     const lower = name.toLowerCase();
     if (lower === "lang" && value === "zh-Hans") return `${name}="zh-Hant"`;
     if (lower === "href" && !isLangSwitch && !isAlternate) return `${name}="${rewriteHref(value)}"`;
-    if (CONVERT_ATTRS.has(lower) && /[\u3400-\u9fff]/.test(value)) {
+    const convertAttr = CONVERT_ATTRS.has(lower) || /^data-[a-z-]*-text$/.test(lower)
+      || (lower === "value" && CONVERT_VALUE_NAMES.has(fieldName));
+    if (convertAttr && /[\u3400-\u9fff]/.test(value)) {
       return `${name}="${toZhHant(value)}"`;
     }
     return whole;
@@ -118,28 +126,42 @@ function convertTag(tag) {
 }
 
 // Convert an HTML document: text nodes + visible attributes; internal links
-// gain the /tw prefix. Script/style/pre/code/textarea contents are left
-// alone, except JSON data blocks (ui strings / JSON-LD) which are static copy.
+// gain the /tw prefix. Script/style raw text is tokenized as one block so a
+// "<" comparison inside a script cannot swallow the markup after it.
+// pre/code/textarea contents are quoted material (evidence, user input) and
+// stay as-is, unless marked data-tw-convert (generated copy drafts and
+// invented sample content, which must read fully Traditional).
+// JSON data blocks (ui strings / JSON-LD) are static copy and convert.
+// Language-switch labels stay in their own script （简体 / 繁體 / EN).
+const TOKEN = /<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<\/?[a-zA-Z][^>]*>|<![^>]*>|[^<]+|</g;
+
 export function convertHtmlToZhHant(html) {
-  const parts = String(html).split(/(<[^>]+>)/g);
+  const parts = String(html).match(TOKEN) || [];
   let skipDepth = 0;
-  let jsonScript = false;
+  let langSwitchDepth = 0;
   return parts.map((part) => {
+    if (part.startsWith("<script")) {
+      const open = part.match(/^<script\b[^>]*>/)[0];
+      const body = part.slice(open.length, part.length - part.match(/<\/script\s*>$/)[0].length);
+      const isJson = /type="application\/(json|ld\+json)"/.test(open);
+      return convertTag(open) + (isJson && /[\u3400-\u9fff]/.test(body) ? toZhHant(body) : body) + "</script>";
+    }
+    if (part.startsWith("<style")) return part;
     if (part.startsWith("<")) {
       const match = part.match(/^<\/?([a-zA-Z][a-zA-Z0-9-]*)/);
       const name = match ? match[1].toLowerCase() : "";
       const closing = part.startsWith("</");
-      if (name === "script") {
-        jsonScript = !closing && /type="application\/(json|ld\+json)"/.test(part);
-        if (!jsonScript) skipDepth += closing ? -1 : 1;
-        if (closing) jsonScript = false;
-      } else if (SKIP_CONTENT.has(name) && !part.endsWith("/>")) {
-        skipDepth += closing ? -1 : 1;
+      if (SKIP_CONTENT.has(name) && !part.endsWith("/>")) {
+        if (closing) skipDepth = Math.max(0, skipDepth - 1);
+        else if (!part.includes("data-tw-convert")) skipDepth += 1;
       }
-      if (skipDepth < 0) skipDepth = 0;
+      if (name === "a") {
+        if (closing) langSwitchDepth = Math.max(0, langSwitchDepth - 1);
+        else if (part.includes("data-lang-switch")) langSwitchDepth += 1;
+      }
       return convertTag(part);
     }
-    if (skipDepth > 0) return part;
+    if (skipDepth > 0 || langSwitchDepth > 0) return part;
     if (!/[\u3400-\u9fff]/.test(part)) return part;
     return toZhHant(part);
   }).join("");

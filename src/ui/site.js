@@ -264,7 +264,7 @@ document.addEventListener("click", (event) => {
   const copyBtn = event.target.closest("[data-copy], [data-copy-text]");
   if (!copyBtn) return;
   const value = copyBtn.getAttribute("data-copy-text") || copyBtn.closest(".copy-block")?.querySelector("pre")?.textContent || "";
-  const finish = () => { copyBtn.textContent = copyBtn.dataset.copied || "已复制"; };
+  const finish = () => { copyBtn.textContent = copyBtn.dataset.copied || (document.documentElement.lang === "zh-Hant" ? "已複製" : "已复制"); };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value).then(finish).catch(() => copyFallback(value, finish));
   else copyFallback(value, finish);
 });

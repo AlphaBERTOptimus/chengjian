@@ -839,6 +839,9 @@ const twHome = await get("/tw/");
 check("traditional home for HK/Macau/Taiwan keeps 生意 wording", twHome.status === 200 && twHome.text.includes('lang="zh-Hant"') && twHome.text.includes("對生意的影響") && twHome.text.includes("萬級買家問題庫") && !twHome.text.includes("对业务的影响") && home.text.includes("对业务的影响") && !home.text.includes("对生意") && home.text.includes('hreflang="zh-Hant"') && twHome.text.includes("繁體"));
 const twSample = await get("/tw/sample");
 check("traditional sample report labels are traditional", twSample.status === 200 && twSample.text.includes("問題是什麼") && twSample.text.includes("對生意的影響") && !twSample.text.includes("问题是什么") && !twSample.text.includes("对业务的影响") && samplePage.text.includes("问题是什么"));
+const twLogin = await get("/tw/login");
+const twWatchSample = await get("/tw/watch/sample");
+check("traditional pages have no simplified leftovers in copy blocks, attrs or footer", twSample.text.includes("遠帆照明是廣東的 LED 燈具工廠") && !twSample.text.includes("远帆照明是广东") && twHome.text.includes("檔位：輕量版") && !twHome.text.includes("档位：轻量版") && !twHome.text.includes("页面脚本没有完成") && twLogin.text.includes("問問 AI 怎麼看澄見") && twLogin.text.includes("獲取驗證碼") && !twLogin.text.includes("获取验证码") && !twLogin.text.includes("关于澄见") && twWatchSample.text.includes("遠帆照明位於中山") && !twWatchSample.text.includes("远帆照明位于中山") && twHome.text.includes(">简体</a>"));
 async function postBot(lang) {
   const response = await fetch(`http://127.0.0.1:${port}/api/bots`, {
     method: "POST",

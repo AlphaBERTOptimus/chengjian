@@ -876,9 +876,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
         note.className = "form-error";
         note.setAttribute("data-fallback", "1");
         note.setAttribute("role", "alert");
-        note.textContent = document.documentElement.lang === "en"
-          ? "The page script did not finish this submit. Refresh and try again."
-          : "页面脚本没有完成这次提交。请刷新后再试。";
+        note.textContent = ${JSON.stringify(lang === "en" ? "The page script did not finish this submit. Refresh and try again." : lang === "tw" ? "頁面腳本沒有完成這次提交。請重新整理後再試。" : "页面脚本没有完成这次提交。请刷新后再试。")};
         slot.appendChild(note);
       }, 0);
     }, true);

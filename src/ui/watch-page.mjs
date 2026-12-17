@@ -409,7 +409,7 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
         <p>${escapeText(String(row.at || "").slice(0, 10))} · ${row.collection === "search" ? (zh ? "联网型" : "search-backed") : (zh ? "模型记忆型" : "model memory")}${row.model ? ` · ${escapeText(row.model)}` : ""}${row.country ? ` · ${escapeText(row.country)} / ${escapeText(row.language || "")}` : ""}</p>
         ${row.sentence ? `<p>${zh ? "判定句" : "Judged sentence"}：${escapeText(row.sentence)}${row.sentiment ? `（${escapeText(row.sentiment)}${row.sentimentMethod ? ` · ${row.sentimentMethod === "model" ? (zh ? "模型判定" : "model-judged") : (zh ? "词表判定" : "lexicon-judged")}` : ""}）` : ""}</p>` : ""}
         ${(row.citations || []).length ? `<p>${zh ? "引用" : "Citations"}：${row.citations.map((url) => `<a href="${escapeText(url)}" target="_blank" rel="noopener noreferrer">${escapeText(url)}</a>`).join(" · ")}</p>` : ""}
-        <pre>${escapeText(row.text || (zh ? "（没有取得回答）" : "(no answer received)"))}</pre>
+        <pre${project.sample ? " data-tw-convert" : ""}>${escapeText(row.text || (zh ? "（没有取得回答）" : "(no answer received)"))}</pre>
       </details>`).join("")}` : ""}
     ${summary ? `<h2>${zh ? "品牌被说成什么样" : "How the brand is described"}</h2>
       <p>${zh ? "夸" : "Praise"}：${escapeText(summary.praise.join("；") || (zh ? "还没有" : "none yet"))}</p>

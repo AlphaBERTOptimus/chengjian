@@ -21,7 +21,7 @@ export function renderOpportunityCard(card, zh) {
       <div class="opp-draft">
         <p class="opp-draft__label">${esc(draft.label)}</p>
         ${draft.before ? `<p class="opp-draft__before"><span>${t("改前", "Before")}</span>${esc(draft.before)}</p>` : ""}
-        <div class="copy-block"><pre>${esc(draft.text)}</pre><button type="button" class="btn btn-secondary" data-copy data-copied="${t("已复制", "Copied")}">${t("复制改稿", "Copy draft")}</button></div>
+        <div class="copy-block"><pre data-tw-convert>${esc(draft.text)}</pre><button type="button" class="btn btn-secondary" data-copy data-copied="${t("已复制", "Copied")}">${t("复制改稿", "Copy draft")}</button></div>
       </div>`).join("");
   const source = card.evidenceSource
     ? `<p class="opp-source">${card.evidenceSource.href

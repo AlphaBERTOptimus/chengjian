@@ -39,7 +39,7 @@ text: "User-agent: GPTBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUs
 effort: t("预计 1 天", "About 1 day"),
 owner: t("网站同事来做，品牌同事确认简介卡口径", "Web team builds it; brand team confirms the card wording"),
 benefit: t("AI 可达性从无到有：爬虫有目录可循，引用才可能落回官网。", "AI reachability goes from none to present: crawlers get a directory, so citations can land back on the official site."),
-benefitWhy: t("联网补测实测：智谱 GLM 联网 12 题 × 3 次共 36 条回答、360 条引用，自有官网 0 条，同业 A/B/C 与股份行官网也都是 0 条——AI 联网时引的全是第三方站。地基补好后，联网型 AI 才有机会引用官网。", "Browsing run measured: Zhipu GLM search, 12 questions x 3 samples, 36 answers and 360 citations — zero from the bank's own site, and zero from Peers A/B/C or the joint-stock peer either. Every citation went to third-party sites. Laying the foundation is what gives browsing AIs a chance to cite the official site."),
+benefitWhy: t("联网补测实测：智谱 GLM 联网 + 通义千问联网，同 12 题 × 每题 3 次共 72 条回答、671 条引用，自有官网 0 条，同业 A/B/C 与股份行官网也都是 0 条——AI 联网时引的全是第三方站。地基补好后，联网型 AI 才有机会引用官网。", "Browsing run measured: Zhipu GLM search plus Qwen search, same 12 questions x 3 samples, 72 answers and 671 citations — zero from the bank's own site, and zero from Peers A/B/C or the joint-stock peer either. Every citation went to third-party sites. Laying the foundation is what gives browsing AIs a chance to cite the official site."),
 acceptance: zh? [
 "三个文件打开都是 200，不再 404。",
 "首页能检出机构结构化名片，canonical 和 hreflang 各至少 1 处。",
@@ -139,8 +139,8 @@ const kpis = [
 [t("首位提及率", "Named first"), "41.3%", t("57/138 首位", "57 of 138 named first"), ""],
 [t("前三提及率", "In top three"), "69.6%", t("96/138 前三", "96 of 138 in top three"), ""],
 [t("被替代率", "Substitution rate"), "10.9%", t("竞品出现、该行缺席", "Competitor present, bank absent"), ""],
-[t("引用份额（自有）", "Citation share (own)"), "0%", t("联网补测 0/360 条引用", "0 of 360 citations in browsing run"), "down"],
-[t("引用覆盖率（自有）", "Citation coverage (own)"), "0%", t("联网补测 0/36 条回答", "0 of 36 browsing answers"), "down"],
+[t("引用份额（自有）", "Citation share (own)"), "0%", t("联网补测 0/671 条引用", "0 of 671 citations in browsing run"), "down"],
+[t("引用覆盖率（自有）", "Citation coverage (own)"), "0%", t("联网补测 0/72 条回答", "0 of 72 browsing answers"), "down"],
 [t("情感倾向", "Sentiment"), t("正向为主", "Mostly positive"), t("网点多、额度稳", "Many branches, stable limits"), ""],
 [t("事实准确率", "Fact accuracy"), "2/3*", t("抽查：网点多✓ 种类多✓ 额度稳待核", "Spot-check: branches ✓ range ✓ limits to verify"), ""],
 ];
@@ -199,7 +199,7 @@ return `<section${id ? ` id="${id}"` : ""} class="wrap section home-sample">
 <div class="home-score" role="img" aria-label="${t("五维平均约 56 / 100", "Five-dimension average about 56 / 100")}"><p class="home-score__num"><span>56</span><small>/100</small></p></div>
 </header>
 <div class="home-kpis" aria-label="${t("核心指标", "Headline metrics")}">${kpiRows}</div>
-<p>${t("引用份额和引用覆盖率都是 0%，这是联网补测的真实数：2026-12-17 用智谱 GLM 联网版同 12 题 × 每题 3 次采了 36 条回答、360 条引用，自有官网被引 0 条（0/360）、引用自有官网的回答 0 条（0/36）；同业 A/B/C 和股份行官网同样 0 条。千问联网版回答带引用角标但接口不回传来源链接（兼容模式限制，已改原生接口待复测），本轮引用口径只算 GLM 联网，与记忆采样分开不混算。事实准确率带星号：只抽查了 3 条说法，样本小，只作信号。", "Citation share and coverage are both 0%, measured in a browsing run: on 2026-12-17, Zhipu GLM with web search answered the same 12 questions x 3 samples — 36 answers, 360 citations, zero from the bank's own site (0/360) and zero answers citing it (0/36). Peers A/B/C and the joint-stock peer also scored zero. Qwen search answers carry citation markers but its compatible-mode API does not return source links (switched to the native endpoint, to be retested), so this citation basis is GLM search only, kept separate from memory sampling. Fact accuracy carries an asterisk: only 3 claims spot-checked.")}</p>
+<p>${t("引用份额和引用覆盖率都是 0%，这是联网补测的真实数：2026-12-17 用智谱 GLM 联网版和通义千问联网版同 12 题 × 每题 3 次采了 72 条回答（GLM 36 条、千问 36 条）、671 条引用（GLM 360 条、千问 311 条），自有官网被引 0 条（0/671）、引用自有官网的回答 0 条（0/72）；分引擎看 GLM 0/360、千问 0/311，同业 A/B/C 和股份行官网同样 0 条。联网口径与记忆采样分开不混算。事实准确率带星号：只抽查了 3 条说法，样本小，只作信号。", "Citation share and coverage are both 0%, measured in a browsing run: on 2026-12-17, Zhipu GLM search and Qwen search answered the same 12 questions x 3 samples — 72 answers (GLM 36, Qwen 36), 671 citations (GLM 360, Qwen 311), zero from the bank's own site (0/671) and zero answers citing it (0/72). By engine: GLM 0/360, Qwen 0/311. Peers A/B/C and the joint-stock peer also scored zero. Browsing basis is kept separate from memory sampling. Fact accuracy carries an asterisk: only 3 claims spot-checked.")}</p>
 <div class="home-dims" aria-label="${t("五维评分", "Five-dimension scores")}">${dimRows}</div>
 <p>${t("五维由实测推导，总分是五维平均约 56。技术可读性 30 分是短板：地基三样全 404。信任信号 80 分靠品牌记忆撑着——品牌够大，但解释权不在自己手里。", "The five dimensions are derived from the measurements; the headline is their average, about 56. Technical readability at 30 is the weak leg: all three foundation files return 404. Trust signals at 80 rest on brand memory — the brand is big, but it does not hold the right to explain itself.")}</p>
 <div class="home-monitor">
@@ -258,12 +258,12 @@ return `<section${id ? ` id="${id}"` : ""} class="wrap section home-sample">
 </div>
 <div class="home-monitor">
 <h3>${t("联网引用深挖：AI 联网时引谁", "Browsing citations: who gets cited")}</h3>
-<p>${t("智谱 GLM 联网补测（2026-12-17，12 题 × 3 次，36 条回答全部提及该行，360 条引用、65 个域名）：自有官网 0 条，同业 A/B/C 与股份行官网也 0 条。信源权威分级：目录/营销/其他站 228 条（63%）、媒体/内容平台 69 条（19%）、问答/经验站 63 条（18%）、机构与银行官网 0 条。被引域名前三：今日头条 45 条、某理财资讯站 39 条、百度知道 27 条。AI 联网回答银行问题，引的全是第三方拼凑内容，官方口径一条没有——这就是地基三件套和标准答案卡要解决的问题。", "Zhipu GLM browsing run (2026-12-17, 12 questions x 3, all 36 answers mention the bank, 360 citations across 65 domains): zero from the bank's own site, zero from Peers A/B/C or the joint-stock peer. Source authority tiers: directory/marketing/other sites 228 (63%), media/content platforms 69 (19%), Q&A/experience sites 63 (18%), institutions and bank official sites 0. Top cited domains: a news-feed platform 45, a wealth-info site 39, a Q&A site 27. When AIs browse to answer banking questions, every citation is third-party assembly and none is official wording — exactly what the foundation files and answer cards are meant to fix.")}</p>
+<p>${t("联网补测（2026-12-17，智谱 GLM 联网 + 通义千问联网，同 12 题 × 每题 3 次，72 条回答、671 条引用、111 个域名；GLM 36 条回答全部提及该行、360 条引用，千问 36 条回答提及 29 条、311 条引用）：自有官网 0 条，同业 A/B/C 与股份行官网也 0 条。信源权威分级（两引擎合计）：媒体/内容平台 290 条（43%）、目录/营销/其他站 221 条（33%）、问答/经验站 160 条（24%）、该行与同业官网 0 条。分引擎看口味完全不同：GLM 引目录营销站为主（204/360），千问引媒体和问答站为主（294/311）。被引域名前三：今日头条 65 条、百度知道 50 条、某理财资讯站 40 条。AI 联网回答银行问题，引的全是第三方拼凑内容，官方口径一条没有——这就是地基三件套和标准答案卡要解决的问题。", "Browsing run (2026-12-17, Zhipu GLM search + Qwen search, same 12 questions x 3 samples, 72 answers, 671 citations across 111 domains; GLM: all 36 answers mention the bank, 360 citations; Qwen: 29 of 36 mention it, 311 citations): zero from the bank's own site, zero from Peers A/B/C or the joint-stock peer. Source authority tiers (both engines): media/content platforms 290 (43%), directory/marketing/other 221 (33%), Q&A/experience sites 160 (24%), the bank and peer official sites 0. Engine tastes differ sharply: GLM mostly cites directory/marketing sites (204/360), Qwen mostly media and Q&A sites (294/311). Top cited domains: a news-feed platform 65, a Q&A site 50, a wealth-info site 40. When AIs browse to answer banking questions, every citation is third-party assembly and none is official wording — exactly what the foundation files and answer cards are meant to fix.")}</p>
 <ul class="home-attrs">
-<li class="is-neg"><span>${t("目录/营销/其他站", "Directory/marketing/other")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:63%"></span></span><strong>228/360 · 63%</strong></li>
-<li><span>${t("媒体/内容平台", "Media/content platforms")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:19%"></span></span><strong>69/360 · 19%</strong></li>
-<li><span>${t("问答/经验站", "Q&A/experience sites")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:18%"></span></span><strong>63/360 · 18%</strong></li>
-<li class="is-neg"><span>${t("银行官网/机构", "Bank official/institution")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:0%"></span></span><strong>0/360 · 0%</strong></li>
+<li><span>${t("媒体/内容平台", "Media/content platforms")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:43%"></span></span><strong>290/671 · 43%</strong></li>
+<li class="is-neg"><span>${t("目录/营销/其他站", "Directory/marketing/other")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:33%"></span></span><strong>221/671 · 33%</strong></li>
+<li><span>${t("问答/经验站", "Q&A/experience sites")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:24%"></span></span><strong>160/671 · 24%</strong></li>
+<li class="is-neg"><span>${t("该行与同业官网", "Bank and peer official sites")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:0%"></span></span><strong>0/671 · 0%</strong></li>
 </ul>
 </div>
 <div class="home-monitor">

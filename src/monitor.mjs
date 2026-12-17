@@ -51,6 +51,11 @@ export const CATALOG = [
   { id: "doubao", name: { zh: "豆包", en: "Doubao" }, baseUrl: "https://ark.cn-beijing.volces.com/api/v3", keyEnv: "ARK_API_KEY", modelEnv: "ARK_MODEL", search: false },
   { id: "qwen", name: { zh: "通义千问", en: "Qwen" }, baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", keyEnv: "DASHSCOPE_API_KEY", modelEnv: "DASHSCOPE_MODEL", defaultModel: "qwen-plus", search: false },
   { id: "glm", name: { zh: "智谱GLM", en: "GLM" }, baseUrl: "https://open.bigmodel.cn/api/paas/v4", keyEnv: "GLM_API_KEY", modelEnv: "GLM_MODEL", defaultModel: "glm-4-flash", search: false },
+  // Domestic search-backed variants (same keys/models as memory variants).
+  // Qwen: DashScope compatible-mode enable_search + search_options.enable_source.
+  // GLM: tools web_search (enable/search_engine/search_result), sources in top-level web_search[].
+  { id: "qwen-search", baseId: "qwen", name: { zh: "通义千问（联网）", en: "Qwen (search)" }, baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", keyEnv: "DASHSCOPE_API_KEY", modelEnv: "DASHSCOPE_MODEL", defaultModel: "qwen-plus", search: true, searchMode: "qwen" },
+  { id: "glm-search", baseId: "glm", name: { zh: "智谱GLM（联网）", en: "GLM (search)" }, baseUrl: "https://open.bigmodel.cn/api/paas/v4", keyEnv: "GLM_API_KEY", modelEnv: "GLM_MODEL", defaultModel: "glm-4-flash", search: true, searchMode: "glm" },
 ];
 
 const toolRuns = new Map();
@@ -73,9 +78,9 @@ export function enabledProviders(env = process.env) {
     if (!key || !model) return null;
     const search = Boolean(item.search) || /search/i.test(model);
     return {
-      id: item.id, name: item.name, baseUrl: String(env[`${item.id.toUpperCase()}_BASE_URL`] || env.DASHSCOPE_BASE_URL && item.id === "qwen" ? (env[`${item.id.toUpperCase()}_BASE_URL`] || env.DASHSCOPE_BASE_URL) : item.baseUrl), model, key, search,
+      id: item.id, baseId: item.baseId || item.id, searchMode: item.searchMode || "", name: item.name, baseUrl: String(env[`${(item.baseId || item.id).toUpperCase()}_BASE_URL`] || (env.DASHSCOPE_BASE_URL && (item.baseId || item.id) === "qwen") ? (env[`${(item.baseId || item.id).toUpperCase()}_BASE_URL`] || env.DASHSCOPE_BASE_URL) : item.baseUrl), model, key, search,
       collection: search ? "search" : "memory",
-      creditWeight: engineWeight(item.id, search),
+      creditWeight: engineWeight(item.baseId || item.id, search),
     };
   }).filter(Boolean);
 }
@@ -187,7 +192,42 @@ function logChatFail(status, finishReason, providerId = "", detail = "") {
 function requestBody(provider, base, tokenField, maxTokens) {
   const body = { ...base, [tokenField]: maxTokens };
   if (provider?.id === "deepseek") body.thinking = { type: "disabled" };
+  if (provider?.searchMode === "qwen") {
+    body.enable_search = true;
+    body.search_options = { enable_source: true, enable_citation: true, forced_search: true };
+  }
+  if (provider?.searchMode === "glm") {
+    body.tools = [{ type: "web_search", web_search: { enable: true, search_engine: "search_std", search_result: true, count: 10 } }];
+  }
   return body;
+}
+
+// Citation URLs from search-backed responses, tolerant across providers:
+// Perplexity citations/search_results, GLM web_search[].link,
+// Qwen search_info.search_results[].url (top-level or output.*),
+// message annotations, and URLs printed in the answer text.
+export function extractCitations(json, content = "") {
+  const urls = [];
+  const push = (value) => {
+    const url = String(value || "").trim().replace(/[.,;]+$/, "");
+    if (/^https?:\/\//i.test(url)) urls.push(url);
+  };
+  const fromList = (list) => { for (const item of list || []) push(typeof item === "string" ? item : item?.url || item?.link); };
+  fromList(json?.citations);
+  fromList(json?.search_results);
+  fromList(json?.web_search);
+  fromList(json?.search_info?.search_results);
+  fromList(json?.output?.search_info?.search_results);
+  for (const choice of json?.choices || []) {
+    fromList(choice?.message?.annotations);
+    fromList(choice?.search_info?.search_results);
+  }
+  for (const item of json?.output || []) {
+    if (item?.type === "search_results") fromList(item.results);
+    if (item?.type === "web_search_call") fromList(item.action?.sources);
+  }
+  for (const match of String(content || "").matchAll(/https?:\/\/[^\s"'<>)\]]+/g)) push(match[0]);
+  return [...new Set(urls)].slice(0, 30);
 }
 
 async function postChat(url, key, body, fetchImpl, timeoutMs) {
@@ -270,10 +310,10 @@ async function askOnce(provider, question, fetchImpl, deadline, context = "") {
     });
   } catch (err) {
     logChatFail(0, "exception", provider.id, String(err && err.message || err));
-    return "";
+    return null;
   }
-  if (!result.ok) return "";
-  return result.content;
+  if (!result.ok) return null;
+  return { content: result.content, citations: extractCitations(result.json, result.content) };
 }
 
 export async function runMonitor({ input, providers, fetchImpl = fetch }) {
@@ -292,17 +332,24 @@ export async function runMonitor({ input, providers, fetchImpl = fetch }) {
       const result = settled[cursor];
       cursor += 1;
       if (!result || result.status !== "fulfilled" || !result.value) {
-        return { question, ok: false, mentioned: false, excerpt: "", competitors: [], cited: false, preview: "" };
+        return { question, ok: false, mentioned: false, excerpt: "", competitors: [], cited: false, citations: [], preview: "" };
       }
-      const read = analyze(result.value, input);
+      const answer = typeof result.value === "string" ? result.value : result.value.content;
+      const citations = typeof result.value === "string" ? [] : result.value.citations || [];
+      const read = analyze(answer, input);
+      const host = String(input.domain || "").trim().toLowerCase().replace(/^www\./, "");
+      const citedByUrl = Boolean(host) && citations.some((url) => {
+        try { const h = new URL(url).hostname.toLowerCase().replace(/^www\./, ""); return h === host || h.endsWith(`.${host}`); } catch { return false; }
+      });
       return {
         question,
         ok: true,
         mentioned: read.mentioned,
         excerpt: read.excerpt,
         competitors: read.competitors,
-        cited: read.cited,
-        preview: result.value.slice(0, 400),
+        cited: read.cited || citedByUrl,
+        citations,
+        preview: answer.slice(0, 400),
       };
     });
     const answered = questions.filter((item) => item.ok);

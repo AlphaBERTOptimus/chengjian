@@ -17,7 +17,6 @@ import { crawlerToolEnabled, probeCrawlers } from "./crawler-probe.mjs";
 import { copy } from "./ui/copy.mjs";
 import { renderDoc, renderPage } from "./ui/page.mjs";
 import { renderCaseIcbc } from "./ui/case-page.mjs";
-import { sampleModels } from "./sample.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
 import { openStore } from "./store.mjs";
 import { createWatchRoutes } from "./watch-http.mjs";
@@ -380,9 +379,14 @@ const server = createServer(async (req, res) => {
       });
       return;
     }
-    if (req.method === "GET" && ["/", "/en", "/en/", "/tw", "/tw/", "/sample", "/sample/", "/en/sample", "/en/sample/", "/tw/sample", "/tw/sample/"].includes(path)) {
+    if (req.method === "GET" && ["/sample", "/sample/", "/en/sample", "/en/sample/", "/tw/sample", "/tw/sample/"].includes(path)) {
+      const prefix = path.startsWith("/en") ? "/en" : path.startsWith("/tw") ? "/tw" : "";
+      send(res, 302, "", { Location: `${prefix}/case/icbc`, "Cache-Control": "no-store" });
+      return;
+    }
+    if (req.method === "GET" && ["/", "/en", "/en/", "/tw", "/tw/"].includes(path)) {
       const lang = langOfPath(path);
-      const sample = path.includes("/sample") ? sampleModels(lang) : null;
+      const sample = null;
       const nonce = randomBytes(16).toString("base64");
       const html = renderPage({
         lang,

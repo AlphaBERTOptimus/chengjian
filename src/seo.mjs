@@ -41,8 +41,6 @@ export function sitemapXml(site) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${site}/</loc></url>
   <url><loc>${site}/en/</loc></url>
-  <url><loc>${site}/sample</loc></url>
-  <url><loc>${site}/en/sample</loc></url>
   <url><loc>${site}/case/icbc</loc></url>
   <url><loc>${site}/en/case/icbc</loc></url>
   <url><loc>${site}/about</loc></url>
@@ -70,7 +68,6 @@ export function sitemapXml(site) {
   <url><loc>${site}/tools</loc></url>
   <url><loc>${site}/en/tools</loc></url>
   <url><loc>${site}/tw/</loc></url>
-  <url><loc>${site}/tw/sample</loc></url>
   <url><loc>${site}/tw/case/icbc</loc></url>
   <url><loc>${site}/tw/about</loc></url>
   <url><loc>${site}/tw/contact</loc></url>
@@ -99,12 +96,11 @@ export function llmsTxt(site) {
 
 ## 页面
 
-- [中文](${site}/): 免费检测、示例报告、价格和问答
+- [中文](${site}/): 免费检测、真实案例、价格和问答
 - [繁體中文](${site}/tw/): 港澳台繁體版
 - [English](${site}/en/): English version
 - [免费工具](${site}/tools): 品牌、引用、问题和情感这些免费工具
 - [Free tools](${site}/en/tools): the same tools in English
-- [虚构示例](${site}/sample): 远帆照明，不是客户，没有真实抓取
 - [真实案例](${site}/case/icbc): 某国有大行 GEO 诊断，12 个问题 × 4 家国内 AI 实测，口径逐项标注
 - [关于澄见](${site}/about): 给外贸公司看品牌会不会被提到，以及网页该改哪一句
 - [联系](${site}/contact): 邮箱和复制按钮

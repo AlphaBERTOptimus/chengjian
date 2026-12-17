@@ -114,7 +114,7 @@ check("plan field alone does not grant a paid plan",
 
 // --- Stripe 结账与 webhook（mock fetch，不发真实请求）---
 const user = registered.user;
-const project = blankProject({ brand: "远帆照明", ownerId: user.id, language: "zh" });
+const project = blankProject({ brand: "测试品牌", ownerId: user.id, language: "zh" });
 await store.saveProject(project);
 let stripeBody = "";
 const billing = createBilling({

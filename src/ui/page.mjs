@@ -2,8 +2,7 @@ import { copy } from "./copy.mjs";
 import { bankStats } from "../question-bank.mjs";
 import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
-import { sampleOpportunities } from "../opportunity.mjs";
-import { renderOpportunityCards } from "./opportunity-card.mjs";
+import { renderCaseReport } from "./case-report.mjs";
 
 export function langPrefix(lang) {
   return lang === "en" ? "/en" : lang === "tw" ? "/tw" : "";
@@ -148,28 +147,26 @@ function demoRows(rows) {
 
 function demoCard(lang, id) {
   const zh = lang !== "en";
-  const tag = zh ? "示例" : "Sample";
-  const brand = zh ? "远帆照明" : "Yuanfan Lighting";
+  const tag = zh ? "真实案例" : "Real case";
+  const brand = zh ? "某国有大行" : "A major state-owned bank";
   let body = "";
   if (id === "geo") {
-    body = `<p class="demo-kicker">${escapeText(zh ? "买家问：靠谱的中国 LED 灯具供应商有哪些" : "A buyer asks: Best LED lighting manufacturers in China for wholesale")}</p>${demoRows([
-      ["ChatGPT", zh ? "出现 4/5 · 第 1 个提到" : "Shown 4/5 · mentioned 1st", "m80"],
-      ["DeepSeek", zh ? "出现 3/5 · 第 2 个提到" : "Shown 3/5 · mentioned 2nd", "m60"],
-      [zh ? "豆包" : "Doubao", zh ? "出现 2/5 · 第 3 个提到" : "Shown 2/5 · mentioned 3rd", "m40"],
-      ["Kimi", zh ? "出现 5/5 · 第 1 个提到" : "Shown 5/5 · mentioned 1st", "m100"],
+    body = `<p class="demo-kicker">${escapeText(zh ? "12 个银行问题 × 4 家国内 AI 实测提及" : "12 banking questions x 4 Chinese AIs, measured mentions")}</p>${demoRows([
+      ["DeepSeek", zh ? "提到 27/36" : "Mentioned 27/36", "m60"],
+      [zh ? "豆包" : "Doubao", zh ? "提到 16/30" : "Mentioned 16/30", "m40"],
+      [zh ? "智谱 GLM" : "Zhipu GLM", zh ? "提到 35/36" : "Mentioned 35/36", "m90"],
+      [zh ? "通义千问" : "Qwen", zh ? "提到 19/36" : "Mentioned 19/36", ""],
     ])}`;
   } else if (id === "brand") {
     body = `<p class="demo-kicker">${escapeText(brand)}</p>${demoRows([
-      ["ChatGPT", zh ? "提到了" : "Mentioned"],
-      ["DeepSeek", zh ? "没提到" : "Not mentioned"],
-      [zh ? "豆包" : "Doubao", zh ? "提到了" : "Mentioned"],
-      ["Kimi", zh ? "提到了，排在竞品前面" : "Mentioned, ahead of the competitor"],
+      [zh ? "综合提及率" : "Overall mention rate", "70.3%（97/138）"],
+      [zh ? "首位提及率" : "Named first", "41.3%（57/138）"],
+      [zh ? "前三提及率" : "In top three", "69.6%（96/138）"],
     ])}`;
   } else if (id === "cite") {
-    body = `<p class="demo-kicker">${escapeText(zh ? "回答里引用的网页" : "Pages cited in the answer")}</p>${demoRows([
-      ["yuanfan-lighting.example/products", zh ? "你的网站" : "Your site"],
-      ["trade-notes.example/led-factories", zh ? "别人的网站" : "Someone else's site"],
-      ["haijia-lighting.example", zh ? "别人的网站" : "Someone else's site"],
+    body = `<p class="demo-kicker">${escapeText(zh ? "本轮记忆采样：AI 不联网、无引用" : "This run is memory sampling: no browsing, no citations")}</p>${demoRows([
+      [zh ? "引用份额（自有）" : "Citation share (own)", zh ? "0%，联网后测" : "0%, measure after browsing"],
+      [zh ? "官网地基文件" : "Site foundation files", zh ? "三个全 404" : "All three return 404"],
     ])}`;
   } else if (id === "fakebot") {
     body = demoRows([
@@ -178,29 +175,29 @@ function demoCard(lang, id) {
     ]);
   } else if (id === "prompts") {
     const questions = zh
-      ? ["靠谱的中国 LED 灯具供应商有哪些", "LED 灯具最小起订量一般是多少", "远帆照明有哪些认证", "远帆照明和海岬照明差在哪", "LED 灯具交期怎么问"]
-      : ["Best LED lighting manufacturers in China for wholesale", "What is a typical minimum order for LED lighting", "Which certificates does Yuanfan Lighting hold", "Yuanfan Lighting versus Haijia Lighting", "How to ask about the lead time"];
+      ? ["工资卡办哪家银行好", "信用卡年费和权益怎么查", "存款利率在哪里看", "跨境汇款手续费多少", "手机银行转账限额是多少"]
+      : ["Which bank is best for a salary card", "How to check card annual fees and benefits", "Where to see deposit rates", "Cross-border remittance fees", "Mobile banking transfer limits"];
     body = `<ol class="demo-questions">${questions.map((item) => `<li>${escapeText(item)}</li>`).join("")}</ol>`;
   } else if (id === "intent") {
     body = demoRows(zh
-      ? [["LED 灯具最小起订量是多少", "想下单"], ["远帆照明和海岬照明怎么选", "在比较"], ["远帆照明官网", "找官网"]]
-      : [["What is the minimum order for LED lighting", "Ready to order"], ["Yuanfan Lighting or Haijia Lighting", "Comparing"], ["Yuanfan Lighting site", "Looking for the site"]]);
+      ? [["工资卡办哪家银行好", "选型推荐"], ["跨境汇款手续费多少", "交易条件"], ["这家银行靠谱吗", "品牌信任"]]
+      : [["Which bank for a salary card", "Shortlist"], ["Cross-border remittance fees", "Transaction terms"], ["Is this bank reliable", "Brand trust"]]);
   } else if (id === "sentiment") {
-    body = `<p class="demo-kicker">${escapeText(brand)}</p><div class="mix" aria-hidden="true"><span class="pos"></span><span class="mid"></span><span class="neg"></span></div><p class="demo-mix-label">${escapeText(zh ? "夸奖 62% · 平平带过 28% · 批评 10%" : "Praise 62% · passing note 28% · criticism 10%")}</p><p class="demo-quote">${escapeText(zh ? "「灯很稳，就是交期久。」夸奖" : "“The lamps are steady, but the lead time is long.” Praise")}</p>`;
+    body = `<p class="demo-kicker">${escapeText(brand)}</p><p class="demo-mix-label">${escapeText(zh ? "情感正向为主：网点多、种类多（抽查属实），额度稳（待核）" : "Mostly positive: many branches and a wide range (verified); stable limits (to verify)")}</p>`;
   } else if (id === "score") {
-    body = `<div class="demo-score"><div class="demo-ring"><span>72</span></div><div><p class="demo-kicker">${escapeText(zh ? "先改简介，再补买家常问的那几个问题" : "Rewrite the summary first, then add the questions buyers ask")}</p>${demoRows([[zh ? "标题" : "Title", "80", "m80"], [zh ? "简介" : "Summary", "45", "m45 gold"], [zh ? "能不能被读到" : "Can it be read", "90", "m90"]])}</div></div>`;
+    body = `<div class="demo-score"><div class="demo-ring"><span>56</span></div><div><p class="demo-kicker">${escapeText(zh ? "五维平均约 56，先补官网地基" : "Five-dimension average about 56; fix the site foundation first")}</p>${demoRows([[zh ? "AI 可见度" : "AI visibility", "70", "m80"], [zh ? "技术可读性" : "Technical readability", "30", "m40 gold"], [zh ? "信任信号" : "Trust signals", "80", "m80"]])}</div></div>`;
   } else if (id === "structure") {
     body = demoRows(zh
-      ? [["标题", "写清楚了"], ["简介", "太短，买家看不出你卖什么"], ["大标题", "有"], ["买家常问的问题", "页面上还没有"]]
-      : [["Title", "Clear"], ["Summary", "Too short to see what you sell"], ["Main heading", "Present"], ["Questions buyers ask", "Not on the page yet"]]);
+      ? [["结构化名片", "首页 0 个"], ["页面标识", "canonical/hreflang 0"], ["问答层", "无标准答案页"]]
+      : [["Structured identity card", "None on homepage"], ["Page identity", "Zero canonical/hreflang"], ["Q&A layer", "No standard-answer pages"]]);
   } else if (id === "tech") {
     body = demoRows(zh
-      ? [["网站地图", "能打开"], ["正本网址", "已经写成一个网址"], ["关于和联系", "页脚里有"]]
-      : [["Site map", "Opens"], ["The page's own address", "Written as one address"], ["About and contact", "In the footer"]]);
+      ? [["爬虫规则文件", "404"], ["页面地图", "404"], ["AI 简介卡", "404"]]
+      : [["Crawler-rules file", "404"], ["Page map", "404"], ["AI summary card", "404"]]);
   } else if (id === "export") {
-    body = `<p class="demo-kicker">${escapeText(zh ? "和上次对照" : "Compared with last time")}</p>${demoRows(zh
-      ? [["简介改清楚了", "已改好"], ["补上买家常问的问题", "还没改"], ["联系方式放到页脚", "已改好"]]
-      : [["Summary is clearer", "Done"], ["Add the questions buyers ask", "Not yet"], ["Contact details in the footer", "Done"]])}`;
+    body = `<p class="demo-kicker">${escapeText(zh ? "复测安排" : "Retest plan")}</p>${demoRows(zh
+      ? [["地基补齐后 2 周", "同口径复测"], ["每题问 3 次", "每周采样建基线"]]
+      : [["2 weeks after the foundation", "Retest on the same basis"], ["3 samples per question", "Weekly baseline"]])}`;
   }
   return `<figure class="demo-card" data-demo="${escapeText(id)}"><span class="demo-tag">${escapeText(tag)}</span>${body}</figure>`;
 }
@@ -240,254 +237,18 @@ function featureGrid(text, lang, crawlerTool) {
 function heroPreview(lang) {
   const zh = lang !== "en";
   const rows = zh
-    ? [["ChatGPT", "第 2 提到"], ["Perplexity", "第 1 提到"], ["Gemini", "没提到"], ["DeepSeek", "第 1 提到"]]
-    : [["ChatGPT", "Mentioned 2nd"], ["Perplexity", "Mentioned 1st"], ["Gemini", "Not mentioned"], ["DeepSeek", "Mentioned 1st"]];
+    ? [["DeepSeek", "提到 27/36"], ["豆包", "提到 16/30"], ["智谱 GLM", "提到 35/36"], ["通义千问", "提到 19/36"]]
+    : [["DeepSeek", "Mentioned 27/36"], ["Doubao", "Mentioned 16/30"], ["Zhipu GLM", "Mentioned 35/36"], ["Qwen", "Mentioned 19/36"]];
   return `<aside class="hero-preview">
-    <p class="hero-preview__tag"><span class="stamp">${zh ? "示例" : "Sample"}</span> ${escapeText(zh ? "远帆照明" : "Yuanfan Lighting")}</p>
-    <p class="hero-preview__ask">${escapeText(zh ? "买家问：靠谱的中国 LED 灯具供应商有哪些" : "A buyer asks: Best LED lighting manufacturers in China for wholesale")}</p>
+    <p class="hero-preview__tag"><span class="stamp">${zh ? "真实案例" : "Real case"}</span> ${escapeText(zh ? "某国有大行" : "A major state-owned bank")}</p>
+    <p class="hero-preview__ask">${escapeText(zh ? "12 个银行问题 × 4 家国内 AI，综合提及率 70.3%" : "12 banking questions x 4 Chinese AIs; 70.3% overall mention rate")}</p>
     <ul>${rows.map(([name, value]) => `<li><span>${escapeText(name)}</span><strong>${escapeText(value)}</strong></li>`).join("")}</ul>
-    <p class="hero-preview__fix"><span>${zh ? "先改这一条" : "Change this first"}</span> ${escapeText(zh ? "产品页没写认证和最小起订量。" : "The product page does not name the certificates or the minimum order.")}</p>
+    <p class="hero-preview__fix"><span>${zh ? "先改这一条" : "Change this first"}</span> ${escapeText(zh ? "官网地基三件套全是 404，AI 没有目录可读。" : "The site's three foundation files all return 404; AIs have no directory to read.")}</p>
   </aside>`;
 }
 
 function homeSample(lang) {
-  const zh = lang !== "en";
-  const t = (a, b) => (zh ? a : b);
-  // Fictional sample, internally consistent: 12 questions x 5 AIs x 3 samples
-  // = 180 answers; mentions 74/113/68 sum to 255 (SOV 29/44/27); engine and
-  // funnel splits each sum to 74; 96 citations split 18/47/35; five
-  // dimensions average to the 72 headline.
-  const dimensions = [
-    [t("AI 可见度", "AI visibility"), 58, t("海岬 82 · 差 24", "Haijia 82 · 24 behind")],
-    [t("内容完整度", "Content completeness"), 64, t("海岬 82 · 差 18", "Haijia 82 · 18 behind")],
-    [t("技术可读性", "Technical readability"), 88, t("海岬 84 · 领先 4", "Haijia 84 · 4 ahead")],
-    [t("信任信号", "Trust signals"), 71, t("海岬 80 · 差 9", "Haijia 80 · 9 behind")],
-    [t("转化路径", "Inquiry path"), 79, t("海岬 85 · 差 6", "Haijia 85 · 6 behind")],
-  ];
-  const dimRows = dimensions.map(([name, score, gap]) => `<div class="home-dim">
-        <span class="home-dim__name">${escapeText(name)}</span>
-        <span class="home-dim__bar" aria-hidden="true"><span style="width:${score}%"></span></span>
-        <strong>${score}</strong>
-        <small>${escapeText(gap)}</small>
-      </div>`).join("");
-  const kpis = [
-    [t("提及率", "Mention rate"), "41%", t("▲ 较上期 +3pt", "▲ +3pt vs last run"), "up"],
-    [t("声量份额", "Share of voice"), "29%", t("▼ 较上期 −2pt · 海岬 44%", "▼ −2pt · Haijia 44%"), "down"],
-    [t("平均提及位置", "Avg. position"), "2.6", t("▲ 上期 2.8 · 海岬 1.8", "▲ was 2.8 · Haijia 1.8"), "up"],
-    [t("首位提及率", "Named first"), "12%", t("22/180 条 · 海岬 31%", "22 of 180 · Haijia 31%"), ""],
-    [t("前三提及率", "In top three"), "31%", t("56/180 条 · 海岬 54%", "56 of 180 · Haijia 54%"), ""],
-    [t("引用份额（自有）", "Citation share (own)"), "18%", t("17/96 个被引页面", "17 of 96 cited pages"), "down"],
-    [t("引用覆盖率（自有）", "Citation coverage (own)"), "14%", t("联网回答 15/108 条 · 海岬 35%", "15 of 108 browsing answers · Haijia 35%"), "down"],
-    [t("情感倾向", "Sentiment"), t("正 46%", "46% positive"), t("中 38% · 负 16%（n=74）", "38% neutral · 16% negative (n=74)"), ""],
-    [t("事实准确率", "Fact accuracy"), "82%", t("核对 61 条说法，11 条错/过时", "61 claims checked, 11 wrong or stale"), "down"],
-  ];
-  const kpiRows = kpis.map(([name, value, note, dir]) => `<div class="home-kpi">
-        <span>${escapeText(name)}</span><strong>${escapeText(value)}</strong>
-        <small class="${dir ? `is-${dir}` : ""}">${escapeText(note)}</small>
-      </div>`).join("");
-  const rivals = [
-    [t("远帆照明（你）", "Yuanfan Lighting (you)"), "41%", "2.6", "29%", "12%", "18%"],
-    [t("海岬照明", "Haijia Lighting"), "63%", "1.8", "44%", "31%", "47%"],
-    [t("北礁照明", "Beijiao Lighting"), "38%", "2.9", "27%", "9%", "—"],
-  ];
-  const rivalRows = rivals.map((r, i) => `<tr${i === 0 ? ' class="is-you"' : ""}><th scope="row">${escapeText(r[0])}</th>${r.slice(1).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("");
-  const engines = [
-    ["Perplexity", t("联网 · 带引用", "Browsing · cites"), "53%", "2.1", t("正 58%", "58% pos."), "7"],
-    ["ChatGPT", t("联网 · 带引用", "Browsing · cites"), "44%", "2.4", t("正 50%", "50% pos."), "6"],
-    ["Gemini", t("联网 · 带引用", "Browsing · cites"), "36%", "2.9", t("正 38%", "38% pos."), "4"],
-    ["DeepSeek", t("模型记忆 · 无引用", "Model memory · no cites"), "42%", "2.7", t("正 47%", "47% pos."), "—"],
-    [t("豆包", "Doubao"), t("模型记忆 · 无引用", "Model memory · no cites"), "31%", "3.0", t("正 36%", "36% pos."), "—"],
-  ];
-  const engineRows = engines.map((r) => `<tr><th scope="row">${escapeText(r[0])}</th><td>${escapeText(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td><td>${escapeText(r[4])}</td><td>${r[5]}</td></tr>`).join("");
-  const funnel = [
-    [t("找供应商（认知）", "Finding suppliers"), "3", "56%", t("还行", "Holding up")],
-    [t("选型比较", "Comparing makers"), "3", "49%", t("海岬常排第一", "Haijia usually first")],
-    [t("认证 / 起订量 / 交期（下单前）", "Certificates / MOQ / lead time"), "4", "20%", t("最弱 · 离询盘最近", "Weakest · closest to inquiry")],
-    [t("品牌信任（靠谱吗）", "Brand trust"), "2", "50%", t("位置靠后 3.1", "Position lags at 3.1")],
-  ];
-  const funnelRows = funnel.map((r, i) => `<tr${i === 2 ? ' class="is-weak"' : ""}><th scope="row">${escapeText(r[0])}</th><td>${r[1]}</td><td>${r[2]}</td><td>${escapeText(r[3])}</td></tr>`).join("");
-  const attrs = [
-    [t("性价比高", "Good value"), "18", "pos"], [t("品类齐全", "Wide range"), "14", "pos"],
-    [t("交期不明确", "Lead time unclear"), "11", "neg"], [t("认证信息缺失", "Certificates not stated"), "9", "neg"],
-    [t("工厂实力不明", "Factory unclear"), "7", "neg"],
-  ];
-  const attrRows = attrs.map(([name, n, kind]) => `<li class="is-${kind}"><span>${escapeText(name)}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:${Math.round(Number(n) / 18 * 100)}%"></span></span><strong>${n}${zh ? " 次" : ""}</strong></li>`).join("");
-  const tech = [
-    [t("AI 爬虫可达性", "AI crawler access"), t("询盘页对 GPTBot 关闭", "Inquiry page blocks GPTBot"), "42", "bad"],
-    [t("结构化数据", "Structured data"), t("无 Product / Organization 标记", "No Product / Organization markup"), "35", "bad"],
-    [t("内容完整度", "Content completeness"), t("认证、MOQ、交期字段缺失", "Certificate, MOQ, lead-time fields missing"), "64", "warn"],
-    [t("实体信息一致性", "Entity consistency"), t("公司名/地址三处写法不一", "Name and address differ in 3 places"), "58", "warn"],
-    [t("页面新鲜度", "Page freshness"), t("产品页 14 个月未更新", "Product pages untouched for 14 months"), "47", "warn"],
-    [t("静态可读性", "Static readability"), t("正文服务端渲染，AI 可直接读", "Server-rendered text, AI-readable"), "88", "good"],
-  ];
-  const techRows = tech.map(([name, note, score, kind]) => `<tr><th scope="row">${escapeText(name)}</th><td>${escapeText(note)}</td><td><span class="home-tech is-${kind}">${score}</span></td></tr>`).join("");
-  const cards = renderOpportunityCards(sampleOpportunities(zh), zh);
-  // Four-week trend, fictional: mention rate 34/37/39/41, SOV 26/27/28/29.
-  const trend = `<svg class="home-trend" viewBox="0 0 320 110" role="img" aria-label="${zh ? "近 4 周提及率 34% 升到 41%，声量份额 26% 升到 29%" : "Mention rate up from 34% to 41% over 4 weeks, share of voice 26% to 29%"}">
-      <polyline points="20,78 113,66 207,58 300,50" fill="none" stroke="var(--lime)" stroke-width="3"/>
-      <polyline points="20,92 113,88 207,84 300,80" fill="none" stroke="#b9c0c7" stroke-width="3"/>
-      ${[["20", "78", "34%"], ["300", "50", "41%"], ["300", "80", "29%"]].map(([x, y, v]) => `<text x="${x}" y="${Number(y) - 8}" text-anchor="middle" font-size="12" fill="currentColor">${v}</text>`).join("")}
-    </svg>`;
-  return `<section id="home-sample" class="wrap section home-sample">
-    <p class="kicker">${zh ? "示例报告" : "Sample report"}</p>
-    <h2>${zh ? "一份报告，只回答三件事" : "One report, three answers"}</h2>
-    <p>${zh ? "远帆照明是编出来的，不是真实客户。海岬照明、北礁照明也是编的。下面是付费报告的缩略版，数字为虚构示例。" : "Yuanfan Lighting is invented. Haijia Lighting and Beijiao Lighting are invented too. Below is a shortened paid report; the numbers are fictional."}</p>
-    <div class="home-report">
-      <header class="home-report__top">
-        <div>
-          <p class="stamp">${zh ? "示例" : "Sample"}</p>
-          <h3>${escapeText(zh ? "远帆照明 · 网站诊断" : "Yuanfan Lighting · site check")}</h3>
-          <p class="home-report__sub">${zh ? "目标市场：美国 · 英文提问 · 本轮 12 个买家问题 × 5 家 AI × 每题问 3 次 = 180 条回答" : "Target market: United States · asked in English · this run: 12 buyer questions × 5 AIs × 3 samples each = 180 answers"}</p>
-        </div>
-        <div class="home-score" role="img" aria-label="72 / 100"><p class="home-score__num"><span>72</span><small>/100</small></p></div>
-      </header>
-      <div class="home-kpis" aria-label="${zh ? "核心指标" : "Headline metrics"}">${kpiRows}</div>
-      <div class="home-dims" aria-label="${zh ? "总分拆解" : "Score breakdown"}">${dimRows}</div>
-      <div class="home-monitor">
-        <h3>${zh ? "AI 提及实测 · 竞品全景" : "What the AIs said · competitor landscape"}</h3>
-        <p>${zh ? "180 条回答里，远帆被提到 74 次（41%），海岬 113 次（63%），北礁 68 次（38%）。声量份额是三家被提及次数的占比，引用份额是被引页面里各家官网的占比。" : "Across 180 answers Yuanfan was mentioned 74 times (41%), Haijia 113 (63%), Beijiao 68 (38%). Share of voice splits all mentions; citation share splits cited pages by whose site they are on."}</p>
-        <div class="home-table-wrap"><table class="home-table">
-          <thead><tr><th scope="col">${zh ? "品牌" : "Brand"}</th><th scope="col">${zh ? "提及率" : "Mention rate"}</th><th scope="col">${zh ? "平均位置" : "Avg. position"}</th><th scope="col">${zh ? "声量份额" : "Share of voice"}</th><th scope="col">${zh ? "首位率" : "Named first"}</th><th scope="col">${zh ? "引用份额" : "Citation share"}</th></tr></thead>
-          <tbody>${rivalRows}</tbody>
-        </table></div>
-        <p class="home-gap">${zh ? "竞品胜出的问题（海岬被提、远帆缺席最多）：「有 CE 认证的 LED 面板灯厂家」缺席 13/15 条；「500 件起订的灯具工厂」缺席 11/15 条；「美国仓库现货的 LED 供应商」缺席 9/15 条。" : "Where competitors win (Haijia named, Yuanfan absent): “CE-certified LED panel makers” absent in 13 of 15 answers; “lighting factories with 500-pc MOQ” 11 of 15; “LED suppliers with US warehouse stock” 9 of 15."}</p>
-      </div>
-      <details class="home-more">
-        <summary>${zh ? "展开完整示例：分引擎 · 分问题 · 品牌感知 · 引用深挖 · 被替代 · 未知竞品 · 信源权威 · 推荐理由 · AI 引荐 · 技术诊断 · 趋势" : "Expand the full sample: by engine · by question type · brand perception · citations · substitution · untracked rivals · source authority · reasons · AI referrals · technical audit · trend"}</summary>
-        <div class="home-monitor">
-          <h3>${zh ? "按 AI 引擎拆分（每家 36 条回答）" : "By AI engine (36 answers each)"}</h3>
-          <div class="home-table-wrap"><table class="home-table">
-            <thead><tr><th scope="col">AI</th><th scope="col">${zh ? "采集方式" : "Collection"}</th><th scope="col">${zh ? "提及率" : "Mention rate"}</th><th scope="col">${zh ? "平均位置" : "Avg. position"}</th><th scope="col">${zh ? "情感" : "Sentiment"}</th><th scope="col">${zh ? "引用自有页" : "Own pages cited"}</th></tr></thead>
-            <tbody>${engineRows}</tbody>
-          </table></div>
-          <p>${zh ? "联网型 AI 能引用你的页面，改网站立刻见效；模型记忆型靠长期语料，见效慢但更稳定。报告逐家标注，不混算。" : "Browsing AIs can cite your pages, so site fixes show up fast; model-memory AIs rely on long-run corpora — slower, steadier. The report labels each and never blends them silently."}</p>
-        </div>
-        <div class="home-monitor">
-          <h3 id="sample-funnel">${zh ? "按问题意图拆分（买家漏斗）" : "By question intent (buyer funnel)"}</h3>
-          <div class="home-table-wrap"><table class="home-table">
-            <thead><tr><th scope="col">${zh ? "问题类型" : "Question type"}</th><th scope="col">${zh ? "问题数" : "Questions"}</th><th scope="col">${zh ? "提及率" : "Mention rate"}</th><th scope="col">${zh ? "判读" : "Reading"}</th></tr></thead>
-            <tbody>${funnelRows}</tbody>
-          </table></div>
-        </div>
-        <div class="home-monitor">
-          <h3 id="sample-perception">${zh ? "品牌感知：AI 怎么形容远帆" : "Brand perception: how AIs describe Yuanfan"}</h3>
-          <ul class="home-attrs">${attrRows}</ul>
-          <p>${zh ? "正面词靠价格和品类，负面全是「信息缺失」——不是口碑差，是官网没写。被误述三处见下方行动清单第 2 条。" : "Positives are price and range; every negative is missing information, not bad reputation — the site simply does not say it. Three misstated facts are action item 2 below."}</p>
-        </div>
-        <div class="home-monitor">
-          <h3 id="sample-citations">${zh ? "引用来源深挖（96 个被引页面）" : "Citation sources in depth (96 cited pages)"}</h3>
-          <div class="home-cites">
-            <div class="home-cite-bar" aria-hidden="true"><span class="is-own" style="width:18%"></span><span class="is-rival" style="width:47%"></span><span class="is-third" style="width:35%"></span></div>
-            <ul>
-              <li><i class="is-own"></i>${zh ? "远帆自己的页面 18%（平均引用位置 3.8）" : "Yuanfan's own pages 18% (avg. citation position 3.8)"}</li>
-              <li><i class="is-rival"></i>${zh ? "竞品页面 47%（平均位置 1.9，多为带认证表的产品页）" : "Competitor pages 47% (avg. position 1.9, mostly product pages with certificate tables)"}</li>
-              <li><i class="is-third"></i>${zh ? "第三方 35%：行业目录 14% · 媒体测评 7% · 百科 2% · 电商平台 8% · 论坛问答 4%" : "Third-party 35%: trade directories 14% · media reviews 7% · encyclopedia 2% · marketplaces 8% · forums 4%"}</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="home-monitor">
-          <h3>${zh ? "引用覆盖率：多少条回答用了你的页面" : "Citation coverage: how many answers used your pages"}</h3>
-          <p>${zh ? "联网型 AI 共 108 条回答（3 家 × 36 条）。远帆官网被引用的有 15 条，覆盖率 14%；海岬官网被引用 38 条，35%。带任意引用的回答 71 条（66%）。覆盖率和引用份额是两个数：份额看被引页面里你占多少（18%），覆盖率看买家看到的回答里有多少条真正用了你的页面。" : "The browsing AIs gave 108 answers (3 AIs × 36). Yuanfan's site was cited in 15 of them — 14% coverage. Haijia's site was cited in 38, or 35%. Seventy-one answers (66%) cited anything at all. Coverage and citation share differ: share splits cited pages (18% yours); coverage counts answers that actually used your pages."}</p>
-          <ul class="home-attrs">
-            <li class="is-neg"><span>${zh ? "远帆照明" : "Yuanfan Lighting"}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:40%"></span></span><strong>14%</strong></li>
-            <li class="is-pos"><span>${zh ? "海岬照明" : "Haijia Lighting"}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:100%"></span></span><strong>35%</strong></li>
-          </ul>
-        </div>
-        <div class="home-monitor">
-          <h3>${zh ? "被替代率与竞品胜出问题" : "Substitution rate and competitor-win questions"}</h3>
-          <p>${zh ? "被替代率 44%：180 条回答里 79 条竞品出现了、远帆没出现。买家在这些回答里只看到对手。下面是缺席最严重的问题（每题 15 条回答）： " : "Substitution rate 44%: in 79 of 180 answers a competitor appeared and Yuanfan did not — buyers saw only rivals. The worst questions (15 answers each):"}</p>
-          <div class="home-table-wrap"><table class="home-table">
-            <thead><tr><th scope="col">${zh ? "问题" : "Question"}</th><th scope="col">${zh ? "远帆缺席" : "Yuanfan absent"}</th><th scope="col">${zh ? "胜出竞品" : "Winning competitor"}</th><th scope="col">AI</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">${zh ? "有 CE 认证的 LED 面板灯厂家" : "CE-certified LED panel light makers"}</th><td>13/15（87%）</td><td>${zh ? "海岬照明 12 · 北礁照明 5" : "Haijia 12 · Beijiao 5"}</td><td>Perplexity · ChatGPT · Gemini · DeepSeek · ${zh ? "豆包" : "Doubao"}</td></tr>
-              <tr><th scope="row">${zh ? "500 件起订的灯具工厂" : "Lighting factories with 500-pc MOQ"}</th><td>11/15（73%）</td><td>${zh ? "海岬照明 10 · 北礁照明 4" : "Haijia 10 · Beijiao 4"}</td><td>Perplexity · ChatGPT · DeepSeek · ${zh ? "豆包" : "Doubao"}</td></tr>
-              <tr><th scope="row">${zh ? "美国仓库现货的 LED 供应商" : "LED suppliers with US warehouse stock"}</th><td>9/15（60%）</td><td>${zh ? "海岬照明 8 · 北礁照明 6" : "Haijia 8 · Beijiao 6"}</td><td>ChatGPT · Gemini · DeepSeek</td></tr>
-            </tbody>
-          </table></div>
-        </div>
-        <div class="home-monitor">
-          <h3>${zh ? "未知竞品发现：名单外的对手" : "Untracked rivals: competitors off your list"}</h3>
-          <p>${zh ? "回答里还出现了 3 家不在监测名单里的公司（虚构示例）：朗润照明出现 17 条回答、凯途灯饰 11 条、BrightNest Lighting 8 条。它们不进声量份额的分母，所以份额会显得比真实竞争格局好看。建议把朗润照明加入监测名单，下一轮就能看到它的提及率和位置。" : "Three companies outside the tracking list also appeared (fictional sample): Langrun Lighting in 17 answers, Kaitu Lighting in 11, BrightNest Lighting in 8. They are outside the share-of-voice denominator, which flatters your share versus the real field. Add Langrun to the tracking list and the next run will show its mention rate and position."}</p>
-        </div>
-        <div class="home-monitor">
-          <h3 id="sample-authority">${zh ? "信源权威分级（96 个被引页面）" : "Source authority tiers (96 cited pages)"}</h3>
-          <div class="home-cites">
-            <div class="home-cite-bar" aria-hidden="true"><span class="is-own" style="width:9%"></span><span class="is-rival" style="width:47%"></span><span class="is-third" style="width:44%"></span></div>
-            <ul>
-              <li><i class="is-own"></i>${zh ? "权威信源 9%：媒体测评 7% · 百科 2% · 机构 0%（占第三方被引的 26%）" : "Authoritative 9%: media reviews 7% · encyclopedia 2% · institution 0% (26% of third-party citations)"}</li>
-              <li><i class="is-rival"></i>${zh ? "竞品官网 47% · 远帆官网 18%" : "Competitor sites 47% · Yuanfan's site 18%"}</li>
-              <li><i class="is-third"></i>${zh ? "行业目录/平台 22%（目录 14% + 电商 8%）· 社交问答 4%" : "Directories / platforms 22% (directories 14% + marketplaces 8%) · social Q&A 4%"}</li>
-            </ul>
-          </div>
-          <p>${zh ? "AI 回答买家时主要在引用竞品官网和目录，权威媒体和百科几乎没有远帆。目录缺席（行动清单第 5 条）和媒体测评缺席，是引用份额上不去的两个源头。" : "AIs answer buyers mostly from competitor sites and directories; authoritative media and encyclopedias barely mention Yuanfan. Missing directories (action item 5) and missing media coverage are the two roots of the low citation share."}</p>
-        </div>
-        <div class="home-monitor">
-          <h3>${zh ? "推荐理由拆分：AI 为什么推荐" : "Recommendation reasons: why AIs recommend"}</h3>
-          <p>${zh ? "推荐远帆的理由靠价格，推荐海岬的理由靠认证和交期——买家下单前最看重的两件事，远帆都输。" : "Yuanfan is recommended for price; Haijia for certification and lead time — the two things buyers check before ordering, and Yuanfan loses both."}</p>
-          <div class="home-table-wrap"><table class="home-table">
-            <thead><tr><th scope="col">${zh ? "理由" : "Reason"}</th><th scope="col">${zh ? "远帆" : "Yuanfan"}</th><th scope="col">${zh ? "海岬" : "Haijia"}</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">${zh ? "价格/性价比" : "Price / value"}</th><td>32%</td><td>14%</td></tr>
-              <tr><th scope="row">${zh ? "认证齐全" : "Certification"}</th><td>6%</td><td>38%</td></tr>
-              <tr><th scope="row">${zh ? "交期明确/快" : "Clear, fast lead time"}</th><td>9%</td><td>27%</td></tr>
-              <tr><th scope="row">${zh ? "品类齐全" : "Wide range"}</th><td>25%</td><td>11%</td></tr>
-              <tr><th scope="row">${zh ? "工厂实力/出口经验" : "Factory scale / export experience"}</th><td>17%</td><td>10%</td></tr>
-              <tr><th scope="row">${zh ? "服务响应/起订灵活" : "Service / flexible MOQ"}</th><td>11%</td><td>0%</td></tr>
-            </tbody>
-          </table></div>
-          <p>${zh ? "占比为正面理由提及的构成（远帆 56 次、海岬 92 次）。" : "Shares of positive reason mentions (Yuanfan 56, Haijia 92)."}</p>
-        </div>
-        <div class="home-monitor">
-          <h3>${zh ? "AI 引荐流量：真有人从 AI 点进来" : "AI referral traffic: real visits from AI answers"}</h3>
-          <p>${zh ? "官网埋点近 30 天记录 1,575 次访问，其中从 AI 点进来的 126 次，占 8%：Perplexity 52 次、ChatGPT 41 次、Gemini 18 次、豆包 9 次、DeepSeek 6 次。AI 引荐占比从第 1 周的 6% 涨到最近一周的 9%。普通访问里搜索 640 次、社交 210 次、直接打开 430 次。" : "The site tag recorded 1,575 visits in 30 days; 126 arrived from an AI (8%): Perplexity 52, ChatGPT 41, Gemini 18, Doubao 9, DeepSeek 6. The AI-referred share rose from 6% in week one to 9% in the latest week. Other visits: search 640, social 210, direct 430."}</p>
-          <ul class="home-attrs">
-            <li class="is-pos"><span>Perplexity</span><span class="home-attr__bar" aria-hidden="true"><span style="width:100%"></span></span><strong>52${zh ? " 次" : ""}</strong></li>
-            <li class="is-pos"><span>ChatGPT</span><span class="home-attr__bar" aria-hidden="true"><span style="width:79%"></span></span><strong>41${zh ? " 次" : ""}</strong></li>
-            <li class="is-pos"><span>Gemini</span><span class="home-attr__bar" aria-hidden="true"><span style="width:35%"></span></span><strong>18${zh ? " 次" : ""}</strong></li>
-            <li class="is-pos"><span>${zh ? "豆包" : "Doubao"}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:17%"></span></span><strong>9${zh ? " 次" : ""}</strong></li>
-          </ul>
-          <p>${zh ? "AI 爬虫同期访问 409 次（GPTBot 214 · PerplexityBot 96 · Bytespider 61 · ClaudeBot 38，单独计数不算访客）。口径：按来源域名识别，有些浏览器会剥掉来源，所以 126 次是下限，只会少算。" : "AI crawlers hit the site 409 times in the same period (GPTBot 214 · PerplexityBot 96 · Bytespider 61 · ClaudeBot 38, counted separately). Method: recognized by referrer domain; some browsers strip it, so 126 is a floor."}</p>
-        </div>
-        <div class="home-monitor">
-          <h3 id="sample-risky">${zh ? "高风险信源：说错话的页面" : "Risky sources: pages that get you wrong"}</h3>
-          <p>${zh ? "被引页面里有 3 个和错误事实或负面说法绑在一起（虚构示例）：行业目录 A 的远帆条目被引 9 次，写着成立于 2012 年、UL 认证——都错；测评站 B 被引 6 次，引用了「交期不明确」的旧评价；电商平台 C 被引 4 次，最小起订量写成 100 件。动作：逐个联系更正，官网先发布可核对的事实清单，让更正有依据。" : "Three cited pages are tied to wrong facts or negative statements (fictional sample): directory A's Yuanfan listing, cited 9 times, claims a 2012 founding and UL certification — both wrong; review site B, cited 6 times, repeats a stale “lead time unclear” verdict; marketplace C, cited 4 times, lists a 100-pc MOQ. Action: ask each for a correction, backed by a checkable fact list on your own site."}</p>
-        </div>
-        <div class="home-monitor">
-          <h3 id="sample-selling">${zh ? "卖点传达率：你想说的话 AI 说了没" : "Selling-point delivery: does the AI say what you want said"}</h3>
-          <p>${zh ? "远帆想让 AI 重复 6 个卖点，实际传达到 3 个，传达率 50%：性价比高（18 次）、品类齐全（14 次）、出口美国（5 次）说了；CE 认证齐全、500 件起订、交期 18 天没传达——官网没写，AI 自然不说。这正是行动清单第 1 条要补的字段。" : "Yuanfan wants six selling points repeated; three actually land — 50% delivery. Good value (18 mentions), wide range (14), and exports to the US (5) are said. CE certification, 500-pc MOQ, and 18-day lead time are not — the site does not state them, so the AI cannot repeat them. Those are exactly the fields in action item 1."}</p>
-        </div>
-        <div class="home-monitor">
-          <h3>${zh ? "对比胜出率与环比" : "Comparison win rate and period change"}</h3>
-          <p>${zh ? "远帆和海岬同框出现 58 次，远帆排在海岬前面的只有 16 次，对比胜出率 28%；对北礁同框 41 次，胜出 19 次，46%。环比：本期提及率 41%（较上期 +3pt）、声量份额 29%（−2pt）、平均位置 2.6（上期 2.8，靠前了）、首位率 12%（+1pt）。提及在涨、份额在跌，说明竞品涨得更快。" : "Yuanfan and Haijia share 58 answers; Yuanfan is named first in only 16 — a 28% comparison win rate. Against Beijiao: 19 of 41, or 46%. Period change: mention rate 41% (+3pt), share of voice 29% (−2pt), average position 2.6 (was 2.8, earlier), named first 12% (+1pt). Mentions rise while share falls: competitors are rising faster."}</p>
-        </div>
-        <div class="home-monitor">
-          <h3>${zh ? "样本量与波动：这些数字有多稳" : "Sample size and swing: how steady are these numbers"}</h3>
-          <p>${zh ? "本轮 12 个问题 × 5 家 AI = 60 组，每组问 3 次，共 180 条。同题同 AI 的 60 组里 41 组结果一致（每次都提到或每次都没提到），一致率 68%——AI 回答本身会摇摆，问一次就下结论会误判。提及率 41%（n=180）的粗略波动约 ±7 个百分点；单家 AI 只有 36 条，波动约 ±16 个百分点，所以分引擎的排名只看大方向。较上期 +3pt 还在波动范围内，要结合 4 周趋势看，不能单说涨了。" : "This run: 12 questions × 5 AIs = 60 groups, 3 samples each, 180 answers. In 41 of 60 groups the outcome agreed every time (always mentioned or never) — 68% consistency. AI answers waver; one ask is not a verdict. The 41% mention rate (n=180) swings roughly ±7 points; a single AI has only 36 answers, about ±16 points, so per-engine rankings show direction only. The +3pt move versus last run sits inside the swing — read it with the 4-week trend, not as a proven rise."}</p>
-        </div>
-        <div class="home-monitor">
-          <h3>${zh ? "网站技术诊断（逐项）" : "Site technical audit, item by item"}</h3>
-          <div class="home-table-wrap"><table class="home-table">
-            <thead><tr><th scope="col">${zh ? "检查项" : "Check"}</th><th scope="col">${zh ? "发现" : "Finding"}</th><th scope="col">${zh ? "分" : "Score"}</th></tr></thead>
-            <tbody>${techRows}</tbody>
-          </table></div>
-        </div>
-        <div class="home-monitor">
-          <h3>${zh ? "近 4 周趋势" : "Last 4 weeks"}</h3>
-          ${trend}
-          <p>${zh ? "绿线提及率 34%→41%，灰线声量份额 26%→29%。在涨，但海岬同期声量份额 42%→44%，差距没缩小。" : "Green: mention rate 34% → 41%. Grey: share of voice 26% → 29%. Rising — but Haijia's share rose 42% → 44% over the same weeks, so the gap is not closing."}</p>
-        </div>
-      </details>
-      <div class="home-monitor">
-        <h3>${zh ? "机会清单（按影响 × 工作量排序）" : "Opportunity list, ranked by impact × effort"}</h3>
-        <p>${zh ? "排序逻辑一句话：先改影响大、工作量小的——离询盘越近、证据越硬的排越前。每条都是完整行动卡：证据、步骤、可粘贴改稿、谁来做、预期收益及依据、怎么验收、不改的风险和复测安排。" : "How the ranking works, in one line: biggest impact for the least effort first — the closer to an inquiry and the harder the evidence, the higher it ranks. Every item is a full action card: evidence, steps, paste-ready drafts, owner, expected benefit with its basis, acceptance checks, risk of doing nothing, and a retest plan."}</p>
-      </div>
-      <div class="home-findings">${cards}</div>
-      <p class="home-report__foot">${zh
-        ? `方法：联网型 AI 带引用、模型记忆型不联网，报告里逐家标注；百分比是每题问 3 次的聚合值并标注样本量；情感由模型判定提及句并展示原句。完整口径见<a href="/methodology">方法论</a>。`
-        : `Method: browsing AIs cite pages, model-memory AIs do not browse; the report labels each one. Percentages aggregate 3 samples and show the sample size; sentiment is model-judged on the mentioning sentence, shown verbatim. Full definitions in the <a href="/en/methodology">methodology</a>.`}</p>
-    </div>
-  </section>`;
+  return renderCaseReport(lang, { id: "home-sample" });
 }
 
 function numberedItems(items) {
@@ -554,10 +315,10 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   const site = origin();
   const prefix = langPrefix(lang);
   const home = `${prefix}/`;
-  const sampleHref = `${prefix}/sample`;
+  const sampleHref = `${prefix}/case/icbc`;
   const onTools = page === "tools";
   const here = onTools ? `${prefix}/tools` : (sample ? sampleHref : home);
-  const bareHere = onTools ? "/tools" : (sample ? "/sample" : "/");
+  const bareHere = onTools ? "/tools" : "/";
   const switchPaths = { zh: bareHere, tw: `/tw${bareHere === "/" ? "/" : bareHere}`, en: `/en${bareHere === "/" ? "/" : bareHere}` };
   const onSample = Boolean(sample);
   const link = (hash) => (hash.startsWith("/") ? hash : (onSample ? `${home}${hash}` : hash));
@@ -605,12 +366,12 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   const pageTitle = onTools
     ? (lang === "en" ? "Free tools · Chengjian" : "免费工具 · 澄见")
     : onSample
-    ? (lang === "en" ? "Sample report · Chengjian" : "示例报告 · 澄见")
+    ? (lang === "en" ? "Real case · Chengjian" : "真实案例 · 澄见")
     : text.meta.title;
   const pageDescription = onSample
     ? (lang === "en"
-      ? "A sample page diagnosis for Yuanfan Lighting."
-      : "一份示例：远帆照明的网页该怎么改。")
+      ? "A real GEO diagnosis of a major state-owned bank."
+      : "某国有大行真实 GEO 诊断，数字实测。")
     : text.meta.description;
   const ogImage = onSample ? "" : `<meta property="og:image" content="${site}/og.png">
   <meta property="og:image:width" content="1200">
@@ -691,7 +452,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
           </details>
           <p class="hero-notes">${escapeText(text.hero.notes)}</p>
           ${(() => { const bank = bankStats(); const fmt = (n) => n.toLocaleString("en-US"); return `<p class="hero-bank"><strong>${lang === "en" ? `A 10,000+ buyer-question bank` : "万级买家问题库，选行业就能开始监测"}</strong> · ${lang === "en" ? `${bank.industries.length} industries, ${fmt(bank.baseTotal)} hand-written base questions × market / budget / scenario variables = ${fmt(bank.variantTotal)} question variants` : `${bank.industries.length} 个行业、${fmt(bank.baseTotal)} 道手写基础问题 × 市场/预算/场景变量 = ${fmt(bank.variantTotal)} 种问法`}（${bank.industries.map((item) => lang === "en" ? item.en : item.zh).join(lang === "en" ? ", " : "、")}）</p>`; })()}
-          <p class="hero-links"><a href="#home-sample">${escapeText(text.form.sample)}</a> · <a href="${prefix}/case/icbc">${lang === "en" ? "Real case: a major state-owned bank GEO diagnosis" : "真实案例：某国有大行 GEO 诊断"}</a></p>
+          <p class="hero-links"><a href="#home-sample">${escapeText(text.form.sample)}</a></p>
           ${errorHtml}
         </form>
       </div>
@@ -1325,7 +1086,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   const prefix = langPrefix(lang);
   const home = `${prefix}/`;
   const here = `${prefix}/${id}`;
-  const sampleHref = `${prefix}/sample`;
+  const sampleHref = `${prefix}/case/icbc`;
   const switchPaths = { zh: `/${id}`, tw: `/tw/${id}`, en: `/en/${id}` };
   const page = DOCS[id][lang === "en" ? "en" : "zh"];
   const blocks = page.blocks.map((block) => {
@@ -1419,8 +1180,7 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
     [zh ? "关于澄见" : "About", `${prefix}/about`],
     [zh ? "澄见怎么用" : "How to use Chengjian", `${prefix}/how`],
     [zh ? "价格" : "Pricing", `${home}#pricing`],
-    [zh ? "示例报告" : "Sample report", sampleHref],
-    [zh ? "真实案例：某国有大行" : "Real case: a major state-owned bank", `${prefix}/case/icbc`],
+    [zh ? "真实案例：某国有大行" : "Real case: a major state-owned bank", sampleHref],
     [zh ? "方法论" : "Methodology", `${prefix}/methodology`],
     [zh ? "隐私政策" : "Privacy Policy", `${prefix}/privacy`],
     [zh ? "服务条款" : "Terms of Service", `${prefix}/terms`],

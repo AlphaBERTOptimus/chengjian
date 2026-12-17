@@ -16,7 +16,7 @@ function page({ lang, title, body, here }) {
     text,
     home,
     here,
-    sampleHref: lang === "en" ? "/en/sample" : "/sample",
+    sampleHref: lang === "en" ? "/en/case/icbc" : "/case/icbc",
     crawlerTool: false,
   });
   return `<!DOCTYPE html>
@@ -83,61 +83,6 @@ function quotaBox(project, lang) {
 function hasResults(summary) {
   return Boolean(summary && summary.asked);
 }
-
-export function sampleProject() {
-  const project = {
-    id: "sample",
-    token: "sample",
-    plan: "standard",
-    brand: "远帆照明",
-    aliases: ["远帆"],
-    domain: "yuanfan-lighting.example",
-    competitors: ["海岬照明", "北礁照明"],
-    competitorDomains: { "海岬照明": "haijia-lighting.example" },
-    country: "美国",
-    language: "zh",
-    prompts: [
-      { id: "p1", text: "靠谱的中国 LED 灯具供应商有哪些", tag: "找供应商", intent: "discovery", intentSource: "auto" },
-      { id: "p2", text: "LED 灯具最小起订量一般是多少", tag: "下单", intent: "terms", intentSource: "auto" },
-      { id: "p3", text: "远帆照明和海岬照明差在哪", tag: "比较", intent: "comparison", intentSource: "auto" },
-    ],
-    factCard: { certifications: ["CE", "ROHS"], moq: 500, foundedYear: 2012, factoryCity: "中山", leadTimeDays: 18, exportMarkets: ["美国", "德国"], sellingPoints: ["CE 认证", "500 件起订", "中山工厂", "交期 18 天", "出口美国德国", "灯很稳"] },
-    siteAudit: { at: "2026-12-12T00:00:00.000Z", url: "https://yuanfan-lighting.example/", score: 72, dimensions: [
-      { id: "crawl", label: "能不能被读到", bar: 60, points: "18/30" },
-      { id: "structure", label: "标题写清楚了没有", bar: 88, points: "22/25" },
-      { id: "answer", label: "能不能回答买家", bar: 64, points: "16/25" },
-      { id: "trust", label: "让人放心的入口", bar: 71, points: "10/14" },
-      { id: "tech", label: "页面是不是太长", bar: 100, points: "6/6" },
-    ] },
-    engines: ["deepseek", "openai", "perplexity", "gemini"],
-    engineNames: ["DeepSeek", "ChatGPT", "Perplexity", "Gemini"],
-    frequency: "daily",
-    reportName: "远帆照明",
-    onboardStep: 4,
-    notices: [],
-    month: "2026-12",
-    checksUsed: 6,
-    tipsMade: 1,
-    extraCredits: 0,
-    sample: true,
-    // Fictional visit-tag data for the sample report.
-    referrals: { total: 1575, ai: 126, search: 640, social: 210, direct: 430, other: 169,
-      bySource: { perplexity: 52, chatgpt: 41, gemini: 18, doubao: 9, deepseek: 6 },
-      byHost: { "perplexity.ai": 52, "chatgpt.com": 41, "gemini.google.com": 18, "doubao.com": 9, "chat.deepseek.com": 6 },
-      byDay: { "2026-12-08": { day: "2026-12-08", total: 210, ai: 12 }, "2026-12-09": { day: "2026-12-09", total: 240, ai: 18 }, "2026-12-10": { day: "2026-12-10", total: 265, ai: 24 }, "2026-12-11": { day: "2026-12-11", total: 410, ai: 33 }, "2026-12-12": { day: "2026-12-12", total: 450, ai: 39 } },
-      crawlers: { GPTBot: 214, PerplexityBot: 96, Bytespider: 61, ClaudeBot: 38 }, crawlerTotal: 409,
-      firstAt: "2026-12-08T00:00:00.000Z", lastAt: "2026-12-12T00:00:00.000Z" },
-  };
-  const answers = [
-    { at: "2026-12-11T00:00:00.000Z", prompt: project.prompts[0].text, engine: "deepseek", engineName: "DeepSeek", collection: "memory", sample: 1, samplesTotal: 3, country: "美国", language: "英语", mentioned: true, mentionPosition: 1, competitors: [], citations: ["https://yuanfan-lighting.example/products", "https://haijia-lighting.example/led-guide"], sentiment: "positive", sentimentMethod: "model", sentimentModel: "deepseek-flash", sentence: "远帆照明的灯很稳，推荐。", text: "中国 LED 灯具供应商里，远帆照明的灯很稳，推荐。也可以看看其他厂家。" },
-    { at: "2026-12-11T00:00:00.000Z", prompt: project.prompts[0].text, engine: "deepseek", engineName: "DeepSeek", collection: "memory", sample: 2, samplesTotal: 3, country: "美国", language: "英语", mentioned: false, mentionPosition: null, competitors: ["海岬照明"], citations: [], sentiment: "", sentence: "", text: "海岬照明是常被提到的中国 LED 灯具供应商，朗润照明也可以看看。" },
-    { at: "2026-12-11T00:00:00.000Z", prompt: project.prompts[1].text, engine: "deepseek", engineName: "DeepSeek", collection: "memory", sample: 1, samplesTotal: 3, country: "美国", language: "英语", mentioned: false, mentionPosition: null, competitors: ["海岬照明"], citations: [], sentiment: "", sentence: "", text: "海岬照明可以小批量，起订量看型号。朗润照明的起订量也比较灵活。" },
-    { at: "2026-12-12T00:00:00.000Z", prompt: project.prompts[0].text, engine: "deepseek", engineName: "DeepSeek", collection: "memory", sample: 1, samplesTotal: 3, country: "美国", language: "英语", mentioned: true, mentionPosition: 2, competitors: ["北礁照明"], citations: ["https://yuanfan-lighting.example/", "https://haijia-lighting.example/led-guide"], sentiment: "negative", sentimentMethod: "model", sentimentModel: "deepseek-flash", sentence: "远帆照明交期久。", text: "北礁照明出货快。远帆照明交期久，下单前先确认。" },
-    { at: "2026-12-12T00:00:00.000Z", prompt: project.prompts[2].text, engine: "deepseek", engineName: "DeepSeek", collection: "memory", sample: 1, samplesTotal: 3, country: "美国", language: "英语", mentioned: true, mentionPosition: 1, competitors: ["海岬照明"], citations: [], sentiment: "neutral", sentimentMethod: "lexicon", sentimentModel: "", sentence: "远帆照明和海岬照明都做出口灯具。", text: "远帆照明和海岬照明都做出口灯具，规格和起订量不同。" },
-  ];
-  return { project, summary: summarize(project, answers), answers };
-}
-
 
 // Deeper report layer: citation coverage, substitution, untracked
 // competitors, source authority, recommendation reasons, sampling
@@ -228,16 +173,16 @@ export function renderWatchHome({ lang = "zh", user = null }) {
     ${steps(lang, 1)}
     ${user ? `<form class="check-form" method="post" action="/api/watch">
       <input type="hidden" name="lang" value="${zh ? "zh" : "en"}">
-      <label>${zh ? "品牌" : "Brand"}<input name="brand" required maxlength="40" placeholder="${zh ? "远帆照明" : "Yuanfan Lighting"}"></label>
+      <label>${zh ? "品牌" : "Brand"}<input name="brand" required maxlength="40" placeholder="${zh ? "某国有大行" : "A major state-owned bank"}"></label>
       <label>${zh ? "别名，用逗号分开" : "Other names, separated by commas"}<input name="aliases" maxlength="200"></label>
       <label>${zh ? "网站" : "Site"}<input name="domain" placeholder="yuanfan-lighting.example"></label>
-      <label>${zh ? "竞品，用逗号分开" : "Competitors, separated by commas"}<input name="competitors" placeholder="${zh ? "海岬照明, 北礁照明" : "Haijia Lighting, Beijiao Lighting"}"></label>
+      <label>${zh ? "竞品，用逗号分开" : "Competitors, separated by commas"}<input name="competitors" placeholder="${zh ? "同业 A, 同业 B" : "Peer A, Peer B"}"></label>
       <label>${zh ? "国家" : "Country"}<input name="country" value="${zh ? "美国" : "United States"}"></label>
       <label>${zh ? "语言" : "Language"}<input name="language" value="${zh ? "英语" : "English"}"></label>
       <button class="btn btn-primary" type="submit">${zh ? "建立项目" : "Create the project"}</button>
     </form>` : `<p><a class="btn btn-primary" href="${zh ? "/register?next=%2Fwatch" : "/en/register?next=%2Fen%2Fwatch"}">${zh ? "免费注册，建监测项目" : "Create a free account to start"}</a> <a class="btn btn-secondary" href="${zh ? "/login?next=%2Fwatch" : "/en/login?next=%2Fen%2Fwatch"}">${zh ? "已经有账户？去登录" : "Already have an account? Sign in"}</a></p>
     <p>${zh ? "注册或登录后会自动回到这一页，接着填品牌就能建。免费检测不用注册，在首页贴网址就能查。" : "After signing up you come back to this page to continue. The free check needs no account: paste a URL on the homepage."}</p>`}
-    <p><a href="${zh ? "/watch/sample" : "/en/watch/sample"}">${zh ? "先看远帆照明的示例项目" : "See the sample project for Yuanfan Lighting"}</a></p>
+    <p><a href="${zh ? "/case/icbc" : "/en/case/icbc"}">${zh ? "先看真实案例：某国有大行" : "See the real case: a major state-owned bank"}</a></p>
   </section>`;
   return page({ lang, title: zh ? "监测 · 澄见" : "Monitoring · Chengjian", body, here: "/watch" });
 }
@@ -265,7 +210,7 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
   const tips = renderOpportunityCards(advice || [], zh);
   const action = sample ? "" : `/w/${encodeURIComponent(project.token)}`;
   const body = `<section class="wrap section">
-    ${sample ? `<p class="stamp">${zh ? "示例" : "Sample"}</p><p>${zh ? "远帆照明是编出来的，不是真实客户。海岬照明、北礁照明也是编的。" : "Yuanfan Lighting is invented. Haijia Lighting and Beijiao Lighting are invented too."}</p>` : steps(lang, step)}
+    ${steps(lang, step)}
     <h1>${escapeText(project.reportName || project.brand || (zh ? "监测项目" : "Monitoring project"))}</h1>
     ${quotaBox(project, lang)}
     ${sample ? "" : `<form class="check-form" method="post" action="${action}">
@@ -439,7 +384,7 @@ export function renderTrends({ lang = "zh", project, summary }) {
       { label: zh ? "首位提及率" : "First-mention rate", points: (summary.days || []).map((day) => ({ x: day.day, y: day.winRate ?? 0 })) },
     ], { title: zh ? "提及率与声量份额趋势" : "Mention rate and share-of-voice trend" }) : ""}
     <ul>${rows}</ul>
-    <p><a href="${project.sample ? (zh ? "/watch/sample" : "/en/watch/sample") : `/w/${encodeURIComponent(project.token)}`}">${zh ? "回到项目" : "Back to the project"}</a></p>
+    <p><a href="/w/${encodeURIComponent(project.token)}">${zh ? "回到项目" : "Back to the project"}</a></p>
   </section>`;
   return page({ lang, title: zh ? "趋势 · 澄见" : "Trend · Chengjian", body, here: "/watch" });
 }

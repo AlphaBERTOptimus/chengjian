@@ -18,7 +18,7 @@ import {
   toCsv,
   toPdf,
 } from "./watch.mjs";
-import { renderProject, renderTrends, renderWatchHome, sampleProject } from "./ui/watch-page.mjs";
+import { renderProject, renderTrends, renderWatchHome } from "./ui/watch-page.mjs";
 import { INTENT_IDS, normalizeFactCard } from "./geo-metrics.mjs";
 import { bankQuestionsByIds, fillQuestion } from "./question-bank.mjs";
 import { diagnose } from "./diagnose.mjs";
@@ -43,17 +43,9 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
       send(res, 200, renderWatchHome({ lang: path.startsWith("/en") ? "en" : "zh", user }), htmlHeaders());
       return true;
     }
-    if (req.method === "GET" && (path === "/watch/sample" || path === "/en/watch/sample")) {
-      const lang = path.startsWith("/en") ? "en" : "zh";
-      const { project, summary, answers } = sampleProject();
-      const advice = buildAdvice({ ...project, tipsMade: 0, plan: "standard" }, summary).items;
-      send(res, 200, renderProject({ lang, project, providers: providers(), summary, advice, answers }), htmlHeaders());
-      return true;
-    }
-    if (req.method === "GET" && (path === "/watch/sample/trends" || path === "/en/watch/sample/trends")) {
-      const lang = path.startsWith("/en") ? "en" : "zh";
-      const { project, summary } = sampleProject();
-      send(res, 200, renderTrends({ lang, project, summary }), htmlHeaders());
+    if (req.method === "GET" && (path === "/watch/sample" || path === "/en/watch/sample" || path === "/watch/sample/trends" || path === "/en/watch/sample/trends")) {
+      res.writeHead(302, { Location: path.startsWith("/en") ? "/en/case/icbc" : "/case/icbc" });
+      res.end();
       return true;
     }
     if (req.method === "GET" && path === "/collect.js") {

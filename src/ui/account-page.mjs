@@ -11,7 +11,7 @@ function shell({ lang, title, body }) {
     text: copy(lang),
     home,
     here: zh ? "/account" : "/en/account",
-    sampleHref: zh ? "/sample" : "/en/sample",
+    sampleHref: zh ? "/case/icbc" : "/en/case/icbc",
     crawlerTool: false,
   });
   return `<!DOCTYPE html>

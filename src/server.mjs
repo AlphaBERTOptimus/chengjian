@@ -16,6 +16,7 @@ import { checkBotText } from "./botid.mjs";
 import { crawlerToolEnabled, probeCrawlers } from "./crawler-probe.mjs";
 import { copy } from "./ui/copy.mjs";
 import { renderDoc, renderPage } from "./ui/page.mjs";
+import { renderCaseIcbc } from "./ui/case-page.mjs";
 import { sampleModels } from "./sample.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
 import { openStore } from "./store.mjs";
@@ -345,6 +346,16 @@ const server = createServer(async (req, res) => {
       const nonce = randomBytes(16).toString("base64");
       const html = renderDoc({ lang, nonce, path, crawlerTool: crawlerToolEnabled() });
       send(res, 200, html, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": csp(nonce),
+        "Cache-Control": "no-cache",
+      });
+      return;
+    }
+    if (req.method === "GET" && ["/case/icbc", "/case/icbc/", "/en/case/icbc", "/en/case/icbc/", "/tw/case/icbc", "/tw/case/icbc/"].includes(path)) {
+      const lang = langOfPath(path);
+      const nonce = randomBytes(16).toString("base64");
+      send(res, 200, renderCaseIcbc({ lang, nonce }), {
         "Content-Type": "text/html; charset=utf-8",
         "Content-Security-Policy": csp(nonce),
         "Cache-Control": "no-cache",

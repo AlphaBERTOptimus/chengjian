@@ -94,9 +94,15 @@ p { margin: 0.6rem 0; }
 .nav a, .lang { text-decoration: none; font-size: 0.95rem; }
 .lang { border: 1px solid #3a424b; color: #fff; padding: 0.15rem 0.45rem; }
 .lang-switch { display: inline-flex; gap: 0.3rem; align-items: center; }
-.lang--current { background: #fff; color: #0d1014; font-weight: 700; }
-.site-footer .lang { color: inherit; }
-.site-footer .lang--current { background: #0d1014; color: #fff; }
+/* 当前语言：白底深字。选择器要压过 .site-header a 的白字，否则白底白字看不见。 */
+.site-header a.lang--current, a.lang--current { background: #fff; color: #0d1014; font-weight: 700; }
+.site-header a.lang--current:hover, a.lang--current:hover { background: var(--lime); color: #0d1014; }
+.site-header a.lang--current:focus-visible, a.lang--current:focus-visible { color: #0d1014; outline: 2px solid var(--lime); outline-offset: 2px; }
+.site-header a.lang:hover { color: var(--lime); }
+.site-footer .lang { color: inherit; border-color: var(--line); }
+.site-footer a.lang--current { background: #0d1014; color: #fff; }
+.site-footer a.lang--current:hover { background: #0d1014; color: var(--lime); }
+.site-footer a.lang--current:focus-visible { color: #fff; outline: 2px solid #0d1014; outline-offset: 2px; }
 .menu-toggle {
   display: none; margin-left: 0.5rem; background: transparent; color: inherit; border: 1px solid var(--line);
   min-height: 44px; padding: 0 0.8rem; font: inherit;

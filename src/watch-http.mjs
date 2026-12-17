@@ -39,7 +39,8 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
     const url = new URL(req.url || "/", "http://localhost");
 
     if (req.method === "GET" && (path === "/watch" || path === "/en/watch")) {
-      send(res, 200, renderWatchHome({ lang: path.startsWith("/en") ? "en" : "zh" }), htmlHeaders());
+      const user = await currentUser(req).catch(() => null);
+      send(res, 200, renderWatchHome({ lang: path.startsWith("/en") ? "en" : "zh", user }), htmlHeaders());
       return true;
     }
     if (req.method === "GET" && (path === "/watch/sample" || path === "/en/watch/sample")) {
@@ -98,8 +99,19 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
         return true;
       }
       const owner = await currentUser(req).catch(() => null);
+      if (!owner) {
+        // 建监测项目必须先注册登录，项目绑在账户里；存量 token 项目仍可看可认领。
+        const en = payload.lang === "en";
+        if (String(req.headers.accept || "").includes("application/json")) {
+          jsonSend(res, 401, { ok: false, error: "login-required", message: en ? "Create a free account first, then start the project." : "先免费注册，登录后再建监测项目。", loginUrl: en ? "/en/login?next=%2Fen%2Fwatch" : "/login?next=%2Fwatch" });
+          return true;
+        }
+        res.writeHead(303, { Location: en ? "/en/login?next=%2Fen%2Fwatch" : "/login?next=%2Fwatch" });
+        res.end();
+        return true;
+      }
       const project = blankProject({
-        ownerId: owner?.id || null,
+        ownerId: owner.id,
         brand,
         aliases: list(payload.aliases).slice(0, 12),
         domain: String(payload.domain || "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, ""),

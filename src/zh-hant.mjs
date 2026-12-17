@@ -110,6 +110,20 @@ function rewriteHref(value) {
 function convertTag(tag) {
   if (tag.startsWith("<!") || tag.startsWith("<?")) return tag;
   const isLangSwitch = tag.includes("data-lang-switch");
+  if (isLangSwitch && /^<a\b/.test(tag)) {
+    // Pages rendered as zh then converted (account/watch) arrive with 简体
+    // marked current; on the /tw edition the current language is 繁體.
+    const href = (tag.match(/\bhref="([^"]*)"/) || [])[1] || "";
+    const isTw = href === "/tw" || href.startsWith("/tw/");
+    tag = tag.replace(/\s*aria-current="true"/, "");
+    tag = tag.replace(/class="([^"]*)"/, (whole, cls) => {
+      const kept = cls.split(/\s+/).filter((c) => c && c !== "lang--current");
+      if (isTw) kept.push("lang--current");
+      return `class="${kept.join(" ")}"`;
+    });
+    if (isTw) tag = tag.replace(/>$/, ' aria-current="true">');
+    return tag;
+  }
   const isAlternate = /rel="alternate"/.test(tag) || /rel="canonical"/.test(tag);
   const fieldName = (tag.match(/\bname="([^"]*)"/) || [])[1] || "";
   return tag.replace(/([a-zA-Z-]+)="([^"]*)"/g, (whole, name, value) => {

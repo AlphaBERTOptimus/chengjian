@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { createHmac } from "node:crypto";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -741,13 +741,26 @@ try {
   const anon = await fetch(`${base}/api/watch`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ brand: "旧项目品牌", lang: "zh" }),
+    body: JSON.stringify({ brand: "未登录品牌", lang: "zh" }),
   });
   const anonJson = await anon.json();
+  check("creating a project while signed out is refused",
+    anon.status === 401 && anonJson.ok === false && anonJson.error === "login-required");
+  const watchHomeAnon = await (await fetch(`${base}/watch`)).text();
+  check("watch home asks signed-out visitors to register first",
+    watchHomeAnon.includes("建监测项目需要先注册") && watchHomeAnon.includes("/register?next=%2Fwatch")
+    && !watchHomeAnon.includes("不用注册也能建"));
+  // 存量 token 项目（旧规则下未绑账户的）仍可看可认领：直接往存档里塞一个。
+  const legacyData = JSON.parse(readFileSync(join(httpDir, "watch.json"), "utf8"));
+  const legacy = { ...legacyData.projects[0], id: "legacy-project", token: "legacy-token-123", brand: "旧项目品牌", reportName: "旧项目品牌", ownerId: null };
+  legacyData.projects.push(legacy);
+  writeFileSync(join(httpDir, "watch.json"), JSON.stringify(legacyData));
+  const legacyPage = await fetch(`${base}/w/legacy-token-123`);
+  check("legacy token project still opens", legacyPage.status === 200 && (await legacyPage.text()).includes("旧项目品牌"));
   const claim = await fetch(`${base}/api/projects/claim`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json", Cookie: cookie },
-    body: JSON.stringify({ token: `${base}/w/${anonJson.token}` }),
+    body: JSON.stringify({ token: `${base}/w/legacy-token-123` }),
   });
   check("old token project can be claimed", claim.status === 200 && (await claim.json()).ok === true);
 

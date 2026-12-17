@@ -220,13 +220,13 @@ function depthSection(summary, project, zh) {
     <h3>${t("样本量与波动", "Sample size and swing")}</h3>${samplingHtml}`;
 }
 
-export function renderWatchHome({ lang = "zh" }) {
+export function renderWatchHome({ lang = "zh", user = null }) {
   const zh = lang !== "en";
   const body = `<section class="wrap section">
     <h1>${zh ? "建一个监测项目" : "Start a monitoring project"}</h1>
-    <p>${zh ? "不用注册也能建，做完会给你一条只有你知道的链接；登录着建会自动绑到你的账户。新项目先试用 7 天。" : "No account needed: you get a private link. Create it while signed in and it is tied to your account. New projects start with a 7-day trial."}</p>
+    <p>${zh ? "建监测项目需要先注册（免费），项目绑在你账户里，报告、续费、历史都在一处。新项目先试用 7 天。" : "Starting a monitoring project needs a free account: the project lives in your account, with reports, renewal, and history in one place. New projects start with a 7-day trial."}</p>
     ${steps(lang, 1)}
-    <form class="check-form" method="post" action="/api/watch">
+    ${user ? `<form class="check-form" method="post" action="/api/watch">
       <input type="hidden" name="lang" value="${zh ? "zh" : "en"}">
       <label>${zh ? "品牌" : "Brand"}<input name="brand" required maxlength="40" placeholder="${zh ? "远帆照明" : "Yuanfan Lighting"}"></label>
       <label>${zh ? "别名，用逗号分开" : "Other names, separated by commas"}<input name="aliases" maxlength="200"></label>
@@ -235,7 +235,8 @@ export function renderWatchHome({ lang = "zh" }) {
       <label>${zh ? "国家" : "Country"}<input name="country" value="${zh ? "美国" : "United States"}"></label>
       <label>${zh ? "语言" : "Language"}<input name="language" value="${zh ? "英语" : "English"}"></label>
       <button class="btn btn-primary" type="submit">${zh ? "建立项目" : "Create the project"}</button>
-    </form>
+    </form>` : `<p><a class="btn btn-primary" href="${zh ? "/register?next=%2Fwatch" : "/en/register?next=%2Fen%2Fwatch"}">${zh ? "免费注册，建监测项目" : "Create a free account to start"}</a> <a class="btn btn-secondary" href="${zh ? "/login?next=%2Fwatch" : "/en/login?next=%2Fen%2Fwatch"}">${zh ? "已经有账户？去登录" : "Already have an account? Sign in"}</a></p>
+    <p>${zh ? "注册或登录后会自动回到这一页，接着填品牌就能建。免费检测不用注册，在首页贴网址就能查。" : "After signing up you come back to this page to continue. The free check needs no account: paste a URL on the homepage."}</p>`}
     <p><a href="${zh ? "/watch/sample" : "/en/watch/sample"}">${zh ? "先看远帆照明的示例项目" : "See the sample project for Yuanfan Lighting"}</a></p>
   </section>`;
   return page({ lang, title: zh ? "监测 · 澄见" : "Monitoring · Chengjian", body, here: "/watch" });

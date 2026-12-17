@@ -1158,9 +1158,21 @@ const due = await runDue({
   cap: 5,
 });
 check("the daily job runs a saved project", due.some((item) => item.id === project.id && item.ok === true));
-const made = await fetch(`http://127.0.0.1:${port}/api/watch`, {
+const anonMade = await fetch(`http://127.0.0.1:${port}/api/watch`, {
   method: "POST",
   headers: { "Content-Type": "application/json", Accept: "application/json" },
+  body: JSON.stringify({ brand: "远帆照明", competitors: "海岬照明", lang: "zh" }),
+});
+check("creating a project requires sign-in", anonMade.status === 401 && (await anonMade.json()).error === "login-required");
+const reg = await fetch(`http://127.0.0.1:${port}/api/auth/register`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Accept: "application/json" },
+  body: JSON.stringify({ email: "watch-owner@example.com", password: "password-123" }),
+});
+const regCookie = (reg.headers.get("set-cookie") || "").split(";")[0];
+const made = await fetch(`http://127.0.0.1:${port}/api/watch`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Accept: "application/json", Cookie: regCookie },
   body: JSON.stringify({ brand: "远帆照明", competitors: "海岬照明", lang: "zh" }),
 });
 const madeJson = await made.json();
@@ -1171,7 +1183,7 @@ const cronDenied = await fetch(`http://127.0.0.1:${port}/api/cron/daily`, { meth
 const cronOk = await fetch(`http://127.0.0.1:${port}/api/cron/daily`, { method: "POST", headers: { "x-cron-token": "test-cron" } });
 const watchHome = await get("/watch");
 check("a private link opens the guided project", madeJson.ok === true && onboard.status === 200 && onboard.text.includes("写下品牌") && onboard.text.includes("远帆照明") && onboard.text.includes("还剩") && onboard.text.includes("还没有结果") && !onboard.text.includes("声量份额 0%") && !onboard.text.includes("<p>0%</p>") && !onboard.text.includes("示例流程"));
-check("starting a project is not marked as a sample", watchHome.status === 200 && !watchHome.text.includes("示例流程") && watchHome.text.includes("先看远帆照明的示例项目"));
+check("starting a project is not marked as a sample", watchHome.status === 200 && !watchHome.text.includes("示例流程") && watchHome.text.includes("先看远帆照明的示例项目") && watchHome.text.includes("建监测项目需要先注册") && watchHome.text.includes("/register?next=%2Fwatch") && !watchHome.text.includes("不用注册也能建"));
 check("sample project shows depth and referrals", watchSample.text.includes("引用覆盖率") && watchSample.text.includes("被替代率") && watchSample.text.includes("未知竞品发现") && watchSample.text.includes("朗润照明") && watchSample.text.includes("信源权威分级") && watchSample.text.includes("推荐理由拆分") && watchSample.text.includes("AI 引荐流量") && watchSample.text.includes("GPTBot") && watchSample.text.includes("环比变化") && watchSample.text.includes("高风险信源") && watchSample.text.includes("卖点传达率") && watchSample.text.includes("对比胜出率") && watchSample.text.includes("机会问题") && watchSample.text.includes("引用信源 Top"));
 check("sample project and trend are labeled as fiction", watchSample.status === 200 && watchSample.text.includes("示例") && watchSample.text.includes("远帆照明") && sampleTrend.status === 200 && sampleTrend.text.includes("趋势") && !sampleTrend.text.includes("还没有结果"));
 check("report shows raw answers and how it was measured", watchSample.text.includes("原始答案") && watchSample.text.includes("中国 LED 灯具供应商里") && watchSample.text.includes("采样 1/3") && watchSample.text.includes("这份报告怎么测的") && watchSample.text.includes("声量份额 = 品牌提及"));

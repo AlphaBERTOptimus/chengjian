@@ -474,7 +474,7 @@ const server = createServer(async (req, res) => {
         const result = await runMonitor({ input: normalized.value, providers });
         if (!anyModelAnswer(result, "monitor")) {
           logEvent("monitor-error");
-          replyNamed(req, res, "monitor", 502, { ok: false, error: "retry" }, payload.lang);
+          replyNamed(req, res, "monitor", 502, { ok: false, error: "retry", upstream: result.providers?.find((item) => item.upstream)?.upstream || null }, payload.lang);
           return;
         }
         if (sentiment) await attachSentiment(result, normalized.value, providers);

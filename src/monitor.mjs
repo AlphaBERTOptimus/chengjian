@@ -222,7 +222,7 @@ export function extractCitations(json, content = "") {
     fromList(choice?.message?.annotations);
     fromList(choice?.search_info?.search_results);
   }
-  for (const item of json?.output || []) {
+  for (const item of Array.isArray(json?.output) ? json.output : []) {
     if (item?.type === "search_results") fromList(item.results);
     if (item?.type === "web_search_call") fromList(item.action?.sources);
   }
@@ -245,6 +245,14 @@ async function postChat(url, key, body, fetchImpl, timeoutMs) {
   return { ok: response.ok, status: response.status, text };
 }
 
+function upstreamError(json, text, status) {
+  const clean = (v) => String(v || "").replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 200);
+  const code = clean(json?.code || json?.error?.code || json?.error?.type || "");
+  const message = clean(json?.message || json?.error?.message || (status ? "" : text));
+  if (!status && !code && !message) return null;
+  return { status: Number(status) || 0, code, message, requestId: clean(json?.request_id || json?.id || "") };
+}
+
 function readChoice(response) {
   let json = {};
   try {
@@ -254,10 +262,14 @@ function readChoice(response) {
   }
   const choice = json.choices?.[0] || json.output?.choices?.[0] || {};
   const raw = choice.message?.content;
+  const content = typeof raw === "string" ? raw
+    : Array.isArray(raw) ? raw.map((part) => typeof part === "string" ? part : part?.text || "").join("")
+    : typeof json.output?.text === "string" ? json.output.text : "";
   return {
     json,
-    content: typeof raw === "string" ? raw : "",
-    finishReason: choice.finish_reason == null ? "" : String(choice.finish_reason),
+    content,
+    finishReason: choice.finish_reason == null ? String(json.output?.finish_reason || "") : String(choice.finish_reason),
+    upstream: upstreamError(json, response.text, response.status),
   };
 }
 
@@ -267,10 +279,15 @@ export async function postChatCompletion({ provider, messages, fetchImpl = fetch
   // Qwen search: OpenAI-compatible mode does not return search sources
   // (Alibaba docs); DashScope native endpoint returns
   // output.search_info.search_results, so route qwen-search there.
+  // Qwen answers are slow (memory qwen-plus alone ~26s live), so give the
+  // native call nearly the whole budget and cap output; a short
+  // compatible-mode fallback after a 60s native timeout caused retry.
   if (provider?.searchMode === "qwen") {
     const origin = new URL(provider.baseUrl).origin;
     const url = `${origin}/api/v1/services/aigc/text-generation/generation`;
-    const budget = deadline ? Math.max(0, deadline - Date.now()) : timeoutMs;
+    const leftMs = () => (deadline ? Math.max(0, deadline - Date.now()) : timeoutMs);
+    let nativeUpstream = null;
+    const budget = Math.min(Math.max(timeoutMs, 85_000), leftMs());
     if (budget >= 1000) {
       try {
         const response = await postChat(url, provider.key, {
@@ -278,21 +295,26 @@ export async function postChatCompletion({ provider, messages, fetchImpl = fetch
           input: { messages },
           parameters: {
             result_format: "message",
-            max_tokens: Math.max(1, Number(maxTokens) || CHAT_MAX_TOKENS),
+            max_tokens: Math.min(1000, Math.max(1, Number(maxTokens) || CHAT_MAX_TOKENS)),
             enable_search: true,
-            search_options: { enable_source: true, enable_citation: true, forced_search: true },
+            search_options: { search_strategy: "turbo", enable_source: true, enable_citation: true, forced_search: true },
           },
-        }, fetchImpl, Math.min(timeoutMs, budget));
+        }, fetchImpl, budget);
         const read = readChoice(response);
         if (response.ok && read.content.trim()) {
-          return { ok: true, status: response.status, content: read.content, finishReason: read.finishReason, json: read.json };
+          return { ok: true, status: response.status, content: read.content, finishReason: read.finishReason, json: read.json, upstream: null };
         }
+        nativeUpstream = read.upstream;
         logChatFail(response.status, read.finishReason, provider.id, response.text || "");
       } catch (err) {
+        nativeUpstream = upstreamError({}, String(err && err.message || err), 0);
         logChatFail(0, "exception", provider.id, String(err && err.message || err));
       }
     }
-    // fall through to compatible-mode (answer without sources) on failure
+    if (leftMs() < 35_000) {
+      return { ok: false, status: nativeUpstream?.status || 0, content: "", finishReason: "qwen-native-failed", json: {}, upstream: nativeUpstream };
+    }
+    // fall through to compatible-mode only when enough budget remains
   }
   const url = `${provider.baseUrl.replace(/\/$/, "")}/chat/completions`;
   const base = { model: provider.model, messages };
@@ -322,6 +344,7 @@ export async function postChatCompletion({ provider, messages, fetchImpl = fetch
     content: result.content,
     finishReason: result.finishReason,
     json: result.json,
+    upstream: result.ok ? null : result.upstream || null,
   };
 }
 
@@ -335,14 +358,14 @@ async function askOnce(provider, question, fetchImpl, deadline, context = "") {
       provider,
       messages,
       fetchImpl,
-      timeoutMs: 60_000,
+      timeoutMs: 85_000,
       deadline,
     });
   } catch (err) {
     logChatFail(0, "exception", provider.id, String(err && err.message || err));
     return null;
   }
-  if (!result.ok) return null;
+  if (!result.ok) return { error: result.upstream || { status: result.status || 0, code: "", message: result.finishReason || "", requestId: "" } };
   return { content: result.content, citations: extractCitations(result.json, result.content) };
 }
 
@@ -361,8 +384,8 @@ export async function runMonitor({ input, providers, fetchImpl = fetch }) {
     const questions = input.questions.map((question) => {
       const result = settled[cursor];
       cursor += 1;
-      if (!result || result.status !== "fulfilled" || !result.value) {
-        return { question, ok: false, mentioned: false, excerpt: "", competitors: [], cited: false, citations: [], preview: "" };
+      if (!result || result.status !== "fulfilled" || !result.value || result.value.error) {
+        return { question, ok: false, mentioned: false, excerpt: "", competitors: [], cited: false, citations: [], preview: "", upstream: result?.value?.error || null };
       }
       const answer = typeof result.value === "string" ? result.value : result.value.content;
       const citations = typeof result.value === "string" ? [] : result.value.citations || [];
@@ -389,6 +412,7 @@ export async function runMonitor({ input, providers, fetchImpl = fetch }) {
       model: provider.model,
       searchEnabled: Boolean(provider.search),
       collection: provider.collection || (provider.search ? "search" : "memory"),
+      upstream: questions.find((item) => item.upstream)?.upstream || null,
       asked: questions.length,
       answered: answered.length,
       mentioned: answered.filter((item) => item.mentioned).length,

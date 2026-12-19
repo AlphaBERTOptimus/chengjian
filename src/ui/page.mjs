@@ -268,13 +268,9 @@ function visualStory(lang) {
     <div class="visual-head">
       <p class="kicker">${zh ? "客人先问 AI，再决定买谁" : "Buyers ask AI first, then decide"}</p>
       <h2 id="visual-title">${zh ? "短名单在点击之前，已经排好了" : "The shortlist is set before the click"}</h2>
-      <p>${zh ? "酒店客人问「澳门亲子酒店哪家好」，外贸买家问「哪家工厂靠谱」。AI 给出的三五个名字，就是这一单的候选名单。澄见把这张名单逐题测出来。" : "A guest asks which Macau family hotel is best; a buyer asks which factory can be trusted. The three to five names AI returns are the shortlist for that order. Chengjian measures that list question by question."}</p>
+      <p>${zh ? "外贸买家问「哪家工厂靠谱」，客户问「哪家银行的信用卡值得办」。AI 给出的三五个名字，就是这一单的候选名单。澄见把这张名单逐题测出来。" : "A buyer asks which factory can be trusted; a customer asks which bank credit card is worth getting. The three to five names AI returns are the shortlist for that order. Chengjian measures that list question by question."}</p>
     </div>
-    <div class="scene-grid">
-      <figure class="scene-card">
-        <img src="/assets/shots/scene-hotel.webp" alt="${zh ? "澳门综合度假村酒店大堂与城市夜景插画示意" : "Illustration of a Macau resort hotel lobby and skyline at dusk"}" width="1280" height="720" loading="lazy">
-        <figcaption><strong>${zh ? "酒店旅游" : "Hotels & travel"}</strong><span>${zh ? "场景示意插画 · 455 道手写问题" : "Scene illustration · 455 hand-written questions"}</span></figcaption>
-      </figure>
+    <div class="scene-single">
       <figure class="scene-card">
         <img src="/assets/shots/scene-factory.webp" alt="${zh ? "外贸工厂办公室桌面、样品与出货箱插画示意" : "Illustration of an export factory desk with samples and shipping cartons"}" width="1280" height="720" loading="lazy">
         <figcaption><strong>${zh ? "外贸制造" : "Export manufacturing"}</strong><span>${zh ? "场景示意插画 · 买家先问 AI 再询盘" : "Scene illustration · buyers ask AI before enquiring"}</span></figcaption>

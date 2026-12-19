@@ -270,7 +270,11 @@ function visualStory(lang) {
       <h2 id="visual-title">${zh ? "短名单在点击之前，已经排好了" : "The shortlist is set before the click"}</h2>
       <p>${zh ? "外贸买家问「哪家工厂靠谱」，客户问「哪家银行的信用卡值得办」。AI 给出的三五个名字，就是这一单的候选名单。澄见把这张名单逐题测出来。" : "A buyer asks which factory can be trusted; a customer asks which bank credit card is worth getting. The three to five names AI returns are the shortlist for that order. Chengjian measures that list question by question."}</p>
     </div>
-    <div class="scene-single">
+    <div class="scene-grid">
+      <figure class="scene-card">
+        <img src="/assets/shots/scene-desk-photo.webp" alt="${zh ? "窗边办公桌上笔记本电脑的真实照片，自然光" : "Photograph of a laptop on a desk by a window in natural light"}" width="1125" height="750" loading="lazy">
+        <figcaption><strong>${zh ? "买家在窗边问 AI" : "Buyers ask AI at their desk"}</strong><span>${zh ? "场景照片 · 照片来源：" : "Scene photo · Photo: "}<a href="https://www.pexels.com/photo/laptop-on-wooden-desk-beside-window-pane-912388/" rel="noopener">Maurício Mascaro / Pexels</a></span></figcaption>
+      </figure>
       <figure class="scene-card">
         <img src="/assets/shots/scene-factory-photo.webp" alt="${zh ? "工厂仓库里工人搬运出货箱的真实照片" : "Photograph of workers moving shipping cartons in a factory warehouse"}" width="1125" height="750" loading="lazy">
         <figcaption><strong>${zh ? "外贸制造" : "Export manufacturing"}</strong><span>${zh ? "场景照片 · 买家先问 AI 再询盘 · 照片来源：" : "Scene photo · buyers ask AI before enquiring · Photo: "}<a href="https://www.pexels.com/photo/men-working-in-a-warehouse-4481260/" rel="noopener">Tiger Lily / Pexels</a></span></figcaption>

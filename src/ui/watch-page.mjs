@@ -38,7 +38,7 @@ function page({ lang, title, body, here }) {
       <nav class="nav">
         <a href="${home}">${lang === "en" ? "Check" : "诊断"}</a>
         <a href="${lang === "en" ? "/en/watch" : "/watch"}">${lang === "en" ? "Monitoring" : "监测"}</a>
-        <a href="${home}#pricing">${lang === "en" ? "Pricing" : "价格"}</a>
+        <a href="${home}pricing">${lang === "en" ? "Pricing" : "价格"}</a>
       </nav>
     </div>
   </header>

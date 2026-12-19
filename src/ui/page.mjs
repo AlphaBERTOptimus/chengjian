@@ -2,7 +2,6 @@ import { copy } from "./copy.mjs";
 import { bankStats } from "../question-bank.mjs";
 import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
-import { renderCaseReport } from "./case-report.mjs";
 import { renderMetricGlossary } from "./metric-glossary.mjs";
 
 export function langPrefix(lang) {
@@ -79,6 +78,14 @@ const ICON_ART = {
     mark: (g) => `<rect x="11" y="13" width="18" height="13" rx="3" fill="url(#${g})"/><circle cx="16.5" cy="19" r="1.6" fill="#fff"/><circle cx="23.5" cy="19" r="1.6" fill="#fff"/><rect x="18.2" y="9" width="3.6" height="4" rx="1.2" fill="#c8f23d"/>`,
   },
 };
+
+
+export function siteNav(text, current = "") {
+  return text.nav.map((item) => {
+    const active = item.id && item.id === current;
+    return `<a href="${escapeText(item.href)}"${active ? ' class="is-active" aria-current="page"' : ""}>${escapeText(item.label)}</a>`;
+  }).join("");
+}
 
 function featureIcon(id) {
   const art = ICON_ART[id] || ICON_ART.structure;
@@ -305,17 +312,68 @@ function dataStrip(lang) {
   return `<section class="data-strip wrap" aria-label="${zh ? "真实数据" : "Measured data"}"><ul>${items.map(([v, l]) => `<li><strong>${escapeText(v)}</strong><span>${escapeText(l)}</span></li>`).join("")}</ul></section>`;
 }
 
-function finalCta(lang) {
+function finalCta(lang, prefix = "") {
   const zh = lang !== "en";
   return `<section class="final-cta"><div class="wrap final-cta__inner">
     <h2>${zh ? "先测一次，AI 到底有没有说起你" : "Check first: does AI mention you at all?"}</h2>
     <p>${zh ? "免费检测不用注册，约 30 秒出结果。想持续看变化，再建监测项目。" : "The free check needs no account and takes about 30 seconds. Set up monitoring when you want to track change."}</p>
-    <p class="final-cta__actions"><a class="btn btn-primary" href="#diagnose">${zh ? "免费检测我的网站" : "Check my site free"}</a><a class="btn btn-secondary" href="#home-sample">${zh ? "先看真实案例" : "See the real case first"}</a></p>
+    <p class="final-cta__actions"><a class="btn btn-primary" href="${prefix}/#diagnose">${zh ? "免费检测我的网站" : "Check my site free"}</a><a class="btn btn-secondary" href="${prefix}/case/icbc">${zh ? "先看真实案例" : "See the real case first"}</a></p>
   </div></section>`;
 }
 
 function homeSample(lang) {
-  return renderCaseReport(lang, { id: "home-sample" });
+  const zh = lang !== "en";
+  const prefix = langPrefix(lang);
+  const kpis = zh
+    ? [["70.3%", "综合提及率 · 97/138"], ["1.48", "平均位置"], ["41.3%", "首位率"], ["0/671", "官网被引条数"]]
+    : [["70.3%", "Mention rate · 97/138"], ["1.48", "Average position"], ["41.3%", "First-place rate"], ["0/671", "Citations from own site"]];
+  return `<section id="home-sample" class="wrap section case-summary">
+    <p class="kicker">${zh ? "真实案例" : "Real case"}</p>
+    <h2>${zh ? "某国有大行 GEO 诊断" : "GEO diagnosis: a major state-owned bank"}</h2>
+    <p>${zh ? "12 个银行问题 × 4 家国内 AI，每题采 3 次，138 条有效回答；联网补测 72 条回答、671 条引用。主体与竞品匿名，数字全部实测。" : "12 banking questions x 4 Chinese AIs, 3 samples each, 138 valid answers; plus 72 browsing answers with 671 citations. Bank and competitors anonymized, all figures measured."}</p>
+    <div class="case-summary__kpis">${kpis.map(([v, l]) => `<div><strong>${escapeText(v)}</strong><span>${escapeText(l)}</span></div>`).join("")}</div>
+    <p>${zh ? "AI 很愿意推荐它，但 671 条引用里官网占 0 条：推荐在，解释权不在。完整报告有分引擎、分意图、引用清单、28 个指标解释和 5 张行动卡。" : "AI recommends it readily, yet none of the 671 citations comes from its own site: the recommendation is there, the sourcing is not. The full report has per-engine and per-intent breakdowns, the citation list, 28 metric definitions, and 5 action cards."}</p>
+    <p><a class="btn btn-primary" href="${prefix}/case/icbc">${zh ? "看完整真实案例" : "Read the full real case"}</a></p>
+  </section>`;
+}
+
+function pricingSummary(text, lang) {
+  const zh = lang !== "en";
+  const prefix = langPrefix(lang);
+  const cards = [...text.plans, text.once].map((plan) => `<article class="price-summary-card"><p class="tier">${escapeText(plan.name)}</p><p class="amt">${escapeText(plan.amount)} <span>${escapeText(plan.unit)}</span></p>${plan.pitch ? `<p>${escapeText(plan.pitch)}</p>` : ""}</article>`).join("");
+  return `<section id="pricing" class="wrap section pricing-summary">
+    <h2>${escapeText(text.pricingTitle)}</h2>
+    <p>${zh ? "免费检测不用注册。持续监测四档，另有按次诊断；年付省 15%。" : "The free check needs no account. Four monitoring plans plus a one-time diagnosis; yearly billing saves 15%."}</p>
+    <div class="pricing-summary__grid">${cards}</div>
+    <p><a class="btn btn-primary" href="${prefix}/pricing">${zh ? "看定价详情" : "See pricing details"}</a></p>
+  </section>`;
+}
+
+function pricingPage(text, lang) {
+  const zh = lang !== "en";
+  const prefix = langPrefix(lang);
+  const faq = text.faq.filter((item) => /锁住|locked|区别|difference|保存|store/i.test(item.q));
+  return `<section class="wrap section pricing-page">
+    <p class="kicker">${zh ? "定价" : "Pricing"}</p>
+    <h1>${zh ? "先免费测一次，再决定要不要持续监测" : "Check free first, then decide on monitoring"}</h1>
+    <p>${zh ? "免费检测不用注册，约 30 秒。建监测项目需要先免费注册，新项目先试用 7 天。" : "The free check needs no account and takes about 30 seconds. Monitoring projects need a free account and start with a 7-day trial."}</p>
+    ${pricingBoard({
+      plans: text.plans.map((plan) => ({ ...plan, buyLabel: text.buyLabel, buyHint: text.buy.hint, emailLabel: text.buy.emailLabel, copyEmail: text.buy.copyEmail, copyBody: text.buy.copyBody, openMail: text.buy.openMail, copied: text.buy.copied })),
+      once: { ...text.once, buyLabel: text.buyLabel, buyHint: text.buy.hint, emailLabel: text.buy.emailLabel, copyEmail: text.buy.copyEmail, copyBody: text.buy.copyBody, openMail: text.buy.openMail, copied: text.buy.copied },
+      compare: text.compare,
+    })}
+    <p class="quota">${escapeText(text.pricingNote)}</p>
+    <section class="pricing-refund">
+      <h2>${zh ? "退款口径" : "Refunds"}</h2>
+      <p>${zh ? "首次订阅付款后 14 天内尚未使用付费额度、未运行付费监测，可申请全额退款；已使用周期不按剩余天数退。按次诊断尚未开始或因我们的原因未能交付，可全额退款；付款后 7 天内买订阅可抵扣按次金额（同币种、只抵一次、不超过首期价）。" : "First subscription: full refund within 14 days if no paid credits were used and no paid monitoring ran; used periods are not refunded by remaining days. A one-time diagnosis not yet started, or undeliverable due to us, is fully refundable; its fee credits toward a subscription bought within 7 days (same currency, once, capped at the first period)."}</p>
+      <p><a href="${prefix}/refund">${zh ? "看完整退款说明" : "Read the full refund policy"}</a></p>
+    </section>
+    <section id="faq" class="pricing-faq">
+      <h2>${escapeText(text.faqTitle)}</h2>
+      ${faq.map((item) => `<details><summary>${escapeText(item.q)}</summary><p>${escapeText(item.a)}</p></details>`).join("")}
+    </section>
+  </section>
+  ${finalCta(lang, prefix)}`;
 }
 
 function numberedItems(items) {
@@ -384,8 +442,9 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   const home = `${prefix}/`;
   const sampleHref = `${prefix}/case/icbc`;
   const onTools = page === "tools";
-  const here = onTools ? `${prefix}/tools` : (sample ? sampleHref : home);
-  const bareHere = onTools ? "/tools" : "/";
+  const onPricing = page === "pricing";
+  const here = onTools ? `${prefix}/tools` : onPricing ? `${prefix}/pricing` : (sample ? sampleHref : home);
+  const bareHere = onTools ? "/tools" : onPricing ? "/pricing" : "/";
   const switchPaths = { zh: bareHere, tw: `/tw${bareHere === "/" ? "/" : bareHere}`, en: `/en${bareHere === "/" ? "/" : bareHere}` };
   const onSample = Boolean(sample);
   const link = (hash) => (hash.startsWith("/") ? hash : (onSample ? `${home}${hash}` : hash));
@@ -430,12 +489,16 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <div data-phase-panel="after" hidden>${present(sample.after, text)}</div>`
     : "";
 
-  const pageTitle = onTools
+  const pageTitle = onPricing
+    ? (lang === "en" ? "Pricing · Chengjian" : "定价 · 澄见")
+    : onTools
     ? (lang === "en" ? "Free tools · Chengjian" : "免费工具 · 澄见")
     : onSample
     ? (lang === "en" ? "Real case · Chengjian" : "真实案例 · 澄见")
     : text.meta.title;
-  const pageDescription = onSample
+  const pageDescription = onPricing
+    ? (lang === "en" ? "Chengjian pricing: four monitoring plans, a one-time diagnosis, refunds and billing notes." : "澄见定价：四档持续监测、按次诊断、退款口径与付款说明。")
+    : onSample
     ? (lang === "en"
       ? "A real GEO diagnosis of a major state-owned bank."
       : "某国有大行真实 GEO 诊断，数字实测。")
@@ -468,7 +531,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
   ${ICON_LINKS}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-  <link rel="stylesheet" href="/assets/site.css?v=20261219d">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219e">
   <script type="application/ld+json" nonce="${escapeText(nonce)}">${ld}</script>
 </head>
 <body>
@@ -483,14 +546,14 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">${escapeText(text.menu)}</button>
       <nav class="nav" id="site-nav" aria-label="${lang === "en" ? "Sections" : "页内"}">
-        ${text.nav.map((item) => `<a href="${link(item.href)}">${escapeText(item.label)}</a>`).join("")}
+        ${siteNav(text, onPricing ? "pricing" : onTools ? "tools" : "home")}
       </nav>
       ${langSwitch(lang, switchPaths)}
       <a class="btn btn-primary header-check" href="${home}#diagnose">${escapeText(lang === "en" ? "Free check" : "免费检测")}</a>
     </div>
   </header>
   <main id="main">
-    ${onTools ? "" : `<section class="hero" aria-labelledby="hero-title">
+    ${onTools || onPricing ? "" : `<section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-grid hero-grid--center">
       <div class="hero-copy">
         <p class="kicker">${escapeText(text.hero.eyebrow)}</p>
@@ -519,7 +582,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
           </details>
           <p class="hero-notes">${escapeText(text.hero.notes)}</p>
           ${(() => { const bank = bankStats(); const fmt = (n) => n.toLocaleString("en-US"); return `<p class="hero-bank"><strong>${lang === "en" ? `A 10,000+ buyer-question bank` : "万级买家问题库，选行业就能开始监测"}</strong> · ${lang === "en" ? `${bank.industries.length} industries, ${fmt(bank.baseTotal)} hand-written base questions × market / budget / scenario variables = ${fmt(bank.variantTotal)} question variants` : `${bank.industries.length} 个行业、${fmt(bank.baseTotal)} 道手写基础问题 × 市场/预算/场景变量 = ${fmt(bank.variantTotal)} 种问法`}（${bank.industries.map((item) => lang === "en" ? item.en : item.zh).join(lang === "en" ? ", " : "、")}）</p>`; })()}
-          <p class="hero-links"><a href="#home-sample">${escapeText(text.form.sample)}</a></p>
+          <p class="hero-links"><a href="${sampleHref}">${escapeText(text.form.sample)}</a></p>
           ${errorHtml}
         </form>
       </div>
@@ -533,7 +596,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section class="steps wrap" aria-label="${lang === "en" ? "Three steps" : "三步"}">
       ${text.homeSteps.map(([index, title, body]) => `<article class="step"><p class="step-index">${escapeText(index)}</p><h2>${escapeText(title)}</h2><p>${escapeText(body)}</p></article>`).join("")}
     </section>`}
-    ${onTools ? "" : `<div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : ""}</div>
+    ${onTools || onPricing ? "" : `<div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : ""}</div>
     ${sampleHtml ? `<section id="sample" class="wrap section">${sampleHtml}</section>` : ""}
     ${visualStory(lang)}
     ${homeSample(lang)}`}
@@ -654,41 +717,21 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       </form>
       <div data-tool-out></div>
     </section>` : ""}
-    ${onTools ? "" : `${homeLimits(text)}
-    <section id="pricing" class="wrap section">
-      <h2>${escapeText(text.pricingTitle)}</h2>
-      ${pricingBoard({
-        plans: text.plans.map((plan) => ({
-          ...plan,
-          buyLabel: text.buyLabel,
-          buyHint: text.buy.hint,
-          emailLabel: text.buy.emailLabel,
-          copyEmail: text.buy.copyEmail,
-          copyBody: text.buy.copyBody,
-          openMail: text.buy.openMail,
-          copied: text.buy.copied,
-        })),
-        once: {
-          ...text.once,
-          buyLabel: text.buyLabel,
-          buyHint: text.buy.hint,
-          emailLabel: text.buy.emailLabel,
-          copyEmail: text.buy.copyEmail,
-          copyBody: text.buy.copyBody,
-          openMail: text.buy.openMail,
-          copied: text.buy.copied,
-        },
-        compare: text.compare,
-      })}
-      <p class="quota">${escapeText(text.pricingNote)}</p>
+    ${onPricing ? pricingPage(text, lang) : ""}
+    ${onTools || onPricing ? "" : `<section id="scope" class="wrap section scope-strip">
+      <h2>${escapeText(text.scopeTitle)}</h2>
+      <p>${escapeText(text.scopeBody)} ${lang === "en" ? "How answers are collected, and what each metric means, is on the methodology page." : "怎么采样、每个指标是什么意思，见方法论页。"}</p>
+      <p><a href="${prefix}/methodology">${lang === "en" ? "Read the methodology" : "看方法论"}</a></p>
     </section>
+    ${pricingSummary(text, lang)}
     <section id="faq" class="wrap section">
       <h2>${escapeText(text.faqTitle)}</h2>
-      ${text.faq.map((item) => `<details><summary>${escapeText(item.q)}</summary><p>${escapeText(item.a)}</p></details>`).join("")}
+      ${text.faq.slice(0, 3).map((item) => `<details><summary>${escapeText(item.q)}</summary><p>${escapeText(item.a)}</p></details>`).join("")}
+      <p><a href="${prefix}/faq">${lang === "en" ? "More questions" : "更多问答"}</a> · <a href="${prefix}/pricing#faq">${lang === "en" ? "Pricing questions" : "定价问答"}</a></p>
     </section>
-    ${finalCta(lang)}`}
+    ${finalCta(lang, prefix)}`}
   </main>
-  ${onTools ? "" : `<a class="sticky-check" data-sticky-check href="#diagnose">${escapeText(lang === "en" ? "Free check" : "免费检测")}</a>`}
+  ${onTools || onPricing ? "" : `<a class="sticky-check" data-sticky-check href="#diagnose">${escapeText(lang === "en" ? "Free check" : "免费检测")}</a>`}
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
   <script type="application/json" id="ui-strings">${JSON.stringify(ui).replace(/</g, "\\u003c")}</script>
   <script nonce="${escapeText(nonce)}">
@@ -712,7 +755,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       }, 0);
     }, true);
   </script>
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219d"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219e"></script>
 </body>
 </html>`;
 }
@@ -1188,7 +1231,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <meta property="og:image" content="${site}/og.png">
   <meta name="theme-color" content="#0d1014">
   ${ICON_LINKS}
-  <link rel="stylesheet" href="/assets/site.css?v=20261219d">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219e">
 </head>
 <body>
   <a class="skip" href="#doc">${escapeText(text.skip)}</a>
@@ -1202,7 +1245,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">${escapeText(text.menu)}</button>
       <nav class="nav" id="site-nav" aria-label="${lang === "en" ? "Sections" : "页内"}">
-        ${text.nav.map((item) => `<a href="${link(item.href)}">${escapeText(item.label)}</a>`).join("")}
+        ${siteNav(text, id)}
       </nav>
       ${langSwitch(lang, switchPaths)}
     </div>
@@ -1215,7 +1258,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
     ${contact}
   </main>
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219d"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219e"></script>
 </body>
 </html>`;
 }
@@ -1250,7 +1293,7 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
   const company = [
     [zh ? "关于澄见" : "About", `${prefix}/about`],
     [zh ? "澄见怎么用" : "How to use Chengjian", `${prefix}/how`],
-    [zh ? "价格" : "Pricing", `${home}#pricing`],
+    [zh ? "定价" : "Pricing", `${prefix}/pricing`],
     [zh ? "真实案例：某国有大行" : "Real case: a major state-owned bank", sampleHref],
     [zh ? "方法论" : "Methodology", `${prefix}/methodology`],
     [zh ? "隐私政策" : "Privacy Policy", `${prefix}/privacy`],

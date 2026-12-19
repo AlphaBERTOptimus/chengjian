@@ -335,9 +335,22 @@ const server = createServer(async (req, res) => {
       send(res, 200, llmsTxt(origin()), { "Content-Type": "text/plain; charset=utf-8" });
       return;
     }
-    if (req.method === "GET" && ["/pricing", "/en/pricing", "/tw/pricing"].includes(path)) {
-      const prefix = langOfPath(path) === "zh" ? "" : `/${langOfPath(path)}`;
-      send(res, 302, "", { Location: `${prefix}/#pricing`, "Cache-Control": "no-store" });
+    if (req.method === "GET" && ["/pricing", "/pricing/", "/en/pricing", "/en/pricing/", "/tw/pricing", "/tw/pricing/"].includes(path)) {
+      const lang = langOfPath(path);
+      const nonce = randomBytes(16).toString("base64");
+      const html = renderPage({
+        lang,
+        nonce,
+        page: "pricing",
+        providers: publicProviders(process.env),
+        citationProviders: publicCitationProviders(process.env),
+        crawlerTool: crawlerToolEnabled(),
+      });
+      send(res, 200, html, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": csp(nonce),
+        "Cache-Control": "no-cache",
+      });
       return;
     }
     if (req.method === "GET" && renderDoc({ probe: path })) {

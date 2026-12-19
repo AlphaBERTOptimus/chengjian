@@ -65,6 +65,8 @@ export function sitemapXml(site) {
   <url><loc>${site}/en/terms</loc></url>
   <url><loc>${site}/refund</loc></url>
   <url><loc>${site}/en/refund</loc></url>
+  <url><loc>${site}/pricing</loc></url>
+  <url><loc>${site}/en/pricing</loc></url>
   <url><loc>${site}/tools</loc></url>
   <url><loc>${site}/en/tools</loc></url>
   <url><loc>${site}/tw/</loc></url>
@@ -80,6 +82,7 @@ export function sitemapXml(site) {
   <url><loc>${site}/tw/privacy</loc></url>
   <url><loc>${site}/tw/terms</loc></url>
   <url><loc>${site}/tw/refund</loc></url>
+  <url><loc>${site}/tw/pricing</loc></url>
   <url><loc>${site}/tw/tools</loc></url>
 </urlset>
 `;
@@ -96,7 +99,11 @@ export function llmsTxt(site) {
 
 ## 页面
 
-- [中文](${site}/): 免费检测、真实案例、价格和问答
+- [中文](${site}/): 免费检测、数据条、场景照片、演示动画和真实案例摘要
+- [定价](${site}/pricing): 四档持续监测、按次诊断、退款口径和定价问答
+- [Pricing](${site}/en/pricing): four monitoring plans, one-time diagnosis, refunds
+- [定價](${site}/tw/pricing): 繁體版定價
+- [方法论](${site}/methodology): 采样口径和每个指标的解释
 - [繁體中文](${site}/tw/): 港澳台繁體版
 - [English](${site}/en/): English version
 - [免费工具](${site}/tools): 品牌、引用、问题和情感这些免费工具

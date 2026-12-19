@@ -6,7 +6,7 @@
 // run are labeled as not measured, with the reason.
 import { copy} from "./copy.mjs";
 import { origin} from "../seo.mjs";
-import { brandMark, escapeText, langPrefix, langSwitch, siteFooter} from "./page.mjs";
+import { brandMark, escapeText, langPrefix, langSwitch, siteFooter, siteNav} from "./page.mjs";
 import { renderCaseReport } from "./case-report.mjs";
 
 export function renderCaseIcbc({ lang = "zh", nonce = ""} = {}) {
@@ -44,7 +44,7 @@ return `<!DOCTYPE html>
 <meta property="og:url" content="${site}${here}">
 <meta property="og:locale" content="${lang === "en"? "en_US": lang === "tw"? "zh_TW": "zh_CN"}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=20261219d">
+<link rel="stylesheet" href="/assets/site.css?v=20261219e">
 </head>
 <body>
 <a class="skip" href="#case">${escapeText(text.skip)}</a>
@@ -58,7 +58,7 @@ ${brandMark("brand-mark", 28)}
 </a>
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">${escapeText(text.menu)}</button>
 <nav class="nav" id="site-nav" aria-label="${zh? "页内": "Sections"}">
-${text.nav.map((item) => `<a href="${item.href.startsWith("/")? item.href: `${home}${item.href}`}">${escapeText(item.label)}</a>`).join("")}
+${siteNav(text, "case")}
 </nav>
 ${langSwitch(lang, switchPaths)}
 </div>
@@ -67,7 +67,7 @@ ${langSwitch(lang, switchPaths)}
 ${renderCaseReport(lang)}
 </main>
 ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool: false})}
-<script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219d"></script>
+<script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219e"></script>
 </body>
 </html>`;
 }

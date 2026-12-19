@@ -34,7 +34,7 @@ function shell({ lang, title, body }) {
       <nav class="nav">
         <a href="${home}">${zh ? "诊断" : "Check"}</a>
         <a href="${zh ? "/watch" : "/en/watch"}">${zh ? "监测" : "Monitoring"}</a>
-        <a href="${home}#pricing">${zh ? "价格" : "Pricing"}</a>
+        <a href="${home}pricing">${zh ? "价格" : "Pricing"}</a>
         <a href="${zh ? "/account" : "/en/account"}">${zh ? "账户" : "Account"}</a>
       </nav>
     </div>

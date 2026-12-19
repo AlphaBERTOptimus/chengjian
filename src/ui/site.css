@@ -830,3 +830,22 @@ label.check-line { display: flex; flex-direction: row; align-items: center; widt
   .hero-grid--center { padding-top: 3rem; }
   .hero-form-row { flex-direction: column; align-items: stretch; }
 }
+
+/* 多页拆分：导航高亮、案例/定价摘要、定价页 */
+.site-header .nav a.is-active { color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 0.35rem; }
+.case-summary__kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); margin: 1.2rem 0; }
+.case-summary__kpis > div { padding: 1rem .8rem 1rem 0; }
+.case-summary__kpis > div + div { border-left: 1px solid var(--line); padding-left: .8rem; }
+.case-summary__kpis strong { display: block; font-family: var(--serif); font-size: clamp(1.8rem, 3.4vw, 2.8rem); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.case-summary__kpis span { font-size: .85rem; color: var(--muted); }
+.pricing-summary__grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: .8rem; margin: 1.2rem 0; }
+.price-summary-card { border: 1px solid var(--line); border-radius: 6px; padding: 1rem; }
+.price-summary-card .amt { font-family: var(--serif); font-size: 1.5rem; margin: .3rem 0; }
+.price-summary-card p { margin: .3rem 0; }
+.pricing-page h1 { font-size: clamp(2rem, 4vw, 3.2rem); }
+.pricing-refund, .pricing-faq { margin-top: 2.5rem; }
+.scope-strip { padding-bottom: 0; }
+@media (max-width: 860px) {
+  .case-summary__kpis { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .pricing-summary__grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}

@@ -139,13 +139,20 @@ function platformTile(item, lang) {
 }
 
 function platformWall(text, lang) {
+  const zh = lang !== "en";
   const groups = HOME_AI_GROUPS.map((group) => `<div class="platform-group">
       <h3>${escapeText(group.label[lang] || group.label.en)}</h3>
       <ul class="platform-grid">${group.items.map((item) => platformTile(item, lang)).join("")}</ul>
     </div>`).join("");
   return `<aside class="platform-wall" data-component="platform-wall">
-    <h2>${escapeText(text.wallTitle)}</h2>
-    <div class="platform-groups">${groups}</div>
+    <div class="platform-wall__copy">
+      <h2>${escapeText(text.wallTitle)}</h2>
+      <div class="platform-groups">${groups}</div>
+    </div>
+    <figure class="platform-photo">
+      <img src="/assets/shots/engine-ask-ai.webp" alt="${zh ? "手持手机向 DeepSeek 提问的真实照片，背景是笔记本电脑键盘" : "Photograph of a hand asking DeepSeek on a phone, laptop keyboard behind"}" width="1600" height="1067" loading="lazy">
+      <figcaption><span>${zh ? "照片来源：" : "Photo: "}<a href="https://www.pexels.com/photo/close-up-of-deepseek-ai-chat-app-on-smartphone-31466992/" rel="noopener">Abdelrahman Ahmed / Pexels</a></span></figcaption>
+    </figure>
   </aside>`;
 }
 
@@ -533,7 +540,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
   ${ICON_LINKS}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-  <link rel="stylesheet" href="/assets/site.css?v=20261219g">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219h">
   <script type="application/ld+json" nonce="${escapeText(nonce)}">${ld}</script>
 </head>
 <body>
@@ -757,7 +764,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       }, 0);
     }, true);
   </script>
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219g"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219h"></script>
 </body>
 </html>`;
 }
@@ -1233,7 +1240,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <meta property="og:image" content="${site}/og.png">
   <meta name="theme-color" content="#0d1014">
   ${ICON_LINKS}
-  <link rel="stylesheet" href="/assets/site.css?v=20261219g">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219h">
 </head>
 <body>
   <a class="skip" href="#doc">${escapeText(text.skip)}</a>
@@ -1260,7 +1267,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
     ${contact}
   </main>
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219g"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219h"></script>
 </body>
 </html>`;
 }

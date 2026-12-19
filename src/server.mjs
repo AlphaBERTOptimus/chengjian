@@ -214,7 +214,7 @@ function toolHtml({ lang, title, message, back }) {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css?v=20261219g">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219h">
 </head>
 <body>
   <main class="wrap section">
@@ -628,7 +628,7 @@ function notFoundPage(lang = "zh") {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css?v=20261219g">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219h">
 </head>
 <body>
   <main class="wrap section">

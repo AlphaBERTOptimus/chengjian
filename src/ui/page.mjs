@@ -150,8 +150,8 @@ function platformWall(text, lang) {
       <div class="platform-groups">${groups}</div>
     </div>
     <figure class="platform-photo">
-      <img src="/assets/shots/engine-ask-ai.webp" alt="${zh ? "手持手机向 DeepSeek 提问的真实照片，背景是笔记本电脑键盘" : "Photograph of a hand asking DeepSeek on a phone, laptop keyboard behind"}" width="1600" height="1067" loading="lazy">
-      <figcaption><span>${zh ? "照片来源：" : "Photo: "}<a href="https://www.pexels.com/photo/close-up-of-deepseek-ai-chat-app-on-smartphone-31466992/" rel="noopener">Abdelrahman Ahmed / Pexels</a></span></figcaption>
+      <img src="/assets/shots/engine-iphone-deepseek-v2.webp" alt="${zh ? "手持 iPhone 打开 DeepSeek 应用提问的真实照片" : "Photograph of a hand holding an iPhone with the DeepSeek app open"}" width="1600" height="1067" loading="lazy">
+      <figcaption><span>${zh ? "照片来源：" : "Photo: "}<a href="https://www.pexels.com/photo/hand-holding-smartphone-with-ai-chat-application-30530422/" rel="noopener">Matheus Bertelli / Pexels</a></span></figcaption>
     </figure>
   </aside>`;
 }

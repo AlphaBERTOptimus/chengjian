@@ -272,7 +272,7 @@ function visualStory(lang) {
     </div>
     <div class="scene-single">
       <figure class="scene-card">
-        <img src="/assets/shots/scene-factory.webp" alt="${zh ? "工厂仓库里工人搬运出货箱的真实照片" : "Photograph of workers moving shipping cartons in a factory warehouse"}" width="1125" height="750" loading="lazy">
+        <img src="/assets/shots/scene-factory-photo.webp" alt="${zh ? "工厂仓库里工人搬运出货箱的真实照片" : "Photograph of workers moving shipping cartons in a factory warehouse"}" width="1125" height="750" loading="lazy">
         <figcaption><strong>${zh ? "外贸制造" : "Export manufacturing"}</strong><span>${zh ? "场景照片 · 买家先问 AI 再询盘 · 照片来源：" : "Scene photo · buyers ask AI before enquiring · Photo: "}<a href="https://www.pexels.com/photo/men-working-in-a-warehouse-4481260/" rel="noopener">Tiger Lily / Pexels</a></span></figcaption>
       </figure>
     </div>

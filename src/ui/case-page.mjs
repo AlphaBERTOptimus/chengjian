@@ -44,7 +44,7 @@ return `<!DOCTYPE html>
 <meta property="og:url" content="${site}${here}">
 <meta property="og:locale" content="${lang === "en"? "en_US": lang === "tw"? "zh_TW": "zh_CN"}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=20261219b">
 </head>
 <body>
 <a class="skip" href="#case">${escapeText(text.skip)}</a>
@@ -67,7 +67,7 @@ ${langSwitch(lang, switchPaths)}
 ${renderCaseReport(lang)}
 </main>
 ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool: false})}
-<script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js"></script>
+<script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219b"></script>
 </body>
 </html>`;
 }

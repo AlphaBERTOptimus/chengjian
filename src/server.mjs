@@ -214,7 +214,7 @@ function toolHtml({ lang, title, message, back }) {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219b">
 </head>
 <body>
   <main class="wrap section">
@@ -319,7 +319,7 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && files[path]) {
       const [file, type] = files[path];
       const body = readFileSync(join(root, file));
-      const cache = /\.(?:js|mjs)$/.test(path) ? "no-cache" : "public, max-age=3600";
+      const cache = /\.(?:js|mjs|css)$/.test(path) ? "no-cache" : "public, max-age=3600";
       send(res, 200, body, { "Content-Type": type, "Cache-Control": cache });
       return;
     }
@@ -615,7 +615,7 @@ function notFoundPage(lang = "zh") {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219b">
 </head>
 <body>
   <main class="wrap section">

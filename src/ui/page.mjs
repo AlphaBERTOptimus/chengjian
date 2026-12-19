@@ -272,12 +272,8 @@ function visualStory(lang) {
     </div>
     <div class="scene-grid">
       <figure class="scene-card">
-        <img src="/assets/shots/scene-desk-photo.webp" alt="${zh ? "窗边办公桌上笔记本电脑的真实照片，自然光" : "Photograph of a laptop on a desk by a window in natural light"}" width="1125" height="750" loading="lazy">
+        <img src="/assets/shots/scene-desk-hd-v2.webp" alt="${zh ? "窗边办公桌上笔记本电脑的真实照片，自然光" : "Photograph of a laptop on a desk by a window in natural light"}" width="1920" height="1280" loading="lazy">
         <figcaption><strong>${zh ? "买家在窗边问 AI" : "Buyers ask AI at their desk"}</strong><span>${zh ? "场景照片 · 照片来源：" : "Scene photo · Photo: "}<a href="https://www.pexels.com/photo/laptop-on-wooden-desk-beside-window-pane-912388/" rel="noopener">Maurício Mascaro / Pexels</a></span></figcaption>
-      </figure>
-      <figure class="scene-card">
-        <img src="/assets/shots/scene-factory-photo.webp" alt="${zh ? "工厂仓库里工人搬运出货箱的真实照片" : "Photograph of workers moving shipping cartons in a factory warehouse"}" width="1125" height="750" loading="lazy">
-        <figcaption><strong>${zh ? "外贸制造" : "Export manufacturing"}</strong><span>${zh ? "场景照片 · 买家先问 AI 再询盘 · 照片来源：" : "Scene photo · buyers ask AI before enquiring · Photo: "}<a href="https://www.pexels.com/photo/men-working-in-a-warehouse-4481260/" rel="noopener">Tiger Lily / Pexels</a></span></figcaption>
       </figure>
     </div>
     <ul class="industry-strip" aria-label="${zh ? "12 个行业" : "12 industries"}">${bank.industries.map((item) => `<li>${escapeText(zh ? item.zh : item.en)}<span>${item.base}</span></li>`).join("")}</ul>
@@ -472,7 +468,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
   ${ICON_LINKS}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-  <link rel="stylesheet" href="/assets/site.css?v=20261219b">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219c">
   <script type="application/ld+json" nonce="${escapeText(nonce)}">${ld}</script>
 </head>
 <body>
@@ -716,7 +712,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       }, 0);
     }, true);
   </script>
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219b"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219c"></script>
 </body>
 </html>`;
 }
@@ -1192,7 +1188,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <meta property="og:image" content="${site}/og.png">
   <meta name="theme-color" content="#0d1014">
   ${ICON_LINKS}
-  <link rel="stylesheet" href="/assets/site.css?v=20261219b">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219c">
 </head>
 <body>
   <a class="skip" href="#doc">${escapeText(text.skip)}</a>
@@ -1219,7 +1215,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
     ${contact}
   </main>
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219b"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219c"></script>
 </body>
 </html>`;
 }

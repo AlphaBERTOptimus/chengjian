@@ -435,7 +435,9 @@ summary { cursor: pointer; font-weight: 650; }
 .footer-base a { color: rgba(255, 255, 255, 0.65); }
 .footer-base a:hover { color: var(--lime); }
 .footer-base p { margin: 0; }
-.prose { max-width: 42rem; }
+.prose { max-width: none; }
+.prose > p, .prose > ul, .prose > ol { max-width: 72rem; }
+.prose table { width: 100%; }
 .contact-panel { margin-top: 1rem; }
 .founder-name { font-family: var(--serif); font-size: 1.3rem; margin-bottom: 0.2rem; }
 .stamp {

@@ -62,9 +62,12 @@ export const ENGINE_CREDITS = {
   qwen: 1,
 };
 
-// Reference basket used for the published "questions a day" numbers:
-// one Chinese engine + Gemini + Perplexity (weights 1 + 2 + 3 = 6).
-export const REFERENCE_ENGINES = ["deepseek", "gemini", "perplexity"];
+// Reference basket used for the published question numbers (16 / 120 / 403 /
+// 1,000): two Chinese engines (weights 1 + 1 = 2), checked daily, each
+// question sampled 3 times and charged at 2x, so one question costs
+// 2 x 2 x 31 = 124 credits a month. Pricier or more engines mean fewer
+// questions for the same credits.
+export const REFERENCE_ENGINES = ["deepseek", "qwen"];
 
 export function engineWeight(id, search = false) {
   if (id === "openai" && search) return ENGINE_CREDITS.openaiSearch;
@@ -386,7 +389,7 @@ export function planCard(plan, lang = "zh") {
   const items = {
     lite: zh
       ? [
-        line("每天自动查", `约 ${money(cap)} 个问题（按 3 家 AI 估算），每天每题问 3 次`),
+        line("每天自动查", `约 ${money(cap)} 个问题（按 2 家中文 AI 估算），每天每题问 3 次`),
         line("最多选 7 家 AI", "含 DeepSeek、豆包、通义、智谱 GLM 等中文 AI"),
         line(`每月 ${money(plan.credits)} 个额度`, "按 AI 加权：中文 AI 1 个、联网 AI 2–4 个；每题问 3 次按 2 倍计"),
         line("可见度和情感", "AI 怎么说你，是夸还是批评"),
@@ -394,7 +397,7 @@ export function planCard(plan, lang = "zh") {
         line("报告可导出", "可以换成你的名字，表格和 PDF"),
       ]
       : [
-        line("Checked every day", `About ${money(cap)} questions (on 3 AIs), each sampled 3 times a day`),
+        line("Checked every day", `About ${money(cap)} questions (estimated on 2 Chinese AIs), each sampled 3 times a day`),
         line("Up to 7 AIs", "Including DeepSeek, Doubao, Qwen, and Zhipu GLM"),
         line(`${money(plan.credits)} credits a month`, "Weighted by AI: Chinese AIs 1, search-backed AIs 2-4; 3 samples count as 2x"),
         line("Visibility and sentiment", "How an AI talks about you: praise or criticism"),
@@ -403,7 +406,7 @@ export function planCard(plan, lang = "zh") {
       ],
     standard: zh
       ? [
-        line(`${money(cap)} 个问题`, `每天查，每月 ${money(plan.credits)} 个额度`),
+        line(`${money(cap)} 个问题`, `每天查（按 2 家中文 AI 估算），每月 ${money(plan.credits)} 个额度`),
         line("建议不限条数", "不再卡在每周 3 条"),
         line("监测项目不限个数", "几个品牌都能盯"),
         line("竞品对比", "列出竞品出现了、你没出现的问题"),
@@ -413,7 +416,7 @@ export function planCard(plan, lang = "zh") {
         line("CSV 表格", "可导入 Looker Studio 等看板工具"),
       ]
       : [
-        line(`${money(cap)} questions`, `Checked daily, ${money(plan.credits)} credits a month`),
+        line(`${money(cap)} questions`, `Checked daily (estimated on 2 Chinese AIs), ${money(plan.credits)} credits a month`),
         line("Suggestions are not capped", "No longer limited to 3 a week"),
         line("Projects are not capped", "Watch more than one brand"),
         line("Competitor gaps", "Lists questions where a competitor showed up and you did not"),
@@ -424,7 +427,7 @@ export function planCard(plan, lang = "zh") {
       ],
     premium: zh
       ? [
-        line(`${money(cap)} 个问题`, `每月 ${money(plan.credits)} 个额度`),
+        line(`${money(cap)} 个问题`, `按 2 家中文 AI、每天查估算，每月 ${money(plan.credits)} 个额度`),
         line("可以每天查，也可以每周查", "按你想盯的节奏来"),
         line("建议不限条数", "查完就给，不卡在每周 3 条"),
         line("竞品对比", "列出竞品出现了、你没出现的问题"),
@@ -436,7 +439,7 @@ export function planCard(plan, lang = "zh") {
         line("访客埋点计数", `每月最多记录 ${visitsLabel(plan.analyticsPerMonth, lang)}访问，并可导出 CSV`),
       ]
       : [
-        line(`${money(cap)} questions`, `${money(plan.credits)} credits a month`),
+        line(`${money(cap)} questions`, `Estimated on 2 Chinese AIs checked daily, ${money(plan.credits)} credits a month`),
         line("Daily or weekly", "Pick the pace you want to watch"),
         line("Suggestions are not capped", "They are not held to 3 a week"),
         line("Competitor gaps", "Lists questions where a competitor showed up and you did not"),
@@ -449,7 +452,7 @@ export function planCard(plan, lang = "zh") {
       ],
     enterprise: zh
       ? [
-        line(`${money(cap)} 个问题`, `每月 ${money(plan.credits)} 个额度`),
+        line(`${money(cap)} 个问题`, `按 2 家中文 AI、每天查估算，每月 ${money(plan.credits)} 个额度`),
         line("可以每天查，也可以每周查", "问题多的时候可以改成每周"),
         line("建议不限条数", "不卡每周条数"),
         line("竞品对比和引用来源", "竞品出现了你没有，并标出是不是你的网站"),
@@ -462,7 +465,7 @@ export function planCard(plan, lang = "zh") {
         line("人工服务（有上限）", `每月人工服务 ${ENTERPRISE_MANUAL.hoursPerMonth} 小时、报告解读 ${ENTERPRISE_MANUAL.reportReviewsPerMonth} 次，工作日 ${ENTERPRISE_MANUAL.responseHoursWorkdays} 小时内响应；超出部分另行报价`),
       ]
       : [
-        line(`${money(cap)} questions`, `${money(plan.credits)} credits a month`),
+        line(`${money(cap)} questions`, `Estimated on 2 Chinese AIs checked daily, ${money(plan.credits)} credits a month`),
         line("Daily or weekly", "Switch to weekly when the question list is long"),
         line("Suggestions are not capped", "There is no weekly cap"),
         line("Competitor gaps and cited pages", "Where a competitor showed up and you did not, and whether a cited page is yours"),
@@ -529,7 +532,7 @@ export function planComparison(lang = "zh") {
       row(zh ? "免费试用 7 天" : "7-day free trial", [yes, yes, yes, yes, no]),
       row(zh ? "年付省 15%" : "15% off when paid yearly", [yes, yes, yes, yes, no]),
       row(zh ? "每天自动再查" : "Checks again every day", [yes, yes, yes, yes, no]),
-      row(zh ? "每天可放的问题（3 家 AI、每题问 3 次估算）" : "Questions a day (3 AIs, 3 samples each, estimated)", plans.map(cap).concat(no)),
+      row(zh ? "每天可放的问题（按 2 家中文 AI、每天查、每题问 3 次估算）" : "Questions a day (estimated on 2 Chinese AIs, checked daily, 3 samples each)", plans.map(cap).concat(no)),
       row(zh ? "每月额度" : "Credits a month", plans.map((plan) => money(plan.credits)).concat(no)),
       row(zh ? "额度按 AI 加权（中文 1、联网 2–4），每题问 3 次按 2 倍计" : "Credits weighted by AI (Chinese 1, search-backed 2-4); 3 samples count as 2x", [yes, yes, yes, yes, no]),
       row(zh ? "可选 AI（共 7 家，含 4 家中文 AI）" : "AIs to choose from (7 total, 4 of them Chinese)", plans.map(() => (zh ? "最多 7 家" : "Up to 7")).concat(no)),

@@ -123,7 +123,7 @@ export function llmsTxt(site) {
 
 ## 价格
 
-免费检查已开放，有次数限制。轻量版 $${money(PLANS[0].priceUsd)} / 月（¥${money(PLANS[0].priceCny)}），16 个问题、每月 2,000 个额度、每天查。标准版 $${money(PLANS[1].priceUsd)} / 月（¥${money(PLANS[1].priceCny)}），120 个问题、每月 15,000 个额度。进阶版 $${money(PLANS[2].priceUsd)} / 月（¥${money(PLANS[2].priceCny)}），403 个问题、每月 50,000 个额度，可以每天或每周查。企业版 $${money(PLANS[3].priceUsd)} / 月（¥${money(PLANS[3].priceCny)}），1,000 个问题、每月 124,000 个额度。年付省 15%。另有按次诊断 ¥${money(ONCE.priceCny)}（$${money(ONCE.priceUsd)}），只查一次。没有在线支付。
+免费检查已开放，有次数限制。轻量版 $${money(PLANS[0].priceUsd)} / 月（¥${money(PLANS[0].priceCny)}），16 个问题（按 2 家中文 AI、每天查估算）、每月 2,000 个额度。标准版 $${money(PLANS[1].priceUsd)} / 月（¥${money(PLANS[1].priceCny)}），120 个问题（按 2 家中文 AI、每天查估算）、每月 15,000 个额度。进阶版 $${money(PLANS[2].priceUsd)} / 月（¥${money(PLANS[2].priceCny)}），403 个问题（按 2 家中文 AI、每天查估算）、每月 50,000 个额度，可以每天或每周查。企业版 $${money(PLANS[3].priceUsd)} / 月（¥${money(PLANS[3].priceCny)}），1,000 个问题（按 2 家中文 AI、每天查估算）、每月 124,000 个额度。问题数按 2 家中文 AI、每天查、每题问 3 次估算（每题每月约 124 个额度）；选更多或更贵的 AI，问题数相应减少。年付省 15%。另有按次诊断 ¥${money(ONCE.priceCny)}（$${money(ONCE.priceUsd)}），只查一次。付款：登录后在账户页可选档付款，美元走 Creem、人民币转账；渠道未配置时页面会明确提示、不会扣款；也可邮件申请。
 `;
 }
 
@@ -156,8 +156,8 @@ export function jsonLd({ lang, site, faq, description }) {
             price: String(PLANS[0].priceCny),
             priceCurrency: "CNY",
             description: lang === "en"
-              ? `$${PLANS[0].priceUsd} a month, or ¥${money(PLANS[0].priceCny)}. 16 questions, 2,000 credits, checked daily.`
-              : `¥${money(PLANS[0].priceCny)} / 月，$${PLANS[0].priceUsd}。16 个问题、每月 2,000 个额度、每天查。`,
+              ? `$${PLANS[0].priceUsd} a month, or ¥${money(PLANS[0].priceCny)}. 16 questions (estimated on 2 Chinese AIs, checked daily), 2,000 credits.`
+              : `¥${money(PLANS[0].priceCny)} / 月，$${PLANS[0].priceUsd}。16 个问题（按 2 家中文 AI、每天查估算）、每月 2,000 个额度。`,
           },
           {
             "@type": "Offer",
@@ -165,8 +165,8 @@ export function jsonLd({ lang, site, faq, description }) {
             price: String(PLANS[1].priceCny),
             priceCurrency: "CNY",
             description: lang === "en"
-              ? `$${PLANS[1].priceUsd} a month, or ¥${money(PLANS[1].priceCny)}. 120 questions, 15,000 credits, checked daily.`
-              : `¥${money(PLANS[1].priceCny)} / 月，$${PLANS[1].priceUsd}。120 个问题、每月 15,000 个额度、每天查。`,
+              ? `$${PLANS[1].priceUsd} a month, or ¥${money(PLANS[1].priceCny)}. 120 questions (estimated on 2 Chinese AIs, checked daily), 15,000 credits.`
+              : `¥${money(PLANS[1].priceCny)} / 月，$${PLANS[1].priceUsd}。120 个问题（按 2 家中文 AI、每天查估算）、每月 15,000 个额度。`,
           },
           {
             "@type": "Offer",
@@ -174,8 +174,8 @@ export function jsonLd({ lang, site, faq, description }) {
             price: String(PLANS[2].priceCny),
             priceCurrency: "CNY",
             description: lang === "en"
-              ? `$${PLANS[2].priceUsd} a month, or ¥${money(PLANS[2].priceCny)}. 403 questions, 50,000 credits, daily or weekly.`
-              : `¥${money(PLANS[2].priceCny)} / 月，$${PLANS[2].priceUsd}。403 个问题、每月 50,000 个额度，可以每天或每周查。`,
+              ? `$${PLANS[2].priceUsd} a month, or ¥${money(PLANS[2].priceCny)}. 403 questions (estimated on 2 Chinese AIs, checked daily), 50,000 credits, daily or weekly.`
+              : `¥${money(PLANS[2].priceCny)} / 月，$${PLANS[2].priceUsd}。403 个问题（按 2 家中文 AI、每天查估算）、每月 50,000 个额度，可以每天或每周查。`,
           },
           {
             "@type": "Offer",
@@ -183,8 +183,8 @@ export function jsonLd({ lang, site, faq, description }) {
             price: String(PLANS[3].priceCny),
             priceCurrency: "CNY",
             description: lang === "en"
-              ? `$${PLANS[3].priceUsd} a month, or ¥${money(PLANS[3].priceCny)}. 1,000 questions, 124,000 credits, daily or weekly.`
-              : `¥${money(PLANS[3].priceCny)} / 月，$${PLANS[3].priceUsd}。1,000 个问题、每月 124,000 个额度，可以每天或每周查。`,
+              ? `$${PLANS[3].priceUsd} a month, or ¥${money(PLANS[3].priceCny)}. 1,000 questions (estimated on 2 Chinese AIs, checked daily), 124,000 credits, daily or weekly.`
+              : `¥${money(PLANS[3].priceCny)} / 月，$${PLANS[3].priceUsd}。1,000 个问题（按 2 家中文 AI、每天查估算）、每月 124,000 个额度，可以每天或每周查。`,
           },
           {
             "@type": "Offer",

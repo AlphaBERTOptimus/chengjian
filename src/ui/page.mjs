@@ -970,7 +970,7 @@ const DOCS = {
         { h: "额度怎么算", items: [
           "额度按 AI 加权：DeepSeek、豆包、通义千问、智谱 GLM 每组 1 个；Gemini、普通 ChatGPT 每组 2 个；Perplexity 每组 3 个；联网版 ChatGPT 每组 4 个。",
           "一组 = 1 个问题在 1 家 AI 上采样 3 次，按权重的 2 倍收费（深采折扣：采样 3 次不收 3 倍）。整组都没有取得回答时不收费。",
-          "定价页「每天可放的问题」按 DeepSeek + Gemini + Perplexity 三家、每天查、每题采样 3 次估算；选更贵的 AI 或更多家，问题数相应减少。",
+          "定价页问题数（轻量 16、标准 120、进阶 403、企业 1,000）按 2 家中文 AI、每天查、每题采样 3 次估算：每题每月 2（权重）× 2（采样折扣）× 31 天 = 124 个额度。选更贵的 AI 或更多家，问题数相应减少；改成每周查，问题数更多。",
         ] },
         { h: "数据导出与计划中功能", items: [
           "报告可导出 CSV（含每条原始答案）和 PDF；标准版起可取报告数据 JSON，每月次数以定价页为准。",
@@ -1028,7 +1028,7 @@ const DOCS = {
         { h: "How credits work", items: [
           "Credits are weighted by AI: DeepSeek, Doubao, Qwen, and Zhipu GLM cost 1 per group; Gemini and regular ChatGPT cost 2; Perplexity costs 3; search-backed ChatGPT costs 4.",
           "One group is one question sampled 3 times on one AI, charged at 2x the weight (a deep-sampling discount: 3 samples do not cost 3x). A group with no successful answer is not charged.",
-          "The published questions-per-day numbers assume DeepSeek + Gemini + Perplexity, checked daily with 3 samples per question. Pricier or more AIs mean fewer questions.",
+          "The published question counts (Lite 16, Standard 120, Premium 403, Enterprise 1,000) assume 2 Chinese AIs checked daily with 3 samples per question: 2 (weights) x 2 (sampling factor) x 31 days = 124 credits per question a month. Pricier or more AIs mean fewer questions; weekly checks allow more.",
         ] },
         { h: "Exports and planned features", items: [
           "Reports export as CSV (including every raw answer) and PDF. Standard and above can fetch report data as JSON, up to the monthly count on the pricing page.",

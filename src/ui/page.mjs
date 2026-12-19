@@ -272,6 +272,7 @@ function visualStory(lang) {
     ? [["01", "采样", "买家问题逐题问 7 家 AI，每题 3 次"], ["02", "指标", "提及、位置、引用、情感、事实准确率"], ["03", "机会清单", "哪道题在丢人，先改哪一页"], ["04", "复测", "改完同口径再测，变化算得清"]]
     : [["01", "Sample", "Buyer questions put to 7 AIs, 3 samples each"], ["02", "Metrics", "Mentions, position, citations, sentiment, facts"], ["03", "Action list", "Which question is losing, which page to fix first"], ["04", "Retest", "Same basis after changes, change you can prove"]];
   return `<section class="wrap section visual-story" aria-labelledby="visual-title">
+    <div class="visual-layout">
     <div class="visual-head">
       <p class="kicker">${zh ? "客人先问 AI，再决定买谁" : "Buyers ask AI first, then decide"}</p>
       <h2 id="visual-title">${zh ? "短名单在点击之前，已经排好了" : "The shortlist is set before the click"}</h2>
@@ -282,6 +283,7 @@ function visualStory(lang) {
         <img src="/assets/shots/scene-desk-hd-v2.webp" alt="${zh ? "窗边办公桌上笔记本电脑的真实照片，自然光" : "Photograph of a laptop on a desk by a window in natural light"}" width="1920" height="1280" loading="lazy">
         <figcaption><span>${zh ? "照片来源：" : "Photo: "}<a href="https://www.pexels.com/photo/laptop-on-wooden-desk-beside-window-pane-912388/" rel="noopener">Maurício Mascaro / Pexels</a></span></figcaption>
       </figure>
+    </div>
     </div>
     <ul class="industry-strip" aria-label="${zh ? "12 个行业" : "12 industries"}">${bank.industries.map((item) => `<li>${escapeText(zh ? item.zh : item.en)}<span>${item.base}</span></li>`).join("")}</ul>
     <p class="visual-note">${zh ? "12 个行业、3,020 道手写基础问题 × 市场/预算/场景变量 = 55,155 种问法。数字后为该行业基础题数。" : "12 industries, 3,020 hand-written base questions x market / budget / scenario variables = 55,155 variants. Numbers show base questions per industry."}</p>
@@ -531,7 +533,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
   ${ICON_LINKS}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-  <link rel="stylesheet" href="/assets/site.css?v=20261219f">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219g">
   <script type="application/ld+json" nonce="${escapeText(nonce)}">${ld}</script>
 </head>
 <body>
@@ -755,7 +757,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       }, 0);
     }, true);
   </script>
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219f"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219g"></script>
 </body>
 </html>`;
 }
@@ -1231,7 +1233,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <meta property="og:image" content="${site}/og.png">
   <meta name="theme-color" content="#0d1014">
   ${ICON_LINKS}
-  <link rel="stylesheet" href="/assets/site.css?v=20261219f">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219g">
 </head>
 <body>
   <a class="skip" href="#doc">${escapeText(text.skip)}</a>
@@ -1258,7 +1260,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
     ${contact}
   </main>
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219f"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219g"></script>
 </body>
 </html>`;
 }

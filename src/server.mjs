@@ -307,7 +307,7 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && (path.startsWith("/assets/logos/") || path.startsWith("/assets/shots/"))) {
       const folder = path.startsWith("/assets/shots/") ? "shots" : "logos";
       const name = path.slice(`/assets/${folder}/`.length);
-      const ext = name.endsWith(".svg") ? "image/svg+xml" : name.endsWith(".png") ? "image/png" : "";
+      const ext = name.endsWith(".svg") ? "image/svg+xml" : name.endsWith(".png") ? "image/png" : name.endsWith(".webp") ? "image/webp" : "";
       const file = join(root, "src/ui", folder, name);
       if (!ext || !/^[\w.-]+$/.test(name) || !existsSync(file)) {
         send(res, 404, notFoundPage("zh"), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });

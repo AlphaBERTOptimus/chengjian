@@ -238,14 +238,67 @@ function featureGrid(text, lang, crawlerTool) {
 function heroPreview(lang) {
   const zh = lang !== "en";
   const rows = zh
-    ? [["DeepSeek", "提到 27/36"], ["豆包", "提到 16/30"], ["智谱 GLM", "提到 35/36"], ["通义千问", "提到 19/36"]]
-    : [["DeepSeek", "Mentioned 27/36"], ["Doubao", "Mentioned 16/30"], ["Zhipu GLM", "Mentioned 35/36"], ["Qwen", "Mentioned 19/36"]];
-  return `<aside class="hero-preview">
-    <p class="hero-preview__tag"><span class="stamp">${zh ? "真实案例" : "Real case"}</span> ${escapeText(zh ? "某国有大行" : "A major state-owned bank")}</p>
-    <p class="hero-preview__ask">${escapeText(zh ? "12 个银行问题 × 4 家国内 AI，综合提及率 70.3%" : "12 banking questions x 4 Chinese AIs; 70.3% overall mention rate")}</p>
-    <ul>${rows.map(([name, value]) => `<li><span>${escapeText(name)}</span><strong>${escapeText(value)}</strong></li>`).join("")}</ul>
+    ? [["DeepSeek", "27/36", 75], ["豆包", "16/30", 53], ["智谱 GLM", "35/36", 97], ["通义千问", "19/36", 53]]
+    : [["DeepSeek", "27/36", 75], ["Doubao", "16/30", 53], ["Zhipu GLM", "35/36", 97], ["Qwen", "19/36", 53]];
+  return `<figure class="hero-preview" aria-label="${zh ? "真实案例报告界面预览" : "Real case report interface preview"}">
+    <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>chengjian.onrender.com/case/icbc</span></div>
+    <div class="hero-preview__body">
+    <p class="hero-preview__tag"><span class="stamp">${zh ? "真实案例" : "Real case"}</span> ${escapeText(zh ? "某国有大行 GEO 诊断" : "GEO diagnosis: a major state-owned bank")}</p>
+    <div class="hero-kpis">
+      <div><strong>70.3%</strong><span>${zh ? "综合提及率 · 97/138" : "Mention rate · 97/138"}</span></div>
+      <div><strong>1.48</strong><span>${zh ? "平均位置" : "Average position"}</span></div>
+      <div class="is-alert"><strong>0/671</strong><span>${zh ? "官网被引条数" : "Citations from own site"}</span></div>
+    </div>
+    <p class="hero-preview__ask">${escapeText(zh ? "12 个银行问题 × 4 家国内 AI，每题采 3 次" : "12 banking questions x 4 Chinese AIs, 3 samples each")}</p>
+    <ul>${rows.map(([name, value, pct]) => `<li><span>${escapeText(name)}</span><span class="hero-bar"><i style="width:${pct}%"></i></span><strong>${escapeText(value)}</strong></li>`).join("")}</ul>
     <p class="hero-preview__fix"><span>${zh ? "先改这一条" : "Change this first"}</span> ${escapeText(zh ? "官网地基三件套全是 404，AI 没有目录可读。" : "The site's three foundation files all return 404; AIs have no directory to read.")}</p>
-  </aside>`;
+    </div>
+    <figcaption>${zh ? "报告界面预览，数字为 2026-12-17 真实采样。" : "Report interface preview. Figures measured 2026-12-17."}</figcaption>
+  </figure>`;
+}
+
+function visualStory(lang) {
+  const zh = lang !== "en";
+  const bank = bankStats();
+  const engines = ["ChatGPT", "Perplexity", "Gemini", "DeepSeek", zh ? "豆包" : "Doubao", zh ? "通义千问" : "Qwen", zh ? "智谱 GLM" : "Zhipu GLM"];
+  const flow = zh
+    ? [["01", "采样", "买家问题逐题问 7 家 AI，每题 3 次"], ["02", "指标", "提及、位置、引用、情感、事实准确率"], ["03", "机会清单", "哪道题在丢人，先改哪一页"], ["04", "复测", "改完同口径再测，变化算得清"]]
+    : [["01", "Sample", "Buyer questions put to 7 AIs, 3 samples each"], ["02", "Metrics", "Mentions, position, citations, sentiment, facts"], ["03", "Action list", "Which question is losing, which page to fix first"], ["04", "Retest", "Same basis after changes, change you can prove"]];
+  return `<section class="wrap section visual-story" aria-labelledby="visual-title">
+    <div class="visual-head">
+      <p class="kicker">${zh ? "客人先问 AI，再决定买谁" : "Buyers ask AI first, then decide"}</p>
+      <h2 id="visual-title">${zh ? "短名单在点击之前，已经排好了" : "The shortlist is set before the click"}</h2>
+      <p>${zh ? "酒店客人问「澳门亲子酒店哪家好」，外贸买家问「哪家工厂靠谱」。AI 给出的三五个名字，就是这一单的候选名单。澄见把这张名单逐题测出来。" : "A guest asks which Macau family hotel is best; a buyer asks which factory can be trusted. The three to five names AI returns are the shortlist for that order. Chengjian measures that list question by question."}</p>
+    </div>
+    <div class="scene-grid">
+      <figure class="scene-card">
+        <img src="/assets/shots/scene-hotel.webp" alt="${zh ? "澳门综合度假村酒店大堂与城市夜景插画示意" : "Illustration of a Macau resort hotel lobby and skyline at dusk"}" width="1280" height="720" loading="lazy">
+        <figcaption><strong>${zh ? "酒店旅游" : "Hotels & travel"}</strong><span>${zh ? "场景示意插画 · 455 道手写问题" : "Scene illustration · 455 hand-written questions"}</span></figcaption>
+      </figure>
+      <figure class="scene-card">
+        <img src="/assets/shots/scene-factory.webp" alt="${zh ? "外贸工厂办公室桌面、样品与出货箱插画示意" : "Illustration of an export factory desk with samples and shipping cartons"}" width="1280" height="720" loading="lazy">
+        <figcaption><strong>${zh ? "外贸制造" : "Export manufacturing"}</strong><span>${zh ? "场景示意插画 · 买家先问 AI 再询盘" : "Scene illustration · buyers ask AI before enquiring"}</span></figcaption>
+      </figure>
+    </div>
+    <ul class="industry-strip" aria-label="${zh ? "12 个行业" : "12 industries"}">${bank.industries.map((item) => `<li>${escapeText(zh ? item.zh : item.en)}<span>${item.base}</span></li>`).join("")}</ul>
+    <p class="visual-note">${zh ? "12 个行业、3,020 道手写基础问题 × 市场/预算/场景变量 = 55,155 种问法。数字后为该行业基础题数。" : "12 industries, 3,020 hand-written base questions x market / budget / scenario variables = 55,155 variants. Numbers show base questions per industry."}</p>
+    <div class="demo-anim" role="img" aria-label="${zh ? "演示动画：一个问题问向 7 家 AI，指标算出后生成机会清单" : "Demo animation: one question goes to 7 AIs, metrics are computed, then an action list appears"}">
+      <div class="demo-anim__top"><span class="stamp">${zh ? "演示动画" : "Demo animation"}</span><label class="demo-pause"><input type="checkbox" class="demo-pause__box"> ${zh ? "暂停" : "Pause"}</label></div>
+      <p class="demo-q">${zh ? "「中国哪家银行的信用卡值得办？」" : "\"Which bank credit card is worth getting?\""}</p>
+      <ul class="demo-engines">${engines.map((name, i) => `<li style="--d:${i}">${escapeText(name)}</li>`).join("")}</ul>
+      <div class="demo-metrics">
+        <div><strong>70.3%</strong><span>${zh ? "提及率 97/138" : "Mention rate 97/138"}</span></div>
+        <div><strong>41.3%</strong><span>${zh ? "首位率" : "First-place rate"}</span></div>
+        <div class="is-alert"><strong>0/671</strong><span>${zh ? "官网被引" : "Own-site citations"}</span></div>
+      </div>
+      <p class="demo-action"><strong>${zh ? "机会清单 · 最高优先级 1" : "Action list · Top priority 1"}</strong> ${zh ? "补官网地基三件套，让 AI 有目录可读，2 周后同口径复测。" : "Fix the three foundation files so AIs have a directory to read; retest in 2 weeks."}</p>
+    </div>
+    <ol class="method-flow">${flow.map(([n, t, b]) => `<li><span>${n}</span><strong>${escapeText(t)}</strong><p>${escapeText(b)}</p></li>`).join("")}</ol>
+    <blockquote class="big-quote">
+      <p>${zh ? "AI 在讲这家银行，但 671 条引用里，没有一句来自它自己官网。" : "AI talks about this bank, yet none of its 671 citations comes from the bank's own website."}</p>
+      <cite>${zh ? "某国有大行真实诊断，2026-12-17 联网补测 72 条回答" : "Real diagnosis of a major state-owned bank, 72 browsing answers, 2026-12-17"}</cite>
+    </blockquote>
+  </section>`;
 }
 
 function homeSample(lang) {
@@ -468,6 +521,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     </div>`}
     ${onTools ? "" : `<div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : ""}</div>
     ${sampleHtml ? `<section id="sample" class="wrap section">${sampleHtml}</section>` : ""}
+    ${visualStory(lang)}
     ${homeSample(lang)}`}
     ${onTools ? `<section id="can-do" class="section">
       <div class="wrap">

@@ -301,6 +301,23 @@ function visualStory(lang) {
   </section>`;
 }
 
+function dataStrip(lang) {
+  const zh = lang !== "en";
+  const items = zh
+    ? [["7 家", "AI 引擎采样"], ["3,020 道", "手写基础问题"], ["55,155 种", "买家问法"], ["12 个", "行业问题库"], ["70.3%", "真实案例提及率 · 97/138"]]
+    : [["7", "AI engines sampled"], ["3,020", "hand-written base questions"], ["55,155", "buyer question variants"], ["12", "industry question banks"], ["70.3%", "real-case mention rate · 97/138"]];
+  return `<section class="data-strip wrap" aria-label="${zh ? "真实数据" : "Measured data"}"><ul>${items.map(([v, l]) => `<li><strong>${escapeText(v)}</strong><span>${escapeText(l)}</span></li>`).join("")}</ul></section>`;
+}
+
+function finalCta(lang) {
+  const zh = lang !== "en";
+  return `<section class="final-cta"><div class="wrap final-cta__inner">
+    <h2>${zh ? "先测一次，AI 到底有没有说起你" : "Check first: does AI mention you at all?"}</h2>
+    <p>${zh ? "免费检测不用注册，约 30 秒出结果。想持续看变化，再建监测项目。" : "The free check needs no account and takes about 30 seconds. Set up monitoring when you want to track change."}</p>
+    <p class="final-cta__actions"><a class="btn btn-primary" href="#diagnose">${zh ? "免费检测我的网站" : "Check my site free"}</a><a class="btn btn-secondary" href="#home-sample">${zh ? "先看真实案例" : "See the real case first"}</a></p>
+  </div></section>`;
+}
+
 function homeSample(lang) {
   return renderCaseReport(lang, { id: "home-sample" });
 }
@@ -478,7 +495,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   </header>
   <main id="main">
     ${onTools ? "" : `<section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
+      <div class="wrap hero-grid hero-grid--center">
       <div class="hero-copy">
         <p class="kicker">${escapeText(text.hero.eyebrow)}</p>
         <h1 id="hero-title">${heroHeading(text.hero.title, text.hero.mark)}</h1>
@@ -510,15 +527,16 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
           ${errorHtml}
         </form>
       </div>
-      ${heroPreview(lang)}
       </div>
+      <div class="wrap hero-product">${heroPreview(lang)}</div>
     </section>
-    <section class="steps wrap" aria-label="${lang === "en" ? "Three steps" : "三步"}">
-      ${text.homeSteps.map(([index, title, body]) => `<article class="step"><p class="step-index">${escapeText(index)}</p><h2>${escapeText(title)}</h2><p>${escapeText(body)}</p></article>`).join("")}
-    </section>
+    ${dataStrip(lang)}
     <div class="logo-band wrap">
       ${platformWall(text, lang === "en" ? "en" : "zh")}
-    </div>`}
+    </div>
+    <section class="steps wrap" aria-label="${lang === "en" ? "Three steps" : "三步"}">
+      ${text.homeSteps.map(([index, title, body]) => `<article class="step"><p class="step-index">${escapeText(index)}</p><h2>${escapeText(title)}</h2><p>${escapeText(body)}</p></article>`).join("")}
+    </section>`}
     ${onTools ? "" : `<div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : ""}</div>
     ${sampleHtml ? `<section id="sample" class="wrap section">${sampleHtml}</section>` : ""}
     ${visualStory(lang)}
@@ -671,7 +689,8 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section id="faq" class="wrap section">
       <h2>${escapeText(text.faqTitle)}</h2>
       ${text.faq.map((item) => `<details><summary>${escapeText(item.q)}</summary><p>${escapeText(item.a)}</p></details>`).join("")}
-    </section>`}
+    </section>
+    ${finalCta(lang)}`}
   </main>
   ${onTools ? "" : `<a class="sticky-check" data-sticky-check href="#diagnose">${escapeText(lang === "en" ? "Free check" : "免费检测")}</a>`}
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}

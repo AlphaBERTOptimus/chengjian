@@ -540,7 +540,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
   ${ICON_LINKS}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-  <link rel="stylesheet" href="/assets/site.css?v=20261219h">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219i">
   <script type="application/ld+json" nonce="${escapeText(nonce)}">${ld}</script>
 </head>
 <body>
@@ -597,6 +597,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       </div>
       </div>
       <div class="wrap hero-product">${heroPreview(lang)}</div>
+      <p class="hero-photo-credit">${lang === "en" ? "Photo: " : "照片来源："}<a href="https://www.pexels.com/photo/modern-minimalist-home-office-setup-with-sunlight-31726553/" rel="noopener">AEN Studio / Pexels</a></p>
     </section>
     ${dataStrip(lang)}
     <div class="logo-band wrap">
@@ -764,7 +765,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       }, 0);
     }, true);
   </script>
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219h"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219i"></script>
 </body>
 </html>`;
 }
@@ -1240,7 +1241,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <meta property="og:image" content="${site}/og.png">
   <meta name="theme-color" content="#0d1014">
   ${ICON_LINKS}
-  <link rel="stylesheet" href="/assets/site.css?v=20261219h">
+  <link rel="stylesheet" href="/assets/site.css?v=20261219i">
 </head>
 <body>
   <a class="skip" href="#doc">${escapeText(text.skip)}</a>
@@ -1267,7 +1268,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
     ${contact}
   </main>
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219h"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219i"></script>
 </body>
 </html>`;
 }

@@ -757,8 +757,8 @@ label.check-line { display: flex; flex-direction: row; align-items: center; widt
 .scene-grid { margin: 1.8rem auto 0; max-width: 68rem; }
 .scene-card { margin: 0; min-width: 0; }
 .scene-card img { display: block; width: 100%; aspect-ratio: 21 / 9; object-fit: cover; object-position: center 42%; border: 1px solid var(--ink); }
-.scene-card figcaption { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 2px solid var(--ink); font-size: .9rem; }
-.scene-card figcaption span { color: var(--muted); font-family: var(--mono); font-size: .78rem; text-align: right; }
+.scene-card figcaption { display: flex; justify-content: flex-end; padding: .4rem 0; }
+.scene-card figcaption span { color: var(--muted); font-family: var(--mono); font-size: .68rem; text-align: right; }
 .industry-strip { list-style: none; display: flex; flex-wrap: wrap; gap: 0; padding: 0; margin: 1.6rem 0 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
 .industry-strip li { flex: 1 1 15%; padding: .6rem .7rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; font-size: .92rem; display: flex; justify-content: space-between; gap: .5rem; }
 .industry-strip span { font-family: var(--mono); color: var(--muted); }

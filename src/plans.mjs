@@ -483,9 +483,14 @@ export function planCard(plan, lang = "zh") {
     items,
     amount: zh ? `¥${money(plan.priceCny)}` : `$${money(plan.priceUsd)}`,
     unit: zh ? "/ 月" : "/ month",
+    annualAmount: zh ? `¥${money(Math.round(plan.priceCny * 12 * (1 - BILLING.annualOff)))}` : `$${money(Math.round(plan.priceUsd * 12 * (1 - BILLING.annualOff)))}`,
+    annualUnit: zh ? "/ 年" : "/ year",
     sub: zh
       ? [`$${money(plan.priceUsd)} / 月 · 年付省 15% · 免费试用 ${BILLING.trialDays} 天`]
       : [`¥${money(plan.priceCny)} / month`, `15% off yearly · ${BILLING.trialDays}-day free trial`],
+    annualSub: zh
+      ? [`$${money(Math.round(plan.priceUsd * 12 * (1 - BILLING.annualOff)))} / 年 · 已省 15% · 免费试用 ${BILLING.trialDays} 天`]
+      : [`¥${money(Math.round(plan.priceCny * 12 * (1 - BILLING.annualOff)))} / year`, `15% saved · ${BILLING.trialDays}-day free trial`],
     badge: plan.featured ? (zh ? "推荐" : "Recommended") : "",
   };
 }

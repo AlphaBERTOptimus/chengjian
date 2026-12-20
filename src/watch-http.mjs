@@ -44,7 +44,7 @@ export function createWatchRoutes({ store, send, readBody, parsePayload, sameOri
       return true;
     }
     if (req.method === "GET" && (path === "/watch/sample" || path === "/en/watch/sample" || path === "/watch/sample/trends" || path === "/en/watch/sample/trends")) {
-      res.writeHead(302, { Location: path.startsWith("/en") ? "/en/case/icbc" : "/case/icbc" });
+      res.writeHead(302, { Location: path.startsWith("/en") ? "/en/case/bank" : "/case/bank" });
       res.end();
       return true;
     }

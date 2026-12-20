@@ -50,7 +50,7 @@ export function copy(lang) {
     },
     nav: [
       { id: "home", href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/`, label: zh ? "首页" : "Home" },
-      { id: "case", href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/case/icbc`, label: zh ? "真实案例" : "Real case" },
+      { id: "case", href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/case/bank`, label: zh ? "真实案例" : "Real case" },
       { id: "methodology", href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/methodology`, label: zh ? "方法论" : "Methodology" },
       { id: "pricing", href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/pricing`, label: zh ? "定价" : "Pricing" },
       { id: "tools", href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/tools`, label: zh ? "工具" : "Tools" },

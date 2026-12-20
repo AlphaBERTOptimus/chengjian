@@ -29,7 +29,7 @@ export function donutChart(items, { title = "", size = 180 } = {}) {
       ? `<circle cx="${cx}" cy="${cy}" r="${r1((radius + inner) / 2)}" fill="none" stroke="${PALETTE[index % PALETTE.length]}" stroke-width="${r1(radius - inner)}"/>`
       : `<path d="M${p(start, radius)} A${radius},${radius} 0 ${large} 1 ${p(end, radius)} L${p(end, inner)} A${inner},${inner} 0 ${large} 0 ${p(start, inner)} Z" fill="${PALETTE[index % PALETTE.length]}"/>`;
     const pct = Math.round((item.value / total) * 100);
-    return { path, legend: `<li><i style="background:${PALETTE[index % PALETTE.length]}"></i>${esc(item.label)} ${pct}%</li>`, label: `${item.label} ${pct}%` };
+    return { path, legend: `<li><i class="pal-${index % PALETTE.length}"></i>${esc(item.label)} ${pct}%</li>`, label: `${item.label} ${pct}%` };
   });
   return `<figure class="chart"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(title)}: ${esc(slices.map((s) => s.label).join(", "))}">${slices.map((s) => s.path).join("")}</svg><figcaption>${title ? `<strong>${esc(title)}</strong>` : ""}<ul class="chart-legend">${slices.map((s) => s.legend).join("")}</ul></figcaption></figure>`;
 }
@@ -51,8 +51,8 @@ export function trendChart(series, { title = "", width = 640, height = 220 } = {
   }).join("");
   const xLabels = labels.map((label, i) => (labels.length <= 8 || i % Math.ceil(labels.length / 8) === 0)
     ? `<text x="${r1(x(i))}" y="${height - 8}" text-anchor="middle" font-size="11" fill="currentColor">${esc(String(label).slice(5))}</text>` : "").join("");
-  const legend = usable.map((item, index) => `<li><i style="background:${PALETTE[index % PALETTE.length]}"></i>${esc(item.label)}</li>`).join("");
-  return `<figure class="chart chart-wide"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}" style="max-width:100%;height:auto">${grid}${lines}${xLabels}</svg><figcaption>${title ? `<strong>${esc(title)}</strong>` : ""}<ul class="chart-legend">${legend}</ul></figcaption></figure>`;
+  const legend = usable.map((item, index) => `<li><i class="pal-${index % PALETTE.length}"></i>${esc(item.label)}</li>`).join("");
+  return `<figure class="chart chart-wide"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}" class="chart-svg">${grid}${lines}${xLabels}</svg><figcaption>${title ? `<strong>${esc(title)}</strong>` : ""}<ul class="chart-legend">${legend}</ul></figcaption></figure>`;
 }
 
 // Radar for dimension scores. dims: [{label, value 0-100}]
@@ -80,7 +80,7 @@ export function barChart(items, { title = "", max = 100 } = {}) {
   if (!data.length) return "";
   const rows = data.map((item, index) => {
     const width = Math.max(0, Math.min(100, (item.value / max) * 100));
-    return `<li class="chart-bar"><span class="chart-bar__label">${esc(item.label)}</span><span class="chart-bar__track"><span style="width:${r1(width)}%;background:${PALETTE[index % PALETTE.length]}"></span></span><span class="chart-bar__value">${esc(item.display ?? `${Math.round(item.value)}%`)}</span></li>`;
+    return `<li class="chart-bar"><span class="chart-bar__label">${esc(item.label)}</span><span class="chart-bar__track"><span class="w-${Math.round(width)} pal-${index % PALETTE.length}"></span></span><span class="chart-bar__value">${esc(item.display ?? `${Math.round(item.value)}%`)}</span></li>`;
   }).join("");
   return `<figure class="chart chart-wide"><figcaption>${title ? `<strong>${esc(title)}</strong>` : ""}</figcaption><ul class="chart-bars">${rows}</ul></figure>`;
 }
@@ -91,9 +91,9 @@ export function groupedBarChart(groups, { title = "" } = {}) {
   if (!data.length) return "";
   const seriesLabels = [...new Set(data.flatMap((group) => group.values.map((item) => item.label)))];
   const rows = data.map((group) => `<li><strong>${esc(group.label)}</strong><ul class="chart-bars">${group.values.map((item) => {
-    const color = PALETTE[seriesLabels.indexOf(item.label) % PALETTE.length];
-    return `<li class="chart-bar"><span class="chart-bar__label">${esc(item.label)}</span><span class="chart-bar__track"><span style="width:${r1(Math.max(0, Math.min(100, item.value)))}%;background:${color}"></span></span><span class="chart-bar__value">${Math.round(item.value)}%</span></li>`;
+    const colorIndex = seriesLabels.indexOf(item.label) % PALETTE.length;
+    return `<li class="chart-bar"><span class="chart-bar__label">${esc(item.label)}</span><span class="chart-bar__track"><span class="w-${Math.round(Math.max(0, Math.min(100, item.value)))} pal-${colorIndex}"></span></span><span class="chart-bar__value">${Math.round(item.value)}%</span></li>`;
   }).join("")}</ul></li>`).join("");
-  const legend = seriesLabels.map((label, index) => `<li><i style="background:${PALETTE[index % PALETTE.length]}"></i>${esc(label)}</li>`).join("");
+  const legend = seriesLabels.map((label, index) => `<li><i class="pal-${index % PALETTE.length}"></i>${esc(label)}</li>`).join("");
   return `<figure class="chart chart-wide"><figcaption>${title ? `<strong>${esc(title)}</strong>` : ""}<ul class="chart-legend">${legend}</ul></figcaption><ul class="chart-groups">${rows}</ul></figure>`;
 }

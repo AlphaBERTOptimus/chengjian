@@ -16,7 +16,7 @@ function page({ lang, title, body, here }) {
     text,
     home,
     here,
-    sampleHref: lang === "en" ? "/en/case/icbc" : "/case/icbc",
+    sampleHref: lang === "en" ? "/en/case/bank" : "/case/bank",
     crawlerTool: false,
   });
   return `<!DOCTYPE html>
@@ -29,7 +29,7 @@ function page({ lang, title, body, here }) {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css?v=20261220b">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220c">
 </head>
 <body>
   <header class="site-header">
@@ -182,7 +182,7 @@ export function renderWatchHome({ lang = "zh", user = null }) {
       <button class="btn btn-primary" type="submit">${zh ? "建立项目" : "Create the project"}</button>
     </form>` : `<p><a class="btn btn-primary" href="${zh ? "/register?next=%2Fwatch" : "/en/register?next=%2Fen%2Fwatch"}">${zh ? "免费注册，建监测项目" : "Create a free account to start"}</a> <a class="btn btn-secondary" href="${zh ? "/login?next=%2Fwatch" : "/en/login?next=%2Fen%2Fwatch"}">${zh ? "已经有账户？去登录" : "Already have an account? Sign in"}</a></p>
     <p>${zh ? "注册或登录后会自动回到这一页，接着填品牌就能建。免费检测不用注册，在首页贴网址就能查。" : "After signing up you come back to this page to continue. The free check needs no account: paste a URL on the homepage."}</p>`}
-    <p><a href="${zh ? "/case/icbc" : "/en/case/icbc"}">${zh ? "先看真实案例：某国有大行" : "See the real case: a major state-owned bank"}</a></p>
+    <p><a href="${zh ? "/case/bank" : "/en/case/bank"}">${zh ? "先看真实案例：某国有大行" : "See the real case: a major state-owned bank"}</a></p>
   </section>`;
   return page({ lang, title: zh ? "监测 · 澄见" : "Monitoring · Chengjian", body, here: "/watch" });
 }
@@ -204,7 +204,7 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
     const current = INTENTS.some((def) => def.id === item.intent) ? item.intent : "";
     const pill = `<span class="pill">${escapeText(current ? intentLabel(current, lang) : (zh ? "未分类" : "Unclassified"))}${item.intentSource === "manual" ? (zh ? " · 手动" : " · manual") : ""}</span>`;
     if (sample) return `<li>${escapeText(item.text)} ${pill}</li>`;
-    return `<li>${escapeText(item.text)} ${pill} <form method="post" action="${action0}" style="display:inline"><input type="hidden" name="op" value="intent"><input type="hidden" name="promptId" value="${escapeText(item.id || "")}"><select name="intent">${INTENTS.map((def) => `<option value="${def.id}"${def.id === current ? " selected" : ""}>${escapeText(zh ? def.zh : def.en)}</option>`).join("")}</select><button class="btn btn-secondary" type="submit">${zh ? "改意图" : "Set intent"}</button></form></li>`;
+    return `<li>${escapeText(item.text)} ${pill} <form method="post" action="${action0}" class="inline-form"><input type="hidden" name="op" value="intent"><input type="hidden" name="promptId" value="${escapeText(item.id || "")}"><select name="intent">${INTENTS.map((def) => `<option value="${def.id}"${def.id === current ? " selected" : ""}>${escapeText(zh ? def.zh : def.en)}</option>`).join("")}</select><button class="btn btn-secondary" type="submit">${zh ? "改意图" : "Set intent"}</button></form></li>`;
   }).join("");
   const gaps = (summary?.gaps || []).map((gap) => `<li>${escapeText(gap.prompt)} · ${escapeText(gap.rivals.join(zh ? "、" : ", "))}</li>`).join("");
   const tips = renderOpportunityCards(advice || [], zh);
@@ -256,7 +256,7 @@ export function renderProject({ lang = "zh", project, providers = [], summary = 
     <ul>${(summary.byIntent || []).map((item) => `<li>${escapeText(zh ? item.label.zh : item.label.en)}：${item.asked ? `${zh ? "可见度" : "visibility"} ${item.visibility}%（${item.mentioned}/${item.asked}）· ${zh ? "平均位置" : "avg position"} ${item.avgPosition ?? "—"} · ${zh ? "首位率" : "first"} ${item.winRate}% · ${zh ? "前三率" : "top-3"} ${item.top3Rate}%` : (zh ? "还没有这类问题" : "no questions yet")}</li>`).join("")}</ul>
     ${summary.weakestIntent ? `<p>${zh ? "最弱的是" : "Weakest"}：${escapeText(intentLabel(summary.weakestIntent.intent, lang))}（${zh ? "可见度" : "visibility"} ${summary.weakestIntent.visibility}%，n=${summary.weakestIntent.asked}）</p>` : ""}
     <h2>${zh ? "品牌感知" : "Brand perception"}</h2>
-    ${(summary.attributes || []).length ? `<ul>${summary.attributes.map((item) => `<li>${escapeText(attributeLabel(item.id, lang))}：<span style="color:#2e7d32">${zh ? "正面" : "positive"} ${item.positive}</span> · <span style="color:#b3261e">${zh ? "负面" : "negative"} ${item.negative}</span>${item.examples?.length ? `（${escapeText(item.examples[0])}）` : ""}</li>`).join("")}</ul>
+    ${(summary.attributes || []).length ? `<ul>${summary.attributes.map((item) => `<li>${escapeText(attributeLabel(item.id, lang))}：<span class="text-pos">${zh ? "正面" : "positive"} ${item.positive}</span> · <span class="text-neg">${zh ? "负面" : "negative"} ${item.negative}</span>${item.examples?.length ? `（${escapeText(item.examples[0])}）` : ""}</li>`).join("")}</ul>
     <p>${summary.attributeMethod === "model" ? (zh ? "属性由模型从提及句提取。" : "Attributes extracted by model from mentioning sentences.") : summary.attributeMethod === "mixed" ? (zh ? "属性由模型提取与词表匹配混合，竞品为词表匹配。" : "Attributes mix model extraction and lexicon matching; competitors are lexicon-matched.") : (zh ? "属性由词表从提及句匹配（未用模型）。" : "Attributes lexicon-matched from mentioning sentences (no model).")}</p>` : `<p>${zh ? "提及句里还没有可归类的属性词。" : "No classifiable attributes in mentioning sentences yet."}</p>`}
     ${(summary.competitorAttributes || []).map((group) => `<p>${escapeText(group.name)}：${group.attributes.map((item) => `${escapeText(attributeLabel(item.id, lang))} +${item.positive}/-${item.negative}`).join(" · ")}</p>`).join("")}
     <h2 id="fact-accuracy">${zh ? "事实准确率" : "Fact accuracy"}</h2>

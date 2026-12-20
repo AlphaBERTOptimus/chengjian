@@ -1,5 +1,5 @@
 // Shared metric glossary: one plain-language explanation per metric.
-// Single source for the case report (homepage + /case/icbc) and the
+// Single source for the case report (homepage + /case/bank) and the
 // methodology page so definitions and case numbers never drift.
 // Case values are the measured state-bank run (2026-12-17): memory
 // sampling 138 valid answers; browsing run 72 answers / 671 citations.

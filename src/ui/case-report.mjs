@@ -1,5 +1,5 @@
 // Shared real-case report: a major state-owned bank, measured data only.
-// Single source for the homepage case section and /case/icbc so numbers
+// Single source for the homepage case section and /case/bank so numbers
 // never drift. Sources: 12 questions x 4 domestic AIs (DeepSeek/Doubao/
 // Qwen/Zhipu GLM) x 3 samples, API model-memory sampling 2026-12-17,
 // 138 valid answers; official-site crawl 2026-12-16 19:32. Metrics this run cannot
@@ -238,7 +238,7 @@ const dimensions = [
 ];
 const dimRows = dimensions.map(([name, score, gap]) => `<div class="home-dim">
 <span class="home-dim__name">${escapeText(name)}</span>
-<span class="home-dim__bar" aria-hidden="true"><span style="width:${score}%"></span></span>
+<span class="home-dim__bar" aria-hidden="true"><span class="w-${score}"></span></span>
 <strong>${score}</strong>
 <small>${escapeText(gap)}</small>
 </div>`).join("");
@@ -345,30 +345,30 @@ ${chartRow1}
 <h3>${t("按问题意图拆分", "By question intent")}</h3>
 <p>${t("12 道题按 6 类意图归类（每题一类主意图），分项提及率基于 138 条有效回答：品类发现 86.1%（31/36，工资卡/留学汇款/小微贷款题）、选型推荐 69.6%（16/23，信用卡/手机银行题）、品牌信任 66.7%（22/33，大额存款/理财/网点服务题）、规格认证 66.7%（8/12，对公账户题）、交易条件 58.8%（20/34，房贷/分期/跨境汇款题）最低——一问价格和条件，该行就容易缺席。竞品对比类本轮 12 题里没有对比题，标待测，下一轮题库补。", "The 12 questions map to 6 intents (one primary intent each); rates rest on 138 valid answers: category discovery 86.1% (31/36), shortlist recommendation 69.6% (16/23), brand trust 66.7% (22/33), specifications 66.7% (8/12), transaction terms 58.8% (20/34) — lowest: ask about price and terms and the bank goes missing. No competitor-comparison question was in this set of 12, so that intent is marked not measured and will be added next run.")}</p>
 <ul class="home-attrs">
-<li class="is-pos"><span>${t("品类发现", "Category discovery")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:86%"></span></span><strong>86.1% · 31/36</strong></li>
-<li class="is-pos"><span>${t("选型推荐", "Shortlist")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:70%"></span></span><strong>69.6% · 16/23</strong></li>
-<li class="is-pos"><span>${t("品牌信任", "Brand trust")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:67%"></span></span><strong>66.7% · 22/33</strong></li>
-<li class="is-pos"><span>${t("规格认证", "Specifications")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:67%"></span></span><strong>66.7% · 8/12</strong></li>
-<li class="is-neg"><span>${t("交易条件", "Transaction terms")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:59%"></span></span><strong>58.8% · 20/34</strong></li>
-<li class="is-neg"><span>${t("竞品对比", "Competitor comparison")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:0%"></span></span><strong>${t("待测 · 无对比题", "Not measured")}</strong></li>
+<li class="is-pos"><span>${t("品类发现", "Category discovery")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-86"></span></span><strong>86.1% · 31/36</strong></li>
+<li class="is-pos"><span>${t("选型推荐", "Shortlist")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-70"></span></span><strong>69.6% · 16/23</strong></li>
+<li class="is-pos"><span>${t("品牌信任", "Brand trust")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-67"></span></span><strong>66.7% · 22/33</strong></li>
+<li class="is-pos"><span>${t("规格认证", "Specifications")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-67"></span></span><strong>66.7% · 8/12</strong></li>
+<li class="is-neg"><span>${t("交易条件", "Transaction terms")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-59"></span></span><strong>58.8% · 20/34</strong></li>
+<li class="is-neg"><span>${t("竞品对比", "Competitor comparison")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-0"></span></span><strong>${t("待测 · 无对比题", "Not measured")}</strong></li>
 </ul>
 </div>
 <div class="home-monitor">
 <h3>${t("品牌感知：AI 怎么形容某国有大行", "Brand perception: how AIs describe the bank")}</h3>
 <p>${t("情感拆分（词典法，对 97 条提及回答的摘录句判定）：正向 57%（55/97）、中性 37%（36/97）、负向 6%（6/97）。AI 记住的是规模和网点，负向主要来自费率、排队、服务体验类说法。", "Sentiment split (lexicon method on the excerpt sentences of 97 mentioning answers): positive 57% (55/97), neutral 37% (36/97), negative 6% (6/97). What AIs remember is scale and branches; negatives cluster on fees, queues and service experience.")}</p>
 <ul class="home-attrs">
-<li class="is-pos"><span>${t("正向", "Positive")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:57%"></span></span><strong>57% · 55/97</strong></li>
-<li><span>${t("中性", "Neutral")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:37%"></span></span><strong>37% · 36/97</strong></li>
-<li class="is-neg"><span>${t("负向", "Negative")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:6%"></span></span><strong>6% · 6/97</strong></li>
+<li class="is-pos"><span>${t("正向", "Positive")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-57"></span></span><strong>57% · 55/97</strong></li>
+<li><span>${t("中性", "Neutral")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-37"></span></span><strong>37% · 36/97</strong></li>
+<li class="is-neg"><span>${t("负向", "Negative")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-6"></span></span><strong>6% · 6/97</strong></li>
 </ul>
 <p>${t("品牌属性词频（97 条提及回答摘录里出现的条数）：服务 29、网点覆盖 23、境外/跨境 21、手机银行/App 20、费率/利率 16、安全/国有背书 12、规模大 6、产品种类 5、额度 2、积分权益 2。推荐理由拆分同口径：AI 推荐该行时最常给的理由是服务与网点，其次境外与手机银行；额度、积分这类具体权益很少被说出来——官网没有标准答案卡，AI 就只会说大而空的理由。", "Brand attribute frequency (of 97 mentioning excerpts): service 29, branch coverage 23, overseas/cross-border 21, mobile banking/app 20, fees/rates 16, safety/state backing 12, scale 6, product range 5, credit limits 2, points/benefits 2. Recommendation reasons on the same basis: service and branches lead, then overseas and mobile banking; concrete benefits like limits and points are rarely voiced — without standard answer cards on the official site, AIs fall back on big, empty reasons.")}</p>
 <ul class="home-attrs">
-<li class="is-pos"><span>${t("服务", "Service")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:30%"></span></span><strong>29/97</strong></li>
-<li class="is-pos"><span>${t("网点覆盖", "Branches")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:24%"></span></span><strong>23/97</strong></li>
-<li class="is-pos"><span>${t("境外/跨境", "Overseas")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:22%"></span></span><strong>21/97</strong></li>
-<li class="is-pos"><span>${t("手机银行", "Mobile banking")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:21%"></span></span><strong>20/97</strong></li>
-<li><span>${t("费率/利率", "Fees/rates")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:16%"></span></span><strong>16/97</strong></li>
-<li><span>${t("安全/背书", "Safety/backing")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:12%"></span></span><strong>12/97</strong></li>
+<li class="is-pos"><span>${t("服务", "Service")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-30"></span></span><strong>29/97</strong></li>
+<li class="is-pos"><span>${t("网点覆盖", "Branches")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-24"></span></span><strong>23/97</strong></li>
+<li class="is-pos"><span>${t("境外/跨境", "Overseas")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-22"></span></span><strong>21/97</strong></li>
+<li class="is-pos"><span>${t("手机银行", "Mobile banking")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-21"></span></span><strong>20/97</strong></li>
+<li><span>${t("费率/利率", "Fees/rates")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-16"></span></span><strong>16/97</strong></li>
+<li><span>${t("安全/背书", "Safety/backing")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-12"></span></span><strong>12/97</strong></li>
 </ul>
 <p>${t("卖点传达（摘录口径，保守）：想让 AI 重复的 6 个卖点在 97 条提及摘录里的出现——网点多 14、安全稳健 8、境外消费优势 3、产品种类多 2、积分权益 2、额度高 1。卖点不是没人说，是说得太散、太少。涉及价格和额度的说法没有官方口径可对，事实抽查 2/3 对、1 条待核，正是机会清单第 2 条要补的标准答案卡。", "Selling-point delivery (excerpt basis, conservative): of 6 points the bank would want repeated, mentions in 97 excerpts — many branches 14, safety/stability 8, overseas spending 3, wide range 2, points/benefits 2, high limits 1. The points are not absent, just scattered and thin. Price and limit claims have no official wording to check against; the fact spot-check found 2 of 3 correct, 1 to verify — what action item 2's answer cards fix.")}</p>
 </div>
@@ -384,10 +384,10 @@ ${chartRow1}
 <p>${t("联网补测（2026-12-17，智谱 GLM 联网 + 通义千问联网，同 12 题 × 每题 3 次，72 条回答、671 条引用、111 个域名；GLM 36 条回答全部提及该行、360 条引用，千问 36 条回答提及 29 条、311 条引用）：自有官网 0 条，同业 A/B/C 与股份行官网也 0 条。信源权威分级（两引擎合计）：媒体/内容平台 290 条（43%）、目录/营销/其他站 221 条（33%）、问答/经验站 160 条（24%）、该行与同业官网 0 条。分引擎看口味完全不同：GLM 引目录营销站为主（204/360），千问引媒体和问答站为主（294/311）。被引域名前三：今日头条 65 条、百度知道 50 条、某理财资讯站 40 条。AI 联网回答银行问题，引的全是第三方拼凑内容，官方口径一条没有——这就是地基三件套和标准答案卡要解决的问题。", "Browsing run (2026-12-17, Zhipu GLM search + Qwen search, same 12 questions x 3 samples, 72 answers, 671 citations across 111 domains; GLM: all 36 answers mention the bank, 360 citations; Qwen: 29 of 36 mention it, 311 citations): zero from the bank's own site, zero from Peers A/B/C or the joint-stock peer. Source authority tiers (both engines): media/content platforms 290 (43%), directory/marketing/other 221 (33%), Q&A/experience sites 160 (24%), the bank and peer official sites 0. Engine tastes differ sharply: GLM mostly cites directory/marketing sites (204/360), Qwen mostly media and Q&A sites (294/311). Top cited domains: a news-feed platform 65, a Q&A site 50, a wealth-info site 40. When AIs browse to answer banking questions, every citation is third-party assembly and none is official wording — exactly what the foundation files and answer cards are meant to fix.")}</p>
 ${chartRow2}
 <ul class="home-attrs">
-<li><span>${t("媒体/内容平台", "Media/content platforms")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:43%"></span></span><strong>290/671 · 43%</strong></li>
-<li class="is-neg"><span>${t("目录/营销/其他站", "Directory/marketing/other")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:33%"></span></span><strong>221/671 · 33%</strong></li>
-<li><span>${t("问答/经验站", "Q&A/experience sites")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:24%"></span></span><strong>160/671 · 24%</strong></li>
-<li class="is-neg"><span>${t("该行与同业官网", "Bank and peer official sites")}</span><span class="home-attr__bar" aria-hidden="true"><span style="width:0%"></span></span><strong>0/671 · 0%</strong></li>
+<li><span>${t("媒体/内容平台", "Media/content platforms")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-43"></span></span><strong>290/671 · 43%</strong></li>
+<li class="is-neg"><span>${t("目录/营销/其他站", "Directory/marketing/other")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-33"></span></span><strong>221/671 · 33%</strong></li>
+<li><span>${t("问答/经验站", "Q&A/experience sites")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-24"></span></span><strong>160/671 · 24%</strong></li>
+<li class="is-neg"><span>${t("该行与同业官网", "Bank and peer official sites")}</span><span class="home-attr__bar" aria-hidden="true"><span class="w-0"></span></span><strong>0/671 · 0%</strong></li>
 </ul>
 </div>
 <div class="home-monitor">

@@ -16,7 +16,7 @@ import { checkBotText } from "./botid.mjs";
 import { crawlerToolEnabled, probeCrawlers } from "./crawler-probe.mjs";
 import { copy } from "./ui/copy.mjs";
 import { brandMark, langSwitch, renderDoc, renderPage, siteFooter, siteNav } from "./ui/page.mjs";
-import { renderCaseIcbc } from "./ui/case-page.mjs";
+import { renderCaseBank } from "./ui/case-page.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
 import { openStore, newId, newToken } from "./store.mjs";
 import { checklistText, renderChecklistPage } from "./ui/checklist.mjs";
@@ -224,8 +224,8 @@ function toolHtml({ lang, title, message, back, chrome = false }) {
       <a class="btn btn-primary header-check" href="${homeHref}#diagnose">${lang === "en" ? "Free check" : "免费检测"}</a>
     </div>
   </header>` : "";
-  const footer = chrome ? siteFooter({ lang, text, home: homeHref, here: homeHref, sampleHref: `${prefix}/case/icbc`, crawlerTool: crawlerToolEnabled() }) : "";
-  const scripts = chrome ? `<script type="application/json" id="ui-strings">{}</script><script type="module" src="/assets/site.js?v=20261220b"></script>` : "";
+  const footer = chrome ? siteFooter({ lang, text, home: homeHref, here: homeHref, sampleHref: `${prefix}/case/bank`, crawlerTool: crawlerToolEnabled() }) : "";
+  const scripts = chrome ? `<script type="application/json" id="ui-strings">{}</script><script type="module" src="/assets/site.js?v=20261220c"></script>` : "";
   return `<!DOCTYPE html>
 <html lang="${lang === "en" ? "en" : lang === "tw" ? "zh-Hant" : "zh-Hans"}">
 <head>
@@ -236,7 +236,7 @@ function toolHtml({ lang, title, message, back, chrome = false }) {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css?v=20261220b">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220c">
 </head>
 <body>
   ${header}
@@ -390,9 +390,14 @@ const server = createServer(async (req, res) => {
       return;
     }
     if (req.method === "GET" && ["/case/icbc", "/case/icbc/", "/en/case/icbc", "/en/case/icbc/", "/tw/case/icbc", "/tw/case/icbc/"].includes(path)) {
+      const prefix = path.startsWith("/en") ? "/en" : path.startsWith("/tw") ? "/tw" : "";
+      send(res, 301, "", { Location: `${prefix}/case/bank`, "Cache-Control": "no-store" });
+      return;
+    }
+    if (req.method === "GET" && ["/case/bank", "/case/bank/", "/en/case/bank", "/en/case/bank/", "/tw/case/bank", "/tw/case/bank/"].includes(path)) {
       const lang = langOfPath(path);
       const nonce = randomBytes(16).toString("base64");
-      send(res, 200, renderCaseIcbc({ lang, nonce }), {
+      send(res, 200, renderCaseBank({ lang, nonce }), {
         "Content-Type": "text/html; charset=utf-8",
         "Content-Security-Policy": csp(nonce),
         "Cache-Control": "no-cache",
@@ -419,7 +424,7 @@ const server = createServer(async (req, res) => {
     }
     if (req.method === "GET" && ["/sample", "/sample/", "/en/sample", "/en/sample/", "/tw/sample", "/tw/sample/"].includes(path)) {
       const prefix = path.startsWith("/en") ? "/en" : path.startsWith("/tw") ? "/tw" : "";
-      send(res, 302, "", { Location: `${prefix}/case/icbc`, "Cache-Control": "no-store" });
+      send(res, 302, "", { Location: `${prefix}/case/bank`, "Cache-Control": "no-store" });
       return;
     }
     if (req.method === "GET" && ["/", "/en", "/en/", "/tw", "/tw/"].includes(path)) {
@@ -715,7 +720,7 @@ function notFoundPage(lang = "zh") {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css?v=20261220b">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220c">
 </head>
 <body>
   <main class="wrap section">

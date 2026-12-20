@@ -9,16 +9,16 @@ import { origin} from "../seo.mjs";
 import { brandMark, escapeText, langPrefix, langSwitch, siteFooter, siteNav} from "./page.mjs";
 import { renderCaseReport } from "./case-report.mjs";
 
-export function renderCaseIcbc({ lang = "zh", nonce = ""} = {}) {
+export function renderCaseBank({ lang = "zh", nonce = ""} = {}) {
 const zh = lang!== "en";
 const t = (a, b) => (zh? a: b);
 const text = copy(lang);
 const site = origin();
 const prefix = langPrefix(lang);
 const home = `${prefix}/`;
-const here = `${prefix}/case/icbc`;
-const sampleHref = `${prefix}/case/icbc`;
-const switchPaths = { zh: "/case/icbc", tw: "/tw/case/icbc", en: "/en/case/icbc"};
+const here = `${prefix}/case/bank`;
+const sampleHref = `${prefix}/case/bank`;
+const switchPaths = { zh: "/case/bank", tw: "/tw/case/bank", en: "/en/case/bank"};
 const title = t("真实案例：某国有大行 GEO 诊断", "Real case: a major state-owned bank GEO diagnosis");
 const description = t(
 "某国有大行真实 GEO 诊断：12 个问题 × 4 家国内 AI 大样本实测提及率 70.3%（97/138），官网地基三件套全 404。真实数据，口径逐项标注。",
@@ -32,10 +32,10 @@ return `<!DOCTYPE html>
 <title>${escapeText(title)} · ${zh? "澄见": "Chengjian"}</title>
 <meta name="description" content="${escapeText(description)}">
 <link rel="canonical" href="${site}${here}">
-<link rel="alternate" hreflang="zh-Hans" href="${site}/case/icbc">
-<link rel="alternate" hreflang="zh-Hant" href="${site}/tw/case/icbc">
-<link rel="alternate" hreflang="en" href="${site}/en/case/icbc">
-<link rel="alternate" hreflang="x-default" href="${site}/case/icbc">
+<link rel="alternate" hreflang="zh-Hans" href="${site}/case/bank">
+<link rel="alternate" hreflang="zh-Hant" href="${site}/tw/case/bank">
+<link rel="alternate" hreflang="en" href="${site}/en/case/bank">
+<link rel="alternate" hreflang="x-default" href="${site}/case/bank">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0d1014">
 <meta property="og:type" content="website">
@@ -44,7 +44,7 @@ return `<!DOCTYPE html>
 <meta property="og:url" content="${site}${here}">
 <meta property="og:locale" content="${lang === "en"? "en_US": lang === "tw"? "zh_TW": "zh_CN"}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=20261220b">
+<link rel="stylesheet" href="/assets/site.css?v=20261220c">
 </head>
 <body>
 <a class="skip" href="#case">${escapeText(text.skip)}</a>
@@ -67,7 +67,8 @@ ${langSwitch(lang, switchPaths)}
 ${renderCaseReport(lang)}
 </main>
 ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool: false})}
-<script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261220b"></script>
+<script type="application/json" id="ui-strings">{}</script>
+<script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261220c"></script>
 </body>
 </html>`;
 }

@@ -11,7 +11,7 @@ function shell({ lang, title, body }) {
     text: copy(lang),
     home,
     here: zh ? "/account" : "/en/account",
-    sampleHref: zh ? "/case/icbc" : "/en/case/icbc",
+    sampleHref: zh ? "/case/bank" : "/en/case/bank",
     crawlerTool: false,
   });
   return `<!DOCTYPE html>
@@ -25,7 +25,7 @@ function shell({ lang, title, body }) {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css?v=20261220b">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220c">
 </head>
 <body>
   <header class="site-header">

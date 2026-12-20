@@ -180,8 +180,8 @@ function demoCard(lang, id) {
       [zh ? "前三提及率" : "In top three", "69.6%（96/138）"],
     ])}`;
   } else if (id === "cite") {
-    body = `<p class="demo-kicker">${escapeText(zh ? "本轮记忆采样：AI 不联网、无引用" : "This run is memory sampling: no browsing, no citations")}</p>${demoRows([
-      [zh ? "引用份额（自有）" : "Citation share (own)", zh ? "0%，联网后测" : "0%, measure after browsing"],
+    body = `<p class="demo-kicker">${escapeText(zh ? "这一轮问的是 AI 的记忆：它没上网查，也没给出处" : "This run asks what AI remembers: no web search, no sources shown")}</p>${demoRows([
+      [zh ? "引用份额（自有）" : "Citation share (own)", zh ? "0%，让 AI 上网查时再测" : "0%, measured when AI searches the web"],
       [zh ? "官网地基文件" : "Site foundation files", zh ? "三个全 404" : "All three return 404"],
     ])}`;
   } else if (id === "fakebot") {
@@ -212,7 +212,7 @@ function demoCard(lang, id) {
       : [["Crawler-rules file", "404"], ["Page map", "404"], ["AI summary card", "404"]]);
   } else if (id === "export") {
     body = `<p class="demo-kicker">${escapeText(zh ? "复测安排" : "Retest plan")}</p>${demoRows(zh
-      ? [["地基补齐后 2 周", "同口径复测"], ["每题问 3 次", "每周采样建基线"]]
+      ? [["地基补齐后 2 周", "用同样的问题再测"], ["每题问 3 次", "每周测一次，先摸清底数"]]
       : [["2 weeks after the foundation", "Retest on the same basis"], ["3 samples per question", "Weekly baseline"]])}`;
   }
   return `<figure class="demo-card" data-demo="${escapeText(id)}"><span class="demo-tag">${escapeText(tag)}</span>${body}</figure>`;
@@ -256,7 +256,7 @@ function heroPreview(lang) {
     ? [["DeepSeek", "27/36", 75], ["豆包", "16/30", 53], ["智谱 GLM", "35/36", 97], ["通义千问", "19/36", 53]]
     : [["DeepSeek", "27/36", 75], ["Doubao", "16/30", 53], ["Zhipu GLM", "35/36", 97], ["Qwen", "19/36", 53]];
   return `<figure class="hero-preview" aria-label="${zh ? "真实案例报告界面预览" : "Real case report interface preview"}">
-    <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>chengjian.onrender.com/case/icbc</span></div>
+    <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>chengjian.onrender.com/case/bank</span></div>
     <div class="hero-preview__body">
     <p class="hero-preview__tag"><span class="stamp">${zh ? "真实案例" : "Real case"}</span> ${escapeText(zh ? "某国有大行 GEO 诊断" : "GEO diagnosis: a major state-owned bank")}</p>
     <div class="hero-kpis">
@@ -265,10 +265,10 @@ function heroPreview(lang) {
       <div class="is-alert"><strong>0/671</strong><span>${zh ? "官网被引条数" : "Citations from own site"}</span></div>
     </div>
     <p class="hero-preview__ask">${escapeText(zh ? "12 个银行问题 × 4 家国内 AI，每题采 3 次" : "12 banking questions x 4 Chinese AIs, 3 samples each")}</p>
-    <ul>${rows.map(([name, value, pct]) => `<li><span>${escapeText(name)}</span><span class="hero-bar"><i style="width:${pct}%"></i></span><strong>${escapeText(value)}</strong></li>`).join("")}</ul>
+    <ul>${rows.map(([name, value, pct]) => `<li><span>${escapeText(name)}</span><span class="hero-bar"><i class="w-${pct}"></i></span><strong>${escapeText(value)}</strong></li>`).join("")}</ul>
     <p class="hero-preview__fix"><span>${zh ? "先改这一条" : "Change this first"}</span> ${escapeText(zh ? "官网地基三件套全是 404，AI 没有目录可读。" : "The site's three foundation files all return 404; AIs have no directory to read.")}</p>
     </div>
-    <figcaption>${zh ? "报告界面预览，数字为 2026-12-17 真实采样。" : "Report interface preview. Figures measured 2026-12-17."}</figcaption>
+    <figcaption>${zh ? "报告界面预览，数字是 2026-12-17 真实测出来的。" : "Report interface preview. Figures measured 2026-12-17."}</figcaption>
   </figure>`;
 }
 
@@ -277,7 +277,7 @@ function visualStory(lang) {
   const bank = bankStats();
   const engines = ["ChatGPT", "Perplexity", "Gemini", "DeepSeek", zh ? "豆包" : "Doubao", zh ? "通义千问" : "Qwen", zh ? "智谱 GLM" : "Zhipu GLM"];
   const flow = zh
-    ? [["01", "采样", "买家问题逐题问 7 家 AI，每题 3 次"], ["02", "指标", "提及、位置、引用、情感、事实准确率"], ["03", "机会清单", "哪道题在丢人，先改哪一页"], ["04", "复测", "改完同口径再测，变化算得清"]]
+    ? [["01", "逐题问", "买家问题逐题问 7 家 AI，每题 3 次"], ["02", "算清楚", "提没提、排第几、引谁、说好说坏、说得对不对"], ["03", "机会清单", "哪道题在丢人，先改哪一页"], ["04", "再测一次", "改完用同样的问题再测，变化算得清"]]
     : [["01", "Sample", "Buyer questions put to 7 AIs, 3 samples each"], ["02", "Metrics", "Mentions, position, citations, sentiment, facts"], ["03", "Action list", "Which question is losing, which page to fix first"], ["04", "Retest", "Same basis after changes, change you can prove"]];
   return `<section class="wrap section visual-story" aria-labelledby="visual-title">
     <div class="visual-layout">
@@ -295,21 +295,21 @@ function visualStory(lang) {
     </div>
     <ul class="industry-strip" aria-label="${zh ? "12 个行业" : "12 industries"}">${bank.industries.map((item) => `<li>${escapeText(zh ? item.zh : item.en)}<span>${item.base}</span></li>`).join("")}</ul>
     <p class="visual-note">${zh ? "12 个行业、3,020 道手写基础问题 × 市场/预算/场景变量 = 55,155 种问法。数字后为该行业基础题数。" : "12 industries, 3,020 hand-written base questions x market / budget / scenario variables = 55,155 variants. Numbers show base questions per industry."}</p>
-    <div class="demo-anim" role="img" aria-label="${zh ? "演示动画：一个问题问向 7 家 AI，指标算出后生成机会清单" : "Demo animation: one question goes to 7 AIs, metrics are computed, then an action list appears"}">
+    <div class="demo-anim" role="img" aria-label="${zh ? "演示动画：一个问题问向 7 家 AI，算清楚后生成机会清单" : "Demo animation: one question goes to 7 AIs, metrics are computed, then an action list appears"}">
       <div class="demo-anim__top"><span class="stamp">${zh ? "演示动画" : "Demo animation"}</span><label class="demo-pause"><input type="checkbox" class="demo-pause__box"> ${zh ? "暂停" : "Pause"}</label></div>
       <p class="demo-q">${zh ? "「中国哪家银行的信用卡值得办？」" : "\"Which bank credit card is worth getting?\""}</p>
-      <ul class="demo-engines">${engines.map((name, i) => `<li style="--d:${i}">${escapeText(name)}</li>`).join("")}</ul>
+      <ul class="demo-engines">${engines.map((name, i) => `<li class="d-${i}">${escapeText(name)}</li>`).join("")}</ul>
       <div class="demo-metrics">
         <div><strong>70.3%</strong><span>${zh ? "提及率 97/138" : "Mention rate 97/138"}</span></div>
         <div><strong>41.3%</strong><span>${zh ? "首位率" : "First-place rate"}</span></div>
         <div class="is-alert"><strong>0/671</strong><span>${zh ? "官网被引" : "Own-site citations"}</span></div>
       </div>
-      <p class="demo-action"><strong>${zh ? "机会清单 · 最高优先级 1" : "Action list · Top priority 1"}</strong> ${zh ? "补官网地基三件套，让 AI 有目录可读，2 周后同口径复测。" : "Fix the three foundation files so AIs have a directory to read; retest in 2 weeks."}</p>
+      <p class="demo-action"><strong>${zh ? "机会清单 · 最高优先级 1" : "Action list · Top priority 1"}</strong> ${zh ? "补官网地基三件套，让 AI 有目录可读，2 周后用同样的问题再测。" : "Fix the three foundation files so AIs have a directory to read; retest in 2 weeks."}</p>
     </div>
     <ol class="method-flow">${flow.map(([n, t, b]) => `<li><span>${n}</span><strong>${escapeText(t)}</strong><p>${escapeText(b)}</p></li>`).join("")}</ol>
     <blockquote class="big-quote">
       <p>${zh ? "AI 在讲这家银行，但 671 条引用里，没有一句来自它自己官网。" : "AI talks about this bank, yet none of its 671 citations comes from the bank's own website."}</p>
-      <cite>${zh ? "某国有大行真实诊断，2026-12-17 联网补测 72 条回答" : "Real diagnosis of a major state-owned bank, 72 browsing answers, 2026-12-17"}</cite>
+      <cite>${zh ? "某国有大行真实诊断，2026-12-17 让 AI 上网查的 72 条回答" : "Real diagnosis of a major state-owned bank, 72 answers with AI searching the web, 2026-12-17"}</cite>
     </blockquote>
   </section>`;
 }
@@ -317,7 +317,7 @@ function visualStory(lang) {
 function dataStrip(lang) {
   const zh = lang !== "en";
   const items = zh
-    ? [["7 家", "AI 引擎采样"], ["3,020 道", "手写基础问题"], ["55,155 种", "买家问法"], ["12 个", "行业问题库"], ["70.3%", "真实案例提及率 · 97/138"]]
+    ? [["7 家", "AI 逐题实测"], ["3,020 道", "手写基础问题"], ["55,155 种", "买家问法"], ["12 个", "行业问题库"], ["70.3%", "真实案例提及率 · 97/138"]]
     : [["7", "AI engines sampled"], ["3,020", "hand-written base questions"], ["55,155", "buyer question variants"], ["12", "industry question banks"], ["70.3%", "real-case mention rate · 97/138"]];
   return `<section class="data-strip wrap" aria-label="${zh ? "真实数据" : "Measured data"}"><ul>${items.map(([v, l]) => `<li><strong>${escapeText(v)}</strong><span>${escapeText(l)}</span></li>`).join("")}</ul></section>`;
 }
@@ -327,7 +327,7 @@ function finalCta(lang, prefix = "") {
   return `<section class="final-cta"><div class="wrap final-cta__inner">
     <h2>${zh ? "先测一次，AI 到底有没有说起你" : "Check first: does AI mention you at all?"}</h2>
     <p>${zh ? "免费检测不用注册，约 30 秒出结果。想持续看变化，再建监测项目。" : "The free check needs no account and takes about 30 seconds. Set up monitoring when you want to track change."}</p>
-    <p class="final-cta__actions"><a class="btn btn-primary" href="${prefix}/#diagnose">${zh ? "免费检测我的网站" : "Check my site free"}</a><a class="btn btn-secondary" href="${prefix}/case/icbc">${zh ? "先看真实案例" : "See the real case first"}</a></p>
+    <p class="final-cta__actions"><a class="btn btn-primary" href="${prefix}/#diagnose">${zh ? "免费检测我的网站" : "Check my site free"}</a><a class="btn btn-secondary" href="${prefix}/case/bank">${zh ? "先看真实案例" : "See the real case first"}</a></p>
   </div></section>`;
 }
 
@@ -340,10 +340,10 @@ function homeSample(lang) {
   return `<section id="home-sample" class="wrap section case-summary">
     <p class="kicker">${zh ? "真实案例" : "Real case"}</p>
     <h2>${zh ? "某国有大行 GEO 诊断" : "GEO diagnosis: a major state-owned bank"}</h2>
-    <p>${zh ? "12 个银行问题 × 4 家国内 AI，每题采 3 次，138 条有效回答；联网补测 72 条回答、671 条引用。主体与竞品匿名，数字全部实测。" : "12 banking questions x 4 Chinese AIs, 3 samples each, 138 valid answers; plus 72 browsing answers with 671 citations. Bank and competitors anonymized, all figures measured."}</p>
+    <p>${zh ? "12 个银行问题 × 4 家国内 AI，每题问 3 次，138 条有效回答；另让 AI 上网查了 72 条回答、671 条引用。主体与竞品匿名，数字全部实测。" : "12 banking questions x 4 Chinese AIs, asked 3 times each, 138 valid answers; plus 72 answers where AI searched the web, with 671 citations. Bank and competitors anonymized, all figures measured."}</p>
     <div class="case-summary__kpis">${kpis.map(([v, l]) => `<div><strong>${escapeText(v)}</strong><span>${escapeText(l)}</span></div>`).join("")}</div>
-    <p>${zh ? "AI 很愿意推荐它，但 671 条引用里官网占 0 条：推荐在，解释权不在。完整报告有分引擎、分意图、引用清单、28 个指标解释和 5 张行动卡。" : "AI recommends it readily, yet none of the 671 citations comes from its own site: the recommendation is there, the sourcing is not. The full report has per-engine and per-intent breakdowns, the citation list, 28 metric definitions, and 5 action cards."}</p>
-    <p><a class="btn btn-primary" href="${prefix}/case/icbc">${zh ? "看完整真实案例" : "Read the full real case"}</a></p>
+    <p>${zh ? "AI 很愿意推荐它，但 671 条引用里官网占 0 条：推荐在，解释权不在。完整报告有分 AI、分问题类型、引用清单、28 个数字的解释和 5 张行动卡。" : "AI recommends it readily, yet none of the 671 citations comes from its own site: the recommendation is there, the sourcing is not. The full report breaks results down by AI and question type, with the citation list, 28 figures explained, and 5 action cards."}</p>
+    <p><a class="btn btn-primary" href="${prefix}/case/bank">${zh ? "看完整真实案例" : "Read the full real case"}</a></p>
   </section>`;
 }
 
@@ -367,6 +367,10 @@ function pricingPage(text, lang) {
     <p class="kicker">${zh ? "定价" : "Pricing"}</p>
     <h1>${zh ? "先免费测一次，再决定要不要持续监测" : "Check free first, then decide on monitoring"}</h1>
     <p>${zh ? "免费检测不用注册，约 30 秒。建监测项目需要先免费注册，新项目先试用 7 天。" : "The free check needs no account and takes about 30 seconds. Monitoring projects need a free account and start with a 7-day trial."}</p>
+    <div class="billing-toggle" role="group" aria-label="${zh ? "付费周期" : "Billing period"}">
+      <button type="button" data-billing="monthly" aria-pressed="true">${zh ? "月付" : "Monthly"}</button>
+      <button type="button" data-billing="annual" aria-pressed="false">${zh ? "年付（省 15%）" : "Yearly (save 15%)"}</button>
+    </div>
     ${pricingBoard({
       plans: text.plans.map((plan) => ({ ...plan, buyLabel: text.buyLabel, buyHint: text.buy.hint, openMail: text.buy.openMail })),
       once: { ...text.once, buyLabel: text.buyLabel, buyHint: text.buy.hint, openMail: text.buy.openMail },
@@ -450,7 +454,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   const site = origin();
   const prefix = langPrefix(lang);
   const home = `${prefix}/`;
-  const sampleHref = `${prefix}/case/icbc`;
+  const sampleHref = `${prefix}/case/bank`;
   const onTools = page === "tools";
   const onPricing = page === "pricing";
   const here = onTools ? `${prefix}/tools` : onPricing ? `${prefix}/pricing` : (sample ? sampleHref : home);
@@ -541,7 +545,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
   ${ICON_LINKS}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-  <link rel="stylesheet" href="/assets/site.css?v=20261220b">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220c">
   <script type="application/ld+json" nonce="${escapeText(nonce)}">${ld}</script>
 </head>
 <body>
@@ -732,7 +736,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     ${onPricing ? pricingPage(text, lang) : ""}
     ${onTools || onPricing ? "" : `<section id="scope" class="wrap section scope-strip">
       <h2>${escapeText(text.scopeTitle)}</h2>
-      <p>${escapeText(text.scopeBody)} ${lang === "en" ? "How answers are collected, and what each metric means, is on the methodology page." : "怎么采样、每个指标是什么意思，见方法论页。"}</p>
+      <p>${escapeText(text.scopeBody)} ${lang === "en" ? "How answers are collected, and what each metric means, is on the methodology page." : "怎么测、每个数字是什么意思，见方法论页。"}</p>
       <p><a href="${prefix}/methodology">${lang === "en" ? "Read the methodology" : "看方法论"}</a></p>
     </section>
     ${pricingSummary(text, lang)}
@@ -767,7 +771,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       }, 0);
     }, true);
   </script>
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261220b"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261220c"></script>
 </body>
 </html>`;
 }
@@ -1208,7 +1212,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   const prefix = langPrefix(lang);
   const home = `${prefix}/`;
   const here = `${prefix}/${id}`;
-  const sampleHref = `${prefix}/case/icbc`;
+  const sampleHref = `${prefix}/case/bank`;
   const switchPaths = { zh: `/${id}`, tw: `/tw/${id}`, en: `/en/${id}` };
   const page = DOCS[id][lang === "en" ? "en" : "zh"];
   const blocks = page.blocks.map((block) => {
@@ -1240,7 +1244,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <meta property="og:image" content="${site}/og.png">
   <meta name="theme-color" content="#0d1014">
   ${ICON_LINKS}
-  <link rel="stylesheet" href="/assets/site.css?v=20261220b">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220c">
 </head>
 <body>
   <a class="skip" href="#doc">${escapeText(text.skip)}</a>
@@ -1267,7 +1271,8 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
     ${contact}
   </main>
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261220b"></script>
+  <script type="application/json" id="ui-strings">{}</script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261220c"></script>
 </body>
 </html>`;
 }

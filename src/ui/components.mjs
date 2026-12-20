@@ -526,8 +526,8 @@ export function pricingBoard({ plans = [], once = null, compare = null } = {}) {
       ${plan.badge ? `<p class="price-card__badge">${esc(plan.badge)}</p>` : ""}
       <header class="price-card__head">
         <p class="tier">${esc(plan.name)}</p>
-        <p class="amt">${esc(plan.amount)} <span>${esc(plan.unit)}</span></p>
-        ${plan.sub ? `<p class="price-sub">${[].concat(plan.sub).map((line) => `<span>${esc(line)}</span>`).join("")}</p>` : ""}
+        <p class="amt">${plan.annualAmount ? `<span data-billing-amount data-monthly="${esc(plan.amount)}" data-annual="${esc(plan.annualAmount)}">${esc(plan.amount)}</span> <span data-billing-unit data-monthly="${esc(plan.unit)}" data-annual="${esc(plan.annualUnit)}">${esc(plan.unit)}</span>` : `${esc(plan.amount)} <span>${esc(plan.unit)}</span>`}</p>
+        ${plan.sub ? `<p class="price-sub">${[].concat(plan.sub).map((line, i) => `<span${plan.annualSub ? ` data-billing-sub data-monthly="${esc(line)}" data-annual="${esc([].concat(plan.annualSub)[i] || line)}"` : ""}>${esc(line)}</span>`).join("")}</p>` : ""}
         ${plan.pitch ? `<p class="pitch">${esc(plan.pitch)}</p>` : ""}
       </header>
       <div class="price-card__body">

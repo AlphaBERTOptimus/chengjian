@@ -1,6 +1,6 @@
 import { botReport, citationReport, crawlerReport, geoReport, intentReport, monitorReport, promptReport, reportView, sentimentReport, taskProgress } from "./components.mjs";
 
-const ui = JSON.parse(document.getElementById("ui-strings").textContent);
+const ui = JSON.parse(document.getElementById("ui-strings")?.textContent || "{}");
 const form = document.getElementById("diagnose");
 const result = document.getElementById("result");
 const menu = document.querySelector(".menu-toggle");
@@ -27,6 +27,18 @@ document.querySelectorAll("[data-phase]").forEach((button) => {
     });
     document.querySelectorAll("[data-phase-panel]").forEach((panel) => {
       panel.hidden = panel.dataset.phasePanel !== phase;
+    });
+  });
+});
+
+document.querySelectorAll("[data-billing]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const mode = button.dataset.billing === "annual" ? "annual" : "monthly";
+    document.querySelectorAll("[data-billing]").forEach((item) => {
+      item.setAttribute("aria-pressed", String(item === button));
+    });
+    document.querySelectorAll("[data-billing-amount], [data-billing-unit], [data-billing-sub]").forEach((el) => {
+      if (el.dataset[mode]) el.textContent = el.dataset[mode];
     });
   });
 });

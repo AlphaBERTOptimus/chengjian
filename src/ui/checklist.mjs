@@ -23,12 +23,12 @@ export const CHECKLIST_ITEMS = [
   ],
   [
     ["官网地基三件套在不在", "The three foundation files"],
-    ["浏览器打开 你的域名/robots.txt、/sitemap.xml、/llms.txt，看是不是都能打开。", "Open your-domain/robots.txt, /sitemap.xml and /llms.txt in a browser and see whether each loads."],
+    ["官网有三个给 AI 看的目录文件：在浏览器里打开「你的域名」后面分别加 /robots.txt、/sitemap.xml、/llms.txt，看是不是都能打开。", "Your site has three directory files for AIs: open your domain followed by /robots.txt, /sitemap.xml and /llms.txt in a browser and see whether each loads."],
     ["任何一个是 404（打不开），AI 就少一本目录可读。案例银行三个全是 404，是它报告里最高优先级 1。", "Any 404 means AIs lose a directory they could read. The case bank had all three returning 404 — its top-priority fix."],
   ],
   [
     ["AI 引的是不是你官网", "Whether AI cites your own site"],
-    ["用带联网的 AI 问你的业务问题，看回答下面的引用链接里有没有你的域名。", "Ask a browsing AI about your business and check whether your domain appears in the citations under the answer."],
+    ["用会上网查资料的 AI 问你的业务问题，看回答下面的引用链接里有没有你的域名。", "Ask an AI that searches the web about your business and check whether your domain appears in the citations under the answer."],
     ["引用全是媒体、问答站、目录站、没有一条来自官网，说明解释权在别人手里。案例 671 条引用里官网 0 条。", "If every citation is media, Q&A or directory sites and none is your own, someone else holds the right to explain you. The case had 0 of 671 citations from its own site."],
   ],
   [
@@ -126,7 +126,7 @@ export function renderChecklistPage({ lang, nonce, token }) {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css?v=20261220b">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220c">
 </head>
 <body>
   <header class="site-header">
@@ -139,7 +139,7 @@ export function renderChecklistPage({ lang, nonce, token }) {
   <main class="wrap section checklist-page">
     <p class="kicker">${zh ? "免费清单" : "Free checklist"}</p>
     <h1>${zh ? "GEO 自查清单：10 项自己查" : "GEO self-check: 10 items to run yourself"}</h1>
-    <p>${zh ? "客人先问 AI，再决定买谁。逐项查，勾出有问题的，先改最靠前的。案例数字来自某国有大行 2026-12-17 真实采样，主体匿名。" : "Buyers ask AI first, then decide. Work through each item, mark the problems, fix the earliest first. Case figures come from a major state-owned bank measured 2026-12-17, anonymized."}</p>
+    <p>${zh ? "客人先问 AI，再决定买谁。逐项查，勾出有问题的，先改最靠前的。案例数字来自某国有大行 2026-12-17 真实测的，主体匿名。" : "Buyers ask AI first, then decide. Work through each item, mark the problems, fix the earliest first. Case figures come from a major state-owned bank measured 2026-12-17, anonymized."}</p>
     <p class="checklist-page__actions">
       <a class="btn btn-primary" href="${prefix}/checklist/download?t=${esc(token)}">${zh ? "下载清单（文本版）" : "Download the checklist (text)"}</a>
       <a class="btn btn-secondary" href="${prefix}/#diagnose">${zh ? "免费检测我的网站" : "Check my site free"}</a>

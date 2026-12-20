@@ -102,6 +102,7 @@ const CONVERT_VALUE_NAMES = new Set(["country", "language"]);
 function rewriteHref(value) {
   if (!value.startsWith("/") || value.startsWith("//")) return value;
   if (/^\/(assets|api|en|tw)(\/|$|\?|#)/.test(value)) return value;
+  if (/^\/(favicon\.(?:svg|ico)|apple-touch-icon\.png|og\.png|robots\.txt|sitemap\.xml|llms\.txt)(\?|#|$)/.test(value)) return value;
   if (value === "/") return "/tw/";
   if (value.startsWith("/#")) return `/tw/${value.slice(1)}`;
   return `/tw${value}`;

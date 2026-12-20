@@ -108,7 +108,7 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel
 function heroHeading(title, mark) {
   const at = mark ? String(title).indexOf(mark) : -1;
   if (at < 0) return escapeText(title);
-  return `${escapeText(title.slice(0, at))}<span class="hero-you">${escapeText(mark)}</span>${escapeText(title.slice(at + mark.length))}`;
+  return `${escapeText(title.slice(0, at))}<span class="hero-tail"><span class="hero-you">${escapeText(mark)}</span>${escapeText(title.slice(at + mark.length))}</span>`;
 }
 
 const HOME_AI_GROUPS = [
@@ -368,8 +368,8 @@ function pricingPage(text, lang) {
     <h1>${zh ? "先免费测一次，再决定要不要持续监测" : "Check free first, then decide on monitoring"}</h1>
     <p>${zh ? "免费检测不用注册，约 30 秒。建监测项目需要先免费注册，新项目先试用 7 天。" : "The free check needs no account and takes about 30 seconds. Monitoring projects need a free account and start with a 7-day trial."}</p>
     ${pricingBoard({
-      plans: text.plans.map((plan) => ({ ...plan, buyLabel: text.buyLabel, buyHint: text.buy.hint, emailLabel: text.buy.emailLabel, copyEmail: text.buy.copyEmail, copyBody: text.buy.copyBody, openMail: text.buy.openMail, copied: text.buy.copied })),
-      once: { ...text.once, buyLabel: text.buyLabel, buyHint: text.buy.hint, emailLabel: text.buy.emailLabel, copyEmail: text.buy.copyEmail, copyBody: text.buy.copyBody, openMail: text.buy.openMail, copied: text.buy.copied },
+      plans: text.plans.map((plan) => ({ ...plan, buyLabel: text.buyLabel, buyHint: text.buy.hint, openMail: text.buy.openMail })),
+      once: { ...text.once, buyLabel: text.buyLabel, buyHint: text.buy.hint, openMail: text.buy.openMail },
       compare: text.compare,
     })}
     <p class="quota">${escapeText(text.pricingNote)}</p>
@@ -541,7 +541,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
   ${ICON_LINKS}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-  <link rel="stylesheet" href="/assets/site.css?v=20261220a">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220b">
   <script type="application/ld+json" nonce="${escapeText(nonce)}">${ld}</script>
 </head>
 <body>
@@ -767,20 +767,17 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       }, 0);
     }, true);
   </script>
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261220a"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261220b"></script>
 </body>
 </html>`;
 }
 
-function contactPanel(text) {
+function contactPanel(text, lang = "zh") {
   const zh = text.lang !== "en";
-  const email = "shadow_hh7@163.com";
-  const message = zh ? "来源：网站\n品牌：\n网址：\n想查的问题：\n" : "Source: website\nBrand:\nURL:\nQuestions:\n";
+  const prefix = lang === "en" ? "/en" : lang === "tw" ? "/tw" : "";
   return `<div class="buy-panel contact-panel" data-component="contact-panel">
-    <p>${escapeText(text.buy.emailLabel)} <strong>${escapeText(email)}</strong></p>
-    <p><button type="button" class="btn btn-secondary" data-copy-text="${escapeText(email)}" data-copied="${escapeText(text.buy.copied)}">${escapeText(text.buy.copyEmail)}</button></p>
-    <p><button type="button" class="btn btn-secondary" data-copy-text="${escapeText(message)}" data-copied="${escapeText(text.buy.copied)}">${escapeText(text.buy.copyBody)}</button></p>
-    <p><a href="${escapeText(text.contactMail)}">${escapeText(text.buy.openMail)}</a></p>
+    <p>${zh ? "在首页留资（手机 / 微信 / 邮箱任填一个），我们会联系你。" : "Leave a mobile, WeChat, or email on the homepage and we will reach out."}</p>
+    <p><a class="btn btn-secondary" href="${prefix}/#checklist">${zh ? "去首页留资联系" : "Leave contact details"}</a></p>
   </div>`;
 }
 
@@ -815,17 +812,17 @@ const DOCS = {
   },
   contact: {
     zh: {
-      title: "写邮件给澄见",
-      description: "发邮件写下品牌、网址和想查的问题。",
+      title: "联系澄见",
+      description: "在首页留资，写下品牌、网址和想查的问题。",
       blocks: [
-        { p: "想问怎么用，把品牌、网址和问题发到下面的邮箱。" },
+        { p: "想问怎么用，在首页留资入口留下手机、微信或邮箱，并写清品牌、网址和问题，我们会联系你。" },
       ],
     },
     en: {
       title: "Contact",
-      description: "Email the brand, the URL, and the questions.",
+      description: "Leave your contact details with the brand, URL, and questions.",
       blocks: [
-        { p: "To ask how to use this, email the brand, the URL, and the questions." },
+        { p: "To ask how to use this, leave a mobile, WeChat, or email via the homepage form with the brand, URL, and questions, and we will reach out." },
       ],
     },
   },
@@ -1052,7 +1049,7 @@ const DOCS = {
       title: "隐私政策",
       description: "澄见收集哪些信息、为什么收集、保存多久，以及如何联系我们删除。",
       blocks: [
-        { p: "生效日期：2026 年 12 月 15 日。本政策适用于澄见网站、免费检测、账号、监测项目和付费服务。支持邮箱：shadow_hh7@163.com。" },
+        { p: "生效日期：2026 年 12 月 15 日。本政策适用于澄见网站、免费检测、账号、监测项目和付费服务。联系方式：请通过首页留资入口联系我们。" },
         { h: "我们收集什么", items: [
           "账号信息：注册邮箱（用于登录、邮箱验证、找回密码和账号安全通知，不用于营销邮件）、经加盐哈希保存的密码，以及你绑定或用于登录的手机号（仅用于发送登录验证码和账号安全通知，不用于营销短信）；我们不保存明文密码，验证码和验证/重置链接的令牌只保存哈希。",
           "你主动提交的内容：品牌、网址、监测问题、项目设置，以及为生成报告而抓取的公开网页内容。",
@@ -1069,14 +1066,14 @@ const DOCS = {
         { h: "第三方服务", p: "为完成检测和监测，我们可能把你提交的品牌、问题和公开网址发送给 AI 服务提供商，并访问你提交的公开网页。账号邮件（邮箱验证、找回密码）由邮件服务商（如 Resend）发送，它会处理你的邮箱地址和邮件内容；短信验证码由短信服务商发送。我们只向托管、数据库、支付、邮件、短信等服务商提供运行服务所必需的信息，不出售你的个人信息。" },
         { h: "保存与删除", p: "账号和项目数据在账号存续期间保存。订单和财务记录会按税务、会计和争议处理需要保留。你可通过支持邮箱要求访问、更正或删除账号数据；我们核实身份后处理，依法必须保留的记录除外。" },
         { h: "Cookie", p: "我们使用必要的登录会话 Cookie 保持登录状态。它不用于跨站广告追踪。退出登录后，该会话失效。" },
-        { h: "变更与联系", p: "本政策更新时会修改本页生效日期；重大变更会通过网站或账号邮箱通知。隐私问题请发邮件至 shadow_hh7@163.com。" },
+        { h: "变更与联系", p: "本政策更新时会修改本页生效日期；重大变更会通过网站或账号邮箱通知。隐私问题请通过首页留资入口联系我们。" },
       ],
     },
     en: {
       title: "Privacy Policy",
       description: "What Chengjian collects, why, how long it is kept, and how to request deletion.",
       blocks: [
-        { p: "Effective December 15, 2026. This policy covers the Chengjian website, free checks, accounts, monitoring projects, and paid services. Support: shadow_hh7@163.com." },
+        { p: "Effective December 15, 2026. This policy covers the Chengjian website, free checks, accounts, monitoring projects, and paid services. Contact: leave your details via the homepage contact form." },
         { h: "What we collect", items: [
           "Account information: your registration email (used for sign-in, email verification, password recovery, and account-security notices, never marketing email), a salted hash of your password, and any phone number you bind or sign in with (used only to text sign-in codes and account-security notices, never marketing texts). We do not store plaintext passwords, and sign-in codes and verification/reset-link tokens are stored only as hashes.",
           "Content you submit: brand names, URLs, monitoring questions, project settings, and public web-page content fetched to produce a report.",
@@ -1093,7 +1090,7 @@ const DOCS = {
         { h: "Third-party services", p: "To run checks and monitoring, we may send the brand, questions, and public URLs you submit to AI service providers and access the public pages you submit. Account email (verification, password recovery) is sent by an email provider such as Resend, which processes your email address and the message content; texted codes are sent by an SMS provider. We provide hosting, database, payment, email, SMS, and similar providers only the information needed to operate the service. We do not sell personal information." },
         { h: "Retention and deletion", p: "Account and project data are kept while the account remains active. Order and financial records are retained as needed for tax, accounting, and dispute handling. Email support to request access, correction, or deletion; after verifying identity, we will process the request except for records we must legally retain." },
         { h: "Cookies", p: "We use a necessary login-session cookie to keep you signed in. It is not used for cross-site advertising tracking and becomes invalid after sign-out." },
-        { h: "Changes and contact", p: "Updates will change the effective date on this page. Material changes will be announced on the website or by account email. Privacy questions: shadow_hh7@163.com." },
+        { h: "Changes and contact", p: "Updates will change the effective date on this page. Material changes will be announced on the website or by account email. Privacy questions: contact us via the homepage contact form." },
       ],
     },
   },
@@ -1102,7 +1099,7 @@ const DOCS = {
       title: "服务条款",
       description: "使用澄见账号、检测、监测和付费服务的规则。",
       blocks: [
-        { p: "生效日期：2026 年 12 月 15 日。注册账号、购买服务或继续使用澄见，即表示你同意本条款。支持邮箱：shadow_hh7@163.com。" },
+        { p: "生效日期：2026 年 12 月 15 日。注册账号、购买服务或继续使用澄见，即表示你同意本条款。联系方式：请通过首页留资入口联系我们。" },
         { h: "服务内容", p: "澄见提供网站与品牌在 AI 搜索和回答中的可见度检测、诊断报告和持续监测。检测结果来自公开网页和第三方 AI 在特定时间的回答，可能随模型、地区、问题表述和网页变化而不同。" },
         { h: "账号", items: [
           "你应提供可用的邮箱并妥善保管密码；账号下发生的活动由你负责，发现未授权使用应立即联系我们。",
@@ -1122,14 +1119,14 @@ const DOCS = {
         { h: "退款", p: "退款规则见《退款说明》。重复扣款、误扣或服务未交付时，请先联系支持邮箱处理。" },
         { h: "服务可用性与责任", p: "第三方 AI、目标网站、网络和支付机构可能影响结果或可用性。我们会合理维护服务，但不承诺不间断或无错误。在法律允许范围内，我们对间接、附带或利润损失不承担责任；本条款不限制依法不能限制的责任。" },
         { h: "暂停与终止", p: "如账号违反本条款、欠费、欺诈或危及服务安全，我们可暂停或终止相关账号或项目，并通过账号邮箱说明原因（紧急安全情形除外）。" },
-        { h: "条款变更与联系", p: "条款更新时会修改本页生效日期；重大变更会通过网站或账号邮箱通知。继续使用即表示接受更新。问题请发邮件至 shadow_hh7@163.com。" },
+        { h: "条款变更与联系", p: "条款更新时会修改本页生效日期；重大变更会通过网站或账号邮箱通知。继续使用即表示接受更新。问题请通过首页留资入口联系我们。" },
       ],
     },
     en: {
       title: "Terms of Service",
       description: "Rules for Chengjian accounts, checks, monitoring, and paid services.",
       blocks: [
-        { p: "Effective December 15, 2026. By registering, purchasing, or continuing to use Chengjian, you agree to these terms. Support: shadow_hh7@163.com." },
+        { p: "Effective December 15, 2026. By registering, purchasing, or continuing to use Chengjian, you agree to these terms. Contact: leave your details via the homepage contact form." },
         { h: "The service", p: "Chengjian provides visibility checks, diagnostic reports, and ongoing monitoring for websites and brands in AI search and answers. Results come from public web pages and third-party AI responses at a particular time and may vary by model, region, question wording, and page changes." },
         { h: "Accounts", items: [
           "Provide a working email and keep your password secure. You are responsible for activity under your account and should contact us promptly about unauthorized use.",
@@ -1149,7 +1146,7 @@ const DOCS = {
         { h: "Refunds", p: "See the Refund Policy. For duplicate charges, incorrect charges, or undelivered service, contact support first." },
         { h: "Availability and liability", p: "Third-party AI services, target websites, networks, and payment providers may affect results or availability. We maintain the service reasonably but do not promise uninterrupted or error-free operation. To the extent permitted by law, we are not liable for indirect, incidental, or lost-profit damages. Nothing here limits liability that cannot legally be limited." },
         { h: "Suspension and termination", p: "We may suspend or terminate an account or project for breach of these terms, non-payment, fraud, or risks to service security, with notice to the account email except in urgent security cases." },
-        { h: "Changes and contact", p: "Updates will change the effective date on this page. Material changes will be announced on the website or by account email. Continued use means acceptance. Questions: shadow_hh7@163.com." },
+        { h: "Changes and contact", p: "Updates will change the effective date on this page. Material changes will be announced on the website or by account email. Continued use means acceptance. Questions: contact us via the homepage contact form." },
       ],
     },
   },
@@ -1158,7 +1155,7 @@ const DOCS = {
       title: "退款说明",
       description: "澄见订阅、按次诊断、重复扣款和取消续费的退款规则。",
       blocks: [
-        { p: "生效日期：2026 年 12 月 15 日。退款申请请发邮件至 shadow_hh7@163.com，并附订单号、购买邮箱和退款原因。我们核实后通过原支付渠道处理；到账时间取决于支付机构和银行。" },
+        { p: "生效日期：2026 年 12 月 15 日。退款申请请通过首页留资入口联系我们，并附订单号、购买邮箱和退款原因。我们核实后通过原支付渠道处理；到账时间取决于支付机构和银行。" },
         { h: "订阅取消", p: "你可以随时取消自动续费。取消不会立即收回当前已付周期的权益，服务保留到周期结束；已使用周期一般不按剩余天数部分退款。" },
         { h: "可申请退款的情形", items: [
           "重复扣款、金额错误或未经授权的扣款，经核实后退还错误部分。",
@@ -1180,7 +1177,7 @@ const DOCS = {
       title: "Refund Policy",
       description: "Refunds for Chengjian subscriptions, one-time diagnoses, duplicate charges, and cancellations.",
       blocks: [
-        { p: "Effective December 15, 2026. Email refund requests to shadow_hh7@163.com with the order ID, purchase email, and reason. Approved refunds are returned through the original payment channel; timing depends on the payment provider and bank." },
+        { p: "Effective December 15, 2026. Send refund requests via the homepage contact form with the order ID, purchase email, and reason. Approved refunds are returned through the original payment channel; timing depends on the payment provider and bank." },
         { h: "Cancelling a subscription", p: "You may cancel automatic renewal at any time. Cancellation does not immediately remove access for the current paid period; service continues until that period ends. Used periods are generally not partially refunded for remaining days." },
         { h: "When a refund may be approved", items: [
           "Duplicate, incorrect, or unauthorized charges, after verification, for the incorrect amount.",
@@ -1223,7 +1220,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   const faq = id === "faq"
     ? text.faq.map((item) => `<details><summary>${escapeText(item.q)}</summary><p>${escapeText(item.a)}</p></details>`).join("")
     : "";
-  const contact = ["contact", "privacy", "terms", "refund"].includes(id) ? contactPanel(text) : "";
+  const contact = ["contact", "privacy", "terms", "refund"].includes(id) ? contactPanel(text, lang) : "";
   const link = (hash) => (hash.startsWith("/") ? hash : `${home}${hash}`);
   return `<!DOCTYPE html>
 <html lang="${text.lang}">
@@ -1243,7 +1240,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <meta property="og:image" content="${site}/og.png">
   <meta name="theme-color" content="#0d1014">
   ${ICON_LINKS}
-  <link rel="stylesheet" href="/assets/site.css?v=20261220a">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220b">
 </head>
 <body>
   <a class="skip" href="#doc">${escapeText(text.skip)}</a>
@@ -1270,7 +1267,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
     ${contact}
   </main>
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261220a"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261220b"></script>
 </body>
 </html>`;
 }

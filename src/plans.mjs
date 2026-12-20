@@ -182,9 +182,8 @@ export const PLANS = [
   },
 ];
 
-// Enterprise 人工交付上限（可改）：超出部分另行报价，不含在订阅价内。
-export const ENTERPRISE_MANUAL = {
-  hoursPerMonth: 4,
+// Enterprise 自助优先支持口径：不承诺人工工时。
+export const ENTERPRISE_SUPPORT = {
   reportReviewsPerMonth: 2,
   responseHoursWorkdays: 24,
 };
@@ -462,7 +461,7 @@ export function planCard(plan, lang = "zh") {
         line("报告数据文件", `每月可取 ${money(plan.apiPerMonth)} 次；MCP 接入尚未开放`),
         line("访客埋点计数", `每月最多记录 ${visitsLabel(plan.analyticsPerMonth, lang)}访问，并可导出 CSV`),
         line("问题整理和网站检查", "问题可以打标签、批量放入或拆成一组，也可以检查网站能不能被 AI 读到"),
-        line("人工服务（有上限）", `每月人工服务 ${ENTERPRISE_MANUAL.hoursPerMonth} 小时、报告解读 ${ENTERPRISE_MANUAL.reportReviewsPerMonth} 次，工作日 ${ENTERPRISE_MANUAL.responseHoursWorkdays} 小时内响应；超出部分另行报价`),
+        line("优先支持", `自助使用优先响应，工作日 ${ENTERPRISE_SUPPORT.responseHoursWorkdays} 小时内回复；每月报告解读 ${ENTERPRISE_SUPPORT.reportReviewsPerMonth} 次`),
       ]
       : [
         line(`${money(cap)} questions`, `Estimated on 2 Chinese AIs checked daily, ${money(plan.credits)} credits a month`),
@@ -475,7 +474,7 @@ export function planCard(plan, lang = "zh") {
         line("Report data file", `${money(plan.apiPerMonth)} fetches a month; an MCP connection is not open yet`),
         line("Visit counting (tag)", `Up to ${visitsLabel(plan.analyticsPerMonth, lang)} visits a month, plus a CSV export`),
         line("Question lists and the site check", "Tag questions, paste a list, or split them, and check whether an AI can read the site"),
-        line("Human support (capped)", `Up to ${ENTERPRISE_MANUAL.hoursPerMonth} hours of human service and ${ENTERPRISE_MANUAL.reportReviewsPerMonth} report reviews a month, replies within ${ENTERPRISE_MANUAL.responseHoursWorkdays} hours on workdays; extra work is quoted separately`),
+        line("Priority support", `Self-serve with priority replies within ${ENTERPRISE_SUPPORT.responseHoursWorkdays} hours on workdays; ${ENTERPRISE_SUPPORT.reportReviewsPerMonth} report reviews a month`),
       ],
   }[plan.id] || [];
   return {
@@ -561,7 +560,7 @@ export function planComparison(lang = "zh") {
       row(zh ? "写出每一条该怎么改" : "Writes what to change, point by point", [no, no, no, no, yes]),
       row(zh ? "不会自己再查" : "Does not repeat on its own", [no, no, no, no, yes]),
       row(zh ? "7 天内订阅抵扣按次费" : "One-time fee credited within 7 days", [no, no, no, no, yes]),
-      row(zh ? "人工服务上限" : "Human support cap", [no, no, no, zh ? `每月 ${ENTERPRISE_MANUAL.hoursPerMonth} 小时 / 解读 ${ENTERPRISE_MANUAL.reportReviewsPerMonth} 次` : `${ENTERPRISE_MANUAL.hoursPerMonth} h / ${ENTERPRISE_MANUAL.reportReviewsPerMonth} reviews a month`, no]),
+      row(zh ? "优先支持" : "Priority support", [no, no, no, zh ? `优先响应 / 每月解读 ${ENTERPRISE_SUPPORT.reportReviewsPerMonth} 次` : `Priority replies / ${ENTERPRISE_SUPPORT.reportReviewsPerMonth} reviews a month`, no]),
     ],
   };
 }

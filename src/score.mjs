@@ -34,9 +34,9 @@ const COPY = {
     subtitle: "满分 100。看的是这一页写清楚了没有，不是你现在排第几。",
     detailTitle: "每一项怎么算",
     previousWord: "上次",
-    lowNote: "这次看清的项目不到一半，分数只按看清的那些来算。",
-    bands: { good: "较好", fair: "有改进空间", poor: "问题较多", none: "还没看清" },
-    states: { pass: "写清楚了", partial: "还能再短一点", fail: "要改", unknown: "待验证" },
+    lowNote: "这次只测了一部分，分数只按已测项算，未检测项不计分、不算通过；不能当成整页都较好。",
+    bands: { good: "较好", fair: "有改进空间", poor: "问题较多", none: "还没看清", partial: "只测了一部分" },
+    states: { pass: "写清楚了", partial: "还能再短一点", fail: "要改", unknown: "未检测" },
     dims: {
       crawl: "能不能被读到",
       structure: "标题写清楚了没有",
@@ -67,9 +67,9 @@ const COPY = {
     subtitle: "Out of 100. This is whether the page says what you sell. It does not say what rank you have.",
     detailTitle: "How each part is counted",
     previousWord: "Last time",
-    lowNote: "Less than half the checks could be read. The score uses only those.",
-    bands: { good: "Good", fair: "Room to improve", poor: "Many issues", none: "Not clear yet" },
-    states: { pass: "Clear", partial: "Could be shorter", fail: "Change this", unknown: "Not yet verified" },
+    lowNote: "Only part of the page was checked. The score uses checked items only; unchecked items earn nothing and do not count as passed.",
+    bands: { good: "Good", fair: "Room to improve", poor: "Many issues", none: "Not clear yet", partial: "Only partly checked" },
+    states: { pass: "Clear", partial: "Could be shorter", fail: "Change this", unknown: "Not checked" },
     dims: {
       crawl: "Can it be read",
       structure: "Are the titles clear",
@@ -126,10 +126,11 @@ function bandFor(total) {
 }
 
 function coverageLine(knownCount, unknownCount, coverage, lang) {
+  const totalCount = knownCount + unknownCount;
   if (lang === "en") {
-    return `${knownCount} checks are clear, ${unknownCount} are not clear yet.`;
+    return `Checked ${knownCount}/${totalCount} items this run; ${unknownCount} not checked (not read in full) and not scored.`;
   }
-  return `看清了 ${knownCount} 项，还有 ${unknownCount} 项这次没看清。`;
+  return `本次只测了 ${knownCount}/${totalCount} 项，${unknownCount} 项未检测（没读完），未检测不计分。`;
 }
 
 export function computeScore(input, lang = "zh") {
@@ -183,8 +184,9 @@ export function computeScore(input, lang = "zh") {
   }
 
   const total = knownWeight === 0 ? null : Math.round((earnedSum / knownWeight) * 100);
-  const band = bandFor(total);
-  const verifyLabel = lang === "en" ? "To verify" : "待验证";
+  const lowCoverage = knownWeight < 50 || knownCount < CHECKS.length / 2;
+  const band = total == null ? "none" : lowCoverage ? "partial" : bandFor(total);
+  const verifyLabel = lang === "en" ? "Not checked" : "未检测";
   const dimensions = DIMS.map((id) => {
     const checks = judged.filter((check) => check.dim === id);
     const known = checks.filter((check) => check.state !== "unknown");
@@ -209,10 +211,10 @@ export function computeScore(input, lang = "zh") {
     coverage: knownWeight,
     knownCount,
     unknownCount,
-    lowCoverage: knownWeight < 50,
+    lowCoverage,
     title: copy.title,
     subtitle: copy.subtitle,
-    note: copy.subtitle,
+    note: lowCoverage ? copy.lowNote : copy.subtitle,
     coverageLine: coverageLine(knownCount, unknownCount, knownWeight, lang === "en" ? "en" : "zh"),
     lowNote: copy.lowNote,
     detailTitle: copy.detailTitle,

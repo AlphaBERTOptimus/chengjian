@@ -516,10 +516,7 @@ function buyPanel(plan) {
   return `<details class="buy-panel">
         <summary class="btn-buy">${esc(plan.buyLabel || "申请购买")}</summary>
         <p>${esc(plan.buyHint || "")}</p>
-        <p>${esc(plan.emailLabel || "邮箱")} <strong>${esc(plan.buyEmail || "")}</strong></p>
-        <p><button type="button" class="btn btn-secondary" data-copy-text="${esc(plan.buyEmail || "")}" data-copied="${esc(plan.copied || "已复制")}">${esc(plan.copyEmail || "复制邮箱")}</button></p>
-        <p><button type="button" class="btn btn-secondary" data-copy-text="${esc(plan.buyBody || "")}" data-copied="${esc(plan.copied || "已复制")}">${esc(plan.copyBody || "复制邮件内容")}</button></p>
-        <p><a href="${esc(plan.buy)}">${esc(plan.openMail || "用邮件客户端打开")}</a></p>
+        <p><a class="btn btn-secondary" href="${esc(plan.buy)}">${esc(plan.openMail || "去首页留资联系")}</a></p>
       </details>`;
 }
 
@@ -552,7 +549,7 @@ export function pricingBoard({ plans = [], once = null, compare = null } = {}) {
     </article>` : "";
   const table = compare ? `
     <p class="compare-jump"><a href="#plan-compare">${esc(compare.link)}</a></p>
-    <div class="compare-scroll" id="plan-compare">
+    <p class="table-scroll-hint">← 左右滑动 / Swipe →</p><div class="compare-scroll" id="plan-compare">
       <table class="plan-compare">
         <caption>${esc(compare.title)}</caption>
         <thead><tr>${compare.headers.map((cell) => `<th scope="col">${esc(cell)}</th>`).join("")}</tr></thead>

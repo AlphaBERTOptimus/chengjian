@@ -934,3 +934,30 @@ body {
 .checklist-item { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; }
 .checklist-item h2 { font-size: 1.25rem; margin: .1rem 0 .5rem; }
 @media (max-width: 760px) { .checklist-hook { grid-template-columns: 1fr; } }
+
+/* 2026-12-20 fixes: hero orphan, sticky overlap, table scroll hint, low-coverage score */
+.hero h1 { font-size: clamp(2.3rem, 4.2vw, 3.85rem); text-wrap: balance; }
+.hero-grid--center .hero-copy { max-width: 60rem; }
+.hero-tail { white-space: nowrap; }
+body.has-sticky { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+@media (max-width: 899px) {
+  body.has-sticky main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .demo-card, .feature-row { scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .showcases { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+.table-scroll-hint { display: none; }
+@media (max-width: 899px) {
+  .table-scroll-hint { display: block; margin: .35rem 0; font-size: .85rem; color: var(--muted); text-align: right; }
+  .home-table-wrap, .compare-scroll, .monitor-table-wrap {
+    background:
+      linear-gradient(to right, #fff 30%, rgba(255,255,255,0)),
+      linear-gradient(to right, rgba(255,255,255,0), #fff 70%) 100% 0,
+      radial-gradient(farthest-side at 0 50%, rgba(13,16,20,.22), rgba(13,16,20,0)),
+      radial-gradient(farthest-side at 100% 50%, rgba(13,16,20,.22), rgba(13,16,20,0)) 100% 0;
+    background-repeat: no-repeat;
+    background-size: 36px 100%, 36px 100%, 14px 100%, 14px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+}
+.score-coverage { font-weight: 700; }
+.score-low { font-weight: 650; }

@@ -328,14 +328,14 @@ ${chartRow1}
 <div class="home-monitor">
 <h3>${t("AI 提及实测 · 竞品全景", "What the AIs said · competitor landscape")}</h3>
 <p>${t("同一组 12 个问题，四家国有大行同口径，竞品以同业 A/B/C 匿名标注，数据真实。该行综合提及率 70.3%（97/138 条有效回答），声量份额 30.3%，同场最高；同业 A 与同业 C 各 59%，一家股份行 54%，同业 B 43%。被替代率 10.9%。最弱的是房贷题 3/11、信用卡值得办题 4/11。", "The same 12 questions, four big state banks on one basis; competitors are anonymized as Peers A/B/C and the data are real. The bank's overall mention rate is 70.3% (97 of 138 valid answers) with 30.3% share of voice, the highest on the field; Peers A and C sit at 59%, a joint-stock bank at 54%, Peer B at 43%. Substitution rate is 10.9%. Weakest questions: mortgage 3/11 and whether the card is worth it 4/11.")}</p>
-<div class="home-table-wrap"><table class="home-table">
+<p class="table-scroll-hint">${t("左右滑动看全表 →", "Swipe sideways for the full table →")}</p><div class="home-table-wrap"><table class="home-table">
 <thead><tr><th scope="col">${t("品牌", "Brand")}</th><th scope="col">${t("综合提及率", "Overall mention rate")}</th><th scope="col">${t("提及条数", "Mentions")}</th></tr></thead>
 <tbody>${rivalRows}</tbody>
 </table></div>
 </div>
 <div class="home-monitor">
 <h3>${t("按 AI 引擎拆分", "By AI engine")}</h3>
-<div class="home-table-wrap"><table class="home-table">
+<p class="table-scroll-hint">${t("左右滑动看全表 →", "Swipe sideways for the full table →")}</p><div class="home-table-wrap"><table class="home-table">
 <thead><tr><th scope="col">AI</th><th scope="col">${t("采集方式", "Collection")}</th><th scope="col">${t("提及率", "Mention rate")}</th><th scope="col">${t("提及条数", "Mentions")}</th></tr></thead>
 <tbody>${engineRows}</tbody>
 </table></div>
@@ -392,7 +392,7 @@ ${chartRow2}
 </div>
 <div class="home-monitor">
 <h3>${t("网站技术诊断逐项（2026-12-16 19:32 实测）", "Site technical audit, item by item (measured 2026-12-16 19:32)")}</h3>
-<div class="home-table-wrap"><table class="home-table">
+<p class="table-scroll-hint">${t("左右滑动看全表 →", "Swipe sideways for the full table →")}</p><div class="home-table-wrap"><table class="home-table">
 <thead><tr><th scope="col">${t("检查项", "Check")}</th><th scope="col">${t("发现", "Finding")}</th><th scope="col">${t("影响", "Impact")}</th></tr></thead>
 <tbody>${techRows}</tbody>
 </table></div>

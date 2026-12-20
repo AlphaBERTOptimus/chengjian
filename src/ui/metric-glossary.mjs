@@ -222,7 +222,7 @@ export function renderMetricGlossary(lang = "zh", { id = "metric-glossary" } = {
 <p>${zh
     ? "每个指标五件事：叫什么、这是什么、怎么算、怎么读、本案例是多少。公式的分子分母都写清；标待测的是本轮算不出并写明原因，不是漏测。"
     : "Five things per metric: its name, what it is, how it is computed, how to read it, and this case's value. Numerators and denominators are spelled out; not-measured items say why instead of hiding."}</p>
-<div class="home-table-wrap"><table class="home-table metric-glossary__table">
+<p class="table-scroll-hint">${zh ? "左右滑动看全表 →" : "Swipe sideways for the full table →"}</p><div class="home-table-wrap"><table class="home-table metric-glossary__table">
 <thead><tr>${head.map((h) => `<th scope="col">${escapeText(h)}</th>`).join("")}</tr></thead>
 <tbody>${rows}</tbody>
 </table></div>

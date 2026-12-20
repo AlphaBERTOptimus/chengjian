@@ -15,7 +15,7 @@ import { classifySentiment, normalizeSentimentInput, runBrandSentiment } from ".
 import { checkBotText } from "./botid.mjs";
 import { crawlerToolEnabled, probeCrawlers } from "./crawler-probe.mjs";
 import { copy } from "./ui/copy.mjs";
-import { renderDoc, renderPage } from "./ui/page.mjs";
+import { brandMark, langSwitch, renderDoc, renderPage, siteFooter, siteNav } from "./ui/page.mjs";
 import { renderCaseIcbc } from "./ui/case-page.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
 import { openStore, newId, newToken } from "./store.mjs";
@@ -64,6 +64,9 @@ const files = {
   "/assets/site.js": ["src/ui/site.js", "text/javascript; charset=utf-8"],
   "/assets/components.mjs": ["src/ui/components.mjs", "text/javascript; charset=utf-8"],
   "/favicon.svg": ["src/ui/favicon.svg", "image/svg+xml"],
+  "/tw/favicon.svg": ["src/ui/favicon.svg", "image/svg+xml"],
+  "/tw/favicon.ico": ["src/ui/favicon.ico", "image/x-icon"],
+  "/en/favicon.svg": ["src/ui/favicon.svg", "image/svg+xml"],
   "/favicon.ico": ["src/ui/favicon.ico", "image/x-icon"],
   "/apple-touch-icon.png": ["src/ui/apple-touch-icon.png", "image/png"],
   "/og.png": ["src/ui/og.png", "image/png"],
@@ -202,10 +205,27 @@ function toolMessage(body, lang) {
   return note;
 }
 
-function toolHtml({ lang, title, message, back }) {
-  const home = lang === "en" ? "/en/tools" : lang === "tw" ? "/tw/tools" : "/tools";
-  const backHref = back ? `${home}${back}` : home;
-  const backLabel = lang === "en" ? "Back to the tools" : "返回工具页";
+function toolHtml({ lang, title, message, back, chrome = false }) {
+  const prefix = lang === "en" ? "/en" : lang === "tw" ? "/tw" : "";
+  const homeHref = `${prefix}/`;
+  const toolsHref = `${prefix}/tools`;
+  const backHref = chrome ? homeHref : back ? `${toolsHref}${back}` : toolsHref;
+  const backLabel = chrome
+    ? (lang === "en" ? "Back to home" : "返回首页")
+    : (lang === "en" ? "Back to the tools" : "返回工具页");
+  const text = copy(lang);
+  const header = chrome ? `<div class="topbar" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="${homeHref}">${brandMark("brand-mark", 28)}<span class="brand-name">澄见</span><span class="brand-sub">${lang === "en" ? "Check" : "诊断"}</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">${htmlEscape(text.menu)}</button>
+      <nav class="nav" id="site-nav" aria-label="${lang === "en" ? "Sections" : "页内"}">${siteNav(text, "home")}</nav>
+      ${langSwitch(lang, { zh: "/", tw: "/tw/", en: "/en/" })}
+      <a class="btn btn-primary header-check" href="${homeHref}#diagnose">${lang === "en" ? "Free check" : "免费检测"}</a>
+    </div>
+  </header>` : "";
+  const footer = chrome ? siteFooter({ lang, text, home: homeHref, here: homeHref, sampleHref: `${prefix}/case/icbc`, crawlerTool: crawlerToolEnabled() }) : "";
+  const scripts = chrome ? `<script type="application/json" id="ui-strings">{}</script><script type="module" src="/assets/site.js?v=20261220b"></script>` : "";
   return `<!DOCTYPE html>
 <html lang="${lang === "en" ? "en" : lang === "tw" ? "zh-Hant" : "zh-Hans"}">
 <head>
@@ -216,15 +236,18 @@ function toolHtml({ lang, title, message, back }) {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css?v=20261220a">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220b">
 </head>
 <body>
+  ${header}
   <main class="wrap section">
     <p class="kicker">澄见</p>
     <h1>${htmlEscape(title)}</h1>
     <p>${htmlEscape(message)}</p>
     <p><a href="${htmlEscape(backHref)}">${htmlEscape(backLabel)}</a></p>
   </main>
+  ${footer}
+  ${scripts}
 </body>
 </html>`;
 }
@@ -431,7 +454,7 @@ const server = createServer(async (req, res) => {
       if (!valid || (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) {
         const msg = lang === "en" ? "Leave at least one contact: mobile, WeChat or email." : "手机、微信、邮箱至少填一个。";
         if (wantsToolJson(req)) jsonSend(res, 400, { ok: false, error: "bad-input", message: msg });
-        else send(res, 400, toolHtml({ lang, title: lang === "en" ? "Free checklist" : "免费领清单", message: msg, back: "" }), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+        else { const html = toolHtml({ lang, title: lang === "en" ? "Free checklist" : "免费领清单", message: msg, back: "", chrome: true }); send(res, 400, lang === "tw" ? convertHtmlToZhHant(html) : html, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }); }
         return;
       }
       const slot = takeSlot(clientIp(req));
@@ -692,7 +715,7 @@ function notFoundPage(lang = "zh") {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css?v=20261220a">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220b">
 </head>
 <body>
   <main class="wrap section">

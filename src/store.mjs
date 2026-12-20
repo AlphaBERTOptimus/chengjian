@@ -22,6 +22,7 @@ function empty() {
     webhookEvents: [],
     smsCodes: [],
     mailSends: [],
+    leads: [],
   };
 }
 
@@ -277,6 +278,20 @@ export function createFileStore(file) {
         return true;
       });
     },
+    async createLead(lead) {
+      return run((data) => {
+        data.leads.push(lead);
+        write(data);
+        return lead;
+      });
+    },
+    async getLeadByToken(token) {
+      if (!token) return null;
+      return read().leads.find((item) => item.token === token) || null;
+    },
+    async listLeads() {
+      return [...read().leads].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    },
     async deleteWebhookEvent(provider, eventId) {
       return run((data) => {
         data.webhookEvents = data.webhookEvents.filter(
@@ -366,6 +381,13 @@ CREATE TABLE IF NOT EXISTS cj_subscriptions (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS cj_subscriptions_provider_idx
   ON cj_subscriptions (provider, provider_subscription_id) WHERE provider_subscription_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS cj_leads (
+  id text PRIMARY KEY,
+  token text UNIQUE NOT NULL,
+  created_at timestamptz NOT NULL,
+  body jsonb NOT NULL
+);
+CREATE INDEX IF NOT EXISTS cj_leads_created_idx ON cj_leads (created_at DESC);
 CREATE TABLE IF NOT EXISTS cj_webhook_events (
   provider text NOT NULL,
   event_id text NOT NULL,
@@ -630,6 +652,21 @@ export async function createPgStore(databaseUrl) {
         [provider, eventId, JSON.stringify({ at: new Date().toISOString(), ...eventBody })],
       );
       return Boolean(result.rows[0]);
+    },
+    async createLead(lead) {
+      await pool.query(
+        "INSERT INTO cj_leads (id, token, created_at, body) VALUES ($1, $2, $3, $4::jsonb) ON CONFLICT (id) DO NOTHING",
+        [lead.id, lead.token, lead.createdAt, JSON.stringify(lead)],
+      );
+      return lead;
+    },
+    async getLeadByToken(token) {
+      if (!token) return null;
+      return body(await pool.query("SELECT body FROM cj_leads WHERE token = $1", [token]));
+    },
+    async listLeads() {
+      const result = await pool.query("SELECT body FROM cj_leads ORDER BY created_at DESC LIMIT 500");
+      return result.rows.map((row) => row.body);
     },
     async deleteWebhookEvent(provider, eventId) {
       await pool.query(

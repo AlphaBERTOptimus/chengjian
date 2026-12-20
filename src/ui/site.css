@@ -922,3 +922,15 @@ body {
 @media (max-width: 899px) {
   .step + .step { margin-top: 0; padding-left: 1.1rem; }
 }
+
+/* Free checklist lead hook */
+.checklist-hook { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 2rem; align-items: start; box-shadow: 0 0 0 100vmax var(--tint-mint); clip-path: inset(0 -100vmax); background: var(--tint-mint); padding-block: 2.4rem; }
+.checklist-hook__copy h2 { margin-top: .2rem; }
+.checklist-hook__note, .checklist-form__hint { color: var(--muted); font-size: .92rem; }
+.checklist-form { display: grid; gap: .75rem; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem; }
+.checklist-form .btn { width: 100%; }
+.checklist-page__actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+.checklist-items { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.checklist-item { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; }
+.checklist-item h2 { font-size: 1.25rem; margin: .1rem 0 .5rem; }
+@media (max-width: 760px) { .checklist-hook { grid-template-columns: 1fr; } }

@@ -3,6 +3,7 @@ import { bankStats } from "../question-bank.mjs";
 import { pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
 import { renderMetricGlossary } from "./metric-glossary.mjs";
+import { checklistHook } from "./checklist.mjs";
 
 export function langPrefix(lang) {
   return lang === "en" ? "/en" : lang === "tw" ? "/tw" : "";
@@ -540,7 +541,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
   <meta property="og:locale:alternate" content="${lang === "en" ? "zh_CN" : "en_US"}">
   ${ICON_LINKS}
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-  <link rel="stylesheet" href="/assets/site.css?v=20261219i">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220a">
   <script type="application/ld+json" nonce="${escapeText(nonce)}">${ld}</script>
 </head>
 <body>
@@ -609,7 +610,8 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     ${onTools || onPricing ? "" : `<div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : ""}</div>
     ${sampleHtml ? `<section id="sample" class="wrap section">${sampleHtml}</section>` : ""}
     ${visualStory(lang)}
-    ${homeSample(lang)}`}
+    ${homeSample(lang)}
+    ${checklistHook(lang)}`}
     ${onTools ? `<section id="can-do" class="section">
       <div class="wrap">
         <h2>${escapeText(text.featuresTitle)}</h2>
@@ -765,7 +767,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       }, 0);
     }, true);
   </script>
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219i"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261220a"></script>
 </body>
 </html>`;
 }
@@ -1241,7 +1243,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
   <meta property="og:image" content="${site}/og.png">
   <meta name="theme-color" content="#0d1014">
   ${ICON_LINKS}
-  <link rel="stylesheet" href="/assets/site.css?v=20261219i">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220a">
 </head>
 <body>
   <a class="skip" href="#doc">${escapeText(text.skip)}</a>
@@ -1268,7 +1270,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
     ${contact}
   </main>
   ${siteFooter({ lang, text, home, here, sampleHref, crawlerTool })}
-  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261219i"></script>
+  <script type="module" nonce="${escapeText(nonce)}" src="/assets/site.js?v=20261220a"></script>
 </body>
 </html>`;
 }

@@ -18,7 +18,9 @@ import { copy } from "./ui/copy.mjs";
 import { renderDoc, renderPage } from "./ui/page.mjs";
 import { renderCaseIcbc } from "./ui/case-page.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
-import { openStore } from "./store.mjs";
+import { openStore, newId, newToken } from "./store.mjs";
+import { checklistText, renderChecklistPage } from "./ui/checklist.mjs";
+import { adminTokenOk } from "./billing.mjs";
 import { createWatchRoutes } from "./watch-http.mjs";
 import { createAccountRoutes, sessionUser } from "./account-http.mjs";
 import { convertHtmlToZhHant, convertValueToZhHant } from "./zh-hant.mjs";
@@ -214,7 +216,7 @@ function toolHtml({ lang, title, message, back }) {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css?v=20261219i">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220a">
 </head>
 <body>
   <main class="wrap section">
@@ -414,6 +416,68 @@ const server = createServer(async (req, res) => {
         "Content-Security-Policy": csp(nonce),
         "Cache-Control": "no-cache",
       });
+      return;
+    }
+    if (req.method === "POST" && path === "/api/lead") {
+      if (!sameOrigin(req)) { jsonSend(res, 400, { ok: false, error: "origin" }); return; }
+      let payload;
+      try { payload = parsePayload(req, await readBody(req)); }
+      catch { jsonSend(res, 400, { ok: false, error: "bad-input" }); return; }
+      const lang = payload.lang === "en" ? "en" : payload.lang === "tw" ? "tw" : "zh";
+      const phone = String(payload.phone || "").trim().slice(0, 32);
+      const wechat = String(payload.wechat || "").trim().slice(0, 64);
+      const email = String(payload.email || "").trim().slice(0, 120);
+      const valid = (phone && /^[+\d][\d\s-]{5,}$/.test(phone)) || wechat.length >= 2 || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+      if (!valid || (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) {
+        const msg = lang === "en" ? "Leave at least one contact: mobile, WeChat or email." : "手机、微信、邮箱至少填一个。";
+        if (wantsToolJson(req)) jsonSend(res, 400, { ok: false, error: "bad-input", message: msg });
+        else send(res, 400, toolHtml({ lang, title: lang === "en" ? "Free checklist" : "免费领清单", message: msg, back: "" }), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+        return;
+      }
+      const slot = takeSlot(clientIp(req));
+      if (!slot.ok) { jsonSend(res, 429, { ok: false, error: "rate-limit" }); return; }
+      const lead = { id: newId(), token: newToken(), phone, wechat, email, lang, source: String(payload.source || "checklist").slice(0, 40), createdAt: new Date().toISOString() };
+      await watchStore.createLead(lead);
+      logEvent("lead-ok");
+      const prefix = lang === "en" ? "/en" : lang === "tw" ? "/tw" : "";
+      const target = `${prefix}/checklist?t=${lead.token}`;
+      if (wantsToolJson(req)) jsonSend(res, 200, { ok: true, url: target });
+      else send(res, 303, "", { Location: target, "Cache-Control": "no-store" });
+      return;
+    }
+    if (req.method === "GET" && ["/checklist", "/checklist/", "/en/checklist", "/en/checklist/", "/tw/checklist", "/tw/checklist/"].includes(path)) {
+      const lang = langOfPath(path);
+      const lead = await watchStore.getLeadByToken(String(url.searchParams.get("t") || ""));
+      if (!lead) {
+        const prefix = lang === "en" ? "/en" : lang === "tw" ? "/tw" : "";
+        send(res, 303, "", { Location: `${prefix}/#checklist`, "Cache-Control": "no-store" });
+        return;
+      }
+      const nonce = randomBytes(16).toString("base64");
+      send(res, 200, renderChecklistPage({ lang, nonce, token: lead.token }), {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": csp(nonce),
+        "Cache-Control": "no-store",
+      });
+      return;
+    }
+    if (req.method === "GET" && ["/checklist/download", "/en/checklist/download", "/tw/checklist/download"].includes(path)) {
+      const lang = langOfPath(path);
+      const lead = await watchStore.getLeadByToken(String(url.searchParams.get("t") || ""));
+      if (!lead) { send(res, 404, notFoundPage(lang), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }); return; }
+      const body = lang === "tw" ? convertValueToZhHant(checklistText("zh")) : checklistText(lang);
+      send(res, 200, body, {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Disposition": `attachment; filename="chengjian-geo-checklist-${lang}.txt"`,
+        "Cache-Control": "no-store",
+      });
+      return;
+    }
+    if (req.method === "GET" && path === "/api/admin/leads") {
+      const given = String(req.headers["x-admin-token"] || req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
+      if (!adminTokenOk(given, process.env)) { jsonSend(res, 401, { ok: false, error: "unauthorized" }); return; }
+      const leads = await watchStore.listLeads();
+      jsonSend(res, 200, { ok: true, count: leads.length, leads: leads.map(({ token, ...rest }) => rest) });
       return;
     }
     if (req.method === "POST" && path === "/api/check") {
@@ -628,7 +692,7 @@ function notFoundPage(lang = "zh") {
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/site.css?v=20261219i">
+  <link rel="stylesheet" href="/assets/site.css?v=20261220a">
 </head>
 <body>
   <main class="wrap section">

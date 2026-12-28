@@ -45,8 +45,8 @@ export function copy(lang) {
     meta: {
       title: zh ? "网站诊断与行动计划 · 澄见" : "Site diagnosis and action plan · Chengjian",
       description: zh
-        ? "看看 DeepSeek、豆包、通义千问、智谱 GLM、ChatGPT、Perplexity、Gemini 会不会提到你的品牌，页面哪里要改、怎么改。"
-        : "See whether ChatGPT, Perplexity, Gemini, and DeepSeek mention your brand, what to change, and how.",
+        ? "免费检测看你的页面能不能被 AI 读懂、先改哪一句；想看 DeepSeek、豆包等 AI 有没有提到你的品牌，再建监测项目。"
+        : "The free check shows whether AI can read and understand your page, and which sentence to change first. Set up monitoring to see whether AIs mention your brand.",
     },
     nav: [
       { id: "home", href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/`, label: zh ? "首页" : "Home" },
@@ -158,19 +158,19 @@ export function copy(lang) {
         ? "想要修改建议时，再写你们是做什么的、卖给谁、买家常问什么。"
         : "Add what you sell, who buys it, and what buyers ask, when you want edit suggestions.",
       promise: zh
-        ? "贴上你的网址，约 30 秒，看到 DeepSeek、豆包、通义千问、智谱 GLM 等国内外 AI 有没有提到你的品牌，以及页面上先改哪一句。"
-        : "Paste your URL. In about 30 seconds, see whether ChatGPT, Perplexity, Gemini, and DeepSeek mention your brand, and which sentence to change first.",
+        ? "贴上你的网址，约 30 秒，看到你的页面能不能被 AI 读懂，以及页面上先改哪一句。免费检测只查页面，不问 AI 有没有提到你的品牌；想看提及，再建监测项目。"
+        : "Paste your URL. In about 30 seconds, see whether AI can read and understand your page, and which sentence to change first. The free check only examines the page; it does not ask AIs whether they mention your brand. Set up monitoring to track mentions.",
       notes: zh ? "免费 · 不用注册 · 不会存你的网址和报告" : "Free · no account · the URL and the report are not saved",
     },
     homeSteps: zh
       ? [
           ["01", "贴网址", "不用注册，也不用提前准备。"],
-          ["02", "看 AI 怎么说你", "有没有被提到，排第几，说得好不好。"],
+          ["02", "看页面能不能被 AI 读懂", "标题、简介和大标题写清楚没有，先改哪一句。"],
           ["03", "照着改", "每条都写成：问题是什么、对业务的影响、怎么改。"],
         ]
       : [
           ["01", "Paste the URL", "No account, and nothing to prepare first."],
-          ["02", "See what the AI says", "Whether you were mentioned, where you placed, and whether it was praise."],
+          ["02", "See whether AI can read the page", "Whether the title, summary, and main heading are clear, and which sentence to change first."],
           ["03", "Follow the edit", "Each point says what is wrong, what it does to the business, and what to change."],
         ],
     steps: zh

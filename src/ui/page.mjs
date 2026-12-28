@@ -325,8 +325,8 @@ function dataStrip(lang) {
 function finalCta(lang, prefix = "") {
   const zh = lang !== "en";
   return `<section class="final-cta"><div class="wrap final-cta__inner">
-    <h2>${zh ? "先测一次，AI 到底有没有说起你" : "Check first: does AI mention you at all?"}</h2>
-    <p>${zh ? "免费检测不用注册，约 30 秒出结果。想持续看变化，再建监测项目。" : "The free check needs no account and takes about 30 seconds. Set up monitoring when you want to track change."}</p>
+    <h2>${zh ? "先免费测一次，你的页面能不能被 AI 读懂" : "Check free first: can AI read and understand your page?"}</h2>
+    <p>${zh ? "免费检测不用注册，约 30 秒出结果，只查页面能不能被 AI 读懂、先改哪一句，不查 AI 有没有提到你的品牌。想持续看提及变化，再建监测项目。" : "The free check needs no account and takes about 30 seconds. It only checks whether AI can read and understand your page and which sentence to change first; it does not check whether AIs mention your brand. Set up monitoring to track mentions over time."}</p>
     <p class="final-cta__actions"><a class="btn btn-primary" href="${prefix}/#diagnose">${zh ? "免费检测我的网站" : "Check my site free"}</a><a class="btn btn-secondary" href="${prefix}/case/bank">${zh ? "先看真实案例" : "See the real case first"}</a></p>
   </div></section>`;
 }

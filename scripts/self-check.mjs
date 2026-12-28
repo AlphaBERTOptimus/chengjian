@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isPrivateIp, prepareUrl } from "../src/ssrf.mjs";
@@ -100,23 +100,23 @@ check("provider needs a key and a model", enabledProviders({ OPENAI_API_KEY: "k"
 resetMonitorLimits();
 const limitBase = Date.parse("2026-12-12T01:00:00Z");
 let sameToolOk = true;
-for (let i = 0; i < 3; i += 1) {
-  sameToolOk = sameToolOk && reserveMonitor({ ip: "203.0.113.8", tool: "geo", calls: 1, now: limitBase + i * 1000, dailyCap: 100 }).ok;
+for (let i = 0; i < 60; i += 1) {
+  sameToolOk = sameToolOk && reserveMonitor({ ip: "203.0.113.8", tool: "geo", calls: 1, now: limitBase + i * 1000, dailyCap: 1000 }).ok;
 }
-const fourthGeo = reserveMonitor({ ip: "203.0.113.8", tool: "geo", calls: 1, now: limitBase + 4000, dailyCap: 100 });
-const switchedTool = reserveMonitor({ ip: "203.0.113.8", tool: "monitor", calls: 1, now: limitBase + 5000, dailyCap: 100 });
-check("each tool allows three runs in ten minutes", sameToolOk && fourthGeo.error === "rate-limit" && switchedTool.ok);
+const sixtyFirstGeo = reserveMonitor({ ip: "203.0.113.8", tool: "geo", calls: 1, now: limitBase + 60000, dailyCap: 1000 });
+const switchedTool = reserveMonitor({ ip: "203.0.113.8", tool: "monitor", calls: 1, now: limitBase + 61000, dailyCap: 1000 });
+check("each tool allows sixty runs in ten minutes", sameToolOk && sixtyFirstGeo.error === "rate-limit" && switchedTool.ok);
 resetMonitorLimits();
 let hourOk = true;
 let hourCount = 0;
-for (const tool of ["geo", "monitor", "prompts", "intent"]) {
-  for (let i = 0; i < 3; i += 1) {
-    hourOk = hourOk && reserveMonitor({ ip: "203.0.113.11", tool, calls: 1, now: limitBase + hourCount * 1000, dailyCap: 100 }).ok;
+for (const tool of ["geo", "monitor", "prompts", "intent", "citations"]) {
+  for (let i = 0; i < 60; i += 1) {
+    hourOk = hourOk && reserveMonitor({ ip: "203.0.113.11", tool, calls: 1, now: limitBase + hourCount * 1000, dailyCap: 1000 }).ok;
     hourCount += 1;
   }
 }
-const overHour = reserveMonitor({ ip: "203.0.113.11", tool: "sentiment", calls: 1, now: limitBase + 60000, dailyCap: 100 });
-check("an address can try twelve AI runs an hour", hourOk && hourCount === 12 && overHour.error === "rate-limit");
+const overHour = reserveMonitor({ ip: "203.0.113.11", tool: "sentiment", calls: 1, now: limitBase + 300000, dailyCap: 1000 });
+check("an address can try three hundred AI runs an hour", hourOk && hourCount === 300 && overHour.error === "rate-limit");
 resetMonitorLimits();
 check("monitor daily cap returns budget", reserveMonitor({ ip: "203.0.113.9", calls: 4, now: Date.parse("2026-12-12T02:00:00Z"), dailyCap: 5 }).ok === true && reserveMonitor({ ip: "203.0.113.10", calls: 2, now: Date.parse("2026-12-12T02:05:00Z"), dailyCap: 5 }).error === "budget");
 let monitorCalls = 0;
@@ -669,9 +669,10 @@ check("controlled recheck sees the edit", fetchedAgain.ok === true && fetchedAga
 check("controlled robots still block the other path", !isAllowed(parseRobots(store["/robots.txt"], "https://fixture.example"), "GPTBot", "/hidden"));
 
 const port = 41731;
+const dataDir = mkdtempSync(join(tmpdir(), "chengjian-self-check-"));
 const child = spawn(process.execPath, ["src/server.mjs"], {
   cwd: root,
-  env: { ...process.env, PORT: String(port), SITE_URL: "https://example.com", DATA_DIR: join(root, ".tmp-watch-test"), CRON_SECRET: "test-cron" },
+  env: { ...process.env, PORT: String(port), SITE_URL: "https://example.com", DATA_DIR: dataDir, CRON_SECRET: "test-cron" },
   stdio: ["ignore", "pipe", "pipe"],
 });
 let logs = "";
@@ -753,6 +754,10 @@ async function postCheck(body) {
 
 const home = await get("/");
 const en = await get("/en/");
+const pricing = await get("/pricing");
+const enPricing = await get("/en/pricing");
+const caseBank = await get("/case/bank");
+const enCaseBank = await get("/en/case/bank");
 const robotsTxt = await get("/robots.txt");
 const sitemap = await get("/sitemap.xml");
 const llms = await get("/llms.txt");
@@ -797,7 +802,7 @@ check("english case shows method", englishSample.text.includes("70.3%") && engli
 const samplePage = await get("/sample");
 check("chinese case shows method", samplePage.status === 200 && samplePage.text.includes("70.3%") && samplePage.text.includes("97/138"));
 check("home pages name an og image", home.text.includes('property="og:image"') && home.text.includes("/og.png") && en.text.includes('property="og:image"') && en.text.includes("/og.png"));
-check("price cards include the free trial", home.text.includes("免费试用 7 天") && en.text.includes("7-day free trial"));
+check("price cards include the free trial", home.text.includes("先试用 7 天") && pricing.text.includes("免费试用 7 天") && enPricing.text.includes("7-day free trial"));
 check("the homepage script keeps the last result on the device", home.text.includes("上一次的结果只留在你自己的设备上") && !home.text.includes("对照只留") && !home.text.includes("服务器不保存上一次的结果"));
 const css = readFileSync(join(root, "src/ui/site.css"), "utf8");
 check("colors stay ink, lime, and gray", css.includes("#0d1014") && css.includes("#c8f23d") && css.includes("#d7eb32") && !css.includes("#5f7d00") && !css.includes("#2c3a00") && !css.includes("#e9fbb0") && !css.includes("#b5de2a"));
@@ -819,14 +824,15 @@ const footer = home.text.slice(home.text.indexOf("<footer"));
 check("footer asks the confirmed AIs and drops the contact line", footer.includes("问问 AI 怎么看澄见") && footer.includes("https://chatgpt.com/?q=") && footer.includes("https://www.perplexity.ai/search?q=") && footer.includes("https://claude.ai/new?q=") && footer.includes("https://www.google.com/search?udm=50&amp;q=") && footer.includes("https://grok.com/?q=") && footer.includes("关于澄见") && footer.includes("免费 GEO 工具") && footer.includes("更多免费工具") && !footer.includes("联系我们") && !footer.includes("shadow_hh7@163.com") && !home.text.includes("gemini.google.com") && !home.text.includes("联系我们"));
 check("scope is plain language", home.text.includes("网页标题和简介写清楚没有") && home.text.includes("网站地图是否完整") && en.text.includes("Whether the page title and short summary are clear") && en.text.includes("Whether the site map is present and readable") && !home.text.includes("JSON-LD 的 JSON"));
 check("honesty section is back on the homepage", home.text.includes('id="scope"') && home.text.includes('id="honesty"') && home.text.includes("这次诊断不能说明什么") && home.text.includes("结果里的三种判断") && home.text.includes("已经看到的") && home.text.includes("可以改的建议") && home.text.includes("待验证") && home.text.indexOf('id="home-sample"') < home.text.indexOf('id="scope"') && home.text.indexOf('id="honesty"') < home.text.indexOf('id="pricing"') && en.text.includes('id="honesty"') && en.text.includes("What this check cannot say") && en.text.includes("Three kinds of judgment") && en.text.includes("What we could see") && home.text.includes("范围") && home.text.includes('href="/#scope"'));
-check("home case report is real and thick", home.text.includes("某国有大行") && home.text.includes("70.3%") && home.text.includes("97/138") && home.text.includes("声量份额") && home.text.includes("平均提及位置") && home.text.includes("最高优先级1") && home.text.includes("地基三件套") && !home.text.includes("180 条回答") && en.text.includes("major state-owned bank") && en.text.includes("Share of voice"));
+check("home case report is real and thick", home.text.includes("某国有大行") && home.text.includes("70.3%") && home.text.includes("97/138") && home.text.includes("地基三件套") && caseBank.text.includes("声量份额") && caseBank.text.includes("平均提及位置") && caseBank.text.includes("最高优先级1") && !home.text.includes("180 条回答") && en.text.includes("major state-owned bank") && enCaseBank.text.includes("Share of voice"));
 const twHome = await get("/tw/");
+const twPricing = await get("/tw/pricing");
 check("traditional home for HK/Macau/Taiwan keeps 生意 wording", twHome.status === 200 && twHome.text.includes('lang="zh-Hant"') && twHome.text.includes("對生意的影響") && twHome.text.includes("萬級買家問題庫") && !twHome.text.includes("对业务的影响") && home.text.includes("对业务的影响") && !home.text.includes("对生意") && home.text.includes('hreflang="zh-Hant"') && twHome.text.includes("繁體"));
 const twSample = await get("/tw/sample");
 check("traditional sample redirects to traditional case", twSample.status === 200 && twSample.text.includes("某國有大行") && twSample.text.includes("對生意的影響") && !twSample.text.includes("对业务的影响") && samplePage.text.includes("某国有大行"));
 const twLogin = await get("/tw/login");
 const twWatchSample = await get("/tw/watch/sample");
-check("traditional pages have no simplified leftovers in copy blocks, attrs or footer", twSample.text.includes("某國有大行") && twHome.text.includes("檔位：輕量版") && !twHome.text.includes("档位：轻量版") && !twHome.text.includes("页面脚本没有完成") && twLogin.text.includes("問問 AI 怎麼看澄見") && twLogin.text.includes("獲取驗證碼") && !twLogin.text.includes("获取验证码") && !twLogin.text.includes("关于澄见") && twWatchSample.text.includes("某國有大行") && twHome.text.includes(">简体</a>"));
+check("traditional pages have no simplified leftovers in copy blocks, attrs or footer", twSample.text.includes("某國有大行") && twPricing.text.includes("輕量版") && !twPricing.text.includes("档位：轻量版") && !twHome.text.includes("档位：轻量版") && !twHome.text.includes("页面脚本没有完成") && twLogin.text.includes("問問 AI 怎麼看澄見") && twLogin.text.includes("獲取驗證碼") && !twLogin.text.includes("获取验证码") && !twLogin.text.includes("关于澄见") && twWatchSample.text.includes("某國有大行") && twHome.text.includes(">简体</a>"));
 async function postBot(lang) {
   const response = await fetch(`http://127.0.0.1:${port}/api/bots`, {
     method: "POST",
@@ -839,7 +845,7 @@ const twBot = await postBot("tw");
 const zhBot = await postBot("zh");
 const enBot = await postBot("en");
 check("traditional tool result labels are traditional, zh/en unchanged", twBot.labels?.unverified === "待驗證" && String(twBot.methodNote || "").includes("結論") && !JSON.stringify(twBot.labels).includes("待验证") && zhBot.labels?.unverified === "待验证" && enBot.labels?.unverified === "Not yet verified");
-check("home case is a full professional report", home.text.includes("首位提及率") && home.text.includes("事实准确率") && home.text.includes("按 AI 引擎拆分") && home.text.includes("按问题意图拆分") && home.text.includes("品牌感知") && home.text.includes("网站技术诊断") && home.text.includes("被替代率") && home.text.includes("机会清单") && en.text.includes("Named first") && en.text.includes("Fact accuracy") && en.text.includes("By AI engine") && en.text.includes("Brand perception"));
+check("case is a full professional report", caseBank.text.includes("首位提及率") && caseBank.text.includes("事实准确率") && caseBank.text.includes("按 AI 引擎拆分") && caseBank.text.includes("按问题意图拆分") && caseBank.text.includes("品牌感知") && caseBank.text.includes("网站技术诊断") && caseBank.text.includes("被替代率") && caseBank.text.includes("机会清单") && enCaseBank.text.includes("Named first") && enCaseBank.text.includes("Fact accuracy") && enCaseBank.text.includes("By AI engine") && enCaseBank.text.includes("Brand perception"));
 function cardHtml(html, id) {
   const marker = `data-feature="${id}"`;
   const at = html.indexOf(marker);
@@ -888,9 +894,9 @@ check("eight tools are linked", toolsPage.status === 200 && ["geo", "brand", "ci
 const geoForm = toolsPage.text.slice(toolsPage.text.indexOf('id="geo-form"'), toolsPage.text.indexOf('id="cite-form"'));
 const botForm = toolsPage.text.slice(toolsPage.text.indexOf('id="bot-form"'), toolsPage.text.indexOf('id="prompt-form"'));
 check("tools stay open without a key on the page", !toolsPage.text.includes("计划中") && !enTools.text.includes("计划中") && !toolsPage.text.includes("暂未开放：等待配置接口") && toolsPage.text.includes('id="monitor-form"') && toolsPage.text.includes('id="geo-form"') && toolsPage.text.includes('id="cite-form"') && toolsPage.text.includes('id="prompt-form"') && toolsPage.text.includes('id="intent-form"') && toolsPage.text.includes('id="sentiment-form"') && !geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled") && !home.text.includes('id="monitor-form"') && home.text.includes("更多免费工具"));
-check("buy panel keeps the mail", home.text.includes("申请购买") && home.text.includes("mailto:shadow_hh7@163.com") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
+check("buy panel uses login payment and lead capture", pricing.text.includes("申请购买") && pricing.text.includes("登录后在账户页选档付款") && pricing.text.includes("去首页留资联系") && !home.text.includes("mailto:") && !pricing.text.includes("mailto:") && !pricing.text.includes("复制邮箱") && !pricing.text.includes("复制邮件内容") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("pages do not say the price is unset", !home.text.includes("待定") && !en.text.includes("待定") && !llms.text.includes("待定") && !home.text.includes("计划中") && !en.text.includes("计划中"));
-check("priced plans use the buy mail", home.text.includes("¥980") && home.text.includes("¥299") && home.text.includes("¥1,269") && home.text.includes("¥3,499") && home.text.includes("¥9,989") && home.text.includes("$49") && home.text.includes("$1,489") && home.text.includes("轻量版") && home.text.includes("标准版") && home.text.includes("进阶版") && home.text.includes("企业版") && home.text.includes("按次诊断") && !home.text.includes("专业版") && !home.text.includes("终极提升版") && !home.text.includes("待定") && !home.text.includes("不限额度") && home.text.includes("申请购买") && home.text.includes("复制邮箱") && home.text.includes("复制邮件内容") && home.text.includes("用邮件客户端打开") && home.text.includes(encodeURIComponent("澄见购买申请：标准版")) && en.text.includes("Copy the email") && en.text.includes("Open in a mail app") && home.text.includes("约 5 个问题") && home.text.includes("2,000") && home.text.includes("15,000") && home.text.includes("50,000") && home.text.includes("124,000") && home.text.includes("每天查") && en.text.includes("2,000 credits a month") && en.text.includes("$49") && en.text.includes("/ month") && home.text.includes("推荐") && home.text.includes("查看完整功能对照") && home.text.includes("包含轻量版全部") && home.text.includes("声量份额") && en.text.includes("See the full comparison") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));
+check("priced plans show current prices and question counts", home.text.includes("¥980") && home.text.includes("¥299") && home.text.includes("¥1,269") && home.text.includes("¥3,499") && home.text.includes("¥9,989") && home.text.includes("$49") && home.text.includes("$1,489") && home.text.includes("轻量版") && home.text.includes("标准版") && home.text.includes("进阶版") && home.text.includes("企业版") && home.text.includes("按次诊断") && !home.text.includes("专业版") && !home.text.includes("终极提升版") && !home.text.includes("待定") && !home.text.includes("不限额度") && pricing.text.includes("申请购买") && pricing.text.includes("去首页留资联系") && !pricing.text.includes("mailto:") && !pricing.text.includes("复制邮箱") && pricing.text.includes("约 16 个问题") && pricing.text.includes("120 个问题") && pricing.text.includes("403 个问题") && pricing.text.includes("1,000 个问题") && home.text.includes("2,000") && home.text.includes("15,000") && home.text.includes("50,000") && home.text.includes("124,000") && home.text.includes("每天查") && enPricing.text.includes("2,000 credits a month") && enPricing.text.includes("$49") && enPricing.text.includes("/ month") && home.text.includes("推荐") && pricing.text.includes("查看完整功能对照") && pricing.text.includes("包含轻量版全部") && pricing.text.includes("声量份额") && pricing.text.includes("免费试用 7 天") && enPricing.text.includes("See the full comparison") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));
 check("prompt mining is a real tool", promptCard.includes('href="#prompts"') && promptCard.includes("立即体验") && promptCard.includes("这不是搜索热度") && !promptCard.includes("feature-card--planned"));
 check("english question card links to its tool", cardHtml(enTools.text, "prompts").includes('href="#prompts"') && cardHtml(enTools.text, "prompts").includes("Try it") && !home.text.includes("feature-card--planned") && !en.text.includes("feature-card--planned"));
 check("server log has no url", !/example\.com|developers\.google/.test(logs));
@@ -902,7 +908,20 @@ const input = {
   lang: "zh",
 };
 
+async function ssrfBlocked(url) {
+  try {
+    await prepareUrl(url);
+    return false;
+  } catch (err) {
+    return err?.code === "blocked";
+  }
+}
+
 for (const target of ["https://example.com/", "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"]) {
+  if (await ssrfBlocked(target)) {
+    console.log(`skip live ${target}: DNS resolved to a non-public address and SSRF protection blocked it (test environment, not a product failure; SSRF rules unchanged)`);
+    continue;
+  }
   const live = await postCheck({ ...input, url: target });
   const names = (live.json.findings || []).map((item) => item.code);
   const locked = live.json.locked || [];
@@ -915,13 +934,17 @@ for (const target of ["https://example.com/", "https://developers.google.com/sea
   check(`live ${target} score`, typeof live.json.score?.total === "number" && live.json.score.total >= 0 && live.json.score.total <= 100);
 }
 
-const bare = await postCheck({ url: "https://example.com/", lang: "zh" });
-check(
-  "api accepts a url without content fields",
-  bare.json.ok === true
-    && !(bare.json.findings || []).concat(bare.json.locked || []).some((item) => item.code === "audience-gap" || item.code === "faq-gap")
-    && (bare.json.unchecked || []).some((item) => item.code === "content-not-requested"),
-);
+if (await ssrfBlocked("https://example.com/")) {
+  console.log("skip api accepts a url without content fields: DNS resolved to a non-public address and SSRF protection blocked it (test environment, not a product failure; SSRF rules unchanged)");
+} else {
+  const bare = await postCheck({ url: "https://example.com/", lang: "zh" });
+  check(
+    "api accepts a url without content fields",
+    bare.json.ok === true
+      && !(bare.json.findings || []).concat(bare.json.locked || []).some((item) => item.code === "audience-gap" || item.code === "faq-gap")
+      && (bare.json.unchecked || []).some((item) => item.code === "content-not-requested"),
+  );
+}
 
 if (/https?:\/\/\S+/.test(logs)) {
   failures.push("log contained a url");
@@ -1152,7 +1175,7 @@ check("creating a project requires sign-in", anonMade.status === 401 && (await a
 const reg = await fetch(`http://127.0.0.1:${port}/api/auth/register`, {
   method: "POST",
   headers: { "Content-Type": "application/json", Accept: "application/json" },
-  body: JSON.stringify({ email: "watch-owner@example.com", password: "password-123" }),
+  body: JSON.stringify({ email: `watch-owner-${Date.now()}-${Math.random().toString(36).slice(2, 10)}@example.com`, password: "password-123" }),
 });
 const regCookie = (reg.headers.get("set-cookie") || "").split(";")[0];
 const made = await fetch(`http://127.0.0.1:${port}/api/watch`, {
@@ -1174,15 +1197,16 @@ check("watch sample trend redirects to real case", sampleTrend.status === 200 &&
 check("case page shows method", watchSample.text.includes("方法与口径") && watchSample.text.includes("97/138"));
 const methodology = await get("/methodology");
 const methodologyEn = await get("/en/methodology");
-check("home case shows measured layer and pending labels", home.text.includes("引用覆盖率") && home.text.includes("记忆采样无引用") && home.text.includes("按问题意图拆分") && home.text.includes("待测") && en.text.includes("Citation coverage"));
-check("home opportunity list is full action cards", (home.text.match(/怎么验收/g) || []).length >= 3 && (home.text.match(/不改的风险/g) || []).length >= 3 && (home.text.match(/复测安排/g) || []).length >= 3 && home.text.includes("爬虫规则文件片段") && en.text.includes("How to check it worked") && en.text.includes("Risk of doing nothing"));
+check("case shows measured layer and pending labels", caseBank.text.includes("引用覆盖率") && caseBank.text.includes("联网口径与记忆采样分开不混算") && caseBank.text.includes("按问题意图拆分") && caseBank.text.includes("待测") && enCaseBank.text.includes("Citation coverage"));
+check("case opportunity list is full action cards", (caseBank.text.match(/怎么验收/g) || []).length >= 3 && (caseBank.text.match(/不改的风险/g) || []).length >= 3 && (caseBank.text.match(/复测安排/g) || []).length >= 3 && caseBank.text.includes("爬虫规则文件片段") && (enCaseBank.text.match(/How to check it worked/g) || []).length >= 3 && (enCaseBank.text.match(/Risk of doing nothing/g) || []).length >= 3);
 check("case opportunity cards render", watchSample.text.includes("机会清单（按影响") && watchSample.text.includes("怎么验收"));
 check("methodology page explains collection types and limits", methodology.status === 200 && methodology.text.includes("联网搜索型") && methodology.text.includes("模型记忆型") && methodology.text.includes("采样 3 次") && methodology.text.includes("不是当地 IP 实测") && methodologyEn.status === 200 && methodologyEn.text.includes("Search-backed") && methodologyEn.text.includes("Model-memory") && methodology.text.includes("引用覆盖率") && methodology.text.includes("AI 引荐流量") && methodology.text.includes("下限") && methodology.text.includes("机会清单（行动卡）") && methodologyEn.text.includes("Opportunity list (action cards)") && !methodology.text.includes("引荐归因在计划中") && methodologyEn.text.includes("Citation coverage") && methodologyEn.text.includes("AI referral traffic"));
-check("pricing copy does not overclaim engines or integrations", !home.text.includes("11 家") && !en.text.includes("11 AIs") && home.text.includes("最多选 7 家 AI") && home.text.includes("MCP 接入尚未开放") && home.text.includes("可导入 Looker Studio"));
+check("pricing copy does not overclaim engines or integrations", !home.text.includes("11 家") && !en.text.includes("11 AIs") && pricing.text.includes("最多选 7 家 AI") && pricing.text.includes("MCP 接入尚未开放") && pricing.text.includes("可导入 Looker Studio"));
 check("the daily entrance rejects a missing token", cronDenied.status === 401 && (await cronOk.json()).ok === true);
 
 child.kill("SIGTERM");
 await new Promise((resolve) => child.on("exit", resolve));
+rmSync(dataDir, { recursive: true, force: true });
 
 if (failures.length) {
   console.log(`\n${failures.length} failed`);

@@ -389,11 +389,6 @@ const server = createServer(async (req, res) => {
       });
       return;
     }
-    if (req.method === "GET" && ["/case/icbc", "/case/icbc/", "/en/case/icbc", "/en/case/icbc/", "/tw/case/icbc", "/tw/case/icbc/"].includes(path)) {
-      const prefix = path.startsWith("/en") ? "/en" : path.startsWith("/tw") ? "/tw" : "";
-      send(res, 301, "", { Location: `${prefix}/case/bank`, "Cache-Control": "no-store" });
-      return;
-    }
     if (req.method === "GET" && ["/case/bank", "/case/bank/", "/en/case/bank", "/en/case/bank/", "/tw/case/bank", "/tw/case/bank/"].includes(path)) {
       const lang = langOfPath(path);
       const nonce = randomBytes(16).toString("base64");

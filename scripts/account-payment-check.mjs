@@ -394,7 +394,7 @@ check("requesting a code without sms config returns 503, never fakes sending",
   !smsOffResult.ok && smsOffResult.status === 503 && smsOffResult.error === "sms-not-configured");
 
 const devSms = createSmsSender({ env: { SMS_PROVIDER: "dev", SMS_DEV_CODE_ENABLED: "1", SMS_DEV_CODE: "246810" } });
-const t0 = new Date("2026-12-15T12:00:00.000Z");
+const t0 = new Date(); // 基准时间用当前时间，不写死日期（写死会在清理窗口外过期）
 const sent1 = await requestSmsCode(store, devSms, { phone: "13800001111", ip: "1.1.1.1", now: t0 });
 const codeRecord = await store.latestSmsCode("13800001111", "login");
 check("dev code is stored hashed only",
@@ -440,7 +440,7 @@ for (let i = 0; i < 10; i += 1) {
     id: `seed-day-${i}`, phone: "13500005555", purpose: "login", codeHash: "x", attempts: 0,
     ip: "2.2.2.2", createdAt: new Date(t0.getTime() - (i + 2) * 3600000).toISOString(),
     expiresAt: t0.toISOString(), consumedAt: t0.toISOString(),
-  });
+  }, t0);
 }
 const dailyLimited = await requestSmsCode(store, devSms, { phone: "13500005555", ip: "3.3.3.3", now: t0 });
 for (let i = 0; i < 20; i += 1) {
@@ -448,7 +448,7 @@ for (let i = 0; i < 20; i += 1) {
     id: `seed-ip-${i}`, phone: `1340000${String(1000 + i)}`, purpose: "login", codeHash: "x", attempts: 0,
     ip: "9.9.9.9", createdAt: new Date(t0.getTime() - (i + 2) * 60000).toISOString(),
     expiresAt: t0.toISOString(), consumedAt: t0.toISOString(),
-  });
+  }, t0);
 }
 const ipLimited = await requestSmsCode(store, devSms, { phone: "13300006666", ip: "9.9.9.9", now: t0 });
 check("daily phone limit and hourly ip limit apply",
@@ -521,7 +521,7 @@ check("verification and reset without mail config return 503, never fake sending
   && !resetOff.ok && resetOff.status === 503 && resetOff.error === "mail-not-configured"
   && !(await store.getUserById(mailUser.id)).verifyTokenHash);
 
-const m0 = new Date("2026-12-15T12:00:00.000Z");
+const m0 = new Date(); // 同上，不写死日期
 const verifySent = await requestEmailVerification(store, devMail, {
   user: mailUser, origin: "https://example.com", ip: "1.1.1.1", now: m0,
 });
@@ -567,7 +567,7 @@ for (let i = 0; i < 5; i += 1) {
   await store.createMailSend({
     id: `seed-mail-day-${i}`, email: "exp@example.com", purpose: "verify", ip: "2.2.2.2",
     createdAt: new Date(m0.getTime() - (i + 2) * 3600000).toISOString(),
-  });
+  }, m0);
 }
 const mailDailyLimited = await requestEmailVerification(store, devMail, {
   user: await store.getUserById(expUser.id), origin: "https://example.com", ip: "3.3.3.3",

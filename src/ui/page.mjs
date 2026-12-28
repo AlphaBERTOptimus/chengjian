@@ -398,7 +398,7 @@ function numberedItems(items) {
   }).join("");
 }
 
-function homeLimits(text) {
+function homeLimits(text, lang) {
   const refuse = text.refuseItems?.length
     ? `<aside class="limit-refuse"><h3>${escapeText(text.refuseTitle)}</h3><ul>${text.refuseItems.map((item) => `<li>${escapeText(item)}</li>`).join("")}</ul></aside>`
     : "";
@@ -406,9 +406,10 @@ function homeLimits(text) {
     <div class="home-limits__grid">
       <section id="scope">
         <h2>${escapeText(text.scopeTitle)}</h2>
-        <p>${escapeText(text.scopeBody)}</p>
+        <p>${escapeText(text.scopeBody)} ${lang === "en" ? "How answers are collected, and what each metric means, is on the methodology page." : "怎么测、每个数字是什么意思，见方法论页。"}</p>
         <ul class="limit-list">${numberedItems(text.scopeItems || [])}</ul>
         <p>${escapeText(text.scopeNote)}</p>
+        <p><a href="${langPrefix(lang)}/methodology">${lang === "en" ? "Read the methodology" : "看方法论"}</a></p>
         <h3>${escapeText(text.checksTitle)}</h3>
         <ul class="limit-list">${numberedItems(text.checkItems || [])}</ul>
         ${refuse}
@@ -734,11 +735,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
       <div data-tool-out></div>
     </section>` : ""}
     ${onPricing ? pricingPage(text, lang) : ""}
-    ${onTools || onPricing ? "" : `<section id="scope" class="wrap section scope-strip">
-      <h2>${escapeText(text.scopeTitle)}</h2>
-      <p>${escapeText(text.scopeBody)} ${lang === "en" ? "How answers are collected, and what each metric means, is on the methodology page." : "怎么测、每个数字是什么意思，见方法论页。"}</p>
-      <p><a href="${prefix}/methodology">${lang === "en" ? "Read the methodology" : "看方法论"}</a></p>
-    </section>
+    ${onTools || onPricing ? "" : `${homeLimits(text, lang)}
     ${pricingSummary(text, lang)}
     <section id="faq" class="wrap section">
       <h2>${escapeText(text.faqTitle)}</h2>
@@ -1310,6 +1307,7 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
     [zh ? "定价" : "Pricing", `${prefix}/pricing`],
     [zh ? "真实案例：某国有大行" : "Real case: a major state-owned bank", sampleHref],
     [zh ? "方法论" : "Methodology", `${prefix}/methodology`],
+    [zh ? "范围" : "Scope", `${home}#scope`],
     [zh ? "隐私政策" : "Privacy Policy", `${prefix}/privacy`],
     [zh ? "服务条款" : "Terms of Service", `${prefix}/terms`],
     [zh ? "退款说明" : "Refund Policy", `${prefix}/refund`],

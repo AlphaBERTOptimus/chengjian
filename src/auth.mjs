@@ -249,7 +249,7 @@ export async function requestSmsCode(store, sms, { phone, purpose = "login", ip 
     expiresAt: new Date(now.getTime() + SMS_CODE_TTL_MS).toISOString(),
     consumedAt: null,
   };
-  await store.createSmsCode(record);
+  await store.createSmsCode(record, now);
   const sent = await sms.sendCode(normalized, code);
   if (!sent.ok) {
     // 发送失败就作废这条码，避免用户拿不到码还占着 60 秒间隔。
@@ -380,7 +380,7 @@ async function issueEmailToken(store, mail, { user, purpose, origin, lang, ip, n
     ip: ip || "",
     createdAt: now.toISOString(),
   };
-  await store.createMailSend(record);
+  await store.createMailSend(record, now);
   const path = purpose === "verify" ? "/verify-email" : "/reset-password";
   const link = `${origin}${lang === "en" ? "/en" : ""}${path}?token=${encodeURIComponent(token)}`;
   const message = purpose === "verify"

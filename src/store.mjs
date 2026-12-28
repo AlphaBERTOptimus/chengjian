@@ -10,6 +10,13 @@ export function newToken() {
   return randomBytes(24).toString("base64url");
 }
 
+// 短信/邮件限流记录只保留 2 天。清理基准可注入 now（测试传自己的
+// 基准时间），不传时用真实当前时间，生产行为与原来一致。
+function retentionCutoffMs(now) {
+  const base = now instanceof Date ? now.getTime() : Number(now);
+  return (Number.isFinite(base) ? base : Date.now()) - 2 * 24 * 60 * 60 * 1000;
+}
+
 function empty() {
   return {
     projects: [],
@@ -149,9 +156,9 @@ export function createFileStore(file) {
       });
     },
     // --- 短信验证码（只存哈希；记录同时用作发码限流计数）---
-    async createSmsCode(record) {
+    async createSmsCode(record, now) {
       return run((data) => {
-        const cutoff = Date.now() - 2 * 24 * 60 * 60 * 1000;
+        const cutoff = retentionCutoffMs(now);
         data.smsCodes = data.smsCodes.filter((item) => Date.parse(item.createdAt) > cutoff);
         data.smsCodes.push(record);
         write(data);
@@ -174,9 +181,9 @@ export function createFileStore(file) {
         && (!phone || item.phone === phone) && (!ip || item.ip === ip)).length;
     },
     // --- 账号邮件发送记录（验证/重置；只记邮箱、用途、IP、时间，用作限流计数）---
-    async createMailSend(record) {
+    async createMailSend(record, now) {
       return run((data) => {
-        const cutoff = Date.now() - 2 * 24 * 60 * 60 * 1000;
+        const cutoff = retentionCutoffMs(now);
         data.mailSends = data.mailSends.filter((item) => Date.parse(item.createdAt) > cutoff);
         data.mailSends.push(record);
         write(data);
@@ -494,13 +501,14 @@ export async function createPgStore(databaseUrl) {
       return user;
     },
     // --- 短信验证码（只存哈希；记录同时用作发码限流计数）---
-    async createSmsCode(record) {
+    async createSmsCode(record, now) {
       await pool.query(
         `INSERT INTO cj_sms_codes (id, phone, purpose, ip, created_at, body)
          VALUES ($1, $2, $3, $4, $5, $6::jsonb) ON CONFLICT (id) DO NOTHING`,
         [record.id, record.phone, record.purpose, record.ip || null, record.createdAt, JSON.stringify(record)],
       );
-      await pool.query("DELETE FROM cj_sms_codes WHERE created_at < now() - interval '2 days'");
+      await pool.query("DELETE FROM cj_sms_codes WHERE created_at < $1",
+        [new Date(retentionCutoffMs(now)).toISOString()]);
       return record;
     },
     async latestSmsCode(phone, purpose) {
@@ -525,13 +533,14 @@ export async function createPgStore(databaseUrl) {
       return result.rows[0].n;
     },
     // --- 账号邮件发送记录（验证/重置；只记邮箱、用途、IP、时间，用作限流计数）---
-    async createMailSend(record) {
+    async createMailSend(record, now) {
       await pool.query(
         `INSERT INTO cj_mail_sends (id, email, purpose, ip, created_at, body)
          VALUES ($1, $2, $3, $4, $5, $6::jsonb) ON CONFLICT (id) DO NOTHING`,
         [record.id, record.email, record.purpose, record.ip || null, record.createdAt, JSON.stringify(record)],
       );
-      await pool.query("DELETE FROM cj_mail_sends WHERE created_at < now() - interval '2 days'");
+      await pool.query("DELETE FROM cj_mail_sends WHERE created_at < $1",
+        [new Date(retentionCutoffMs(now)).toISOString()]);
       return record;
     },
     async latestMailSend(email, purpose) {

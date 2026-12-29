@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isPrivateIp, prepareUrl } from "../src/ssrf.mjs";
-import { clientIp, resetSlots, slotCount, takeSlot } from "../src/rate-limit.mjs";
+import { clientIp, peekFreeSampleSlot, resetFreeSampleSlots, resetSlots, slotCount, takeFreeSampleSlot, takeSlot } from "../src/rate-limit.mjs";
 import { LIMITS } from "../src/limits.mjs";
 import { blockedBots, isAllowed, parseRobots } from "../src/robots.mjs";
 import { buildReport, diagnose, normalizeInput } from "../src/diagnose.mjs";
@@ -14,11 +14,12 @@ import { buildSitemapXml } from "../src/sitemap.mjs";
 import { detectScope } from "../src/scope.mjs";
 import { fetchPublic } from "../src/fetch-public.mjs";
 import { renderCaseReport } from "../src/ui/case-report.mjs";
-import { reportView } from "../src/ui/components.mjs";
+import { mentionReport, reportView } from "../src/ui/components.mjs";
 import { buildBotMatrix, computeScore } from "../src/score.mjs";
 import { AI_BOTS } from "../src/limits.mjs";
 import { analyze, CHAT_MAX_TOKENS, CHAT_RETRY_MAX_TOKENS, enabledProviders, normalizeMonitorInput, postChatCompletion, reserveMonitor, resetMonitorLimits, runMonitor } from "../src/monitor.mjs";
 import { normalizeGeoInput, rankMentions, runGeo } from "../src/geo.mjs";
+import { FREE_SAMPLE_ENGINES, freeSampleQuestion, planFreeSample, runFreeSample, untestedMention } from "../src/free-sample.mjs";
 import { belongsToDomain, collectCitationUrls, runCitations } from "../src/citations.mjs";
 import { questionsFromModel, runPrompts } from "../src/prompts.mjs";
 import { intentsFromModel, runIntent } from "../src/intent.mjs";
@@ -309,6 +310,58 @@ const emptyCite = await runCitations({
 });
 check("empty model answers do not invent a result", emptyGeo.providers[0].questions[0].answered === 0 && emptySentiment.ok === false && emptySentiment.error === "retry" && emptyPrompts.ok === false && emptyIntent.ok === false && emptyMonitor.providers[0].questions[0].ok === false && emptyCite.providers[0].questions[0].ok === false);
 
+// Free check AI mention sampling (plan B): four domestic engines, one
+// ask each, not-tested degradation instead of invented results.
+check("free check brand is required and capped", normalizeInput({ url: "https://example.com/", lang: "zh" }, { requireBrand: true }).error === "bad-input" && normalizeInput({ url: "https://example.com/", brand: "甲".repeat(41), lang: "zh" }, { requireBrand: true }).error === "bad-input" && normalizeInput({ url: "https://example.com/", brand: "甲乙灯具", lang: "zh" }, { requireBrand: true }).value.brand === "甲乙灯具");
+const templateQ = freeSampleQuestion({ brand: "甲乙灯具", audience: "海外工程采购", description: "甲乙灯具做 LED 出口", questions: [], lang: "zh" });
+check("free sample template question does not name the brand", templateQ.source === "template" && !templateQ.question.includes("甲乙") && templateQ.question.includes("海外工程采购") && freeSampleQuestion({ brand: "甲乙", questions: ["工矿灯哪家好"], lang: "zh" }).question === "工矿灯哪家好");
+const noKeyMention = await runFreeSample({ brand: "甲乙", question: "工矿灯哪家好", lang: "zh", providers: [] });
+check("free sample without keys marks all four not tested", noKeyMention.engines.length === 4 && noKeyMention.engines.map((item) => item.id).join() === FREE_SAMPLE_ENGINES.join() && noKeyMention.engines.every((item) => item.status === "not-tested" && item.mentioned === null && item.reason === "not-configured" && item.reasonText.includes("未测") && !item.excerpt && !item.preview) && noKeyMention.methodNote.includes("每家只问了 1 次") && noKeyMention.askedAt && noKeyMention.question === "工矿灯哪家好");
+const noKeyHtml = mentionReport(noKeyMention);
+check("not tested renders as not tested, never as not mentioned", noKeyHtml.includes("未测") && noKeyHtml.includes("DeepSeek") && noKeyHtml.includes("豆包") && noKeyHtml.includes("通义千问") && noKeyHtml.includes("智谱GLM") && !noKeyHtml.includes("这次没提到") && noKeyHtml.includes("工矿灯哪家好"));
+const freeProviders = [
+  { id: "deepseek", name: { zh: "DeepSeek", en: "DeepSeek" }, baseUrl: "https://api.deepseek.com", model: "deepseek-flash", key: "secret-key" },
+  { id: "doubao", name: { zh: "豆包", en: "Doubao" }, baseUrl: "https://ark.cn-beijing.volces.com/api/v3", model: "ep-test", key: "secret-key" },
+  { id: "qwen", name: { zh: "通义千问", en: "Qwen" }, baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", model: "qwen-max", key: "secret-key" },
+  { id: "glm", name: { zh: "智谱GLM", en: "GLM" }, baseUrl: "https://open.bigmodel.cn/api/paas/v4", model: "glm-4-flash", key: "secret-key" },
+];
+const freeModelsAsked = [];
+const freeMentionMock = await runFreeSample({
+  brand: "甲乙",
+  question: "工矿灯哪家好",
+  lang: "zh",
+  providers: freeProviders,
+  fetchImpl: async (_url, options) => {
+    const body = JSON.parse(options.body);
+    freeModelsAsked.push(body.model);
+    if (body.model === "glm-4-flash") {
+      const err = new Error("The operation was aborted due to timeout");
+      err.name = "TimeoutError";
+      throw err;
+    }
+    return chatReply(body.model === "deepseek-flash" ? "推荐甲乙灯具，交货准时。" : "推荐丙和丁。");
+  },
+});
+check("mock engines report mentioned, not mentioned, and timeout as not tested", freeMentionMock.engines[0].status === "mentioned" && freeMentionMock.engines[0].excerpt.includes("甲乙") && freeMentionMock.engines[1].status === "not-mentioned" && freeMentionMock.engines[2].status === "not-mentioned" && freeMentionMock.engines[3].status === "not-tested" && freeMentionMock.engines[3].reason === "timeout" && freeMentionMock.engines[3].mentioned === null && !JSON.stringify(freeMentionMock).includes("secret-key"));
+check("free sample asks qwen-plus once per engine", freeModelsAsked.join() === "deepseek-flash,ep-test,qwen-plus,glm-4-flash" && freeMentionMock.engines[2].model === "qwen-plus" && freeMentionMock.asksPerEngine === 1);
+const freeMentionHtml = mentionReport(freeMentionMock);
+check("mock mention renders excerpt and states", freeMentionHtml.includes("提到了") && freeMentionHtml.includes("这次没提到") && freeMentionHtml.includes("未测") && freeMentionHtml.includes("甲乙灯具") && freeMentionHtml.includes(freeMentionMock.askedAt));
+resetMonitorLimits();
+resetFreeSampleSlots();
+const sampleDay = Date.parse("2026-12-28T12:00:00+08:00");
+let sampleRunsOk = true;
+for (let i = 0; i < 3; i += 1) {
+  sampleRunsOk = planFreeSample({ ip: "203.0.113.60", providers: freeProviders, now: sampleDay + i * 1000, dailyCap: 5000 }).mode === "run" && sampleRunsOk;
+}
+const fourthSample = planFreeSample({ ip: "203.0.113.60", providers: freeProviders, now: sampleDay + 4000, dailyCap: 5000 });
+check("free sampling stops at three runs a day per ip", sampleRunsOk && fourthSample.mode === "rate-limited" && peekFreeSampleSlot("203.0.113.60", sampleDay + 5000).remaining === 0 && planFreeSample({ ip: "203.0.113.60", providers: freeProviders, now: sampleDay + 24 * 60 * 60 * 1000, dailyCap: 5000 }).mode === "run");
+check("sampling limit does not block the page check slot", takeSlot("203.0.113.60", sampleDay).ok === true);
+const usedUpMention = untestedMention({ brand: "甲乙", question: "工矿灯哪家好", questionSource: "user", lang: "zh", reason: "rate-limited", now: sampleDay });
+check("used-up sampling says so and guides to register", usedUpMention.engines.every((item) => item.status === "not-tested" && item.reasonText.includes("未测")) && usedUpMention.registerNote.includes("用完了") && usedUpMention.registerHref === "/register" && mentionReport(usedUpMention).includes("/register"));
+resetMonitorLimits();
+resetFreeSampleSlots();
+resetSlots();
+
 check("probe treats 403 and a challenge page as blocked", classifyProbe(403, "no") === "blocked" && classifyProbe(200, "Attention Required") === "blocked" && classifyProbe(200, "<html>ok</html>") === "open");
 const probed = await probeCrawlers({
   url: "https://example.com/",
@@ -395,6 +448,7 @@ const probe = createServer((req, res) => {
 await new Promise((resolve) => probe.listen(0, "127.0.0.1", resolve));
 const probePort = probe.address().port;
 const local = await diagnose({
+  brand: "甲乙灯具",
   url: `http://127.0.0.1:${probePort}/secret`,
   description: "这是安全测试用的业务描述，不是客户。",
   audience: "安全测试",
@@ -439,6 +493,17 @@ try {
 }
 check("redirect to loopback is blocked", redirected && calls === 1);
 
+const dnsStarted = Date.now();
+const dnsTimedOut = await prepareUrl("https://slow-dns.example/", () => new Promise(() => {}), { dnsTimeoutMs: 40 }).then(() => false).catch((err) => err.code === "dns");
+check("dns lookup has a hard timeout", dnsTimedOut && Date.now() - dnsStarted < 2000);
+const fetchStarted = Date.now();
+const fetchTimedOut = await fetchPublic("https://example.com/slow", {
+  prepare: async (value) => ({ href: value, protocol: "https:", hostname: "example.com", host: "example.com", pathname: "/slow", search: "", port: "443", address: "93.184.216.34", family: 4, origin: "https://example.com" }),
+  requestOnce: () => new Promise(() => {}),
+  deadlineMs: 40,
+}).then(() => false).catch((err) => err.code === "timeout");
+check("fetch total duration is cut off at the deadline", fetchTimedOut && Date.now() - fetchStarted < 2000);
+
 const fixture = `<!doctype html><html><head><title>Example Domain</title></head><body><h1>Example Domain</h1><p>This domain is for use in illustrative examples in documents. You may use this domain in literature without prior coordination or asking for permission.</p></body></html>`;
 const report = buildReport({
   fatal: null,
@@ -469,6 +534,8 @@ check("draft does not invent a phone", !JSON.stringify(report).includes("400-800
 check("no raw html echo", !JSON.stringify(report).includes("<html"));
 check("no search claim", report.claimsSearchPerformance === false && report.claimsAiMonitoring === false);
 check("fixture report has a numeric score", typeof report.score?.total === "number" && report.score.total >= 0 && report.score.total <= 100 && report.botMatrix?.bots?.length === AI_BOTS.length);
+const partitionedHtml = reportView({ ...report, title: "本次检查完成", reminder: "", labels: report.labels, mention: freeMentionMock });
+check("mention section and page check are separate sections", partitionedHtml.includes('data-component="mention"') && partitionedHtml.includes("AI 有没有提到你的品牌") && partitionedHtml.includes("页面检查") && partitionedHtml.indexOf('data-component="mention"') < partitionedHtml.indexOf("页面检查") && partitionedHtml.indexOf("页面检查") < partitionedHtml.indexOf('data-component="score"'));
 
 const innocent = detectScope("我们不保证排名，只销售台灯。", "zh");
 check("does not flag a disclaimer", innocent.length === 0);
@@ -654,6 +721,7 @@ const fixtureDeps = {
   },
 };
 const fixtureInput = {
+  brand: "甲乙灯具",
   url: "https://fixture.example/",
   description: "自测输入：销售可调光办公台灯，仅此一句，不是该网站的官方介绍。",
   audience: "自测输入：小型办公室行政",
@@ -668,11 +736,39 @@ const fetchedAgain = await diagnose(fixtureInput, fixtureDeps);
 check("controlled recheck sees the edit", fetchedAgain.ok === true && fetchedAgain.passes.some((item) => item.code === "h1-ok") && !fetchedAgain.findings.some((item) => item.code === "h1-missing"));
 check("controlled robots still block the other path", !isAllowed(parseRobots(store["/robots.txt"], "https://fixture.example"), "GPTBot", "/hidden"));
 
+let crawlInflight = 0;
+let crawlMaxInflight = 0;
+const parallelDeps = {
+  prepareUrl: fixtureDeps.prepareUrl,
+  fetchPublic: async (url) => {
+    crawlInflight += 1;
+    crawlMaxInflight = Math.max(crawlMaxInflight, crawlInflight);
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    crawlInflight -= 1;
+    return fixtureDeps.fetchPublic(url);
+  },
+};
+const parallelCrawl = await diagnose({ ...fixtureInput, brand: "甲乙灯具" }, parallelDeps);
+check("sitemap, llms, and the in-site page fetch in parallel", parallelCrawl.ok === true && crawlMaxInflight >= 3);
+
 const port = 41731;
 const dataDir = mkdtempSync(join(tmpdir(), "chengjian-self-check-"));
 const child = spawn(process.execPath, ["src/server.mjs"], {
   cwd: root,
-  env: { ...process.env, PORT: String(port), SITE_URL: "https://example.com", DATA_DIR: dataDir, CRON_SECRET: "test-cron" },
+  env: {
+    ...process.env,
+    PORT: String(port),
+    SITE_URL: "https://example.com",
+    DATA_DIR: dataDir,
+    CRON_SECRET: "test-cron",
+    // No engine keys: the free check must degrade to not-tested
+    // engines here, never make a real paid call from the test suite.
+    OPENAI_API_KEY: "", PERPLEXITY_API_KEY: "", GEMINI_API_KEY: "",
+    DEEPSEEK_API_KEY: "", MOONSHOT_API_KEY: "", kimi_api_key: "", KIMI_API_KEY: "",
+    ARK_API_KEY: "", doubao_api_key: "", DOUBAO_API_KEY: "",
+    DASHSCOPE_API_KEY: "", qwen_api_key: "", QWEN_API_KEY: "",
+    GLM_API_KEY: "", glm_api_key: "",
+  },
   stdio: ["ignore", "pipe", "pipe"],
 });
 let logs = "";
@@ -766,6 +862,7 @@ check("home 200", home.status === 200 && home.text.includes("网站诊断与行�
 check("submit is blocked before the module runs", home.text.includes('addEventListener("submit"') && home.text.includes('type="module"') && home.text.includes("nonce="));
 check("home asks for a url first", home.text.includes("客户问 AI 买什么") && home.text.includes("hero-you") && home.text.includes('id="diagnose"') && home.text.includes('action="/api/check"') && home.text.includes("开始免费检测") && home.text.includes("贴上你的网址，约 30 秒，看到你的页面能不能被 AI 读懂") && home.text.includes("免费检测只查页面，不问 AI 有没有提到你的品牌") && !home.text.includes("看到 DeepSeek、豆包、通义千问、智谱 GLM 等国内外 AI 有没有提到你的品牌") && en.text.includes("see whether AI can read and understand your page") && en.text.includes("it does not ask AIs whether they mention your brand") && !en.text.includes("see whether ChatGPT, Perplexity, Gemini, and DeepSeek mention your brand") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("公开页面检查不承诺排名") && !home.text.includes("这些产品的标志") && !home.text.includes("没有启用联网搜索") && !home.text.includes("这次构建里跑出来的结果"));
 check("english page", en.status === 200 && en.text.includes("Site diagnosis and action plan"));
+check("free check form asks for the brand in zh and en", home.text.includes('name="brand" required maxlength="40"') && home.text.includes("品牌名") && en.text.includes('name="brand" required maxlength="40"') && en.text.includes("Brand name"));
 check("json-ld types", home.text.includes("Organization") && home.text.includes("FAQPage") && home.text.includes("WebApplication"));
 check("no founder bio", !home.text.includes("Flora Huang") && !home.text.includes("谁做的这个工具") && !home.text.includes("个人项目") && !en.text.includes("Flora Huang") && !en.text.includes("Who made this"));
 check("no contact cta", !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
@@ -902,6 +999,7 @@ check("english question card links to its tool", cardHtml(enTools.text, "prompts
 check("server log has no url", !/example\.com|developers\.google/.test(logs));
 
 const input = {
+  brand: "甲乙灯具",
   description: "自测输入：销售可调光办公台灯，仅此一句，不是该网站的官方介绍。",
   audience: "自测输入：小型办公室行政",
   questions: ["自测：办公台灯怎么选"],
@@ -932,19 +1030,23 @@ for (const target of ["https://example.com/", "https://developers.google.com/sea
   check(`live ${target} no html leak`, !JSON.stringify(live.json).includes("<html"));
   check(`live ${target} no ai monitoring claim`, live.json.claimsAiMonitoring === false);
   check(`live ${target} score`, typeof live.json.score?.total === "number" && live.json.score.total >= 0 && live.json.score.total <= 100);
+  check(`live ${target} mention section lists four not-tested engines without keys`, Array.isArray(live.json.mention?.engines) && live.json.mention.engines.length === 4 && live.json.mention.engines.every((item) => item.status === "not-tested" && item.mentioned === null));
 }
 
 if (await ssrfBlocked("https://example.com/")) {
   console.log("skip api accepts a url without content fields: DNS resolved to a non-public address and SSRF protection blocked it (test environment, not a product failure; SSRF rules unchanged)");
 } else {
-  const bare = await postCheck({ url: "https://example.com/", lang: "zh" });
+  const bare = await postCheck({ brand: "甲乙灯具", url: "https://example.com/", lang: "zh" });
   check(
     "api accepts a url without content fields",
     bare.json.ok === true
       && !(bare.json.findings || []).concat(bare.json.locked || []).some((item) => item.code === "audience-gap" || item.code === "faq-gap")
       && (bare.json.unchecked || []).some((item) => item.code === "content-not-requested"),
   );
+  check("api check without keys still returns four not-tested engines", Array.isArray(bare.json.mention?.engines) && bare.json.mention.engines.length === 4 && bare.json.mention.engines.every((item) => item.status === "not-tested" && item.reasonText.includes("未测")));
 }
+const noBrand = await postCheck({ url: "https://example.com/", lang: "zh" });
+check("api check rejects a missing brand", noBrand.status === 400 && noBrand.json.ok === false && noBrand.json.error === "bad-input");
 
 if (/https?:\/\/\S+/.test(logs)) {
   failures.push("log contained a url");

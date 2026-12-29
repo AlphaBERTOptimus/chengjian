@@ -338,6 +338,42 @@ function findingBoard(model, labels, fictional) {
   </div>`;
 }
 
+/**
+ * Free-check AI mention section. Kept separate from the page check:
+ * "not tested" is shown as its own state with the plain reason, and
+ * is never rendered as "not mentioned". Labels and reason text are
+ * written by the server (free-sample.mjs); this only presents them.
+ */
+export function mentionReport(mention) {
+  if (!mention || !Array.isArray(mention.engines) || !mention.engines.length) return "";
+  const labels = mention.labels || {};
+  const rows = mention.engines.map((engine) => {
+    const state = engine.status === "mentioned"
+      ? (labels.mentioned || "提到了")
+      : engine.status === "not-mentioned"
+        ? (labels.notMentioned || "这次没提到")
+        : (labels.notTested || "未测");
+    const detail = engine.status === "not-tested"
+      ? `<p>${esc(engine.reasonText || "")}</p>`
+      : `${engine.excerpt ? `<p>${esc(labels.excerpt || "")}：<q>${esc(engine.excerpt)}</q></p>` : ""}${engine.preview ? `<details><summary>${esc(labels.preview || "")}</summary><pre>${esc(engine.preview)}</pre></details>` : ""}`;
+    return `<li data-engine="${esc(engine.id)}" data-status="${esc(engine.status)}">
+      <strong>${esc(engine.name)}</strong>${engine.model ? ` <span class="mention-model">${esc(engine.model)}</span>` : ""} · <span class="mention-state">${esc(state)}</span>
+      ${detail}
+    </li>`;
+  }).join("");
+  const register = mention.registerNote
+    ? `<p class="reminder">${esc(mention.registerNote)} <a href="${esc(mention.registerHref || "/register")}">${esc(labels.register || "")}</a></p>`
+    : "";
+  return `<section class="mention" data-component="mention">
+    <h3>${esc(labels.title || "AI 有没有提到你的品牌")}</h3>
+    <p class="reminder">${esc(mention.methodNote || "")}</p>
+    <p>${esc(labels.question || "")}：<q>${esc(mention.question || "")}</q></p>
+    <p>${esc(labels.askedAt || "")}：${esc(mention.askedAt || "")}</p>
+    ${register}
+    <ul class="mention-list">${rows}</ul>
+  </section>`;
+}
+
 export function reportView(model) {
   const labels = model.labels;
   const fictional = Boolean(model.fictional);
@@ -372,6 +408,8 @@ export function reportView(model) {
     ${model.title ? `<h2>${esc(model.title)}</h2>` : ""}
     <p class="export-row"><button type="button" class="btn btn-secondary" data-export>${esc(labels.export || "导出本页报告")}</button></p>
     ${intro}
+    ${mentionReport(model.mention)}
+    ${model.mention ? `<h3 class="page-check-title">${esc(model.mention.labels?.pageTitle || labels.pageTitle || "页面检查")}</h3>` : ""}
     ${scorePanel(model.score)}
     ${topThree}
     ${progress}

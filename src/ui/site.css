@@ -118,7 +118,8 @@ p { margin: 0.6rem 0; }
   background: transparent; border: 0; box-shadow: none; padding: 0; border-radius: 0; display: block;
 }
 .hero .hero-links a, .hero .content-step, .hero .content-step summary { color: #fff; }
-.hero .hero-form-row input { background: #fff; border-radius: 8px; }
+.hero .hero-form-row input, .hero .hero-brand input { background: #fff; border-radius: 8px; }
+.hero-brand { color: #fff; margin-bottom: 8px; text-align: left; }
 .hero-form-row { display: flex; gap: 8px; align-items: end; }
 .hero-url { flex: 1; color: #fff; }
 .hero-form-row .btn { min-height: 48px; border-radius: 8px; white-space: nowrap; }
@@ -499,6 +500,15 @@ pre {
 .platform-legal { font-size: 0.82rem; }
 .provider-picks { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.55rem 1.1rem; }
 label.check-line { display: flex; flex-direction: row; align-items: center; width: auto; gap: 0.4rem; }
+.mention { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 0.5rem; }
+.mention-list { list-style: none; padding: 0; margin: 0.6rem 0; display: grid; gap: 0.6rem; }
+.mention-list li { border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.75rem; background: #fff; }
+.mention-list p { margin: 0.35rem 0 0; }
+.mention-list pre { white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 0.92rem; }
+.mention-model { color: var(--muted); font-size: 0.85rem; }
+.mention-state { font-weight: 650; }
+.mention-list li[data-status="not-tested"] .mention-state { color: var(--muted); }
+.page-check-title { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 0.8rem; }
 .monitor-provider { margin-top: 1rem; }
 .monitor-summary { color: var(--muted); }
 .monitor-table-wrap { overflow-x: auto; }

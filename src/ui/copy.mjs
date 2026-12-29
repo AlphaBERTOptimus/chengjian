@@ -177,6 +177,8 @@ export function copy(lang) {
       ? ["写下网址和事实", "读取公开页面", "生成行动卡", "你自己改页面", "再测一次"]
       : ["Write the URL and the facts", "Read public pages", "Write the action cards", "You edit the site", "Check again"],
     form: {
+      brand: zh ? "品牌名" : "Brand name",
+      brandHint: zh ? "例如：甲乙灯具（最多 40 字，我们拿它去问 AI 有没有提到你）" : "Example: Acme Lighting (up to 40 characters; we ask the AIs whether they mention it)",
       url: zh ? "网址" : "URL",
       description: zh ? "你们是做什么的（选填）" : "What you sell (optional)",
       audience: zh ? "卖给谁（选填）" : "Who buys it (optional)",
@@ -184,7 +186,7 @@ export function copy(lang) {
       urlHint: "https://example.com/",
       descriptionHint: zh ? "用你能负责的事实写，例如：广东的 LED 灯具工厂，做出口，有认证。" : "Facts you can stand behind. Example: an LED lighting factory in Guangdong that exports and holds certificates.",
       audienceHint: zh ? "例如：海外工程采购" : "Example: overseas project buyers",
-      questionsHint: zh ? "每行一个问题，最多 5 个" : "One question per line, up to 5",
+      questionsHint: zh ? "每行一个问题，最多 5 个。第一个问题会拿去问 AI；不填就用一句通用的买家问题问" : "One question per line, up to 5. The first one is asked to the AIs; leave it blank and a general buyer question is asked instead",
       submit: zh ? "开始免费检测" : "Start the free check",
       sample: zh ? "先看真实案例：某国有大行" : "See the real case first",
       busy: zh ? "正在读取…" : "Reading…",
@@ -272,7 +274,7 @@ export function copy(lang) {
           ["这个工具做什么？", "你给一个公开网址。它告诉你标题和简介写清楚没有、AI 能不能读到，并写成你可以自己改的步骤。改页面的是你。"],
           ["它不做什么？", "不告诉你现在排第几。分数不是排名预测。监测会按你选的频率再查，免费的那一次检查不会自己再跑。"],
           ["为什么有的结果被锁住？", `免费结果先展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整改法。其余只显示问题名称。完整报告在付费档位里看。登录后可在账户页选档付款，支付确认后开通。`],
-          ["会保存我的网址和页面吗？", "免费检测不保存网址、页面和报告。监测项目会保存品牌、问题和结果，绑在你的账户下（建项目需要先免费注册）。问 AI 时，品牌名和问题会发给你选的那一家。"],
+          ["会保存我的网址和页面吗？", "免费检测不保存网址、页面和报告。监测项目会保存品牌、问题和结果，绑在你的账户下（建项目需要先免费注册）。免费检测会把问题发给 DeepSeek、豆包、通义千问、智谱 GLM 各问一次，看回答里有没有你的品牌；我们不会把品牌名加进问题里。工具页问 AI 时，品牌名和问题会发给你选的那一家。"],
           ["首页的案例是真的吗？", "是真的。某国有大行真实诊断：12 个问题 × 4 家国内 AI 实测，主体与竞品匿名，口径逐项标注。"],
           ["免费检查和四档监测有什么区别？", `免费检测可以直接用，不用注册。建监测项目需要先免费注册，项目绑在账户里，新项目先试用 7 天。轻量版 $${money(PLANS[0].priceUsd)} / 月（¥${money(PLANS[0].priceCny)}）：16 个问题、每月 2,000 个额度、每天查、每周 3 条建议、1 个项目。标准版 $${money(PLANS[1].priceUsd)} / 月（¥${money(PLANS[1].priceCny)}）：120 个问题、每月 15,000 个额度。进阶版 $${money(PLANS[2].priceUsd)} / 月（¥${money(PLANS[2].priceCny)}）：403 个问题、每月 50,000 个额度，可以每天或每周查。企业版 $${money(PLANS[3].priceUsd)} / 月（¥${money(PLANS[3].priceCny)}）：1,000 个问题、每月 124,000 个额度。问题数按 2 家中文 AI、每天查、每题问 3 次估算（每题每月约 124 个额度）；选更多或更贵的 AI，问题数相应减少。年付都省 15%。另有按次诊断 ¥${money(ONCE.priceCny)}（$${money(ONCE.priceUsd)}），只查一次，不算在四档里。登录后在账户页付款，也可以先在首页留资。`],
         ].map(([q, a]) => ({ q, a }))
@@ -280,7 +282,7 @@ export function copy(lang) {
           ["What does the tool do?", "You give a public URL. It tells you whether the title and summary are clear, whether an AI can read the page, and what you can edit yourself."],
           ["What does it not do?", "It does not say what rank you have. The score is not a ranking prediction. A saved monitoring project checks again on the schedule you pick. The free one-time check does not repeat by itself."],
           ["Why are some results locked?", `The free result opens ${LIMITS.maxUnlocked} items first, and one of them includes the full edit. The rest show only the issue name. The full report is part of the paid plans. Sign in and pay on your account page; it opens once payment is confirmed.`],
-          ["Do you store the URL or the page?", "The free check does not save the URL, the page, or the report. A monitoring project saves the brand, questions, and results under your account or project link. When you ask an AI, the brand and the question go to the one you picked."],
+          ["Do you store the URL or the page?", "The free check does not save the URL, the page, or the report. A monitoring project saves the brand, questions, and results under your account or project link. The free check sends your question once each to DeepSeek, Doubao, Qwen, and GLM and looks for your brand in the answers; we do not add the brand name to the question. In the tools, the brand and the question go to the AI you picked."],
           ["Is the homepage case real?", "Yes. A real diagnosis of a major state-owned bank: 12 questions across 4 Chinese AIs, bank and competitors anonymized, method labeled item by item."],
           ["What is the difference between the free check and the four plans?", `The free check is ready to use, no account needed. Starting a monitoring project needs a free account; the project lives in your account and starts with a 7-day trial. Lite is $${PLANS[0].priceUsd} a month (¥${money(PLANS[0].priceCny)}): 16 questions, 2,000 credits, daily, 3 suggestions a week, 1 project. Standard is $${PLANS[1].priceUsd} a month (¥${money(PLANS[1].priceCny)}): 120 questions, 15,000 credits. Premium is $${PLANS[2].priceUsd} a month (¥${money(PLANS[2].priceCny)}): 403 questions, 50,000 credits, daily or weekly. Enterprise is $${PLANS[3].priceUsd} a month (¥${money(PLANS[3].priceCny)}): 1,000 questions, 124,000 credits. Question counts are estimated on 2 Chinese AIs checked daily, 3 samples per question (about 124 credits per question a month); more or pricier AIs mean fewer questions. Yearly billing is 15% less. A one-time diagnosis is ¥${money(ONCE.priceCny)} ($${ONCE.priceUsd}) and is not one of the four plans. Sign in to pay on your account page, or leave your contact details on the homepage.`],
         ].map(([q, a]) => ({ q, a })),
@@ -411,11 +413,23 @@ export function copy(lang) {
         ? "请填写品牌（不超过 40 字）、1 到 3 个问题（每个不超过 120 字），别名最多 4 个，竞品最多 3 个，并勾选最多 3 个 AI。"
         : "Enter a brand (up to 40 characters), 1 to 3 questions (each up to 120 characters), at most 4 aliases and 3 competitors, and pick at most 3 AIs.",
       "bad-input": zh
-        ? `请填写一个公开网址。业务描述、目标客户和重点问题是可选的第二步；如果填写，描述至少 ${LIMITS.descriptionMin} 个字，问题最多 ${LIMITS.maxQuestions} 个。`
-        : `Enter a public URL. Description, audience, and questions are an optional second step. If you include them, the description needs at least ${LIMITS.descriptionMin} characters and there can be at most ${LIMITS.maxQuestions} questions.`,
+        ? `请填写品牌名（最多 ${LIMITS.brandMax} 字）和一个公开网址。业务描述、目标客户和重点问题是可选的第二步；如果填写，描述至少 ${LIMITS.descriptionMin} 个字，问题最多 ${LIMITS.maxQuestions} 个。`
+        : `Enter your brand name (up to ${LIMITS.brandMax} characters) and a public URL. Description, audience, and questions are an optional second step. If you include them, the description needs at least ${LIMITS.descriptionMin} characters and there can be at most ${LIMITS.maxQuestions} questions.`,
       "too-large-request": zh ? "提交的内容太长。" : "The submission is too long.",
       origin: zh ? "请回到本页再提交一次。" : "Go back to this page and submit again.",
     },
     progressReading: zh ? "正在读取公开页面" : "Reading public pages",
+    mention: {
+      title: zh ? "AI 有没有提到你的品牌" : "Did the AIs mention your brand?",
+      pageTitle: zh ? "页面检查" : "Page check",
+      mentioned: zh ? "提到了" : "Mentioned",
+      notMentioned: zh ? "这次没提到" : "Not mentioned this time",
+      notTested: zh ? "未测" : "Not tested",
+      question: zh ? "问的问题" : "Question asked",
+      askedAt: zh ? "提问时间" : "Asked at",
+      excerpt: zh ? "提到你的那一段" : "The part that mentions you",
+      preview: zh ? "回答开头" : "Start of the answer",
+      register: zh ? "免费注册，长期监测" : "Register free to keep watching",
+    },
   };
 }

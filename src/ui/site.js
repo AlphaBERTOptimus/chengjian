@@ -1,4 +1,4 @@
-import { botReport, citationReport, crawlerReport, geoReport, intentReport, monitorReport, promptReport, reportView, sentimentReport, taskProgress } from "./components.mjs";
+import { botReport, citationReport, crawlerReport, geoReport, intentReport, mentionReport, monitorReport, promptReport, reportView, sentimentReport, taskProgress } from "./components.mjs";
 
 const ui = JSON.parse(document.getElementById("ui-strings")?.textContent || "{}");
 const form = document.getElementById("diagnose");
@@ -192,6 +192,15 @@ async function run(input, isRecheck) {
       alert.setAttribute("role", "alert");
       alert.textContent = message;
       result.replaceChildren(alert);
+      // The page check can fail while the AI mention sampling still
+      // ran; show that section instead of hiding it behind the error.
+      if (data.mention) {
+        const section = document.createElement("section");
+        section.className = "report";
+        section.dataset.component = "report";
+        section.innerHTML = mentionReport(data.mention);
+        result.appendChild(section);
+      }
       return;
     }
     let rows = [];
@@ -453,6 +462,7 @@ form?.addEventListener("submit", (event) => {
   form.dataset.handled = "1";
   const data = new FormData(form);
   const input = {
+    brand: String(data.get("brand") || "").trim(),
     url: String(data.get("url") || "").trim(),
     description: String(data.get("description") || "").trim(),
     audience: String(data.get("audience") || "").trim(),

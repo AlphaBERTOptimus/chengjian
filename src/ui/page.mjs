@@ -1,6 +1,6 @@
 import { copy } from "./copy.mjs";
 import { bankStats } from "../question-bank.mjs";
-import { pricingBoard, reportView } from "./components.mjs";
+import { mentionReport, pricingBoard, reportView } from "./components.mjs";
 import { jsonLd, origin } from "../seo.mjs";
 import { renderMetricGlossary } from "./metric-glossary.mjs";
 import { checklistHook } from "./checklist.mjs";
@@ -450,7 +450,7 @@ function fields(open, inner) {
   return open ? inner : `<fieldset class="tool-planned" disabled>${inner}</fieldset>`;
 }
 
-export function renderPage({ lang, nonce, report = null, error = "", sample = null, providers = [], citationProviders = [], crawlerTool = false, page = "home" }) {
+export function renderPage({ lang, nonce, report = null, error = "", mention = null, sample = null, providers = [], citationProviders = [], crawlerTool = false, page = "home" }) {
   const text = copy(lang);
   const site = origin();
   const prefix = langPrefix(lang);
@@ -576,6 +576,9 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
         <p class="lede promise">${escapeText(text.hero.promise)}</p>
         <form id="diagnose" class="check-form hero-check" method="post" action="/api/check" accept-charset="utf-8">
           <input type="hidden" name="lang" value="${lang}">
+          <label class="hero-brand">${escapeText(text.form.brand)}
+            <input name="brand" required maxlength="40" autocomplete="organization" placeholder="${escapeText(text.form.brandHint)}">
+          </label>
           <div class="hero-form-row">
             <label class="hero-url">${escapeText(text.form.url)}
               <input name="url" type="url" required inputmode="url" autocomplete="url" placeholder="${escapeText(lang === "en" ? "https://your-site.com/" : "https://你的网站.com/")}" maxlength="2000">
@@ -612,7 +615,7 @@ export function renderPage({ lang, nonce, report = null, error = "", sample = nu
     <section class="steps wrap" aria-label="${lang === "en" ? "Three steps" : "三步"}">
       ${text.homeSteps.map(([index, title, body]) => `<article class="step"><p class="step-index">${escapeText(index)}</p><h2>${escapeText(title)}</h2><p>${escapeText(body)}</p></article>`).join("")}
     </section>`}
-    ${onTools || onPricing ? "" : `<div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : ""}</div>
+    ${onTools || onPricing ? "" : `<div id="result" class="wrap result" aria-live="polite">${report ? present(report, text) : mention ? `<section class="report" data-component="report">${mentionReport(mention)}</section>` : ""}</div>
     ${sampleHtml ? `<section id="sample" class="wrap section">${sampleHtml}</section>` : ""}
     ${visualStory(lang)}
     ${homeSample(lang)}

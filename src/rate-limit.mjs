@@ -64,4 +64,53 @@ export function takeSlot(ip, now = Date.now()) {
 
 export function resetSlots() {
   buckets.clear();
+  sampleBuckets.clear();
+}
+
+/**
+ * Free-check AI sampling quota: at most LIMITS.freeSamplePerDay sampled
+ * checks per IP per calendar day (Asia/Shanghai, fixed UTC+8). This
+ * limits only the AI sampling step; the page check itself keeps its
+ * own per-window slot above and still runs when sampling is used up.
+ */
+const sampleBuckets = new Map();
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SHANGHAI_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+function sampleDay(now) {
+  return Math.floor((now + SHANGHAI_OFFSET_MS) / DAY_MS);
+}
+
+function sweepSamples(day) {
+  if (sampleBuckets.size <= 5000) return;
+  for (const [key, entry] of sampleBuckets) {
+    if (entry.day !== day) sampleBuckets.delete(key);
+  }
+}
+
+export function peekFreeSampleSlot(ip, now = Date.now()) {
+  const day = sampleDay(now);
+  const entry = sampleBuckets.get(String(ip || "unknown"));
+  const used = entry && entry.day === day ? entry.count : 0;
+  const retryAfterSeconds = Math.max(1, Math.ceil(((day + 1) * DAY_MS - SHANGHAI_OFFSET_MS - now) / 1000));
+  return {
+    ok: used < LIMITS.freeSamplePerDay,
+    used,
+    remaining: Math.max(0, LIMITS.freeSamplePerDay - used),
+    retryAfterSeconds,
+  };
+}
+
+export function takeFreeSampleSlot(ip, now = Date.now()) {
+  const day = sampleDay(now);
+  sweepSamples(day);
+  const key = String(ip || "unknown");
+  const peek = peekFreeSampleSlot(key, now);
+  if (!peek.ok) return peek;
+  sampleBuckets.set(key, { day, count: peek.used + 1 });
+  return { ...peek, used: peek.used + 1, remaining: peek.remaining - 1 };
+}
+
+export function resetFreeSampleSlots() {
+  sampleBuckets.clear();
 }

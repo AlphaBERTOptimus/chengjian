@@ -11,6 +11,26 @@ function defaultRequestOnce(prepared, { timeoutMs, maxBytes, userAgent }) {
   const isHttps = prepared.protocol === "https:";
   const lib = isHttps ? https : http;
   return new Promise((resolve, reject) => {
+    // Hard total-duration cap. The socket `timeout` option below is
+    // only an inactivity timeout, so a slow-drip response could drag
+    // far past the nominal limit; this timer cannot be reset by data.
+    let settled = false;
+    const fail = (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(hardTimer);
+      reject(err);
+    };
+    const done = (value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(hardTimer);
+      resolve(value);
+    };
+    const hardTimer = setTimeout(() => {
+      req.destroy();
+      fail(coded("timeout"));
+    }, Math.max(1, timeoutMs));
     const req = lib.request(
       {
         host: prepared.address,
@@ -34,7 +54,7 @@ function defaultRequestOnce(prepared, { timeoutMs, maxBytes, userAgent }) {
         const declared = Number(res.headers["content-length"] || 0);
         if (isRedirect(status) || (declared && declared > maxBytes)) {
           res.destroy();
-          resolve({
+          done({
             status,
             headers: res.headers,
             location,
@@ -47,12 +67,9 @@ function defaultRequestOnce(prepared, { timeoutMs, maxBytes, userAgent }) {
         const chunks = [];
         let total = 0;
         let truncated = false;
-        let settled = false;
         const finish = () => {
-          if (settled) return;
-          settled = true;
           const buf = Buffer.concat(chunks);
-          resolve({
+          done({
             status,
             headers: res.headers,
             location,
@@ -72,14 +89,14 @@ function defaultRequestOnce(prepared, { timeoutMs, maxBytes, userAgent }) {
         });
         res.on("end", finish);
         res.on("close", finish);
-        res.on("error", () => reject(coded("unreachable")));
+        res.on("error", () => fail(coded("unreachable")));
       },
     );
     req.on("timeout", () => {
       req.destroy();
-      reject(coded("timeout"));
+      fail(coded("timeout"));
     });
-    req.on("error", () => reject(coded("unreachable")));
+    req.on("error", () => fail(coded("unreachable")));
     req.end();
   });
 }
@@ -87,6 +104,9 @@ function defaultRequestOnce(prepared, { timeoutMs, maxBytes, userAgent }) {
 /**
  * GET one public URL. Redirect hops are re-checked for SSRF.
  * `allow(url)` can refuse a hop before any socket (robots.txt).
+ * `deadline` (epoch ms) or `deadlineMs` (from now) caps the total
+ * duration across DNS, every redirect hop, and the body download;
+ * each step is cut off when the deadline passes.
  */
 export async function fetchPublic(urlString, options = {}) {
   const prepare = options.prepare || prepareUrl;
@@ -94,13 +114,36 @@ export async function fetchPublic(urlString, options = {}) {
   const timeoutMs = options.timeoutMs ?? LIMITS.fetchTimeoutMs;
   const maxBytes = options.maxBytes ?? LIMITS.maxHtmlBytes;
   const maxRedirects = options.maxRedirects ?? LIMITS.maxRedirects;
+  const deadline = options.deadline || (options.deadlineMs ? Date.now() + options.deadlineMs : 0);
   const seen = new Set();
   let current = urlString;
+
+  function leftMs() {
+    return deadline ? deadline - Date.now() : timeoutMs;
+  }
+
+  async function withinDeadline(run) {
+    const left = leftMs();
+    if (left <= 0) throw coded("timeout");
+    const pending = Promise.resolve().then(run);
+    pending.catch(() => {});
+    let timer;
+    try {
+      return await Promise.race([
+        pending,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(coded("timeout")), left);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   for (let hop = 0; hop <= maxRedirects; hop += 1) {
     if (seen.has(current)) throw coded("redirects");
     seen.add(current);
-    if (options.allow && !(await options.allow(current))) {
+    if (options.allow && !(await withinDeadline(() => options.allow(current)))) {
       return {
         blockedByRobots: true,
         finalUrl: current,
@@ -111,8 +154,15 @@ export async function fetchPublic(urlString, options = {}) {
         truncated: false,
       };
     }
-    const prepared = await prepare(current);
-    const res = await requestOnce(prepared, { timeoutMs, maxBytes, userAgent: options.userAgent || USER_AGENT });
+    const prepared = await withinDeadline(() => prepare(current, undefined, {
+      dnsTimeoutMs: Math.min(LIMITS.dnsTimeoutMs, Math.max(1, leftMs())),
+    }));
+    const hopTimeoutMs = Math.min(timeoutMs, Math.max(1, leftMs()));
+    const res = await withinDeadline(() => requestOnce(prepared, {
+      timeoutMs: hopTimeoutMs,
+      maxBytes,
+      userAgent: options.userAgent || USER_AGENT,
+    }));
     if (isRedirect(res.status) && res.location) {
       current = new URL(res.location, current).href;
       continue;

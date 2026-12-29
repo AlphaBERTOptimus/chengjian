@@ -17,6 +17,15 @@ export const LIMITS = {
   audienceMin: 2,
   audienceMax: 200,
   questionMax: 120,
+  brandMax: 40,
+  dnsTimeoutMs: 3000,
+  // Free check AI mention sampling: the four domestic engines are each
+  // asked once, in parallel with the page crawl. One engine may take
+  // 12-15s; the whole sampling step is cut off at 25s so the free
+  // check still answers inside the promised ~30s.
+  freeSamplePerDay: 3,
+  freeSampleEngineTimeoutMs: 14_000,
+  freeSampleDeadlineMs: 25_000,
 };
 
 export const USER_AGENT = "ChengjianSiteCheck/1.0";

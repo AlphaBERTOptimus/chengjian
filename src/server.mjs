@@ -8,6 +8,7 @@ import { diagnose, normalizeInput } from "./diagnose.mjs";
 import { clientIp, takeSlot } from "./rate-limit.mjs";
 import { enabledProviders, normalizeMonitorInput, publicProviders, reserveMonitor, runMonitor } from "./monitor.mjs";
 import { normalizeGeoInput, runGeo } from "./geo.mjs";
+import { freeSampleQuestion, mentionTestedCount, planFreeSample, runFreeSample, untestedMention } from "./free-sample.mjs";
 import { enabledCitationProviders, normalizeCitationInput, publicCitationProviders, runCitations } from "./citations.mjs";
 import { normalizePromptInput, runPrompts } from "./prompts.mjs";
 import { normalizeIntentInput, runIntent } from "./intent.mjs";
@@ -74,8 +75,10 @@ const files = {
   "/assets/fonts/noto-serif-sc-600-latin.woff2": ["src/ui/fonts/noto-serif-sc-600-latin.woff2", "font/woff2"],
 };
 
-function logEvent(event) {
-  console.log(JSON.stringify({ event }));
+function logEvent(event, fields = {}) {
+  // Event name plus timing/count fields only. Never the URL, brand,
+  // question, or page/answer text.
+  console.log(JSON.stringify({ event, ...fields }));
 }
 
 function securityHeaders(extra = {}) {
@@ -517,21 +520,85 @@ const server = createServer(async (req, res) => {
         respondCheck(req, res, { ok: false, error: err.code === "too-large-request" ? "too-large-request" : "bad-input" });
         return;
       }
-      const normalized = normalizeInput(payload);
+      const normalized = normalizeInput(payload, { requireBrand: true });
       if (normalized.error) {
         logEvent("check-reject");
         respondCheck(req, res, { ok: false, error: "bad-input" }, payload.lang);
         return;
       }
+      const input = normalized.value;
+      // A URL that cannot even be parsed is a form error; do not
+      // spend an AI sampling run on it. Fetch-level failures (DNS,
+      // blocked, unreachable) still return the mention section with
+      // a plain-language page error.
+      let urlOk = false;
+      try {
+        const parsed = new URL(input.url);
+        urlOk = parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        urlOk = false;
+      }
+      if (!urlOk) {
+        logEvent("check-reject");
+        respondCheck(req, res, { ok: false, error: "bad-input" }, input.lang);
+        return;
+      }
       const slot = takeSlot(clientIp(req));
       if (!slot.ok) {
         logEvent("check-limit");
-        respondCheck(req, res, { ok: false, error: "rate-limit", retryAfterSeconds: slot.retryAfterSeconds }, normalized.value.lang);
+        respondCheck(req, res, { ok: false, error: "rate-limit", retryAfterSeconds: slot.retryAfterSeconds }, input.lang);
         return;
       }
-      const result = await diagnose(normalized.value);
+      const checkStarted = Date.now();
+      const { question, source: questionSource } = freeSampleQuestion(input);
+      const providers = enabledProviders(process.env);
+      const plan = planFreeSample({ ip: clientIp(req), providers, dailyCap: dailyCap() });
+      let crawlTiming = { crawlMs: 0, reportMs: 0, grabs: [] };
+      const diagnosePromise = diagnose(input, {
+        requireBrand: true,
+        onTiming: (timing) => { crawlTiming = timing; },
+      });
+      const sampleStarted = Date.now();
+      const samplePromise = (plan.mode === "run"
+        ? runFreeSample({ brand: input.brand, question, questionSource, lang: input.lang, providers })
+        : Promise.resolve(untestedMention({
+          brand: input.brand,
+          question,
+          questionSource,
+          lang: input.lang,
+          reason: plan.mode,
+        }))).catch(() => untestedMention({
+          brand: input.brand,
+          question,
+          questionSource,
+          lang: input.lang,
+          reason: "error",
+        }));
+      // Page crawl and AI sampling run in parallel; total time is
+      // the slower of the two, not the sum.
+      let sampleMs = 0;
+      const timedSample = samplePromise.then((mention) => {
+        sampleMs = Date.now() - sampleStarted;
+        return mention;
+      });
+      const [result, mention] = await Promise.all([diagnosePromise, timedSample]);
+      const totalMs = Date.now() - checkStarted;
+      const grabMs = {};
+      for (const grab of crawlTiming.grabs || []) grabMs[grab.role] = grab.ms;
+      logEvent("check-timing", {
+        crawlMs: crawlTiming.crawlMs,
+        reportMs: crawlTiming.reportMs,
+        sampleMs,
+        totalMs,
+        grabs: grabMs,
+        pageOk: Boolean(result.ok),
+        mentionTested: mentionTestedCount(mention),
+        mentionNotTested: (mention.engines || []).length - mentionTestedCount(mention),
+      });
+      result.mention = mention;
+      if (result.ok) result.claimsAiMonitoring = mentionTestedCount(mention) > 0;
       logEvent(result.ok ? "check-ok" : "check-error");
-      respondCheck(req, res, result, normalized.value.lang);
+      respondCheck(req, res, result, input.lang);
       return;
     }
     if (req.method === "POST" && path === "/api/monitor") {
@@ -740,7 +807,12 @@ function respondCheck(req, res, result, lang = "zh") {
   if (wantsJson(req)) {
     const rawBody = result.ok
       ? result
-      : { ok: false, error: result.error || "unreachable", retryAfterSeconds: result.retryAfterSeconds || 0 };
+      : {
+        ok: false,
+        error: result.error || "unreachable",
+        retryAfterSeconds: result.retryAfterSeconds || 0,
+        ...(result.mention ? { mention: result.mention } : {}),
+      };
     const body = lang === "tw" ? convertValueToZhHant(rawBody) : rawBody;
     send(res, status, JSON.stringify(body), { ...headers, "Content-Type": "application/json; charset=utf-8" });
     return;
@@ -751,6 +823,7 @@ function respondCheck(req, res, result, lang = "zh") {
     nonce,
     report: result.ok ? result : null,
     error: result.ok ? "" : (result.error || "unreachable"),
+    mention: result.ok ? null : (result.mention || null),
     providers: publicProviders(process.env),
     citationProviders: publicCitationProviders(process.env),
     crawlerTool: crawlerToolEnabled(),

@@ -54,20 +54,25 @@ const DRAFTABLE = new Set([
   "meta-long",
 ]);
 
-export function normalizeInput(raw) {
+export function normalizeInput(raw, options = {}) {
   const lang = raw?.lang === "en" ? "en" : raw?.lang === "tw" ? "tw" : "zh";
   const url = String(raw?.url || "").trim();
+  const brand = String(raw?.brand || "").replace(/\u0000/g, "").trim();
   const description = String(raw?.description || "").replace(/\u0000/g, "").trim();
   const audience = String(raw?.audience || "").replace(/\u0000/g, "").trim();
   const sourceQuestions = Array.isArray(raw?.questions)
     ? raw.questions
     : String(raw?.questions || "").split(/\r?\n/);
   if (!url || url.length > 2000) return { error: "bad-input" };
+  // The free-check form requires a brand (it is what the AI mention
+  // sampling looks for). Internal callers that only audit a page
+  // (watch project site audit) do not pass requireBrand.
+  if (brand.length > LIMITS.brandMax || (options.requireBrand && !brand)) return { error: "bad-input" };
   if (description && (description.length < LIMITS.descriptionMin || description.length > LIMITS.descriptionMax)) return { error: "bad-input" };
   if (audience && (audience.length < LIMITS.audienceMin || audience.length > LIMITS.audienceMax)) return { error: "bad-input" };
   const cleanedQuestions = sourceQuestions.map((item) => String(item || "").replace(/\s+/g, " ").trim()).filter(Boolean);
   if (cleanedQuestions.length > LIMITS.maxQuestions || cleanedQuestions.some((item) => item.length > LIMITS.questionMax)) return { error: "bad-input" };
-  return { error: null, value: { url, description, audience, questions: cleanedQuestions.slice(0, LIMITS.maxQuestions), lang } };
+  return { error: null, value: { url, brand, description, audience, questions: cleanedQuestions.slice(0, LIMITS.maxQuestions), lang } };
 }
 
 function emptyDoc(uncertain, missing = false) {
@@ -89,76 +94,91 @@ function loc(lang, line) {
 export async function crawlSite(rawUrl, deps = {}) {
   const fetch = deps.fetchPublic || fetchPublic;
   const prepare = deps.prepareUrl || prepareUrl;
-  let homeTarget;
-  try {
-    homeTarget = await prepare(rawUrl);
-  } catch (err) {
-    return { fatal: err.code || "bad-url", pages: [] };
-  }
-
-  const pages = [];
-  let fetches = 0;
   const started = Date.now();
+  const deadline = started + LIMITS.deadlineMs;
+  const pages = [];
+  const timings = [];
+  let fetches = 0;
   const robotsCache = new Map();
   let stoppedEarly = false;
 
   function timeLeft() {
-    return LIMITS.deadlineMs - (Date.now() - started);
+    return deadline - Date.now();
   }
 
-  async function grab(url, { maxBytes, allow }) {
+  let homeTarget;
+  try {
+    homeTarget = await prepare(rawUrl, undefined, {
+      dnsTimeoutMs: Math.min(LIMITS.dnsTimeoutMs, Math.max(1, timeLeft())),
+    });
+  } catch (err) {
+    return { fatal: err.code || "bad-url", pages, timings, crawlMs: Date.now() - started };
+  }
+  timings.push({ role: "dns", ms: Date.now() - started });
+
+  async function grab(role, url, { maxBytes, allow }) {
+    // The fetch slot is reserved synchronously, before any await, so
+    // parallel grabs cannot overshoot maxPages.
     if (fetches >= LIMITS.maxPages || timeLeft() < 1200) {
       stoppedEarly = true;
       return { skippedBudget: true, status: 0, body: "", bytes: 0, finalUrl: url, headers: {}, truncated: false };
     }
     fetches += 1;
+    const grabStarted = Date.now();
     try {
-      return await fetch(url, {
+      const res = await fetch(url, {
         maxBytes,
         timeoutMs: Math.min(LIMITS.fetchTimeoutMs, timeLeft()),
+        deadline,
         allow,
       });
+      timings.push({ role, ms: Date.now() - grabStarted, status: res.status || 0 });
+      return res;
     } catch (err) {
+      timings.push({ role, ms: Date.now() - grabStarted, status: 0 });
       return { error: err.code || "unreachable", status: 0, body: "", bytes: 0, finalUrl: url, headers: {}, truncated: false };
     }
   }
 
-  async function loadRobots(origin) {
+  function loadRobots(origin) {
+    // Cache the promise, not just the finished doc, so parallel
+    // allow() checks for one origin share a single robots fetch.
     if (robotsCache.has(origin)) return robotsCache.get(origin);
-    const url = `${origin}/robots.txt`;
-    const res = await grab(url, {
-      maxBytes: LIMITS.maxRobotsBytes,
-      allow: async (next) => {
-        try {
-          return new URL(next).pathname === "/robots.txt";
-        } catch {
-          return false;
-        }
-      },
-    });
-    pages.push({
-      role: "robots",
-      url: res.finalUrl || url,
-      status: res.status || 0,
-      bytes: res.bytes || 0,
-    });
-    let doc;
-    if (res.skippedBudget || res.error || res.truncated || (res.status && res.status >= 500) || res.blockedByRobots) {
-      doc = emptyDoc(true);
-    } else if (res.status === 404 || res.status === 410) {
-      doc = emptyDoc(false, true);
-    } else if (res.status === 200) {
-      doc = parseRobots(res.body || "", origin);
-      doc.missing = false;
-      doc.uncertain = false;
-    } else if (!res.status) {
-      doc = emptyDoc(true);
-    } else {
-      doc = emptyDoc(true);
-    }
-    doc.url = url;
-    robotsCache.set(origin, doc);
-    return doc;
+    const pending = (async () => {
+      const url = `${origin}/robots.txt`;
+      const res = await grab("robots", url, {
+        maxBytes: LIMITS.maxRobotsBytes,
+        allow: async (next) => {
+          try {
+            return new URL(next).pathname === "/robots.txt";
+          } catch {
+            return false;
+          }
+        },
+      });
+      pages.push({
+        role: "robots",
+        url: res.finalUrl || url,
+        status: res.status || 0,
+        bytes: res.bytes || 0,
+      });
+      let doc;
+      if (res.skippedBudget || res.error || res.truncated || (res.status && res.status >= 500) || res.blockedByRobots) {
+        doc = emptyDoc(true);
+      } else if (res.status === 404 || res.status === 410) {
+        doc = emptyDoc(false, true);
+      } else if (res.status === 200) {
+        doc = parseRobots(res.body || "", origin);
+        doc.missing = false;
+        doc.uncertain = false;
+      } else {
+        doc = emptyDoc(true);
+      }
+      doc.url = url;
+      return doc;
+    })();
+    robotsCache.set(origin, pending);
+    return pending;
   }
 
   async function allowPage(url) {
@@ -173,6 +193,10 @@ export async function crawlSite(rawUrl, deps = {}) {
     return isAllowed(doc, USER_AGENT, `${parsed.pathname || "/"}${parsed.search || ""}`);
   }
 
+  // robots.txt goes first on purpose: the homepage may only be
+  // fetched once robots is known to allow it. After that, the
+  // remaining pages (sitemap, llms.txt, one in-site page) are
+  // fetched in parallel instead of one after another.
   const homeRobots = await loadRobots(homeTarget.origin);
   let home;
   if (homeRobots.uncertain) {
@@ -180,9 +204,9 @@ export async function crawlSite(rawUrl, deps = {}) {
   } else if (!isAllowed(homeRobots, USER_AGENT, `${homeTarget.pathname || "/"}${homeTarget.search || ""}`)) {
     home = { blockedByRobots: true, status: 0, body: "", bytes: 0, finalUrl: homeTarget.href, truncated: false, headers: {} };
   } else {
-    home = await grab(homeTarget.href, { maxBytes: LIMITS.maxHtmlBytes, allow: allowPage });
+    home = await grab("home", homeTarget.href, { maxBytes: LIMITS.maxHtmlBytes, allow: allowPage });
     if (home.error && !home.status) {
-      return { fatal: home.error, pages };
+      return { fatal: home.error, pages, timings, crawlMs: Date.now() - started };
     }
   }
   pages.push({
@@ -201,43 +225,42 @@ export async function crawlSite(rawUrl, deps = {}) {
   }
   const finalRobots = await loadRobots(finalOrigin);
 
-  let sitemap = { skipped: true, status: 0, body: "", url: "", offsite: false };
-  const declared = (finalRobots.sitemaps || []).map((item) => item.value).filter(Boolean);
-  const sameHost = declared.find((value) => {
-    try {
-      return sameOrigin(new URL(value, finalUrl).href, finalUrl);
-    } catch {
-      return false;
-    }
-  });
-  const offsiteOnly = declared.length > 0 && !sameHost;
-  if (!finalRobots.uncertain && !offsiteOnly) {
+  async function loadSitemap() {
+    const declared = (finalRobots.sitemaps || []).map((item) => item.value).filter(Boolean);
+    const sameHost = declared.find((value) => {
+      try {
+        return sameOrigin(new URL(value, finalUrl).href, finalUrl);
+      } catch {
+        return false;
+      }
+    });
+    const offsiteOnly = declared.length > 0 && !sameHost;
+    if (offsiteOnly) return { skipped: true, offsite: true, status: 0, body: "", url: declared[0] };
+    if (finalRobots.uncertain) return { skipped: true, status: 0, body: "", url: "", offsite: false };
     const target = sameHost ? new URL(sameHost, finalUrl).href : `${finalOrigin}/sitemap.xml`;
-    if (isAllowed(finalRobots, USER_AGENT, new URL(target).pathname || "/")) {
-      sitemap = await grab(target, {
-        maxBytes: LIMITS.maxRobotsBytes,
-        allow: async (next) => {
-          try {
-            return sameOrigin(next, target) && isAllowed(finalRobots, USER_AGENT, new URL(next).pathname || "/");
-          } catch {
-            return false;
-          }
-        },
-      });
-      sitemap.url = sitemap.finalUrl || target;
-      pages.push({ role: "sitemap", url: sitemap.url, status: sitemap.status || 0, bytes: sitemap.bytes || 0 });
-    } else {
-      sitemap = { blockedByRobots: true, status: 0, body: "", url: target };
+    if (!isAllowed(finalRobots, USER_AGENT, new URL(target).pathname || "/")) {
+      return { blockedByRobots: true, status: 0, body: "", url: target };
     }
-  } else if (offsiteOnly) {
-    sitemap = { skipped: true, offsite: true, status: 0, body: "", url: declared[0] };
+    const sitemap = await grab("sitemap", target, {
+      maxBytes: LIMITS.maxRobotsBytes,
+      allow: async (next) => {
+        try {
+          return sameOrigin(next, target) && isAllowed(finalRobots, USER_AGENT, new URL(next).pathname || "/");
+        } catch {
+          return false;
+        }
+      },
+    });
+    sitemap.url = sitemap.finalUrl || target;
+    return sitemap;
   }
 
-  let llms = { skipped: true, status: 0, body: "", url: `${finalOrigin}/llms.txt` };
-  if (!finalRobots.uncertain && !isAllowed(finalRobots, USER_AGENT, "/llms.txt")) {
-    llms = { skipped: false, blockedByRobots: true, status: 0, body: "", url: `${finalOrigin}/llms.txt` };
-  } else if (!finalRobots.uncertain && isAllowed(finalRobots, USER_AGENT, "/llms.txt")) {
-    llms = await grab(`${finalOrigin}/llms.txt`, {
+  async function loadLlms() {
+    if (finalRobots.uncertain) return { skipped: true, status: 0, body: "", url: `${finalOrigin}/llms.txt` };
+    if (!isAllowed(finalRobots, USER_AGENT, "/llms.txt")) {
+      return { skipped: false, blockedByRobots: true, status: 0, body: "", url: `${finalOrigin}/llms.txt` };
+    }
+    const llms = await grab("llms", `${finalOrigin}/llms.txt`, {
       maxBytes: LIMITS.maxRobotsBytes,
       allow: async (next) => {
         try {
@@ -248,19 +271,31 @@ export async function crawlSite(rawUrl, deps = {}) {
       },
     });
     llms.url = llms.finalUrl || `${finalOrigin}/llms.txt`;
-    pages.push({ role: "llms", url: llms.url, status: llms.status || 0, bytes: llms.bytes || 0 });
+    return llms;
   }
 
-  let extra = null;
-  const htmlReady = home.status === 200 && home.body && !home.truncated && !home.encodingUnsupported && looksLikeHtml(home.contentType, home.body);
-  if (htmlReady && !finalRobots.uncertain) {
+  async function loadExtra() {
+    const htmlReady = home.status === 200 && home.body && !home.truncated && !home.encodingUnsupported && looksLikeHtml(home.contentType, home.body);
+    if (!htmlReady || finalRobots.uncertain) return null;
     const extracted = extractHtml(home.body, finalUrl);
     const extraUrl = pickExtraPath(extracted.links, finalUrl);
-    if (extraUrl && isAllowed(finalRobots, USER_AGENT, new URL(extraUrl).pathname || "/")) {
-      extra = await grab(extraUrl, { maxBytes: LIMITS.maxHtmlBytes, allow: allowPage });
-      extra.url = extra.finalUrl || extraUrl;
-      pages.push({ role: "extra", url: extra.url, status: extra.status || 0, bytes: extra.bytes || 0 });
-    }
+    if (!extraUrl || !isAllowed(finalRobots, USER_AGENT, new URL(extraUrl).pathname || "/")) return null;
+    const extra = await grab("extra", extraUrl, { maxBytes: LIMITS.maxHtmlBytes, allow: allowPage });
+    extra.url = extra.finalUrl || extraUrl;
+    return extra;
+  }
+
+  const [sitemap, llms, extra] = await Promise.all([loadSitemap(), loadLlms(), loadExtra()]);
+  // Page entries are appended in a fixed order after the parallel
+  // fetch, so the report does not depend on which page landed first.
+  if (sitemap && !sitemap.skipped && !sitemap.offsite && !sitemap.blockedByRobots) {
+    pages.push({ role: "sitemap", url: sitemap.url, status: sitemap.status || 0, bytes: sitemap.bytes || 0 });
+  }
+  if (llms && !llms.skipped && !llms.blockedByRobots) {
+    pages.push({ role: "llms", url: llms.url, status: llms.status || 0, bytes: llms.bytes || 0 });
+  }
+  if (extra) {
+    pages.push({ role: "extra", url: extra.url, status: extra.status || 0, bytes: extra.bytes || 0 });
   }
 
   return {
@@ -273,6 +308,8 @@ export async function crawlSite(rawUrl, deps = {}) {
     llms,
     extra,
     stoppedEarly,
+    timings,
+    crawlMs: Date.now() - started,
   };
 }
 
@@ -669,6 +706,7 @@ export function buildReport(crawl, input) {
     staticTextNote: textNote,
     subject: {
       url: page,
+      brand: input.brand || "",
       description: input.description,
       audience: input.audience,
       questions: input.questions,
@@ -696,12 +734,22 @@ export function buildReport(crawl, input) {
   };
 }
 
-export async function diagnose(raw, deps) {
-  const normalized = normalizeInput(raw);
+export async function diagnose(raw, deps = {}) {
+  const normalized = normalizeInput(raw, { requireBrand: Boolean(deps.requireBrand) });
   if (normalized.error) return { ok: false, error: normalized.error };
   const crawl = await crawlSite(normalized.value.url, deps);
-  if (crawl.fatal) return { ok: false, error: crawl.fatal };
-  return buildReport(crawl, normalized.value);
+  if (crawl.fatal) {
+    deps.onTiming?.({ crawlMs: crawl.crawlMs || 0, reportMs: 0, grabs: crawl.timings || [] });
+    return { ok: false, error: crawl.fatal };
+  }
+  const reportStarted = Date.now();
+  const report = buildReport(crawl, normalized.value);
+  deps.onTiming?.({
+    crawlMs: crawl.crawlMs || 0,
+    reportMs: Date.now() - reportStarted,
+    grabs: crawl.timings || [],
+  });
+  return report;
 }
 
 export function assertTemplates() {

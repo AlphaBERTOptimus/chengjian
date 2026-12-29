@@ -1,5 +1,6 @@
 import { lookup } from "node:dns/promises";
 import net from "node:net";
+import { LIMITS } from "./limits.mjs";
 
 const BLOCKED_HOSTS = new Set([
   "localhost",
@@ -99,7 +100,7 @@ function hostnameBlocked(hostname) {
  * Validate a public http(s) URL and pin one resolved address.
  * Throws coded errors and does not open a socket.
  */
-export async function prepareUrl(input, lookupImpl = lookup) {
+export async function prepareUrl(input, lookupImpl = lookup, options = {}) {
   let url;
   try {
     url = new URL(input);
@@ -127,7 +128,18 @@ export async function prepareUrl(input, lookupImpl = lookup) {
     if (!/^[a-z0-9.-]+$/.test(hostname) || !hostname.includes(".")) throw coded("bad-url");
     let records;
     try {
-      records = await lookupImpl(hostname, { all: true, verbatim: true });
+      // DNS gets its own hard timeout: a stuck resolver must not eat
+      // the whole crawl deadline (it used to have no limit at all).
+      const dnsTimeoutMs = Math.max(1, Number(options.dnsTimeoutMs) || LIMITS.dnsTimeoutMs);
+      const pending = Promise.resolve().then(() => lookupImpl(hostname, { all: true, verbatim: true }));
+      pending.catch(() => {});
+      let timer;
+      records = await Promise.race([
+        pending,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(coded("dns")), dnsTimeoutMs);
+        }),
+      ]).finally(() => clearTimeout(timer));
     } catch {
       throw coded("dns");
     }

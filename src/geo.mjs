@@ -70,7 +70,7 @@ async function settleLimited(jobs, limit, run) {
   return settled;
 }
 
-export async function runGeo({ input, providers, fetchImpl = fetch }) {
+export async function runGeo({ input, providers, fetchImpl = fetch, budgetMs = TOOL_BUDGET_MS }) {
   const selected = input.providers.map((id) => providers.find((item) => item.id === id)).filter(Boolean);
   const jobs = [];
   for (const provider of selected) {
@@ -78,7 +78,7 @@ export async function runGeo({ input, providers, fetchImpl = fetch }) {
       for (let sample = 0; sample < input.repeats; sample += 1) jobs.push({ provider, question, sample });
     }
   }
-  const deadline = Date.now() + TOOL_BUDGET_MS;
+  const deadline = Date.now() + budgetMs;
   const settled = await settleLimited(jobs, 2, (job) => postChatCompletion({
     provider: job.provider,
     messages: [{ role: "user", content: job.question }],

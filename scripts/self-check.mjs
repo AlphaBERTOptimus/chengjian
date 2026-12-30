@@ -202,6 +202,23 @@ const paced = await runGeo({
   },
 });
 check("geo asks at most two calls at once", paced.providers[0].questions[0].asked === 4 && geoMaxInflight === 2);
+const geoBudgetStarted = Date.now();
+const geoBudgeted = await runGeo({
+  input: geoInput.value,
+  providers: [{ id: "openai", name: { zh: "OpenAI", en: "OpenAI" }, baseUrl: "https://api.openai.com/v1", model: "gpt-test", key: "secret-key" }],
+  fetchImpl: async (_url, options) => {
+    await new Promise((_resolve, reject) => {
+      const timer = setTimeout(() => _resolve(), 30000);
+      options.signal?.addEventListener("abort", () => {
+        clearTimeout(timer);
+        reject(new Error("aborted"));
+      });
+    });
+    return chatReply("甲乙灯具先出现。");
+  },
+  budgetMs: 200,
+});
+check("geo honours a caller budget instead of hanging", geoBudgeted.providers[0].questions[0].answered === 0 && Date.now() - geoBudgetStarted < 5000);
 
 const cited = collectCitationUrls({
   citations: ["https://example.com/a"],

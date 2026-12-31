@@ -35,6 +35,8 @@ import { INDUSTRIES, bankQuestionsByIds, bankStats, fillQuestion, loadIndustry, 
 import { barChart, donutChart, groupedBarChart, radarChart, trendChart } from "../src/ui/charts.mjs";
 import { classifyCrawler, classifyReferrer, recordVisit, referralSummary } from "../src/referral.mjs";
 import { sourceTier } from "../src/report-depth.mjs";
+import { BUYER_PAGES, buyerPagePath } from "../src/buyer-content.mjs";
+import { makeShareToken, parseShareToken } from "../src/share-report.mjs";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 
@@ -820,6 +822,7 @@ const child = spawn(process.execPath, ["src/server.mjs"], {
     ...process.env,
     PORT: String(port),
     SITE_URL: "https://example.com",
+    SHARE_SECRET: "self-check-share-secret",
     DATA_DIR: dataDir,
     CRON_SECRET: "test-cron",
     // No engine keys: the free check must degrade to not-tested
@@ -947,6 +950,39 @@ const geoRetry = await fetch(`http://127.0.0.1:${port}/api/geo`, {
 const geoRetryBody = await geoRetry.json();
 check("geo without a key asks to retry", geoRetry.status === 502 && geoRetryBody.ok === false && geoRetryBody.error === "retry");
 check("llms states the prices", llms.text.includes("¥980") && llms.text.includes("¥299") && llms.text.includes("¥1,269") && llms.text.includes("¥3,499") && llms.text.includes("¥9,989") && llms.text.includes("$49") && llms.text.includes("$189") && llms.text.includes("$499") && llms.text.includes("$1,489") && !llms.text.includes("待定") && !llms.text.includes("专业版") && !llms.text.includes("终极提升版") && !llms.text.includes("ai-optimization-guide"));
+check("buyer pages are 10 questions and 3 comparisons", BUYER_PAGES.filter((page) => page.kind === "q").length === 10 && BUYER_PAGES.filter((page) => page.kind === "compare").length === 3);
+check("sitemap and llms list buyer pages", sitemap.text.includes("https://example.com/questions") && BUYER_PAGES.every((page) => sitemap.text.includes(`https://example.com${buyerPagePath(page)}`) && llms.text.includes(`https://example.com${buyerPagePath(page)}`)));
+for (const page of BUYER_PAGES) {
+  const fetched = await get(buyerPagePath(page));
+  let faqOk = false;
+  const ld = fetched.text.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)?.[1] || "";
+  try {
+    const graph = JSON.parse(ld)["@graph"] || [];
+    const faqPage = graph.find((item) => item["@type"] === "FAQPage");
+    faqOk = faqPage?.mainEntity?.length === page.faq.length && faqPage.mainEntity.every((item) => item.acceptedAnswer?.text);
+  } catch { faqOk = false; }
+  check(`buyer page ${buyerPagePath(page)} 200 with faq json-ld and ctas`, fetched.status === 200 && fetched.text.includes(page.title) && faqOk && fetched.text.includes('href="/#diagnose"') && fetched.text.includes("¥299") && fetched.text.includes('href="/questions"') && !fetched.text.includes("style="));
+}
+const questionsIndex = await get("/questions");
+check("questions index lists every buyer page", questionsIndex.status === 200 && BUYER_PAGES.every((page) => questionsIndex.text.includes(`href="${buyerPagePath(page)}"`)));
+const shareResult = { subject: { brand: "甲乙酒店", url: "https://hotel.example/rooms?phone=13800000000", description: "不应出现在分享里", audience: "不应出现", questions: ["不应出现的问题"] }, score: { total: 72 } };
+const shareMention = { brand: "甲乙酒店", question: "不应出现的问题", engines: [
+  { id: "deepseek", name: "DeepSeek", status: "mentioned", excerpt: "不应出现的摘录" },
+  { id: "doubao", name: "豆包", status: "not-mentioned" },
+  { id: "qwen", name: "通义千问", status: "not-tested" },
+  { id: "glm", name: "智谱 GLM", status: "mentioned" },
+] };
+const shareToken = makeShareToken(shareResult, shareMention, { SHARE_SECRET: "self-check-share-secret" });
+const shareParsed = parseShareToken(shareToken, { SHARE_SECRET: "self-check-share-secret" });
+check("share token round-trips minimal summary", shareParsed?.brand === "甲乙酒店" && shareParsed.host === "hotel.example" && shareParsed.score === 72 && shareParsed.engines.length === 4);
+check("share token leaks no question excerpt or contact", !JSON.stringify(shareParsed).includes("不应出现") && !JSON.stringify(shareParsed).includes("13800000000") && !shareToken.includes("hotel.example"));
+check("share token rejects tampering and expiry", parseShareToken(`${shareToken.slice(0, -2)}aa`, { SHARE_SECRET: "self-check-share-secret" }) === null && parseShareToken(shareToken, { SHARE_SECRET: "other-secret" }) === null && parseShareToken(shareToken, { SHARE_SECRET: "self-check-share-secret" }, Date.now() + 31 * 24 * 60 * 60 * 1000) === null);
+const sharePage = await get(`/share/${shareToken}`);
+check("share page 200 with og and ctas", sharePage.status === 200 && sharePage.text.includes("被提到 2 家") && sharePage.text.includes('property="og:title"') && sharePage.text.includes("/og.svg") && sharePage.text.includes("data-copy-link") && sharePage.text.includes('href="/#diagnose"') && sharePage.text.includes("¥299") && !sharePage.text.includes("不应出现") && !sharePage.text.includes("style="));
+const shareOg = await get(`/share/${shareToken}/og.svg`);
+check("share og image is svg summary", shareOg.status === 200 && shareOg.type.includes("svg") && shareOg.text.includes("甲乙酒店") && shareOg.text.includes("72/100"));
+const shareBad = await get(`/share/${shareToken.slice(0, -2)}aa`);
+check("tampered share link 404s", shareBad.status === 404);
 check("health", health.status === 200 && health.text === "ok");
 const missingPage = await get("/no-such-page");
 const favicon = await get("/favicon.ico");

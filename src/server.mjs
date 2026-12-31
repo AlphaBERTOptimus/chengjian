@@ -19,7 +19,7 @@ import { copy } from "./ui/copy.mjs";
 import { brandMark, langSwitch, renderDoc, renderPage, siteFooter, siteNav } from "./ui/page.mjs";
 import { renderCaseBank } from "./ui/case-page.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
-import { renderBuyerPage, renderQuestionsIndex, renderSharePage, shareOgSvg } from "./ui/buyer-pages.mjs";
+import { renderBuyerPage, renderFactsPage, renderQuestionsIndex, renderSharePage, shareOgSvg } from "./ui/buyer-pages.mjs";
 import { makeShareToken, parseShareToken } from "./share-report.mjs";
 import { openStore, newId, newToken } from "./store.mjs";
 import { checklistText, renderChecklistPage } from "./ui/checklist.mjs";
@@ -386,6 +386,15 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && (path === "/questions" || path === "/questions/")) {
       const nonce = randomBytes(16).toString("base64");
       send(res, 200, renderQuestionsIndex({ nonce, crawlerTool: crawlerToolEnabled() }), {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": csp(nonce),
+        "Cache-Control": "no-cache",
+      });
+      return;
+    }
+    if (req.method === "GET" && (path === "/facts" || path === "/facts/")) {
+      const nonce = randomBytes(16).toString("base64");
+      send(res, 200, renderFactsPage({ nonce, crawlerTool: crawlerToolEnabled() }), {
         "Content-Type": "text/html; charset=utf-8",
         "Content-Security-Policy": csp(nonce),
         "Cache-Control": "no-cache",

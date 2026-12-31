@@ -87,6 +87,7 @@ export function sitemapXml(site) {
   <url><loc>${site}/tw/pricing</loc></url>
   <url><loc>${site}/tw/tools</loc></url>
   <url><loc>${site}/questions</loc></url>
+  <url><loc>${site}/facts</loc></url>
 ${buyer}
 </urlset>
 `;
@@ -96,7 +97,7 @@ export function llmsTxt(site) {
   const buyer = BUYER_PAGES.map((page) => `- [${page.title}](${site}${buyerPagePath(page)}): ${page.description}`).join("\n");
   return `# 网站诊断与行动计划
 
-> 自助工具：提交公开网址，查看标题、简介和大标题是否写清楚，以及页面能不能被读到。接上之后，可以按问题清单做持续监测。
+> 澄见是 GEO / AI 搜索可见度工具。免费检测填品牌名和网址：查页面能不能被 AI 读懂，并拿一个买家问题问 DeepSeek、豆包、通义千问、智谱 GLM 各一次，看回答里有没有你的品牌；没测到的标「未测」并写明原因。持续监测 ¥299/月起。事实与边界见事实页（2026-12-31 更新）。
 
 自助检查可以直接做，不需要等人帮忙。
 
@@ -122,16 +123,17 @@ export function llmsTxt(site) {
 - [常见问题](${site}/faq)
 - [一次报告和数字盘](${site}/compare)
 - [老板常问的 GEO 问题](${site}/questions): 买家问题页和对比页（中文）
+- [澄见事实页](${site}/facts): 是什么、适合谁、价格 ¥299/月起、边界、什么时候别选它（2026-12-31 更新）
 
 ${buyer}
 
 ## 免费额度
 
-每次最多读取 ${LIMITS.maxPages} 个公开地址。每个 IP 每 ${LIMITS.windowMs / 60000} 分钟最多 ${LIMITS.maxChecksPerWindow} 次。展开最多 ${LIMITS.maxUnlocked} 条，其中 1 条带完整草稿。不保存网址、正文或报告。
+每次最多读取 ${LIMITS.maxPages} 个公开地址。免费检测四家 AI 实测每个 IP 每天 3 次，超了会明说次数用完；页面检查每个 IP 每 ${LIMITS.windowMs / 60000} 分钟最多 ${LIMITS.maxChecksPerWindow} 次。展开最多 ${LIMITS.maxUnlocked} 条，其中 1 条带完整草稿。
 
 ## 价格
 
-免费检查已开放，有次数限制。轻量版 $${money(PLANS[0].priceUsd)} / 月（¥${money(PLANS[0].priceCny)}），16 个问题（按 2 家中文 AI、每天查估算）、每月 2,000 个额度。标准版 $${money(PLANS[1].priceUsd)} / 月（¥${money(PLANS[1].priceCny)}），120 个问题（按 2 家中文 AI、每天查估算）、每月 15,000 个额度。进阶版 $${money(PLANS[2].priceUsd)} / 月（¥${money(PLANS[2].priceCny)}），403 个问题（按 2 家中文 AI、每天查估算）、每月 50,000 个额度，可以每天或每周查。企业版 $${money(PLANS[3].priceUsd)} / 月（¥${money(PLANS[3].priceCny)}），1,000 个问题（按 2 家中文 AI、每天查估算）、每月 124,000 个额度。问题数按 2 家中文 AI、每天查、每题问 3 次估算（每题每月约 124 个额度）；选更多或更贵的 AI，问题数相应减少。年付省 15%。另有按次诊断 ¥${money(ONCE.priceCny)}（$${money(ONCE.priceUsd)}），只查一次。付款：登录后在账户页可选档付款，美元走 Creem、人民币转账；渠道未配置时页面会明确提示、不会扣款；也可邮件申请。
+免费检查已开放，有次数限制。轻量版 $${money(PLANS[0].priceUsd)} / 月（¥${money(PLANS[0].priceCny)}），16 个问题（按 2 家中文 AI、每天查估算）、每月 2,000 个额度。标准版 $${money(PLANS[1].priceUsd)} / 月（¥${money(PLANS[1].priceCny)}），120 个问题（按 2 家中文 AI、每天查估算）、每月 15,000 个额度。进阶版 $${money(PLANS[2].priceUsd)} / 月（¥${money(PLANS[2].priceCny)}），403 个问题（按 2 家中文 AI、每天查估算）、每月 50,000 个额度，可以每天或每周查。企业版 $${money(PLANS[3].priceUsd)} / 月（¥${money(PLANS[3].priceCny)}），1,000 个问题（按 2 家中文 AI、每天查估算）、每月 124,000 个额度。问题数按 2 家中文 AI、每天查、每题问 3 次估算（每题每月约 124 个额度）；选更多或更贵的 AI，问题数相应减少。年付省 15%。另有按次诊断 ¥${money(ONCE.priceCny)}（$${money(ONCE.priceUsd)}），只查一次。付款现状（2026-12-31）：Creem 尚未配置，还不能真收费，页面标价不等于现在能付款下单，付款入口不会扣款。
 `;
 }
 

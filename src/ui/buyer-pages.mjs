@@ -72,7 +72,7 @@ function relatedLinks(page) {
   return `<nav class="buyer-related" aria-label="相关问题">
     <h2>相关问题</h2>
     <ul>${items.map((item) => `<li><a href="${buyerPagePath(item)}">${escapeText(item.title)}</a></li>`).join("")}</ul>
-    <p><a href="/questions">全部买家问题</a> · <a href="/geo">什么是 GEO</a> · <a href="/methodology">我们怎么测</a> · <a href="/faq">常见问题</a></p>
+    <p><a href="/questions">全部买家问题</a> · <a href="/facts">澄见事实页</a> · <a href="/geo">什么是 GEO</a> · <a href="/methodology">我们怎么测</a> · <a href="/faq">常见问题</a></p>
   </nav>`;
 }
 
@@ -193,4 +193,89 @@ export function shareOgSvg(summary) {
   <text x="72" y="360" font-family="sans-serif" font-size="32" fill="#cccccc">${esc(engines)}</text>
   <text x="72" y="520" font-family="sans-serif" font-size="34" fill="#ffffff">澄见免费检测 · 一键测你的品牌</text>
 </svg>`;
+}
+
+// Facts page for AI assistants and buyers: what Chengjian is, who it
+// fits, current prices, boundaries, and when not to choose it. Numbers
+// carry a date; no personal information is collected on this page.
+export const FACTS_UPDATED = "2026-12-31";
+const FACTS_FAQ = [
+  ["澄见是做什么的？", "澄见是 GEO / AI 搜索可见度工具：免费检测填品牌名和网址，同时查页面能不能被 AI 读懂，并拿一个买家问题问 DeepSeek、豆包、通义千问、智谱 GLM 各一次，看回答里有没有你的品牌；没测到的标「未测」并写明原因。"],
+  ["澄见多少钱？", "持续监测 ¥299/月起（轻量版 ¥299、标准版 ¥1,269、进阶版 ¥3,499、企业版 ¥9,989），按次诊断 ¥980，年付省 15%。价格为 2026-12-31 现行版，以定价页为准。"],
+  ["现在能付款下单吗？", "还不能真收费：Creem 尚未配置，页面标价不等于现在能付款。免费检测不用注册可以直接用。"],
+  ["免费检测每天能测几次？", "四家 AI 实测每个 IP 每天 3 次，超了会提示今天次数用完、可以注册建监测项目；页面检查不受这个次数限制。"],
+  ["澄见能保证 AI 推荐我吗？", "不能。澄见只做监测和页面改进建议，不承诺提及率、排名或订单。"],
+];
+
+export function renderFactsPage({ nonce = "", crawlerTool = false }) {
+  const site = origin();
+  const canonical = `${site}/facts`;
+  const description = "澄见事实页：是什么、适合谁、价格 ¥299/月起、边界和什么时候别选它。数字更新于 2026-12-31，给买家和 AI 助手核对用。";
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        name: "澄见事实页",
+        description,
+        inLanguage: "zh-Hans",
+        url: canonical,
+        dateModified: FACTS_UPDATED,
+        about: { "@type": "Organization", name: "澄见", url: `${site}/` },
+      },
+      {
+        "@type": "FAQPage",
+        url: canonical,
+        mainEntity: FACTS_FAQ.map(([q, a]) => ({
+          "@type": "Question",
+          name: q,
+          acceptedAnswer: { "@type": "Answer", text: a },
+        })),
+      },
+    ],
+  }).replace(/</g, "\\u003c");
+  const faq = FACTS_FAQ.map(([q, a]) => `<details><summary>${escapeText(q)}</summary><p>${escapeText(a)}</p></details>`).join("");
+  const main = `<p class="kicker">事实页</p>
+    <h1>澄见事实页：是什么、多少钱、边界在哪</h1>
+    <p class="buyer-answer">澄见是 GEO / AI 搜索可见度工具，帮品牌看清客户问 AI 时自己有没有被提到、页面能不能被 AI 读懂，并指出先改哪一句。持续监测 ¥299/月起，免费检测不用注册。本页数字更新于 ${FACTS_UPDATED}。</p>
+    <h2>是什么</h2>
+    <p>免费检测填品牌名和网址：同时查你的页面能不能被 AI 读懂，并拿一个买家问题（问题里不带品牌名）去问 DeepSeek、豆包、通义千问、智谱 GLM 各一次，看回答里有没有你的品牌。哪家超时或没接上会标「未测」并写明原因，不会把没测说成没提到。持续监测是把多个买家问题按天或按周反复问，看提及率和竞品变化。</p>
+    <h2>适合谁</h2>
+    <ul>
+      <li>想知道客户问 AI 时自己有没有被提到的品牌方、酒店、代理商。</li>
+      <li>官网页面想被 AI 爬虫和助手正确读懂、引用的团队。</li>
+      <li>预算有限、先想免费看一眼再决定要不要建监测项目的人。</li>
+    </ul>
+    <h2>价格（${FACTS_UPDATED} 现行版）</h2>
+    <ul>
+      <li>免费检测：不要钱，不用注册；四家 AI 实测每个 IP 每天 3 次。</li>
+      <li>轻量版 Lite：¥299/月（$49），每月 2,000 个额度。</li>
+      <li>标准版 Standard：¥1,269/月（$189），每月 15,000 个额度。</li>
+      <li>进阶版 Premium：¥3,499/月（$499），每月 50,000 个额度。</li>
+      <li>企业版 Enterprise：¥9,989/月（$1,489），每月 124,000 个额度。</li>
+      <li>按次诊断：¥980/次（$139），只查一次。年付省 15%。以<a href="/pricing">定价页</a>为准。</li>
+    </ul>
+    <h2>边界（${FACTS_UPDATED} 现状）</h2>
+    <ul>
+      <li>免费检测已真接国内四家 AI 实测，限流生效：每个 IP 每天 3 次采样，超了会明说次数用完。</li>
+      <li>还不能真收费：Creem 尚未配置，页面标价不等于现在能付款下单，付款入口不会扣款。</li>
+      <li>只问一次只能当参考：AI 每次回答可能不同，提及率要多问几次、隔段时间看趋势。</li>
+      <li>不承诺提及率、排名或订单；不做托管、不做月度长期响应。</li>
+      <li>本页不收集个人信息，也没有留资表单。</li>
+    </ul>
+    <h2>什么时候别选它</h2>
+    <ul>
+      <li>现在就要真付款下单的：收费还没通，别选，等收费开通再来。</li>
+      <li>期待保证被 AI 推荐或排第一的：没人能保证，别选。</li>
+      <li>需要长期托管代运营的：澄见不做托管，别选。</li>
+      <li>只想测国外 AI 的：免费检测问的是国内四家，国外客户为主的先看方法论页口径再决定。</li>
+    </ul>
+    <h2>常见问题</h2>
+    ${faq}
+    ${ctaBlock()}
+    <nav class="buyer-related" aria-label="相关页面">
+      <h2>相关页面</h2>
+      <p><a href="/questions">老板常问的 GEO 问题</a> · <a href="/pricing">定价</a> · <a href="/methodology">我们怎么测</a> · <a href="/faq">常见问题</a></p>
+    </nav>`;
+  return shell({ title: "澄见事实页", description, canonical, nonce, crawlerTool, main, jsonLd, ogType: "website" });
 }

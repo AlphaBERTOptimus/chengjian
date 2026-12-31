@@ -1322,7 +1322,7 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
     [zh ? "外贸公司 GEO 入门" : "GEO for an exporting company", `${prefix}/guide`],
     [zh ? "常见问题" : "Questions", `${prefix}/faq`],
     [zh ? "一次报告，和一块数字盘" : "One report, or a board of numbers", `${prefix}/compare`],
-    ...(zh ? [["老板常问的 GEO 问题", "/questions"]] : []),
+    ...(zh ? [["老板常问的 GEO 问题", "/questions"], ["澄见事实页", "/facts"]] : []),
   ];
   const list = (items) => `<ul class="footer-links">${items.map(([label, href]) => `<li><a href="${escapeText(href)}">${escapeText(label)}</a></li>`).join("")}</ul>`;
   return `<footer class="site-footer">

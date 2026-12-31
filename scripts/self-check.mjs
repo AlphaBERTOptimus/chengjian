@@ -19,7 +19,7 @@ import { buildBotMatrix, computeScore } from "../src/score.mjs";
 import { AI_BOTS } from "../src/limits.mjs";
 import { analyze, CHAT_MAX_TOKENS, CHAT_RETRY_MAX_TOKENS, enabledProviders, normalizeMonitorInput, postChatCompletion, reserveMonitor, resetMonitorLimits, runMonitor } from "../src/monitor.mjs";
 import { normalizeGeoInput, rankMentions, runGeo } from "../src/geo.mjs";
-import { FREE_SAMPLE_ENGINES, freeSampleQuestion, planFreeSample, runFreeSample, untestedMention } from "../src/free-sample.mjs";
+import { FREE_SAMPLE_ENGINES, freeSampleQuestion, inferPageCategory, planFreeSample, runFreeSample, untestedMention } from "../src/free-sample.mjs";
 import { belongsToDomain, collectCitationUrls, runCitations } from "../src/citations.mjs";
 import { questionsFromModel, runPrompts } from "../src/prompts.mjs";
 import { intentsFromModel, runIntent } from "../src/intent.mjs";
@@ -332,6 +332,15 @@ check("empty model answers do not invent a result", emptyGeo.providers[0].questi
 check("free check brand is required and capped", normalizeInput({ url: "https://example.com/", lang: "zh" }, { requireBrand: true }).error === "bad-input" && normalizeInput({ url: "https://example.com/", brand: "甲".repeat(41), lang: "zh" }, { requireBrand: true }).error === "bad-input" && normalizeInput({ url: "https://example.com/", brand: "甲乙灯具", lang: "zh" }, { requireBrand: true }).value.brand === "甲乙灯具");
 const templateQ = freeSampleQuestion({ brand: "甲乙灯具", audience: "海外工程采购", description: "甲乙灯具做 LED 出口", questions: [], lang: "zh" });
 check("free sample template question does not name the brand", templateQ.source === "template" && !templateQ.question.includes("甲乙") && templateQ.question.includes("海外工程采购") && freeSampleQuestion({ brand: "甲乙", questions: ["工矿灯哪家好"], lang: "zh" }).question === "工矿灯哪家好");
+// No description typed: category is inferred from the page itself
+// (meta first, then title segment, then h1), never a generic
+// "reliable supplier" question, and never naming the brand.
+const pageCategory = inferPageCategory({ title: "甲乙灯具 - LED工矿灯厂家", metaDescription: "专注LED工矿灯与防爆灯生产出口，支持OEM定制。甲乙灯具位于深圳。", h1s: ["工业照明解决方案"] }, "甲乙灯具");
+const pageQ = freeSampleQuestion({ brand: "甲乙灯具", questions: [], lang: "zh", pageCategory });
+check("blank description infers category from page meta", pageCategory.includes("LED工矿灯") && !pageCategory.includes("甲乙") && pageQ.source === "page" && pageQ.question.includes("LED工矿灯") && !pageQ.question.includes("甲乙") && !pageQ.question.includes("靠谱的供应商"));
+check("category inference falls back to title then h1, empty when page says nothing", inferPageCategory({ title: "甲乙 - 酒店布草供应商 | 官网", metaDescription: "", h1s: [] }, "甲乙") === "酒店布草供应商" && inferPageCategory({ title: "甲乙官网", metaDescription: "", h1s: ["跨境电商代运营服务"] }, "甲乙") === "跨境电商代运营服务" && inferPageCategory({ title: "首页", metaDescription: "", h1s: [] }, "甲乙") === "" && freeSampleQuestion({ brand: "甲乙", description: "做酒店布草", lang: "zh", pageCategory: "LED工矿灯" }).source === "template");
+const pageMention = untestedMention({ brand: "甲乙灯具", question: pageQ.question, questionSource: pageQ.source, lang: "zh", reason: "not-configured" });
+check("page-inferred question discloses its source in the result", pageMention.questionNote.includes("推断") && mentionReport(pageMention).includes("推断") && mentionReport(pageMention).includes("LED工矿灯"));
 const noKeyMention = await runFreeSample({ brand: "甲乙", question: "工矿灯哪家好", lang: "zh", providers: [] });
 check("free sample without keys marks all four not tested", noKeyMention.engines.length === 4 && noKeyMention.engines.map((item) => item.id).join() === FREE_SAMPLE_ENGINES.join() && noKeyMention.engines.every((item) => item.status === "not-tested" && item.mentioned === null && item.reason === "not-configured" && item.reasonText.includes("未测") && !item.excerpt && !item.preview) && noKeyMention.methodNote.includes("每家只问了 1 次") && noKeyMention.askedAt && noKeyMention.question === "工矿灯哪家好");
 const noKeyHtml = mentionReport(noKeyMention);
@@ -363,6 +372,16 @@ check("mock engines report mentioned, not mentioned, and timeout as not tested",
 check("free sample asks qwen-plus once per engine", freeModelsAsked.join() === "deepseek-flash,ep-test,qwen-plus,glm-4-flash" && freeMentionMock.engines[2].model === "qwen-plus" && freeMentionMock.asksPerEngine === 1);
 const freeMentionHtml = mentionReport(freeMentionMock);
 check("mock mention renders excerpt and states", freeMentionHtml.includes("提到了") && freeMentionHtml.includes("这次没提到") && freeMentionHtml.includes("未测") && freeMentionHtml.includes("甲乙灯具") && freeMentionHtml.includes(freeMentionMock.askedAt));
+// Every not-tested engine shows its own labelled plain reason:
+// timeout, error, and not-configured must be distinguishable.
+const errorMention = await runFreeSample({
+  brand: "甲乙",
+  question: "工矿灯哪家好",
+  lang: "zh",
+  providers: freeProviders,
+  fetchImpl: async () => { throw new Error("boom"); },
+});
+check("not-tested reasons render per engine in plain language", freeMentionHtml.includes("未测原因") && freeMentionHtml.includes('data-reason="timeout"') && freeMentionHtml.includes("等太久") && mentionReport(errorMention).includes('data-reason="error"') && mentionReport(errorMention).includes("没问成") && noKeyHtml.includes('data-reason="not-configured"') && noKeyHtml.includes("还没接上") && (noKeyHtml.match(/未测原因/g) || []).length === 4);
 resetMonitorLimits();
 resetFreeSampleSlots();
 const sampleDay = Date.parse("2026-12-28T12:00:00+08:00");
@@ -1086,6 +1105,7 @@ if (await ssrfBlocked("https://example.com/")) {
       && (bare.json.unchecked || []).some((item) => item.code === "content-not-requested"),
   );
   check("api check without keys still returns four not-tested engines", Array.isArray(bare.json.mention?.engines) && bare.json.mention.engines.length === 4 && bare.json.mention.engines.every((item) => item.status === "not-tested" && item.reasonText.includes("未测")));
+  check("api check without description infers category from the page", bare.json.mention?.questionSource === "page" && bare.json.mention.question.includes("Example Domain") && !bare.json.mention.question.includes("靠谱的供应商") && bare.json.mention.questionNote.includes("推断"));
 }
 const noBrand = await postCheck({ url: "https://example.com/", lang: "zh" });
 check("api check rejects a missing brand", noBrand.status === 400 && noBrand.json.ok === false && noBrand.json.error === "bad-input");

@@ -20,12 +20,14 @@ export const LIMITS = {
   brandMax: 40,
   dnsTimeoutMs: 3000,
   // Free check AI mention sampling: the four domestic engines are each
-  // asked once, in parallel with the page crawl. One engine may take
-  // 12-15s; the whole sampling step is cut off at 25s so the free
-  // check still answers inside the promised ~30s.
+  // asked once, in parallel with the page crawl. Live check on
+  // 2026-12-31: at a 14s per-engine cap only DeepSeek answered and
+  // Doubao/Qwen/GLM all timed out (qwen-plus alone is known to take
+  // ~26s, see monitor.mjs), so the cap is 35s and the whole sampling
+  // step is cut off at 40s; copy promises about a minute.
   freeSamplePerDay: 3,
-  freeSampleEngineTimeoutMs: 14_000,
-  freeSampleDeadlineMs: 25_000,
+  freeSampleEngineTimeoutMs: 35_000,
+  freeSampleDeadlineMs: 40_000,
 };
 
 export const USER_AGENT = "ChengjianSiteCheck/1.0";

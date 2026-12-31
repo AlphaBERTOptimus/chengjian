@@ -35,8 +35,8 @@ export function copy(lang) {
     lockedHint: zh ? "证据、修改任务和草稿在完整报告里。" : "Evidence, the edit task, and the draft are in the full report.",
   };
   const quota = zh
-    ? "免费，约 30 秒出结果，不保存你的网址和报告。"
-    : "Free. About 30 seconds. Your URL and the report are not saved.";
+    ? "免费，约 1 分钟出结果，不保存你的网址和报告。"
+    : "Free. About a minute. Your URL and the report are not saved.";
 
   return {
     lang: lang === "tw" ? "zh-Hant" : zh ? "zh-Hans" : "en",
@@ -45,8 +45,8 @@ export function copy(lang) {
     meta: {
       title: zh ? "网站诊断与行动计划 · 澄见" : "Site diagnosis and action plan · Chengjian",
       description: zh
-        ? "免费检测看你的页面能不能被 AI 读懂、先改哪一句；想看 DeepSeek、豆包等 AI 有没有提到你的品牌，再建监测项目。"
-        : "The free check shows whether AI can read and understand your page, and which sentence to change first. Set up monitoring to see whether AIs mention your brand.",
+        ? "免费检测看你的页面能不能被 AI 读懂、先改哪一句，并向 DeepSeek、豆包、通义千问、智谱 GLM 各问一次，看回答里有没有你的品牌；没问成的会标未测。"
+        : "The free check shows whether AI can read and understand your page and which sentence to change first, and asks DeepSeek, Doubao, Qwen, and GLM once each whether they mention your brand; any engine that could not be asked is marked not tested.",
     },
     nav: [
       { id: "home", href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/`, label: zh ? "首页" : "Home" },
@@ -158,8 +158,8 @@ export function copy(lang) {
         ? "想要修改建议时，再写你们是做什么的、卖给谁、买家常问什么。"
         : "Add what you sell, who buys it, and what buyers ask, when you want edit suggestions.",
       promise: zh
-        ? "贴上你的网址，约 30 秒，看到你的页面能不能被 AI 读懂，以及页面上先改哪一句。免费检测只查页面，不问 AI 有没有提到你的品牌；想看提及，再建监测项目。"
-        : "Paste your URL. In about 30 seconds, see whether AI can read and understand your page, and which sentence to change first. The free check only examines the page; it does not ask AIs whether they mention your brand. Set up monitoring to track mentions.",
+        ? "贴上你的网址和品牌名，约 1 分钟，看到你的页面能不能被 AI 读懂、页面上先改哪一句，并向 DeepSeek、豆包、通义千问、智谱 GLM 各问一次，看回答里有没有你的品牌（没问成的标未测，不算没提到）。想持续看提及变化，再建监测项目。"
+        : "Paste your URL and brand name. In about a minute, see whether AI can read and understand your page, which sentence to change first, and whether DeepSeek, Doubao, Qwen, and GLM mention your brand when each is asked once (an engine that could not be asked is marked not tested, never counted as no mention). Set up monitoring to track mentions over time.",
       notes: zh ? "免费 · 不用注册 · 不会存你的网址和报告" : "Free · no account · the URL and the report are not saved",
     },
     homeSteps: zh

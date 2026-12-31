@@ -176,7 +176,7 @@ async function askOne(provider, { brand, question, lang, fetchImpl, timeoutMs, d
       provider: pinned,
       messages: [{ role: "user", content: question }],
       fetchImpl,
-      maxTokens: 800,
+      maxTokens: 400,
       timeoutMs,
       // Per-engine hard cap as well as the overall deadline, so a
       // retry inside postChatCompletion cannot stretch one engine

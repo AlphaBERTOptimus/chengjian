@@ -122,6 +122,7 @@ export function createFileStore(file) {
       return run((data) => {
         if (user.email && data.users.some((item) => item.email === user.email)) return null;
         if (user.phone && data.users.some((item) => item.phone === user.phone)) return null;
+        if (user.googleSub && data.users.some((item) => item.googleSub === user.googleSub)) return null;
         data.users.push(user);
         write(data);
         return user;
@@ -138,6 +139,13 @@ export function createFileStore(file) {
     async getUserById(id) {
       return read().users.find((item) => item.id === id) || null;
     },
+    async getUserByGoogleSub(googleSub) {
+      if (!googleSub) return null;
+      return read().users.find((item) => item.googleSub === googleSub) || null;
+    },
+    async listUsers() {
+      return read().users;
+    },
     async getUserByVerifyTokenHash(tokenHash) {
       if (!tokenHash) return null;
       return read().users.find((item) => item.verifyTokenHash === tokenHash) || null;
@@ -149,7 +157,8 @@ export function createFileStore(file) {
     async saveUser(user) {
       return run((data) => {
         const clash = data.users.some((item) => item.id !== user.id
-          && ((user.email && item.email === user.email) || (user.phone && item.phone === user.phone)));
+          && ((user.email && item.email === user.email) || (user.phone && item.phone === user.phone)
+            || (user.googleSub && item.googleSub === user.googleSub)));
         if (clash) return null;
         upsert(data.users, user);
         write(data);
@@ -369,6 +378,8 @@ CREATE INDEX IF NOT EXISTS cj_users_verify_token_idx
   ON cj_users ((body->>'verifyTokenHash')) WHERE body->>'verifyTokenHash' IS NOT NULL;
 CREATE INDEX IF NOT EXISTS cj_users_reset_token_idx
   ON cj_users ((body->>'resetTokenHash')) WHERE body->>'resetTokenHash' IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS cj_users_google_sub_idx
+  ON cj_users ((body->>'googleSub')) WHERE body->>'googleSub' IS NOT NULL;
 CREATE TABLE IF NOT EXISTS cj_mail_sends (
   id text PRIMARY KEY,
   email text NOT NULL,
@@ -502,6 +513,14 @@ export async function createPgStore(databaseUrl) {
     async getUserById(id) {
       return body(await pool.query("SELECT body FROM cj_users WHERE id = $1", [id]));
     },
+    async getUserByGoogleSub(googleSub) {
+      if (!googleSub) return null;
+      return body(await pool.query("SELECT body FROM cj_users WHERE body->>'googleSub' = $1", [googleSub]));
+    },
+    async listUsers() {
+      const result = await pool.query("SELECT body FROM cj_users");
+      return result.rows.map((row) => row.body);
+    },
     async getUserByVerifyTokenHash(tokenHash) {
       if (!tokenHash) return null;
       return body(await pool.query("SELECT body FROM cj_users WHERE body->>'verifyTokenHash' = $1", [tokenHash]));
@@ -518,7 +537,7 @@ export async function createPgStore(databaseUrl) {
           [user.id, user.email || null, user.phone || null, JSON.stringify(user)],
         );
       } catch (error) {
-        if (error?.code === "23505") return null; // email / phone 唯一冲突
+        if (error?.code === "23505") return null; // email / phone / googleSub 唯一冲突
         throw error;
       }
       return user;

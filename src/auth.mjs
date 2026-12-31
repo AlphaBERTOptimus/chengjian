@@ -124,11 +124,13 @@ export function publicUser(user) {
     phoneMasked: maskPhone(user.phone),
     createdAt: user.createdAt,
     emailVerified: Boolean(user.emailVerifiedAt),
+    googleBound: Boolean(user.googleSub),
+    hasPassword: Boolean(user.passwordHash),
     onceDiagnosesAvailable: Number(user.onceDiagnosesAvailable) || 0,
   };
 }
 
-export async function registerUser(store, { email, password, now = new Date() } = {}) {
+export async function registerUser(store, { email, password, source = null, now = new Date() } = {}) {
   const normalized = normalizeEmail(email);
   if (!validEmail(normalized)) return { ok: false, error: "bad-email" };
   if (!validPassword(password)) return { ok: false, error: "bad-password" };
@@ -146,6 +148,8 @@ export async function registerUser(store, { email, password, now = new Date() } 
     resetTokenHash: null,
     resetTokenExpiresAt: null,
     onceDiagnosesAvailable: 0,
+    // 注册来源（首次触达）只在建号时写一次，见 source.mjs。
+    ...(source ? { source } : {}),
   };
   const created = await store.createUser(user);
   if (!created) return { ok: false, error: "email-taken" };
@@ -281,7 +285,7 @@ export async function verifySmsCode(store, { phone, purpose = "login", code, now
   return { ok: true, phone: normalized };
 }
 
-export async function loginWithPhone(store, { phone, code, now = new Date() } = {}) {
+export async function loginWithPhone(store, { phone, code, source = null, now = new Date() } = {}) {
   const verified = await verifySmsCode(store, { phone, purpose: "login", code, now });
   if (!verified.ok) return verified;
   let user = await store.getUserByPhone(verified.phone);
@@ -300,6 +304,7 @@ export async function loginWithPhone(store, { phone, code, now = new Date() } = 
       resetTokenHash: null,
       resetTokenExpiresAt: null,
       onceDiagnosesAvailable: 0,
+      ...(source ? { source } : {}),
     };
     const inserted = await store.createUser(user);
     if (inserted) created = true;

@@ -18,6 +18,16 @@ import {
   verifyEmailToken,
 } from "./auth.mjs";
 import { createMailSender, mailOrigin } from "./mail.mjs";
+import {
+  bindGoogle,
+  clearGoogleStateCookie,
+  googleCallbackIdentity,
+  googleConfigured,
+  googleStart,
+  loginWithGoogle,
+  unbindGoogle,
+} from "./google-auth.mjs";
+import { aggregateSources, sourceFromRequest, sourcesCsv } from "./source.mjs";
 import { createSmsSender } from "./sms.mjs";
 import {
   adminTokenOk,
@@ -127,7 +137,9 @@ export function createAccountRoutes({
         lang,
         mode: bare === "/register" ? "register" : "login",
         tab: url.searchParams.get("tab") === "phone" ? "phone" : "email",
+        error: String(url.searchParams.get("error") || "").slice(0, 60),
         next: safeNext(url.searchParams.get("next"), ""),
+        google: googleConfigured(env),
       }), htmlHeaders());
       return true;
     }
@@ -147,6 +159,14 @@ export function createAccountRoutes({
       const verifyNotice = url.searchParams.get("verify") === "sent"
         ? (lang === "en" ? "Verification email sent. Open the link in it within 24 hours." : "验证邮件已发送，24 小时内打开邮件里的链接完成验证。")
         : "";
+      const googleNotice = url.searchParams.get("google") === "bound"
+        ? (lang === "en" ? "Google account bound. You can now sign in with Google." : "Google 账号已绑定，以后可以用它登录。")
+        : url.searchParams.get("google") === "unbound"
+          ? (lang === "en" ? "Google account unbound." : "Google 账号已解绑。")
+          : "";
+      const googleError = String(url.searchParams.get("error") || "").startsWith("google-")
+        ? String(url.searchParams.get("error")).slice(0, 60)
+        : "";
       const notice = checkout === "success"
         ? (lang === "en" ? "Payment submitted. The plan opens once the payment callback confirms it — refresh in a moment." : "付款已提交。支付回调确认后档位自动开通，稍等一下刷新本页。")
         : checkout === "cancel"
@@ -159,7 +179,9 @@ export function createAccountRoutes({
         orders,
         payment: paymentStatus(env),
         mail: { configured: mail.configured },
-        notice: notice || phoneNotice || verifyNotice,
+        google: googleConfigured(env),
+        notice: notice || phoneNotice || verifyNotice || googleNotice
+          || (googleError ? (lang === "en" ? "That Google action did not work. See the Google section below." : "这次 Google 操作没有成功，看下面 Google 登录一节的说明。") : ""),
       }), htmlHeaders());
       return true;
     }
@@ -174,14 +196,14 @@ export function createAccountRoutes({
       const mode = path.endsWith("/register") ? "register" : "login";
       if (rateLimited(req, mode)) {
         if (wantsJson(req)) jsonSend(res, 429, { ok: false, error: "rate-limit" });
-        else send(res, 429, renderAuthPage({ lang, mode, error: "rate-limit" }), htmlHeaders());
+        else send(res, 429, renderAuthPage({ lang, mode, error: "rate-limit", google: googleConfigured(env) }), htmlHeaders());
         return true;
       }
       let result;
       let token = "";
       let verification = null;
       if (mode === "register") {
-        result = await registerUser(store, { email: payload.email, password: payload.password });
+        result = await registerUser(store, { email: payload.email, password: payload.password, source: sourceFromRequest(req, "/register") });
         if (result.ok) {
           token = (await createSession(store, result.user.id)).token;
           // 注册后自动发一封验证邮件；没配邮件或发送失败都不阻断注册，
@@ -199,7 +221,7 @@ export function createAccountRoutes({
       }
       if (!result.ok) {
         if (wantsJson(req)) jsonSend(res, mode === "register" ? 400 : 401, { ok: false, error: result.error });
-        else send(res, mode === "register" ? 400 : 401, renderAuthPage({ lang, mode, error: result.error }), htmlHeaders());
+        else send(res, mode === "register" ? 400 : 401, renderAuthPage({ lang, mode, error: result.error, google: googleConfigured(env) }), htmlHeaders());
         return true;
       }
       const cookie = sessionCookie(token, { req, env });
@@ -458,13 +480,13 @@ export function createAccountRoutes({
       const lang = langOf(payload, path);
       if (rateLimited(req, "phone-login")) {
         if (wantsJson(req)) jsonSend(res, 429, { ok: false, error: "rate-limit" });
-        else send(res, 429, renderAuthPage({ lang, mode: "login", tab: "phone", error: "rate-limit" }), htmlHeaders());
+        else send(res, 429, renderAuthPage({ lang, mode: "login", tab: "phone", error: "rate-limit", google: googleConfigured(env) }), htmlHeaders());
         return true;
       }
-      const result = await loginWithPhone(store, { phone: payload.phone, code: payload.code });
+      const result = await loginWithPhone(store, { phone: payload.phone, code: payload.code, source: sourceFromRequest(req, "/register") });
       if (!result.ok) {
         if (wantsJson(req)) jsonSend(res, 401, { ok: false, error: result.error });
-        else send(res, 401, renderAuthPage({ lang, mode: "login", tab: "phone", error: result.error, next: safeNext(payload.next, "") }), htmlHeaders());
+        else send(res, 401, renderAuthPage({ lang, mode: "login", tab: "phone", error: result.error, next: safeNext(payload.next, ""), google: googleConfigured(env) }), htmlHeaders());
         return true;
       }
       const cookie = sessionCookie(result.token, { req, env });
@@ -497,6 +519,131 @@ export function createAccountRoutes({
       }
       if (wantsJson(req)) jsonSend(res, 200, { ok: true, user: publicUser(result.user) });
       else redirect(res, `${lang === "en" ? "/en/account" : "/account"}?phone=bound`);
+      return true;
+    }
+
+
+    if (req.method === "GET" && bare === "/auth/google/start") {
+      const lang = en ? "en" : "zh";
+      const purpose = url.searchParams.get("purpose") === "bind" ? "bind" : "login";
+      if (purpose === "bind" && !(await sessionUser(store, req))) {
+        redirect(res, `${lang === "en" ? "/en/login" : "/login"}?next=${encodeURIComponent(lang === "en" ? "/en/account" : "/account")}`);
+        return true;
+      }
+      if (rateLimited(req, "google-start")) {
+        send(res, 429, renderAuthPage({ lang, mode: "login", error: "rate-limit", google: googleConfigured(env) }), htmlHeaders());
+        return true;
+      }
+      const started = googleStart({
+        env,
+        req,
+        lang,
+        purpose,
+        next: safeNext(url.searchParams.get("next"), lang === "en" ? "/en/account" : "/account"),
+      });
+      if (!started.ok) {
+        // 未配置：人话降级，不假装可用；原邮箱/手机号登录照常。
+        send(res, 503, renderAuthPage({ lang, mode: "login", error: "google-not-configured", google: false }), htmlHeaders());
+        return true;
+      }
+      redirect(res, started.location, { "Set-Cookie": started.cookie });
+      return true;
+    }
+
+    if (req.method === "GET" && path === "/auth/google/callback") {
+      if (rateLimited(req, "google-callback")) {
+        send(res, 429, renderAuthPage({ lang: "zh", mode: "login", error: "rate-limit", google: googleConfigured(env) }), htmlHeaders());
+        return true;
+      }
+      const identity = await googleCallbackIdentity({
+        env,
+        req,
+        fetchImpl,
+        query: {
+          code: url.searchParams.get("code") || "",
+          state: url.searchParams.get("state") || "",
+          error: url.searchParams.get("error") || "",
+        },
+      });
+      const lang = identity.lang === "en" ? "en" : "zh";
+      const clearCookie = clearGoogleStateCookie({ req, env });
+      const loginHref = `${lang === "en" ? "/en/login" : "/login"}?error=${encodeURIComponent(identity.ok ? "google-failed" : identity.error)}`;
+      if (!identity.ok) {
+        redirect(res, identity.purpose === "bind"
+          ? `${lang === "en" ? "/en/account" : "/account"}?error=${encodeURIComponent(identity.error)}`
+          : loginHref, { "Set-Cookie": clearCookie });
+        return true;
+      }
+      if (identity.purpose === "bind") {
+        const user = await sessionUser(store, req);
+        if (!user) {
+          redirect(res, loginHref, { "Set-Cookie": clearCookie });
+          return true;
+        }
+        const bound = await bindGoogle(store, user, identity);
+        redirect(res, bound.ok
+          ? `${lang === "en" ? "/en/account" : "/account"}?google=bound`
+          : `${lang === "en" ? "/en/account" : "/account"}?error=${encodeURIComponent(bound.error)}`,
+        { "Set-Cookie": clearCookie });
+        return true;
+      }
+      const result = await loginWithGoogle(store, {
+        ...identity,
+        source: sourceFromRequest(req, "/register"),
+      });
+      if (!result.ok) {
+        redirect(res, `${lang === "en" ? "/en/login" : "/login"}?error=${encodeURIComponent(result.error)}`,
+          { "Set-Cookie": clearCookie });
+        return true;
+      }
+      redirect(res, safeNext(identity.next, lang === "en" ? "/en/account" : "/account"), {
+        "Set-Cookie": [clearCookie, sessionCookie(result.token, { req, env })],
+      });
+      return true;
+    }
+
+    if (req.method === "POST" && path === "/api/auth/google/unbind") {
+      if (!sameOrigin(req)) {
+        jsonSend(res, 400, { ok: false, error: "origin" });
+        return true;
+      }
+      const { payload } = await readPayload(req);
+      const lang = langOf(payload, path);
+      const user = await requireUser(req, res, lang);
+      if (!user) return true;
+      const result = await unbindGoogle(store, user);
+      if (wantsJson(req)) {
+        jsonSend(res, result.ok ? 200 : result.status || 400, result.ok
+          ? { ok: true, user: publicUser(result.user) }
+          : { ok: false, error: result.error });
+      } else {
+        redirect(res, result.ok
+          ? `${lang === "en" ? "/en/account" : "/account"}?google=unbound`
+          : `${lang === "en" ? "/en/account" : "/account"}?error=${encodeURIComponent(result.error)}`);
+      }
+      return true;
+    }
+
+    if (req.method === "GET" && (path === "/api/admin/sources" || path === "/api/admin/sources.csv")) {
+      const given = String(req.headers["x-admin-token"] || req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
+      if (!adminTokenOk(given, env)) {
+        jsonSend(res, 401, { ok: false, error: "unauthorized" });
+        return true;
+      }
+      // 只出聚合计数，不返回邮箱/手机号/用户明细。
+      const aggregate = aggregateSources(await store.listUsers(), {
+        from: String(url.searchParams.get("from") || ""),
+        to: String(url.searchParams.get("to") || ""),
+      });
+      if (path.endsWith(".csv")) {
+        send(res, 200, sourcesCsv(aggregate), {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": 'attachment; filename="chengjian-sources.csv"',
+          "Cache-Control": "no-store",
+        });
+      } else {
+        jsonSend(res, 200, { ok: true, ...aggregate });
+      }
       return true;
     }
 

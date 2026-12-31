@@ -353,8 +353,11 @@ export function mentionReport(mention) {
       : engine.status === "not-mentioned"
         ? (labels.notMentioned || "这次没提到")
         : (labels.notTested || "未测");
+    // Every not-tested engine shows its own plain-language reason
+    // (timeout / error / not configured / limit), labelled as such
+    // so it cannot be mistaken for "not mentioned".
     const detail = engine.status === "not-tested"
-      ? `<p>${esc(engine.reasonText || "")}</p>`
+      ? `<p class="mention-reason" data-reason="${esc(engine.reason || "error")}">${esc(labels.notTestedReason || "未测原因")}：${esc(engine.reasonText || labels.notTested || "未测")}</p>`
       : `${engine.excerpt ? `<p>${esc(labels.excerpt || "")}：<q>${esc(engine.excerpt)}</q></p>` : ""}${engine.preview ? `<details><summary>${esc(labels.preview || "")}</summary><pre>${esc(engine.preview)}</pre></details>` : ""}`;
     return `<li data-engine="${esc(engine.id)}" data-status="${esc(engine.status)}">
       <strong>${esc(engine.name)}</strong>${engine.model ? ` <span class="mention-model">${esc(engine.model)}</span>` : ""} · <span class="mention-state">${esc(state)}</span>
@@ -368,6 +371,7 @@ export function mentionReport(mention) {
     <h3>${esc(labels.title || "AI 有没有提到你的品牌")}</h3>
     <p class="reminder">${esc(mention.methodNote || "")}</p>
     <p>${esc(labels.question || "")}：<q>${esc(mention.question || "")}</q></p>
+    ${mention.questionNote ? `<p class="reminder">${esc(mention.questionNote)}</p>` : ""}
     <p>${esc(labels.askedAt || "")}：${esc(mention.askedAt || "")}</p>
     ${register}
     <ul class="mention-list">${rows}</ul>

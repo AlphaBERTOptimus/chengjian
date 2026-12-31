@@ -38,18 +38,76 @@ function stripBrand(text, brand) {
   return value.split(brand).join("").replace(/\s+/g, " ").trim();
 }
 
+const GENERIC_PAGE_WORDS = new Set([
+  "首页", "主页", "官网", "官方网站", "欢迎", "欢迎来到", "home", "homepage",
+  "official site", "official website", "welcome", "index",
+]);
+
+function cleanCategoryPiece(value, brand) {
+  let piece = stripBrand(String(value || "").replace(/\s+/g, " "), brand)
+    .replace(/^[\s\-–—|_·:：,，。.!！?？/\\()（）【】\[\]]+|[\s\-–—|_·:：,，。.!！?？/\\()（）【】\[\]]+$/g, "")
+    .trim();
+  // Drop trailing site furniture ("…官网", "… official site").
+  piece = piece.replace(/(官方网站|官网|首页|主页|official (?:web)?site|homepage)$/i, "").trim();
+  if (piece.length < 4) return "";
+  if (GENERIC_PAGE_WORDS.has(piece.toLowerCase())) return "";
+  return piece.slice(0, 60);
+}
+
+/**
+ * Infer a plain category phrase from the fetched page itself, for
+ * users who left the business description blank. Category fallback
+ * was chosen over requiring a description: it adds no friction to
+ * the free check, and the result discloses that the question was
+ * inferred from the page so the user can refine it. Preference:
+ * meta description (written to describe the business), then the
+ * most informative title segment, then the first h1. The brand
+ * name is stripped so the question never names the brand.
+ * Returns "" when the page says nothing usable.
+ */
+export function inferPageCategory({ title = "", metaDescription = "", h1s = [] } = {}, brand = "") {
+  const meta = String(metaDescription || "").replace(/\s+/g, " ").trim();
+  if (meta) {
+    const firstClause = meta.split(/[。；;.!！?？\n]/)[0];
+    const piece = cleanCategoryPiece(firstClause, brand) || cleanCategoryPiece(meta, brand);
+    if (piece) return piece;
+  }
+  const segments = String(title || "")
+    .split(/\s*(?:\||-|–|—|_|·|:|：|\/)\s*/)
+    .map((segment) => cleanCategoryPiece(segment, brand))
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  if (segments.length) return segments[0];
+  for (const h1 of h1s || []) {
+    const piece = cleanCategoryPiece(h1, brand);
+    if (piece) return piece;
+  }
+  return "";
+}
+
 /**
  * The one question asked to every engine: the user's first buyer
  * question when they gave one, otherwise a general buyer template
- * built from the audience/description they typed. The template does
- * not invent facts about the customer and does not name the brand.
+ * built from the audience/description they typed. When they typed
+ * neither, pageCategory (inferred from their own page, see
+ * inferPageCategory) fills the template instead of asking about a
+ * generic "reliable supplier" unrelated to their business. The
+ * template does not invent facts about the customer and does not
+ * name the brand.
  */
-export function freeSampleQuestion({ brand = "", description = "", audience = "", questions = [], lang = "zh" } = {}) {
+export function freeSampleQuestion({ brand = "", description = "", audience = "", questions = [], lang = "zh", pageCategory = "" } = {}) {
   const typed = (questions || []).map((item) => String(item || "").trim()).filter(Boolean)[0];
   if (typed) return { question: typed.slice(0, LIMITS.questionMax), source: "user" };
   const en = lang === "en";
   const who = stripBrand(audience, brand).slice(0, 60);
   const what = stripBrand(description, brand).slice(0, 80);
+  const category = !who && !what ? cleanCategoryPiece(pageCategory, brand) : "";
+  if (category) {
+    const question = en
+      ? `I am looking for a supplier or provider like this: ${category}. Which brands are worth considering? Please recommend a few and say why.`
+      : `我想找这样的供应商或服务商：${category}。哪些品牌值得考虑？请推荐几家，并说明理由。`;
+    return { question: question.slice(0, 240), source: "page" };
+  }
   let question;
   if (en) {
     if (who && what) question = `I am ${who}. I am looking for a supplier for this: ${what}. Which brands are worth considering? Please recommend a few and say why.`;
@@ -106,11 +164,19 @@ function notTestedRow(id, lang, reason, model = "") {
   };
 }
 
+function questionNote(lang, questionSource) {
+  if (questionSource !== "page") return "";
+  return lang === "en"
+    ? "You did not fill in a business description, so this question was inferred from your page title and summary. Fill in a description and the question will match your business more closely."
+    : "你没填业务描述，这个问题是我们从你的页面标题和简介推断出品类后生成的。填上业务描述，问题会更贴合你的生意。";
+}
+
 function baseResult({ brand, question, questionSource, lang, askedAt }) {
   return {
     brand,
     question,
     questionSource,
+    questionNote: questionNote(lang, questionSource),
     askedAt,
     asksPerEngine: 1,
     collection: "memory",

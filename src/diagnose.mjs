@@ -112,6 +112,7 @@ export async function crawlSite(rawUrl, deps = {}) {
       dnsTimeoutMs: Math.min(LIMITS.dnsTimeoutMs, Math.max(1, timeLeft())),
     });
   } catch (err) {
+    deps.onHome?.(null);
     return { fatal: err.code || "bad-url", pages, timings, crawlMs: Date.now() - started };
   }
   timings.push({ role: "dns", ms: Date.now() - started });
@@ -206,9 +207,28 @@ export async function crawlSite(rawUrl, deps = {}) {
   } else {
     home = await grab("home", homeTarget.href, { maxBytes: LIMITS.maxHtmlBytes, allow: allowPage });
     if (home.error && !home.status) {
+      deps.onHome?.(null);
       return { fatal: home.error, pages, timings, crawlMs: Date.now() - started };
     }
   }
+  // Hand the homepage's own words to the caller as soon as they are
+  // in, before the sitemap/llms/extra fetches: the free-check AI
+  // sampling uses them to infer a category when the user left the
+  // business description blank, without serializing the whole
+  // crawl ahead of sampling. Null when the page could not be read.
+  let homeExtracted = null;
+  if (home.status === 200 && home.body && !home.truncated && !home.encodingUnsupported && looksLikeHtml(home.contentType, home.body)) {
+    try {
+      homeExtracted = extractHtml(home.body, home.finalUrl || homeTarget.href);
+    } catch {
+      homeExtracted = null;
+    }
+  }
+  deps.onHome?.(homeExtracted ? {
+    title: homeExtracted.title || "",
+    metaDescription: homeExtracted.meta?.content || "",
+    h1s: (homeExtracted.h1s || []).map((item) => item.text).filter(Boolean),
+  } : null);
   pages.push({
     role: "home",
     url: home.finalUrl || homeTarget.href,
@@ -277,7 +297,7 @@ export async function crawlSite(rawUrl, deps = {}) {
   async function loadExtra() {
     const htmlReady = home.status === 200 && home.body && !home.truncated && !home.encodingUnsupported && looksLikeHtml(home.contentType, home.body);
     if (!htmlReady || finalRobots.uncertain) return null;
-    const extracted = extractHtml(home.body, finalUrl);
+    const extracted = homeExtracted || extractHtml(home.body, finalUrl);
     const extraUrl = pickExtraPath(extracted.links, finalUrl);
     if (!extraUrl || !isAllowed(finalRobots, USER_AGENT, new URL(extraUrl).pathname || "/")) return null;
     const extra = await grab("extra", extraUrl, { maxBytes: LIMITS.maxHtmlBytes, allow: allowPage });

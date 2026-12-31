@@ -8,7 +8,7 @@ import { diagnose, normalizeInput } from "./diagnose.mjs";
 import { clientIp, takeSlot } from "./rate-limit.mjs";
 import { enabledProviders, normalizeMonitorInput, publicProviders, reserveMonitor, runMonitor } from "./monitor.mjs";
 import { normalizeGeoInput, runGeo } from "./geo.mjs";
-import { freeSampleQuestion, mentionTestedCount, planFreeSample, runFreeSample, untestedMention } from "./free-sample.mjs";
+import { freeSampleQuestion, inferPageCategory, mentionTestedCount, planFreeSample, runFreeSample, untestedMention } from "./free-sample.mjs";
 import { enabledCitationProviders, normalizeCitationInput, publicCitationProviders, runCitations } from "./citations.mjs";
 import { normalizePromptInput, runPrompts } from "./prompts.mjs";
 import { normalizeIntentInput, runIntent } from "./intent.mjs";
@@ -550,30 +550,53 @@ const server = createServer(async (req, res) => {
         return;
       }
       const checkStarted = Date.now();
-      const { question, source: questionSource } = freeSampleQuestion(input);
       const providers = enabledProviders(process.env);
       const plan = await planFreeSample({ ip: clientIp(req), providers, dailyCap: dailyCap(), store: watchStore });
       let crawlTiming = { crawlMs: 0, reportMs: 0, grabs: [] };
+      // No description, audience, or typed question: infer the
+      // category from the fetched page instead of asking about a
+      // generic supplier. Sampling then waits only for the homepage
+      // words (onHome, capped), not the whole crawl; with a
+      // description it starts immediately, in parallel as before.
+      const needsPageCategory = !input.description && !input.audience && !(input.questions || []).length;
+      let resolveHome;
+      const homeWords = needsPageCategory
+        ? Promise.race([
+          new Promise((resolve) => { resolveHome = resolve; }),
+          new Promise((resolve) => { setTimeout(() => resolve(null), LIMITS.fetchTimeoutMs); }),
+        ])
+        : Promise.resolve(null);
       const diagnosePromise = diagnose(input, {
         requireBrand: true,
         onTiming: (timing) => { crawlTiming = timing; },
+        onHome: (words) => { resolveHome?.(words); },
       });
       const sampleStarted = Date.now();
-      const samplePromise = (plan.mode === "run"
-        ? runFreeSample({ brand: input.brand, question, questionSource, lang: input.lang, providers })
-        : Promise.resolve(untestedMention({
-          brand: input.brand,
-          question,
-          questionSource,
-          lang: input.lang,
-          reason: plan.mode,
-        }))).catch(() => untestedMention({
-          brand: input.brand,
-          question,
-          questionSource,
-          lang: input.lang,
-          reason: "error",
-        }));
+      const samplePromise = (async () => {
+        const pageCategory = needsPageCategory
+          ? inferPageCategory((await homeWords) || {}, input.brand)
+          : "";
+        const { question, source: questionSource } = freeSampleQuestion({ ...input, pageCategory });
+        try {
+          return plan.mode === "run"
+            ? await runFreeSample({ brand: input.brand, question, questionSource, lang: input.lang, providers })
+            : untestedMention({
+              brand: input.brand,
+              question,
+              questionSource,
+              lang: input.lang,
+              reason: plan.mode,
+            });
+        } catch {
+          return untestedMention({
+            brand: input.brand,
+            question,
+            questionSource,
+            lang: input.lang,
+            reason: "error",
+          });
+        }
+      })();
       // Page crawl and AI sampling run in parallel; total time is
       // the slower of the two, not the sum.
       let sampleMs = 0;

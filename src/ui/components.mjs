@@ -412,6 +412,7 @@ export function reportView(model) {
     ${model.title ? `<h2>${esc(model.title)}</h2>` : ""}
     <p class="export-row"><button type="button" class="btn btn-secondary" data-export>${esc(labels.export || "导出本页报告")}</button></p>
     ${intro}
+    ${model.shareUrl ? `<p class="share-row" data-component="share-report"><button type="button" class="btn btn-secondary" data-copy-link="${esc(model.shareUrl)}">${esc(model.shareLabel || "复制分享链接")}</button> <a href="${esc(model.shareUrl)}">${esc(model.shareOpenLabel || "打开分享页")}</a> <span data-copy-note aria-live="polite"></span></p>` : ""}
     ${mentionReport(model.mention)}
     ${model.mention ? `<h3 class="page-check-title">${esc(model.mention.labels?.pageTitle || labels.pageTitle || "页面检查")}</h3>` : ""}
     ${scorePanel(model.score)}

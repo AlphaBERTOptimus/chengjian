@@ -1103,3 +1103,11 @@ body.has-sticky { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .billing-toggle button{border:1px solid var(--line);background:var(--surface,#fff);color:inherit;padding:.45rem 1rem;border-radius:999px;cursor:pointer;font:inherit}
 .billing-toggle button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 
+
+.buyer-answer{font-size:1.15rem;line-height:1.7}
+.buyer-cta{border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin:1.6rem 0;background:#fff}
+.buyer-cta .btn{margin-right:.5rem}
+.buyer-related ul,.buyer-index{padding-left:1.1rem}
+.buyer-index li{margin:.7rem 0}
+.buyer-index p{margin:.2rem 0;color:var(--muted)}
+.share-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}

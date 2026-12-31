@@ -282,6 +282,20 @@ document.addEventListener("click", (event) => {
     URL.revokeObjectURL(url);
     return;
   }
+  const shareBtn = event.target.closest("[data-copy-link]");
+  if (shareBtn) {
+    const value = shareBtn.getAttribute("data-copy-link") || "";
+    const note = shareBtn.closest("[data-component]")?.querySelector("[data-copy-note]") || shareBtn.parentElement?.querySelector("[data-copy-note]");
+    const finish = () => { if (note) note.textContent = "链接已复制，发到微信或朋友圈就能分享"; shareBtn.textContent = "已复制"; };
+    if (navigator.share) {
+      navigator.share({ title: document.title, url: value }).then(finish).catch(() => {
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value).then(finish).catch(() => copyFallback(value, finish));
+        else copyFallback(value, finish);
+      });
+    } else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value).then(finish).catch(() => copyFallback(value, finish));
+    else copyFallback(value, finish);
+    return;
+  }
   const copyBtn = event.target.closest("[data-copy], [data-copy-text]");
   if (!copyBtn) return;
   const value = copyBtn.getAttribute("data-copy-text") || copyBtn.closest(".copy-block")?.querySelector("pre")?.textContent || "";

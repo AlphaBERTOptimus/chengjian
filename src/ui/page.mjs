@@ -326,7 +326,7 @@ function finalCta(lang, prefix = "") {
   const zh = lang !== "en";
   return `<section class="final-cta"><div class="wrap final-cta__inner">
     <h2>${zh ? "先免费测一次，你的页面能不能被 AI 读懂" : "Check free first: can AI read and understand your page?"}</h2>
-    <p>${zh ? "免费检测不用注册，约 1 分钟出结果：查页面能不能被 AI 读懂、先改哪一句，并向 DeepSeek、豆包、通义千问、智谱 GLM 各问一次看有没有提到你的品牌（没问成的标未测）。想持续看提及变化，再建监测项目。" : "The free check needs no account and takes about a minute: it checks whether AI can read and understand your page and which sentence to change first, and asks DeepSeek, Doubao, Qwen, and GLM once each whether they mention your brand (an engine that could not be asked is marked not tested). Set up monitoring to track mentions over time."}</p>
+    <p>${zh ? "免费检测不用注册，约 30 秒出结果，只查页面能不能被 AI 读懂、先改哪一句，不查 AI 有没有提到你的品牌。想持续看提及变化，再建监测项目。" : "The free check needs no account and takes about 30 seconds. It only checks whether AI can read and understand your page and which sentence to change first; it does not check whether AIs mention your brand. Set up monitoring to track mentions over time."}</p>
     <p class="final-cta__actions"><a class="btn btn-primary" href="${prefix}/#diagnose">${zh ? "免费检测我的网站" : "Check my site free"}</a><a class="btn btn-secondary" href="${prefix}/case/bank">${zh ? "先看真实案例" : "See the real case first"}</a></p>
   </div></section>`;
 }
@@ -366,7 +366,7 @@ function pricingPage(text, lang) {
   return `<section class="wrap section pricing-page">
     <p class="kicker">${zh ? "定价" : "Pricing"}</p>
     <h1>${zh ? "先免费测一次，再决定要不要持续监测" : "Check free first, then decide on monitoring"}</h1>
-    <p>${zh ? "免费检测不用注册，约 1 分钟。建监测项目需要先免费注册，新项目先试用 7 天。" : "The free check needs no account and takes about a minute. Monitoring projects need a free account and start with a 7-day trial."}</p>
+    <p>${zh ? "免费检测不用注册，约 30 秒。建监测项目需要先免费注册，新项目先试用 7 天。" : "The free check needs no account and takes about 30 seconds. Monitoring projects need a free account and start with a 7-day trial."}</p>
     <div class="billing-toggle" role="group" aria-label="${zh ? "付费周期" : "Billing period"}">
       <button type="button" data-billing="monthly" aria-pressed="true">${zh ? "月付" : "Monthly"}</button>
       <button type="button" data-billing="annual" aria-pressed="false">${zh ? "年付（省 15%）" : "Yearly (save 15%)"}</button>
@@ -1322,6 +1322,7 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
     [zh ? "外贸公司 GEO 入门" : "GEO for an exporting company", `${prefix}/guide`],
     [zh ? "常见问题" : "Questions", `${prefix}/faq`],
     [zh ? "一次报告，和一块数字盘" : "One report, or a board of numbers", `${prefix}/compare`],
+    ...(zh ? [["老板常问的 GEO 问题", "/questions"]] : []),
   ];
   const list = (items) => `<ul class="footer-links">${items.map(([label, href]) => `<li><a href="${escapeText(href)}">${escapeText(label)}</a></li>`).join("")}</ul>`;
   return `<footer class="site-footer">

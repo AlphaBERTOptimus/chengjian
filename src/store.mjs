@@ -30,6 +30,7 @@ function empty() {
     smsCodes: [],
     mailSends: [],
     leads: [],
+    freeSamples: [],
   };
 }
 
@@ -299,6 +300,22 @@ export function createFileStore(file) {
     async listLeads() {
       return [...read().leads].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     },
+    // --- 免费采样每日计数（按 IP 桶+上海日；落盘，重启不清零）---
+    async freeSampleUsed(key, day) {
+      const row = read().freeSamples.find((item) => item.key === key && item.day === day);
+      return row ? row.count : 0;
+    },
+    async takeFreeSample(key, day, limit) {
+      return run((data) => {
+        data.freeSamples = data.freeSamples.filter((item) => item.day >= day - 7);
+        let row = data.freeSamples.find((item) => item.key === key && item.day === day);
+        if (!row) { row = { key, day, count: 0 }; data.freeSamples.push(row); }
+        if (row.count >= limit) { write(data); return { ok: false, used: row.count }; }
+        row.count += 1;
+        write(data);
+        return { ok: true, used: row.count };
+      });
+    },
     async deleteWebhookEvent(provider, eventId) {
       return run((data) => {
         data.webhookEvents = data.webhookEvents.filter(
@@ -395,6 +412,12 @@ CREATE TABLE IF NOT EXISTS cj_leads (
   body jsonb NOT NULL
 );
 CREATE INDEX IF NOT EXISTS cj_leads_created_idx ON cj_leads (created_at DESC);
+CREATE TABLE IF NOT EXISTS cj_free_samples (
+  key text NOT NULL,
+  day integer NOT NULL,
+  count integer NOT NULL DEFAULT 0,
+  PRIMARY KEY (key, day)
+);
 CREATE TABLE IF NOT EXISTS cj_webhook_events (
   provider text NOT NULL,
   event_id text NOT NULL,
@@ -676,6 +699,23 @@ export async function createPgStore(databaseUrl) {
     async listLeads() {
       const result = await pool.query("SELECT body FROM cj_leads ORDER BY created_at DESC LIMIT 500");
       return result.rows.map((row) => row.body);
+    },
+    // --- 免费采样每日计数（原子自增，重启/多实例不清零不超发）---
+    async freeSampleUsed(key, day) {
+      const result = await pool.query(
+        "SELECT count FROM cj_free_samples WHERE key = $1 AND day = $2", [key, day]);
+      return result.rows[0]?.count || 0;
+    },
+    async takeFreeSample(key, day, limit) {
+      const result = await pool.query(
+        `INSERT INTO cj_free_samples (key, day, count) VALUES ($1, $2, 1)
+         ON CONFLICT (key, day) DO UPDATE SET count = cj_free_samples.count + 1
+         WHERE cj_free_samples.count < $3
+         RETURNING count`,
+        [key, day, limit],
+      );
+      if (result.rows[0]) return { ok: true, used: result.rows[0].count };
+      return { ok: false, used: await this.freeSampleUsed(key, day) };
     },
     async deleteWebhookEvent(provider, eventId) {
       await pool.query(

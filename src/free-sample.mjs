@@ -19,7 +19,7 @@
  */
 import { LIMITS } from "./limits.mjs";
 import { analyze, CATALOG, enabledProviders, postChatCompletion, reserveMonitor } from "./monitor.mjs";
-import { peekFreeSampleSlot, takeFreeSampleSlot } from "./rate-limit.mjs";
+import { normalizeIpKey, peekFreeSampleSlot, sampleDay, takeFreeSampleSlot } from "./rate-limit.mjs";
 import { copy } from "./ui/copy.mjs";
 
 export const FREE_SAMPLE_ENGINES = ["deepseek", "doubao", "qwen", "glm"];
@@ -147,21 +147,48 @@ export function untestedMention({ brand, question, questionSource, lang = "zh", 
 
 /**
  * Decide whether sampling may run for this IP, and reserve the quota.
- * Synchronous on purpose: peek, daily-budget reserve, and taking the
- * daily slot happen atomically, so a refused run consumes nothing.
- * Sampling counts toward the shared daily call budget
- * (reserveMonitor); the page check itself is not counted here.
+ * Order matters so a refused run consumes nothing: peek the daily
+ * count, reserve the shared call budget, then take the daily slot.
+ * The daily count persists through the store when one is given:
+ * memory-only counting reset on every Render restart/spin-down,
+ * which made the 3/day limit unenforceable. The store take is
+ * atomic, so concurrent requests cannot overshoot the limit; if
+ * the store is unreachable we fall back to the in-memory bucket
+ * rather than sampling uncounted. Sampling also counts toward the
+ * shared daily call budget (reserveMonitor); the page check itself
+ * is not counted here, and an unconfigured engine set never deducts.
  */
-export function planFreeSample({ ip, providers = [], now = Date.now(), dailyCap = 5000 }) {
+export async function planFreeSample({ ip, providers = [], now = Date.now(), dailyCap = 5000, store = null }) {
   const configured = FREE_SAMPLE_ENGINES
     .map((id) => providers.find((item) => item.id === id))
     .filter(Boolean);
   if (!configured.length) return { mode: "not-configured", configured };
-  const peek = peekFreeSampleSlot(ip, now);
-  if (!peek.ok) return { mode: "rate-limited", configured, retryAfterSeconds: peek.retryAfterSeconds };
-  const budget = reserveMonitor({ ip, tool: "free-check", calls: configured.length, now, dailyCap });
+  const key = normalizeIpKey(ip);
+  const day = sampleDay(now);
+  const limit = LIMITS.freeSamplePerDay;
+  let persistent = Boolean(store?.takeFreeSample && store?.freeSampleUsed);
+  if (persistent) {
+    try {
+      if ((await store.freeSampleUsed(key, day)) >= limit) {
+        return { mode: "rate-limited", configured, retryAfterSeconds: peekFreeSampleSlot(key, now).retryAfterSeconds };
+      }
+    } catch { persistent = false; }
+  }
+  if (!persistent) {
+    const peek = peekFreeSampleSlot(key, now);
+    if (!peek.ok) return { mode: "rate-limited", configured, retryAfterSeconds: peek.retryAfterSeconds };
+  }
+  const budget = reserveMonitor({ ip: key, tool: "free-check", calls: configured.length, now, dailyCap });
   if (!budget.ok) return { mode: budget.error === "budget" ? "budget" : "rate-limited", configured };
-  takeFreeSampleSlot(ip, now);
+  if (persistent) {
+    try {
+      const taken = await store.takeFreeSample(key, day, limit);
+      if (!taken.ok) return { mode: "rate-limited", configured, retryAfterSeconds: peekFreeSampleSlot(key, now).retryAfterSeconds };
+      return { mode: "run", configured };
+    } catch { /* fall through to the memory bucket */ }
+  }
+  const taken = takeFreeSampleSlot(key, now);
+  if (!taken.ok) return { mode: "rate-limited", configured, retryAfterSeconds: taken.retryAfterSeconds };
   return { mode: "run", configured };
 }
 
@@ -176,7 +203,7 @@ async function askOne(provider, { brand, question, lang, fetchImpl, timeoutMs, d
       provider: pinned,
       messages: [{ role: "user", content: question }],
       fetchImpl,
-      maxTokens: 400,
+      maxTokens: 800,
       timeoutMs,
       // Per-engine hard cap as well as the overall deadline, so a
       // retry inside postChatCompletion cannot stretch one engine

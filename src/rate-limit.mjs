@@ -1,7 +1,9 @@
 import { LIMITS } from "./limits.mjs";
 
 /**
- * In-memory only: IP string to timestamps. No URLs and no page content. Lost on restart.
+ * In-memory buckets: IP key to timestamps. No URLs and no page content. Lost on restart;
+ * the free-sample daily count additionally persists through the store (see free-sample.mjs)
+ * because Render restarts/spin-downs would otherwise reset the 3/day quota.
  *
  * Render sits behind Cloudflare and does not document a single X-Forwarded-For
  * rule that is safe to trust. A 2021 Render note says the first address is the
@@ -21,16 +23,45 @@ function firstHeader(req, name) {
   return value.split(",")[0].trim().slice(0, 80);
 }
 
+/**
+ * Bucket key for an address. IPv6 clients rotate the host part
+ * (privacy addresses), so the whole /64 shares one bucket; an
+ * IPv4-mapped IPv6 address buckets with the plain IPv4 form.
+ * Without this, one client presenting a fresh host address per
+ * request never accumulates against any per-IP limit.
+ */
+export function normalizeIpKey(ip) {
+  let value = String(ip || "unknown").trim().toLowerCase();
+  if (value.startsWith("[") && value.includes("]")) value = value.slice(1, value.indexOf("]"));
+  value = value.split("%")[0];
+  const mapped = value.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (mapped) return mapped[1];
+  if (!value.includes(":")) return value.slice(0, 80) || "unknown";
+  const [head, tail] = value.split("::");
+  const headParts = head ? head.split(":").filter(Boolean) : [];
+  const tailParts = tail ? tail.split(":").filter(Boolean) : [];
+  if (tail === undefined && headParts.length !== 8) return value.slice(0, 80);
+  const groups = [...headParts, ...Array(Math.max(0, 8 - headParts.length - tailParts.length)).fill("0"), ...tailParts]
+    .slice(0, 8)
+    .map((part) => part.replace(/^0+(?=.)/, ""));
+  if (groups.slice(0, 5).join(":") === "0:0:0:0:0" && groups[5] === "ffff") {
+    const hi = parseInt(groups[6], 16);
+    const lo = parseInt(groups[7], 16);
+    if (Number.isFinite(hi) && Number.isFinite(lo)) return `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`;
+  }
+  return `${groups.slice(0, 4).join(":")}::/64`;
+}
+
 export function clientIp(req) {
   const connecting = firstHeader(req, "cf-connecting-ip") || firstHeader(req, "true-client-ip");
-  if (connecting) return connecting;
+  if (connecting) return normalizeIpKey(connecting);
   const forwarded = req.headers?.["x-forwarded-for"];
   if (typeof forwarded === "string" && forwarded.trim()) {
     const parts = forwarded.split(",").map((item) => item.trim()).filter(Boolean);
     const last = parts[parts.length - 1];
-    if (last) return last.slice(0, 80);
+    if (last) return normalizeIpKey(last);
   }
-  return req.socket?.remoteAddress || "unknown";
+  return normalizeIpKey(req.socket?.remoteAddress || "unknown");
 }
 
 function sweep(now) {
@@ -49,7 +80,7 @@ export function slotCount() {
 
 export function takeSlot(ip, now = Date.now()) {
   sweep(now);
-  const key = String(ip || "unknown");
+  const key = normalizeIpKey(ip);
   const windowStart = now - LIMITS.windowMs;
   const prev = (buckets.get(key) || []).filter((stamp) => stamp > windowStart);
   if (prev.length >= LIMITS.maxChecksPerWindow) {
@@ -77,7 +108,7 @@ const sampleBuckets = new Map();
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SHANGHAI_OFFSET_MS = 8 * 60 * 60 * 1000;
 
-function sampleDay(now) {
+export function sampleDay(now = Date.now()) {
   return Math.floor((now + SHANGHAI_OFFSET_MS) / DAY_MS);
 }
 
@@ -90,7 +121,7 @@ function sweepSamples(day) {
 
 export function peekFreeSampleSlot(ip, now = Date.now()) {
   const day = sampleDay(now);
-  const entry = sampleBuckets.get(String(ip || "unknown"));
+  const entry = sampleBuckets.get(normalizeIpKey(ip));
   const used = entry && entry.day === day ? entry.count : 0;
   const retryAfterSeconds = Math.max(1, Math.ceil(((day + 1) * DAY_MS - SHANGHAI_OFFSET_MS - now) / 1000));
   return {
@@ -104,7 +135,7 @@ export function peekFreeSampleSlot(ip, now = Date.now()) {
 export function takeFreeSampleSlot(ip, now = Date.now()) {
   const day = sampleDay(now);
   sweepSamples(day);
-  const key = String(ip || "unknown");
+  const key = normalizeIpKey(ip);
   const peek = peekFreeSampleSlot(key, now);
   if (!peek.ok) return peek;
   sampleBuckets.set(key, { day, count: peek.used + 1 });

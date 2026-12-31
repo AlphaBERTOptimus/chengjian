@@ -552,7 +552,7 @@ const server = createServer(async (req, res) => {
       const checkStarted = Date.now();
       const { question, source: questionSource } = freeSampleQuestion(input);
       const providers = enabledProviders(process.env);
-      const plan = planFreeSample({ ip: clientIp(req), providers, dailyCap: dailyCap() });
+      const plan = await planFreeSample({ ip: clientIp(req), providers, dailyCap: dailyCap(), store: watchStore });
       let crawlTiming = { crawlMs: 0, reportMs: 0, grabs: [] };
       const diagnosePromise = diagnose(input, {
         requireBrand: true,

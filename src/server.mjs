@@ -19,6 +19,8 @@ import { copy } from "./ui/copy.mjs";
 import { brandMark, langSwitch, renderDoc, renderPage, siteFooter, siteNav } from "./ui/page.mjs";
 import { renderCaseBank } from "./ui/case-page.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
+import { renderBuyerPage, renderQuestionsIndex, renderSharePage, shareOgSvg } from "./ui/buyer-pages.mjs";
+import { makeShareToken, parseShareToken } from "./share-report.mjs";
 import { openStore, newId, newToken } from "./store.mjs";
 import { checklistText, renderChecklistPage } from "./ui/checklist.mjs";
 import { adminTokenOk } from "./billing.mjs";
@@ -381,6 +383,48 @@ const server = createServer(async (req, res) => {
       });
       return;
     }
+    if (req.method === "GET" && (path === "/questions" || path === "/questions/")) {
+      const nonce = randomBytes(16).toString("base64");
+      send(res, 200, renderQuestionsIndex({ nonce, crawlerTool: crawlerToolEnabled() }), {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": csp(nonce),
+        "Cache-Control": "no-cache",
+      });
+      return;
+    }
+    if (req.method === "GET" && /^\/(q|compare)\/[a-z0-9-]+\/?$/.test(path)) {
+      const nonce = randomBytes(16).toString("base64");
+      const html = renderBuyerPage({ path, nonce, crawlerTool: crawlerToolEnabled() });
+      if (html) {
+        send(res, 200, html, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Content-Security-Policy": csp(nonce),
+          "Cache-Control": "no-cache",
+        });
+        return;
+      }
+    }
+    if (req.method === "GET" && path.startsWith("/share/")) {
+      const rest = path.slice("/share/".length);
+      const og = rest.endsWith("/og.svg");
+      const token = og ? rest.slice(0, -"/og.svg".length) : rest.replace(/\/$/, "");
+      const summary = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token) ? parseShareToken(token, process.env) : null;
+      if (!summary) {
+        send(res, 404, notFoundPage("zh"), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+        return;
+      }
+      if (og) {
+        send(res, 200, shareOgSvg(summary), { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+        return;
+      }
+      const nonce = randomBytes(16).toString("base64");
+      send(res, 200, renderSharePage({ summary, token, nonce, crawlerTool: crawlerToolEnabled() }), {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": csp(nonce),
+        "Cache-Control": "no-store",
+      });
+      return;
+    }
     if (req.method === "GET" && renderDoc({ probe: path })) {
       const lang = langOfPath(path);
       const nonce = randomBytes(16).toString("base64");
@@ -619,6 +663,14 @@ const server = createServer(async (req, res) => {
         mentionNotTested: (mention.engines || []).length - mentionTestedCount(mention),
       });
       result.mention = mention;
+      if (result.ok) {
+        const shareToken = makeShareToken(result, mention, process.env);
+        if (shareToken) {
+          result.shareUrl = `${origin()}/share/${shareToken}`;
+          result.shareLabel = input.lang === "en" ? "Copy share link" : "复制分享链接";
+          result.shareOpenLabel = input.lang === "en" ? "Open share page" : "打开分享页";
+        }
+      }
       if (result.ok) result.claimsAiMonitoring = mentionTestedCount(mention) > 0;
       logEvent(result.ok ? "check-ok" : "check-error");
       respondCheck(req, res, result, input.lang);

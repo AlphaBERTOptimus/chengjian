@@ -1,5 +1,6 @@
 import { LIMITS } from "./limits.mjs";
 import { money, ONCE, PLANS } from "./plans.mjs";
+import { BUYER_PAGES, buyerPagePath } from "./buyer-content.mjs";
 
 export function origin() {
   const raw = process.env.SITE_URL || "https://example.com";
@@ -37,6 +38,7 @@ export function robotsTxt(site) {
 }
 
 export function sitemapXml(site) {
+  const buyer = BUYER_PAGES.map((page) => `  <url><loc>${site}${buyerPagePath(page)}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${site}/</loc></url>
@@ -84,11 +86,14 @@ export function sitemapXml(site) {
   <url><loc>${site}/tw/refund</loc></url>
   <url><loc>${site}/tw/pricing</loc></url>
   <url><loc>${site}/tw/tools</loc></url>
+  <url><loc>${site}/questions</loc></url>
+${buyer}
 </urlset>
 `;
 }
 
 export function llmsTxt(site) {
+  const buyer = BUYER_PAGES.map((page) => `- [${page.title}](${site}${buyerPagePath(page)}): ${page.description}`).join("\n");
   return `# 网站诊断与行动计划
 
 > 自助工具：提交公开网址，查看标题、简介和大标题是否写清楚，以及页面能不能被读到。接上之后，可以按问题清单做持续监测。
@@ -116,6 +121,9 @@ export function llmsTxt(site) {
 - [外贸入门](${site}/guide)
 - [常见问题](${site}/faq)
 - [一次报告和数字盘](${site}/compare)
+- [老板常问的 GEO 问题](${site}/questions): 买家问题页和对比页（中文）
+
+${buyer}
 
 ## 免费额度
 

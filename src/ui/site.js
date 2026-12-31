@@ -1,6 +1,36 @@
 import { botReport, citationReport, crawlerReport, geoReport, intentReport, mentionReport, monitorReport, promptReport, reportView, sentimentReport, taskProgress } from "./components.mjs";
 
 const ui = JSON.parse(document.getElementById("ui-strings")?.textContent || "{}");
+// 注册来源记录（首次触达）：落地带 UTM 或 referrer 是外站时，把渠道标记
+// 写进第一方 cookie cj_src（90 天，SameSite=Lax）；已有 cookie 不覆盖。
+// 只记渠道标记、来源域名和首次落地路径，不记完整链接、不做跨站追踪。
+(function recordSource() {
+  try {
+    if (document.cookie.split(";").some((part) => part.trim().startsWith("cj_src="))) return;
+    const params = new URLSearchParams(location.search);
+    const clean = (value) => {
+      const text = String(value || "").trim().toLowerCase().slice(0, 40);
+      return /^[a-z0-9_-]+$/.test(text) ? text : "";
+    };
+    let referrerHost = "";
+    if (document.referrer) {
+      const host = new URL(document.referrer).hostname.toLowerCase();
+      if (host && host !== location.hostname) referrerHost = host;
+    }
+    const source = {
+      utmSource: clean(params.get("utm_source")),
+      utmMedium: clean(params.get("utm_medium")),
+      utmCampaign: clean(params.get("utm_campaign")),
+      referrerHost,
+      landingPath: location.pathname,
+      firstSeenAt: new Date().toISOString(),
+    };
+    if (!source.utmSource && !source.utmMedium && !source.utmCampaign && !source.referrerHost) return;
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `cj_src=${encodeURIComponent(JSON.stringify(source))}; Path=/; Max-Age=${90 * 24 * 60 * 60}; SameSite=Lax${secure}`;
+  } catch { /* 来源记录失败不影响页面 */ }
+})();
+
 const form = document.getElementById("diagnose");
 const result = document.getElementById("result");
 const menu = document.querySelector(".menu-toggle");

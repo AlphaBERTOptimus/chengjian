@@ -66,6 +66,14 @@ const ERROR_TEXT = {
   "already-verified": ["这个邮箱已经验证过了。", "This email is already verified."],
   "no-email": ["这个账号还没有邮箱。", "This account has no email yet."],
   "password-mismatch": ["两次输入的密码不一样。", "The two passwords do not match."],
+  "google-not-configured": ["Google 登录还没开通，请先用邮箱或手机号登录。", "Google sign-in is not open yet. Use email or phone for now."],
+  "google-cancelled": ["已取消 Google 登录，可以用邮箱或手机号登录。", "Google sign-in was cancelled. You can sign in with email or phone."],
+  "google-failed": ["Google 登录没有成功，请再试一次，或用邮箱、手机号登录。", "Google sign-in did not work. Try again, or use email or phone."],
+  "google-email-unverified": ["这个 Google 账号的邮箱还没有验证，不能用它登录。请先用邮箱或手机号登录。", "That Google account's email is not verified, so it cannot be used to sign in. Use email or phone for now."],
+  "google-email-registered": ["这个邮箱已经注册过了。先用密码或手机号登录，再到账户页绑定 Google。", "That email is already registered. Sign in with your password or phone first, then bind Google on your account page."],
+  "google-sub-taken": ["这个 Google 账号已经绑在另一个澄见账号上了。", "That Google account is already bound to another Chengjian account."],
+  "google-not-bound": ["这个账号还没有绑定 Google。", "This account has no Google account bound yet."],
+  "google-unbind-blocked": ["先绑手机号或设密码，再解绑 Google，不然解绑后就登不进来了。", "Bind a phone number or set a password before unbinding Google, or you will not be able to sign in afterwards."],
 };
 
 function errorHtml(error, lang) {
@@ -137,7 +145,17 @@ function phoneForm({ lang, next = "", purpose = "login", action = "/api/auth/pho
     </form>`;
 }
 
-export function renderAuthPage({ lang = "zh", mode = "login", tab = "email", error = "", next = "" }) {
+function googleButton({ lang, next = "", purpose = "login", label = "" }) {
+  const zh = lang !== "en";
+  const params = new URLSearchParams();
+  if (next) params.set("next", next);
+  if (purpose === "bind") params.set("purpose", "bind");
+  const href = `${zh ? "" : "/en"}/auth/google/start${params.toString() ? `?${params}` : ""}`;
+  return `<p><a class="btn btn-secondary google-btn" href="${escapeText(href)}"><img src="/assets/logos/google.svg" alt="" width="18" height="18">${escapeText(label || (zh ? "用 Google 账号登录" : "Continue with Google"))}</a></p>
+    <p class="quota">${zh ? "只用 Google 确认你的邮箱，不会读取你的邮件。国内网络下 Google 可能打不开，打不开时请用邮箱或手机号登录。" : "We only use Google to confirm your email. We never read your mail."}</p>`;
+}
+
+export function renderAuthPage({ lang = "zh", mode = "login", tab = "email", error = "", next = "", google = false }) {
   const zh = lang !== "en";
   const register = mode === "register";
   const action = register ? "/api/auth/register" : "/api/auth/login";
@@ -167,6 +185,7 @@ export function renderAuthPage({ lang = "zh", mode = "login", tab = "email", err
       <p>${zh ? "没注册过的手机号验证通过会自动建号，注册和登录是同一步。" : "A new number creates an account on first sign-in — registering and signing in are the same step."}</p>
       ${phoneForm({ lang, next })}
     </div>
+    ${google ? googleButton({ lang, next }) : ""}
     <p>${register
       ? `<a href="${zh ? "/login" : "/en/login"}">${zh ? "已经有账户？去登录" : "Already have an account? Sign in"}</a>`
       : `<a href="${zh ? "/register" : "/en/register"}">${zh ? "还没有账户？去注册" : "No account yet? Create one"}</a>`}</p>
@@ -235,7 +254,7 @@ function checkoutForm({ lang, projects, payment }) {
   </form>`;
 }
 
-export function renderAccountPage({ lang = "zh", user, projects = [], orders = [], payment, mail = { configured: false }, notice = "" }) {
+export function renderAccountPage({ lang = "zh", user, projects = [], orders = [], payment, mail = { configured: false }, google = false, notice = "" }) {
   const zh = lang !== "en";
   const orderRows = orders.slice(0, 10).map((order) => `<li>${escapeText(dateText(order.createdAt, zh))} · ${escapeText(order.planId)} · ${escapeText(formatAmount(order.amountMinor, order.currency))} · ${escapeText(order.provider)} · ${escapeText(order.status)} · ${zh ? "订单号" : "Order"} ${escapeText(order.id)}</li>`).join("");
   const body = `<section class="wrap section">
@@ -266,6 +285,17 @@ export function renderAccountPage({ lang = "zh", user, projects = [], orders = [
       ? (zh ? `已绑定 ${escapeText(user.phoneMasked)}，可以用验证码登录。换绑在下面填新号码。` : `Bound: ${escapeText(user.phoneMasked)}. You can sign in with a texted code. Bind a different number below.`)
       : (zh ? "还没绑定手机号。绑定后可以用验证码登录，不用记密码。" : "No phone bound yet. Bind one to sign in with a texted code instead of a password.")}</p>
     ${phoneForm({ lang, purpose: "bind", action: "/api/auth/phone/bind", submitText: zh ? "绑定手机号" : "Bind phone number" })}
+
+    ${google ? `<h2>${zh ? "Google 登录" : "Google sign-in"}</h2>
+    ${user.googleBound
+      ? `<p>${zh ? "已绑定 Google 账号，可以用它登录。" : "A Google account is bound. You can sign in with it."}</p>
+    <form method="post" action="/api/auth/google/unbind">
+      <input type="hidden" name="lang" value="${zh ? "zh" : "en"}">
+      <button class="btn btn-secondary" type="submit">${zh ? "解绑 Google" : "Unbind Google"}</button>
+    </form>
+    ${!user.hasPassword && !user.phoneMasked ? `<p class="quota">${zh ? "这个账号还没有密码、也没绑手机号，解绑前请先绑手机号或设密码，不然解绑后就登不进来了。" : "This account has no password and no phone bound. Bind a phone or set a password before unbinding, or you will not be able to sign in afterwards."}</p>` : ""}`
+      : `<p>${zh ? "还没绑定 Google。绑定后可以用 Google 账号登录，不用记密码。" : "No Google account bound yet. Bind one to sign in with Google instead of a password."}</p>
+    ${googleButton({ lang, purpose: "bind", next: zh ? "/account" : "/en/account", label: zh ? "绑定 Google 账号" : "Bind Google account" })}`}` : ""}
 
     <h2>${zh ? "我的项目" : "My projects"}</h2>
     ${projects.length ? `<ul>${projects.map((project) => projectRow(project, lang)).join("")}</ul>` : `<p>${zh ? "还没有绑定的项目。新建监测项目时登录着，就会自动绑到这里；以前用链接建的项目，在下面认领。" : "No projects yet. Create one while signed in, or claim an older link project below."}</p>`}

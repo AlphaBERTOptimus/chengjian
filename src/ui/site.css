@@ -281,6 +281,8 @@ textarea { resize: vertical; }
 .btn-primary { background: var(--lime); color: var(--ink); border-color: var(--lime); }
 .btn-secondary { background: transparent; color: var(--ink); }
 .btn-primary:hover, .btn-secondary:hover { text-decoration: none; }
+.google-btn { display: inline-flex; align-items: center; gap: 0.5rem; }
+.google-btn img { flex: none; }
 @media (prefers-reduced-motion: no-preference) {
   .btn-primary:hover { background: var(--lime-hover); border-color: var(--lime-hover); color: var(--ink); }
   .btn-secondary:hover { background: rgba(13, 16, 20, 0.06); }

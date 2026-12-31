@@ -965,6 +965,24 @@ for (const page of BUYER_PAGES) {
 }
 const questionsIndex = await get("/questions");
 check("questions index lists every buyer page", questionsIndex.status === 200 && BUYER_PAGES.every((page) => questionsIndex.text.includes(`href="${buyerPagePath(page)}"`)));
+check("buyer pages answer first in one direct sentence (AEO)", BUYER_PAGES.every((page) => {
+  const first = page.answer.split("。")[0];
+  return first.length >= 10 && first.length <= 70 && !/^(先别|没有哪家|先免费测，再决定)/.test(first);
+}));
+for (const page of BUYER_PAGES) {
+  const fetched = await get(buyerPagePath(page));
+  const firstPara = fetched.text.match(/<p class="buyer-answer">(.*?)<\/p>/s)?.[1] || "";
+  check(`buyer page ${buyerPagePath(page)} first paragraph is the direct answer`, firstPara === page.answer && page.faq.every(([q]) => fetched.text.includes(q)));
+}
+check("llms and sitemap list facts page with current boundaries", sitemap.text.includes("https://example.com/facts") && llms.text.includes("https://example.com/facts") && llms.text.includes("每天 3 次") && llms.text.includes("还不能真收费"));
+const facts = await get("/facts");
+let factsFaqOk = false;
+try {
+  const graph = JSON.parse(facts.text.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)?.[1] || "{}")["@graph"] || [];
+  const faqPage = graph.find((item) => item["@type"] === "FAQPage");
+  factsFaqOk = faqPage?.mainEntity?.length >= 4 && faqPage.mainEntity.every((item) => item.acceptedAnswer?.text && facts.text.includes(item.name));
+} catch { factsFaqOk = false; }
+check("facts page 200 with prices boundaries faq and no form", facts.status === 200 && factsFaqOk && ["是什么", "适合谁", "价格", "边界", "什么时候别选它", "¥299", "¥1,269", "¥3,499", "¥9,989", "¥980", "2026-12-31", "Creem 尚未配置", "每天 3 次", 'href="/pricing"', 'href="/#diagnose"', 'href="/facts"'].every((part) => facts.text.includes(part)) && !facts.text.includes("<form") && !facts.text.includes("style="));
 const shareResult = { subject: { brand: "甲乙酒店", url: "https://hotel.example/rooms?phone=13800000000", description: "不应出现在分享里", audience: "不应出现", questions: ["不应出现的问题"] }, score: { total: 72 } };
 const shareMention = { brand: "甲乙酒店", question: "不应出现的问题", engines: [
   { id: "deepseek", name: "DeepSeek", status: "mentioned", excerpt: "不应出现的摘录" },

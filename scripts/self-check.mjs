@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isPrivateIp, prepareUrl } from "../src/ssrf.mjs";
-import { clientIp, peekFreeSampleSlot, resetFreeSampleSlots, resetSlots, slotCount, takeFreeSampleSlot, takeSlot } from "../src/rate-limit.mjs";
+import { clientIp, normalizeIpKey, peekFreeSampleSlot, resetFreeSampleSlots, resetSlots, slotCount, takeFreeSampleSlot, takeSlot } from "../src/rate-limit.mjs";
 import { LIMITS } from "../src/limits.mjs";
 import { blockedBots, isAllowed, parseRobots } from "../src/robots.mjs";
 import { buildReport, diagnose, normalizeInput } from "../src/diagnose.mjs";
@@ -368,11 +368,36 @@ resetFreeSampleSlots();
 const sampleDay = Date.parse("2026-12-28T12:00:00+08:00");
 let sampleRunsOk = true;
 for (let i = 0; i < 3; i += 1) {
-  sampleRunsOk = planFreeSample({ ip: "203.0.113.60", providers: freeProviders, now: sampleDay + i * 1000, dailyCap: 5000 }).mode === "run" && sampleRunsOk;
+  sampleRunsOk = (await planFreeSample({ ip: "203.0.113.60", providers: freeProviders, now: sampleDay + i * 1000, dailyCap: 5000 })).mode === "run" && sampleRunsOk;
 }
-const fourthSample = planFreeSample({ ip: "203.0.113.60", providers: freeProviders, now: sampleDay + 4000, dailyCap: 5000 });
-check("free sampling stops at three runs a day per ip", sampleRunsOk && fourthSample.mode === "rate-limited" && peekFreeSampleSlot("203.0.113.60", sampleDay + 5000).remaining === 0 && planFreeSample({ ip: "203.0.113.60", providers: freeProviders, now: sampleDay + 24 * 60 * 60 * 1000, dailyCap: 5000 }).mode === "run");
+const fourthSample = await planFreeSample({ ip: "203.0.113.60", providers: freeProviders, now: sampleDay + 4000, dailyCap: 5000 });
+check("free sampling stops at three runs a day per ip", sampleRunsOk && fourthSample.mode === "rate-limited" && peekFreeSampleSlot("203.0.113.60", sampleDay + 5000).remaining === 0 && (await planFreeSample({ ip: "203.0.113.60", providers: freeProviders, now: sampleDay + 24 * 60 * 60 * 1000, dailyCap: 5000 })).mode === "run");
 check("sampling limit does not block the page check slot", takeSlot("203.0.113.60", sampleDay).ok === true);
+// Rotating IPv6 host addresses in one /64, and IPv4-mapped forms,
+// must share one bucket or the daily limit never accumulates.
+resetMonitorLimits();
+resetFreeSampleSlots();
+let v6RunsOk = true;
+for (const host of ["2001:db8:1:2::1", "2001:db8:1:2:ffff::9", "2001:0db8:0001:0002::abcd"]) {
+  v6RunsOk = (await planFreeSample({ ip: host, providers: freeProviders, now: sampleDay, dailyCap: 5000 })).mode === "run" && v6RunsOk;
+}
+check("ipv6 host rotation shares the daily sample bucket", v6RunsOk && (await planFreeSample({ ip: "2001:db8:1:2::7777", providers: freeProviders, now: sampleDay, dailyCap: 5000 })).mode === "rate-limited" && normalizeIpKey("::ffff:203.0.113.9") === "203.0.113.9" && normalizeIpKey("[2001:db8:1:2::1]") === normalizeIpKey("2001:db8:1:2::2"));
+// The daily count must survive a restart: a fresh store instance on
+// the same file (new process) still sees the three used runs.
+resetMonitorLimits();
+resetFreeSampleSlots();
+const sampleStoreDir = mkdtempSync(join(tmpdir(), "cj-free-sample-"));
+const sampleStoreFile = join(sampleStoreDir, "watch.json");
+const sampleStore = createFileStore(sampleStoreFile);
+let storedRunsOk = true;
+for (let i = 0; i < 3; i += 1) {
+  storedRunsOk = (await planFreeSample({ ip: "203.0.113.61", providers: freeProviders, now: sampleDay + i * 1000, dailyCap: 5000, store: sampleStore })).mode === "run" && storedRunsOk;
+}
+const restartedStore = createFileStore(sampleStoreFile);
+check("free sample daily count survives restart via store", storedRunsOk && (await planFreeSample({ ip: "203.0.113.61", providers: freeProviders, now: sampleDay + 4000, dailyCap: 5000, store: restartedStore })).mode === "rate-limited" && (await planFreeSample({ ip: "203.0.113.62", providers: freeProviders, now: sampleDay + 4000, dailyCap: 5000, store: restartedStore })).mode === "run");
+resetMonitorLimits();
+resetFreeSampleSlots();
+
 const usedUpMention = untestedMention({ brand: "甲乙", question: "工矿灯哪家好", questionSource: "user", lang: "zh", reason: "rate-limited", now: sampleDay });
 check("used-up sampling says so and guides to register", usedUpMention.engines.every((item) => item.status === "not-tested" && item.reasonText.includes("未测")) && usedUpMention.registerNote.includes("用完了") && usedUpMention.registerHref === "/register" && mentionReport(usedUpMention).includes("/register"));
 resetMonitorLimits();
@@ -877,7 +902,7 @@ const llms = await get("/llms.txt");
 const health = await get("/health");
 check("home 200", home.status === 200 && home.text.includes("网站诊断与行动计划"));
 check("submit is blocked before the module runs", home.text.includes('addEventListener("submit"') && home.text.includes('type="module"') && home.text.includes("nonce="));
-check("home asks for a url first", home.text.includes("客户问 AI 买什么") && home.text.includes("hero-you") && home.text.includes('id="diagnose"') && home.text.includes('action="/api/check"') && home.text.includes("开始免费检测") && home.text.includes("贴上你的网址和品牌名，约 1 分钟，看到你的页面能不能被 AI 读懂") && home.text.includes("向 DeepSeek、豆包、通义千问、智谱 GLM 各问一次，看回答里有没有你的品牌") && !home.text.includes("免费检测只查页面，不问 AI 有没有提到你的品牌") && en.text.includes("see whether AI can read and understand your page") && en.text.includes("whether DeepSeek, Doubao, Qwen, and GLM mention your brand") && !en.text.includes("it does not ask AIs whether they mention your brand") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("公开页面检查不承诺排名") && !home.text.includes("这些产品的标志") && !home.text.includes("没有启用联网搜索") && !home.text.includes("这次构建里跑出来的结果"));
+check("home asks for a url first", home.text.includes("客户问 AI 买什么") && home.text.includes("hero-you") && home.text.includes('id="diagnose"') && home.text.includes('action="/api/check"') && home.text.includes("开始免费检测") && home.text.includes("贴上你的网址，约 30 秒，看到你的页面能不能被 AI 读懂") && home.text.includes("免费检测只查页面，不问 AI 有没有提到你的品牌") && !home.text.includes("看到 DeepSeek、豆包、通义千问、智谱 GLM 等国内外 AI 有没有提到你的品牌") && en.text.includes("see whether AI can read and understand your page") && en.text.includes("it does not ask AIs whether they mention your brand") && !en.text.includes("see whether ChatGPT, Perplexity, Gemini, and DeepSeek mention your brand") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("公开页面检查不承诺排名") && !home.text.includes("这些产品的标志") && !home.text.includes("没有启用联网搜索") && !home.text.includes("这次构建里跑出来的结果"));
 check("english page", en.status === 200 && en.text.includes("Site diagnosis and action plan"));
 check("free check form asks for the brand in zh and en", home.text.includes('name="brand" required maxlength="40"') && home.text.includes("品牌名") && en.text.includes('name="brand" required maxlength="40"') && en.text.includes("Brand name"));
 check("json-ld types", home.text.includes("Organization") && home.text.includes("FAQPage") && home.text.includes("WebApplication"));

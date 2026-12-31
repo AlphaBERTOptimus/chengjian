@@ -6,7 +6,6 @@ services:
     name: chengjian-site-diagnosis
     runtime: node
     plan: free
-    autoDeploy: true
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /health
@@ -18,6 +17,9 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: CRON_SECRET
+        sync: false
+      # 分享报告链接签名；不填则用 CRON_SECRET，再不填重启后旧链接失效
+      - key: SHARE_SECRET
         sync: false
       # 对公转账人工确认的管理员口令；不填则确认接口一律拒绝。
       - key: ADMIN_TOKEN

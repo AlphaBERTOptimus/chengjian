@@ -824,6 +824,9 @@ const child = spawn(process.execPath, ["src/server.mjs"], {
     SITE_URL: "https://example.com",
     SHARE_SECRET: "self-check-share-secret",
     DATA_DIR: dataDir,
+    GOOGLE_CLIENT_ID: "",
+    GOOGLE_CLIENT_SECRET: "",
+    ADMIN_TOKEN: "test-admin",
     CRON_SECRET: "test-cron",
     // No engine keys: the free check must degrade to not-tested
     // engines here, never make a real paid call from the test suite.
@@ -1421,6 +1424,263 @@ check("case opportunity cards render", watchSample.text.includes("机会清单�
 check("methodology page explains collection types and limits", methodology.status === 200 && methodology.text.includes("联网搜索型") && methodology.text.includes("模型记忆型") && methodology.text.includes("采样 3 次") && methodology.text.includes("不是当地 IP 实测") && methodologyEn.status === 200 && methodologyEn.text.includes("Search-backed") && methodologyEn.text.includes("Model-memory") && methodology.text.includes("引用覆盖率") && methodology.text.includes("AI 引荐流量") && methodology.text.includes("下限") && methodology.text.includes("机会清单（行动卡）") && methodologyEn.text.includes("Opportunity list (action cards)") && !methodology.text.includes("引荐归因在计划中") && methodologyEn.text.includes("Citation coverage") && methodologyEn.text.includes("AI referral traffic"));
 check("pricing copy does not overclaim engines or integrations", !home.text.includes("11 家") && !en.text.includes("11 AIs") && pricing.text.includes("最多选 7 家 AI") && pricing.text.includes("MCP 接入尚未开放") && pricing.text.includes("可导入 Looker Studio"));
 check("the daily entrance rejects a missing token", cronDenied.status === 401 && (await cronOk.json()).ok === true);
+
+
+// --- Google 登录 + 来源记录 ---
+{
+  const loginPage = await get("/login");
+  const loginEn = await get("/en/login");
+  check("google button hidden when not configured",
+    loginPage.status === 200 && !loginPage.text.includes("用 Google 账号登录")
+    && !loginEn.text.includes("Continue with Google")
+    && loginPage.text.includes("邮箱") && loginPage.text.includes("手机号验证码"));
+  const googleStartOff = await get("/auth/google/start");
+  check("google start degrades in plain language when not configured",
+    googleStartOff.status === 503 && googleStartOff.text.includes("Google 登录还没开通"));
+  const privacyZh = await get("/privacy");
+  const privacyEn = await get("/en/privacy");
+  check("privacy covers google sign-in and source attribution zh/en",
+    privacyZh.text.includes("用 Google 账号登录") && privacyZh.text.includes("来源记录")
+    && privacyZh.text.includes("不申请、不读取你的邮件")
+    && privacyEn.text.includes("Signing in with Google")
+    && privacyEn.text.includes("Source attribution"));
+  const sourcesDenied = await fetch(`http://127.0.0.1:${port}/api/admin/sources`);
+  check("admin sources rejects missing token", sourcesDenied.status === 401);
+  const sourcesOk = await fetch(`http://127.0.0.1:${port}/api/admin/sources`, {
+    headers: { "x-admin-token": "test-admin" },
+  });
+  const sourcesJson = await sourcesOk.json();
+  check("admin sources returns counts only",
+    sourcesOk.status === 200 && sourcesJson.ok === true
+    && typeof sourcesJson.total === "number" && Array.isArray(sourcesJson.byChannel)
+    && !JSON.stringify(sourcesJson).includes("@"));
+  const sourcesCsvRes = await fetch(`http://127.0.0.1:${port}/api/admin/sources.csv`, {
+    headers: { "x-admin-token": "test-admin" },
+  });
+  check("admin sources csv exports aggregate table",
+    sourcesCsvRes.status === 200 && (await sourcesCsvRes.text()).startsWith("section,key,count"));
+
+  const { generateKeyPairSync, sign: cryptoSign } = await import("node:crypto");
+  const {
+    bindGoogle, googleCallbackIdentity, googleConfigured, googleRedirectUri,
+    googleStart: startGoogle, loginWithGoogle, resetGoogleJwksCache, unbindGoogle,
+    verifyGoogleIdToken,
+  } = await import("../src/google-auth.mjs");
+  const { aggregateSources, sanitizeSource, sourceFromRequest, sourcesCsv } = await import("../src/source.mjs");
+  const { renderAccountPage, renderAuthPage } = await import("../src/ui/account-page.mjs");
+
+  check("google configured only when both vars present",
+    !googleConfigured({}) && !googleConfigured({ GOOGLE_CLIENT_ID: "id" })
+    && googleConfigured({ GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret" }));
+  check("google redirect uri derives from SITE_URL and never guesses in production",
+    googleRedirectUri({ SITE_URL: "https://chengjian.onrender.com" }) === "https://chengjian.onrender.com/auth/google/callback"
+    && googleRedirectUri({ NODE_ENV: "production" }) === ""
+    && googleRedirectUri({ GOOGLE_REDIRECT_URI: "https://example.com/auth/google/callback" }) === "https://example.com/auth/google/callback");
+
+  const googleEnv = {
+    GOOGLE_CLIENT_ID: "test-client-id",
+    GOOGLE_CLIENT_SECRET: "test-client-secret",
+    SITE_URL: "https://chengjian.onrender.com",
+  };
+  const started = startGoogle({ env: googleEnv, next: "/account", lang: "zh" });
+  const startedUrl = new URL(started.location);
+  check("google start url has openid email scope, pkce and state",
+    started.ok && startedUrl.origin === "https://accounts.google.com"
+    && startedUrl.searchParams.get("scope") === "openid email"
+    && startedUrl.searchParams.get("code_challenge_method") === "S256"
+    && Boolean(startedUrl.searchParams.get("code_challenge"))
+    && Boolean(startedUrl.searchParams.get("state"))
+    && Boolean(startedUrl.searchParams.get("nonce"))
+    && startedUrl.searchParams.get("redirect_uri") === "https://chengjian.onrender.com/auth/google/callback"
+    && started.cookie.includes("HttpOnly") && started.cookie.includes("SameSite=Lax")
+    && started.cookie.includes("Max-Age=600"));
+  const startedAgain = startGoogle({ env: googleEnv, next: "/account", lang: "zh" });
+  check("google start state and nonce are random per attempt",
+    new URL(startedAgain.location).searchParams.get("state") !== startedUrl.searchParams.get("state")
+    && new URL(startedAgain.location).searchParams.get("nonce") !== startedUrl.searchParams.get("nonce"));
+  check("auth page shows google button only when configured",
+    renderAuthPage({ lang: "zh", google: true }).includes("用 Google 账号登录")
+    && renderAuthPage({ lang: "en", google: true }).includes("Continue with Google")
+    && !renderAuthPage({ lang: "zh", google: false }).includes("用 Google 账号登录"));
+
+  // 本地 RSA 密钥对冒充 Google JWKS，mock fetch，不打真 Google。
+  const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const jwk = { ...publicKey.export({ format: "jwk" }), kid: "test-kid", alg: "RS256", use: "sig" };
+  const b64 = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const makeIdToken = (claims, key = privateKey) => {
+    const head = b64({ alg: "RS256", kid: "test-kid", typ: "JWT" });
+    const body = b64(claims);
+    const signature = cryptoSign("RSA-SHA256", Buffer.from(`${head}.${body}`), key).toString("base64url");
+    return `${head}.${body}.${signature}`;
+  };
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const goodClaims = {
+    iss: "https://accounts.google.com",
+    aud: "test-client-id",
+    sub: "google-sub-1",
+    email: "Person@Example.com",
+    email_verified: true,
+    nonce: "nonce-1",
+    exp: nowSeconds + 3600,
+  };
+  const jwksFetch = async () => ({
+    ok: true,
+    headers: { get: () => "max-age=3600" },
+    json: async () => ({ keys: [jwk] }),
+  });
+  resetGoogleJwksCache();
+  const verified = await verifyGoogleIdToken(makeIdToken(goodClaims), {
+    clientId: "test-client-id", nonce: "nonce-1", fetchImpl: jwksFetch,
+  });
+  check("google id token verifies signature and claims",
+    verified.ok && verified.sub === "google-sub-1" && verified.email === "person@example.com" && verified.emailVerified);
+  const { privateKey: wrongKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  resetGoogleJwksCache();
+  check("google id token rejects bad signature, audience, expiry and nonce",
+    !(await verifyGoogleIdToken(makeIdToken(goodClaims, wrongKey), { clientId: "test-client-id", nonce: "nonce-1", fetchImpl: jwksFetch })).ok
+    && !(await verifyGoogleIdToken(makeIdToken({ ...goodClaims, aud: "other" }), { clientId: "test-client-id", nonce: "nonce-1", fetchImpl: jwksFetch })).ok
+    && !(await verifyGoogleIdToken(makeIdToken({ ...goodClaims, exp: nowSeconds - 10 }), { clientId: "test-client-id", nonce: "nonce-1", fetchImpl: jwksFetch })).ok
+    && !(await verifyGoogleIdToken(makeIdToken(goodClaims), { clientId: "test-client-id", nonce: "nonce-2", fetchImpl: jwksFetch })).ok);
+
+  // callback 全流程 mock：token 端点 + JWKS。
+  const cookieOf = (cookie) => cookie.split(";")[0];
+  const callbackFetch = (claims) => async (url) => {
+    if (String(url).includes("oauth2.googleapis.com/token")) {
+      return { ok: true, headers: { get: () => "" }, json: async () => ({ id_token: makeIdToken(claims) }) };
+    }
+    return jwksFetch();
+  };
+  const startForCallback = startGoogle({ env: googleEnv, next: "/account", lang: "zh" });
+  const callbackState = new URL(startForCallback.location).searchParams.get("state");
+  const callbackNonce = (() => {
+    const payload = JSON.parse(Buffer.from(cookieOf(startForCallback.cookie).split("=")[1].split(".")[0], "base64url").toString("utf8"));
+    return payload.nonce;
+  })();
+  resetGoogleJwksCache();
+  const identity = await googleCallbackIdentity({
+    env: googleEnv,
+    req: { headers: { cookie: cookieOf(startForCallback.cookie) } },
+    query: { code: "auth-code", state: callbackState },
+    fetchImpl: callbackFetch({ ...goodClaims, nonce: callbackNonce }),
+  });
+  check("google callback exchanges code and returns identity",
+    identity.ok && identity.sub === "google-sub-1" && identity.purpose === "login");
+  const tampered = await googleCallbackIdentity({
+    env: googleEnv,
+    req: { headers: { cookie: `${cookieOf(startForCallback.cookie)}x` } },
+    query: { code: "auth-code", state: callbackState },
+    fetchImpl: callbackFetch({ ...goodClaims, nonce: callbackNonce }),
+  });
+  const wrongState = await googleCallbackIdentity({
+    env: googleEnv,
+    req: { headers: { cookie: cookieOf(startForCallback.cookie) } },
+    query: { code: "auth-code", state: "not-the-state" },
+    fetchImpl: callbackFetch({ ...goodClaims, nonce: callbackNonce }),
+  });
+  const cancelled = await googleCallbackIdentity({
+    env: googleEnv,
+    req: { headers: { cookie: cookieOf(startForCallback.cookie) } },
+    query: { error: "access_denied", state: callbackState },
+    fetchImpl: callbackFetch({ ...goodClaims, nonce: callbackNonce }),
+  });
+  check("google callback rejects tampered cookie and wrong state, cancel is plain",
+    !tampered.ok && !wrongState.ok && !cancelled.ok && cancelled.error === "google-cancelled");
+
+  // 合并矩阵（安全版）。
+  const googleDir = mkdtempSync(join(tmpdir(), "cj-google-"));
+  const googleStore = createFileStore(join(googleDir, "watch.json"));
+  const created = await loginWithGoogle(googleStore, {
+    sub: "sub-new", email: "new@example.com", emailVerified: true,
+    source: sanitizeSource({ utmSource: "xiaohongshu", landingPath: "/" }),
+  });
+  check("google login creates account with verified email and no password",
+    created.ok && created.created && created.user.passwordHash === null
+    && Boolean(created.user.emailVerifiedAt) && created.user.source?.utmSource === "xiaohongshu");
+  const again = await loginWithGoogle(googleStore, { sub: "sub-new", email: "moved@example.com", emailVerified: true });
+  check("google login by sub keeps account and does not rewrite email",
+    again.ok && !again.created && again.user.id === created.user.id && again.user.email === "new@example.com");
+  check("google unverified email never creates or merges",
+    !(await loginWithGoogle(googleStore, { sub: "sub-x", email: "x@example.com", emailVerified: false })).ok);
+  await googleStore.createUser({
+    id: "u-unverified", email: "taken@example.com", phone: null, passwordHash: "scrypt$fake",
+    createdAt: new Date().toISOString(), emailVerifiedAt: null, onceDiagnosesAvailable: 0,
+  });
+  const preHijack = await loginWithGoogle(googleStore, { sub: "sub-taken", email: "taken@example.com", emailVerified: true });
+  check("google does not auto-merge into unverified-email account",
+    !preHijack.ok && preHijack.error === "google-email-registered"
+    && !(await googleStore.getUserByGoogleSub("sub-taken")));
+  await googleStore.createUser({
+    id: "u-verified", email: "verified@example.com", phone: null, passwordHash: "scrypt$fake",
+    createdAt: new Date().toISOString(), emailVerifiedAt: new Date().toISOString(), onceDiagnosesAvailable: 0,
+  });
+  const autoBound = await loginWithGoogle(googleStore, { sub: "sub-verified", email: "verified@example.com", emailVerified: true });
+  check("google auto-binds when both emails are verified",
+    autoBound.ok && autoBound.user.id === "u-verified" && autoBound.user.googleSub === "sub-verified");
+  const bindConflict = await bindGoogle(googleStore,
+    await googleStore.getUserById("u-unverified"),
+    { sub: "sub-verified", email: "verified@example.com", emailVerified: true });
+  check("google bind conflict is refused, not moved",
+    !bindConflict.ok && bindConflict.error === "google-sub-taken");
+  const phoneUser = {
+    id: "u-phone", email: null, phone: "13800000000", passwordHash: null,
+    createdAt: new Date().toISOString(), emailVerifiedAt: null, onceDiagnosesAvailable: 0,
+  };
+  await googleStore.createUser(phoneUser);
+  const boundPhone = await bindGoogle(googleStore, phoneUser, { sub: "sub-phone", email: "phone@example.com", emailVerified: true });
+  check("google bind fills email for phone-only account",
+    boundPhone.ok && boundPhone.user.email === "phone@example.com" && Boolean(boundPhone.user.emailVerifiedAt));
+  const unbindBlocked = await unbindGoogle(googleStore, created.user);
+  check("google unbind blocked when it is the only sign-in method",
+    !unbindBlocked.ok && unbindBlocked.error === "google-unbind-blocked");
+  const unbound = await unbindGoogle(googleStore, boundPhone.user);
+  check("google unbind works when phone remains",
+    unbound.ok && !unbound.user.googleSub);
+  check("account page shows google section only when configured",
+    renderAccountPage({
+      lang: "zh", google: true, payment: { creem: {}, stripe: {}, wechat: {}, alipay: {} },
+      user: { email: "a@b.co", emailVerified: true, googleBound: false, hasPassword: true, phoneMasked: "", onceDiagnosesAvailable: 0 },
+    }).includes("绑定 Google 账号")
+    && !renderAccountPage({
+      lang: "zh", google: false, payment: { creem: {}, stripe: {}, wechat: {}, alipay: {} },
+      user: { email: "a@b.co", emailVerified: true, googleBound: false, hasPassword: true, phoneMasked: "", onceDiagnosesAvailable: 0 },
+    }).includes("Google 登录"));
+  rmSync(googleDir, { recursive: true, force: true });
+
+  // 来源清洗与聚合。
+  check("source sanitize keeps whitelist utm and host only",
+    sanitizeSource({
+      utmSource: "XiaoHongShu", utmMedium: "post", utmCampaign: "hotel-pack-2027",
+      referrerHost: "https://www.google.com/search?q=secret", landingPath: "/pricing?utm_source=x",
+    })?.referrerHost === "www.google.com"
+    && sanitizeSource({ utmSource: "bad source!" }) === null
+    && sanitizeSource({ landingPath: "/pricing" }) === null
+    && sanitizeSource(null) === null);
+  const srcReq = {
+    headers: {
+      cookie: `cj_src=${encodeURIComponent(JSON.stringify({
+        utmSource: "zhihu", referrerHost: "www.zhihu.com", landingPath: "/",
+        firstSeenAt: new Date().toISOString(),
+      }))}`,
+    },
+  };
+  check("source reads first-touch cookie at registration",
+    sourceFromRequest(srcReq, "/register")?.utmSource === "zhihu"
+    && sourceFromRequest(srcReq, "/register")?.signupPath === "/register"
+    && sourceFromRequest({ headers: {} }, "/register") === null
+    && sourceFromRequest({ headers: { cookie: "cj_src=not-json" } }, "/register") === null);
+  const aggregate = aggregateSources([
+    { createdAt: "2026-12-31T01:00:00.000Z", email: "a@example.com", source: { utmSource: "xiaohongshu", utmMedium: "post", referrerHost: "www.xiaohongshu.com", landingPath: "/" } },
+    { createdAt: "2026-12-31T02:00:00.000Z", email: "b@example.com", source: { utmSource: "xiaohongshu", utmMedium: "post", landingPath: "/pricing" } },
+    { createdAt: "2026-12-31T03:00:00.000Z", email: "c@example.com" },
+    { createdAt: "2026-11-01T03:00:00.000Z", email: "d@example.com", source: { utmSource: "zhihu" } },
+  ], { from: "2026-12-01", to: "2026-12-31" });
+  check("source aggregate counts channels and unknown without personal data",
+    aggregate.total === 3 && aggregate.unknown === 1
+    && aggregate.byChannel[0].utmSource === "xiaohongshu" && aggregate.byChannel[0].count === 2
+    && aggregate.byReferrerHost[0].referrerHost === "www.xiaohongshu.com"
+    && !JSON.stringify(aggregate).includes("@example.com")
+    && sourcesCsv(aggregate).includes("channel,xiaohongshu / post / -,2"));
+}
 
 child.kill("SIGTERM");
 await new Promise((resolve) => child.on("exit", resolve));

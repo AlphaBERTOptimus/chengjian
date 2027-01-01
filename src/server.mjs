@@ -383,6 +383,19 @@ const server = createServer(async (req, res) => {
       });
       return;
     }
+    if (req.method === "GET" && (path === "/tw/questions" || path === "/tw/questions/")) {
+      const nonce = randomBytes(16).toString("base64");
+      send(res, 200, renderQuestionsIndex({ nonce, crawlerTool: crawlerToolEnabled() }), {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": csp(nonce),
+        "Cache-Control": "no-cache",
+      });
+      return;
+    }
+    if (req.method === "GET" && (path === "/en/questions" || path === "/en/questions/")) {
+      send(res, 302, "", { Location: "/questions", "Cache-Control": "no-cache" });
+      return;
+    }
     if (req.method === "GET" && (path === "/questions" || path === "/questions/")) {
       const nonce = randomBytes(16).toString("base64");
       send(res, 200, renderQuestionsIndex({ nonce, crawlerTool: crawlerToolEnabled() }), {
@@ -392,6 +405,19 @@ const server = createServer(async (req, res) => {
       });
       return;
     }
+    if (req.method === "GET" && (path === "/tw/facts" || path === "/tw/facts/")) {
+      const nonce = randomBytes(16).toString("base64");
+      send(res, 200, renderFactsPage({ nonce, crawlerTool: crawlerToolEnabled() }), {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": csp(nonce),
+        "Cache-Control": "no-cache",
+      });
+      return;
+    }
+    if (req.method === "GET" && (path === "/en/facts" || path === "/en/facts/")) {
+      send(res, 302, "", { Location: "/facts", "Cache-Control": "no-cache" });
+      return;
+    }
     if (req.method === "GET" && (path === "/facts" || path === "/facts/")) {
       const nonce = randomBytes(16).toString("base64");
       send(res, 200, renderFactsPage({ nonce, crawlerTool: crawlerToolEnabled() }), {
@@ -399,6 +425,22 @@ const server = createServer(async (req, res) => {
         "Content-Security-Policy": csp(nonce),
         "Cache-Control": "no-cache",
       });
+      return;
+    }
+    if (req.method === "GET" && /^\/tw\/(q|compare)\/[a-z0-9-]+\/?$/.test(path)) {
+      const nonce = randomBytes(16).toString("base64");
+      const html = renderBuyerPage({ path: path.slice(3), nonce, crawlerTool: crawlerToolEnabled() });
+      if (html) {
+        send(res, 200, html, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Content-Security-Policy": csp(nonce),
+          "Cache-Control": "no-cache",
+        });
+        return;
+      }
+    }
+    if (req.method === "GET" && /^\/en\/(q|compare)\/[a-z0-9-]+\/?$/.test(path)) {
+      send(res, 302, "", { Location: path.slice(3), "Cache-Control": "no-cache" });
       return;
     }
     if (req.method === "GET" && /^\/(q|compare)\/[a-z0-9-]+\/?$/.test(path)) {

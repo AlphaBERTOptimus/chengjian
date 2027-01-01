@@ -1,21 +1,23 @@
 import { copy } from "./copy.mjs";
-import { brandMark, escapeText, siteFooter } from "./page.mjs";
+import { brandMark, escapeText, langSwitch, siteFooter, siteNav } from "./page.mjs";
 import { entitlementState, money, ONCE, PLANS, planById } from "../plans.mjs";
 import { formatAmount } from "../billing.mjs";
 
-function shell({ lang, title, body }) {
+function shell({ lang, title, body, navCurrent = "" }) {
   const zh = lang !== "en";
-  const home = zh ? "/" : "/en/";
+  const home = lang === "en" ? "/en/" : lang === "tw" ? "/tw/" : "/";
+  const text = copy(lang);
+  const switchPaths = { zh: "/account", tw: "/tw/account", en: "/en/account" };
   const footer = siteFooter({
     lang,
-    text: copy(lang),
+    text,
     home,
-    here: zh ? "/account" : "/en/account",
-    sampleHref: zh ? "/case/bank" : "/en/case/bank",
+    here: lang === "en" ? "/en/account" : lang === "tw" ? "/tw/account" : "/account",
+    sampleHref: lang === "en" ? "/en/case/bank" : lang === "tw" ? "/tw/case/bank" : "/case/bank",
     crawlerTool: false,
   });
   return `<!DOCTYPE html>
-<html lang="${zh ? "zh-Hans" : "en"}">
+<html lang="${lang === "tw" ? "zh-Hant" : zh ? "zh-Hans" : "en"}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,17 +32,16 @@ function shell({ lang, title, body }) {
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="${home}">${brandMark("brand-mark", 28)}<span class="brand-name">澄见</span></a>
-      <nav class="nav">
-        <a href="${home}">${zh ? "诊断" : "Check"}</a>
-        <a href="${zh ? "/watch" : "/en/watch"}">${zh ? "监测" : "Monitoring"}</a>
-        <a href="${home}pricing">${zh ? "价格" : "Pricing"}</a>
-        <a href="${zh ? "/account" : "/en/account"}">${zh ? "账户" : "Account"}</a>
-      </nav>
+      <a class="brand" href="${home}">${brandMark("brand-mark", 28)}<span class="brand-name">澄见</span><span class="brand-sub">${zh ? "诊断" : "Check"}</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">${escapeText(text.menu)}</button>
+      <nav class="nav" id="site-nav" aria-label="${zh ? "Sections" : "页内"}">${siteNav(text, navCurrent)}</nav>
+      ${langSwitch(lang, switchPaths)}
+      <a class="btn btn-primary header-check" href="${home}#diagnose">${escapeText(zh ? "免费检测" : "Free check")}</a>
     </div>
   </header>
   <main id="main">${body}</main>
   ${footer}
+  <script type="module" src="/assets/site.js?v=20261220c"></script>
 </body>
 </html>`;
 }
@@ -191,7 +192,7 @@ export function renderAuthPage({ lang = "zh", mode = "login", tab = "email", err
       : `<a href="${zh ? "/register" : "/en/register"}">${zh ? "还没有账户？去注册" : "No account yet? Create one"}</a>`}</p>
   </section>
   ${SMS_SEND_SCRIPT}`;
-  return shell({ lang, title: `${register ? (zh ? "注册" : "Create an account") : (zh ? "登录" : "Sign in")} · 澄见`, body });
+  return shell({ lang, title: `${register ? (zh ? "注册" : "Create an account") : (zh ? "登录" : "Sign in")} · 澄见`, body, navCurrent: register ? "register" : "login" });
 }
 
 function dateText(iso, zh) {

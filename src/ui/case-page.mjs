@@ -61,6 +61,7 @@ ${brandMark("brand-mark", 28)}
 ${siteNav(text, "case")}
 </nav>
 ${langSwitch(lang, switchPaths)}
+<a class="btn btn-primary header-check" href="${home}#diagnose">${zh ? "免费检测" : "Free check"}</a>
 </div>
 </header>
 <main id="case">

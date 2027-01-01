@@ -225,7 +225,12 @@ function featureHref(item, lang) {
 }
 
 function featureShowcases(text, lang, crawlerTool) {
-  const rows = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => `<article class="feature-row reveal">
+  const items = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers");
+  const groups = [
+    { title: text.featureGroupAsk, items: items.filter((item) => item.group !== "page") },
+    { title: text.featureGroupPage, items: items.filter((item) => item.group === "page") },
+  ];
+  const rows = (list) => list.map((item) => `<article class="feature-row reveal">
       <div class="feature-row__copy">
         ${featureIcon(item.id)}
         <h2>${escapeText(item.title)}</h2>
@@ -234,11 +239,16 @@ function featureShowcases(text, lang, crawlerTool) {
       </div>
       ${demoCard(lang, item.id)}
     </article>`).join("");
-  return `<div class="showcases" data-component="showcases">${rows}</div>`;
+  return `<div class="showcases" data-component="showcases">${groups.filter((group) => group.items.length).map((group) => `<h3 class="feature-group-title">${escapeText(group.title)}</h3>${rows(group.items)}`).join("")}</div>`;
 }
 
 function featureGrid(text, lang, crawlerTool) {
-  const cards = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => {
+  const items = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers");
+  const groups = [
+    { title: text.featureGroupAsk, items: items.filter((item) => item.group !== "page") },
+    { title: text.featureGroupPage, items: items.filter((item) => item.group === "page") },
+  ];
+  const cards = (list) => list.map((item) => {
     const cta = `<a class="feature-cta" href="${escapeText(featureHref(item, lang))}">${escapeText(text.featureTry)}</a>`;
     return `<li class="feature-card" data-feature="${escapeText(item.id)}">
       ${featureIcon(item.id)}
@@ -247,7 +257,7 @@ function featureGrid(text, lang, crawlerTool) {
       ${cta}
     </li>`;
   }).join("");
-  return `<ul class="feature-grid" data-component="feature-grid">${cards}</ul>`;
+  return groups.filter((group) => group.items.length).map((group) => `<h3 class="feature-group-title">${escapeText(group.title)}</h3><ul class="feature-grid" data-component="feature-grid">${cards(group.items)}</ul>`).join("");
 }
 
 function heroPreview(lang) {
@@ -1265,6 +1275,7 @@ export function renderDoc({ probe = "", lang = "zh", nonce = "", path = "", craw
         ${siteNav(text, id)}
       </nav>
       ${langSwitch(lang, switchPaths)}
+      <a class="btn btn-primary header-check" href="${home}#diagnose">${escapeText(lang === "en" ? "Free check" : "免费检测")}</a>
     </div>
   </header>
   <main id="doc" class="wrap section prose">
@@ -1302,12 +1313,14 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
   const ask = ASK_AIS.map((item) => `<a href="${escapeText(item.href(q))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeText(item.name)}"><img src="/assets/logos/${item.file}" alt="" width="22" height="22"></a>`).join("");
   const prefix = langPrefix(lang);
   const toolsPage = `${prefix}/tools`;
-  const tools = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers").map((item) => {
+  const toolItems = (text.features || []).filter((item) => crawlerTool || item.id !== "crawlers");
+  const toolLink = (item) => {
     const href = item.href && item.href.startsWith("#") && item.href !== "#diagnose"
       ? `${toolsPage}${item.href}`
       : `${home}#diagnose`;
     return `<li><a href="${escapeText(href)}">${escapeText(item.title)}</a></li>`;
-  }).join("");
+  };
+  const tools = `<li class="footer-links__label"><strong>${escapeText(text.featureGroupAsk)}</strong></li>${toolItems.filter((item) => item.group !== "page").map(toolLink).join("")}<li class="footer-links__label"><strong>${escapeText(text.featureGroupPage)}</strong></li>${toolItems.filter((item) => item.group === "page").map(toolLink).join("")}`;
   const company = [
     [zh ? "关于澄见" : "About", `${prefix}/about`],
     [zh ? "澄见怎么用" : "How to use Chengjian", `${prefix}/how`],
@@ -1354,7 +1367,7 @@ export function siteFooter({ lang, text, home, here, sampleHref, crawlerTool }) 
       </div>
     </div>
     <div class="footer-base">
-      <p>© 2026 澄见 · ${langSwitch(lang, { zh: bareHere(here), tw: `/tw${bareHere(here) === "/" ? "/" : bareHere(here)}`, en: `/en${bareHere(here) === "/" ? "/" : bareHere(here)}` })}</p>
+      <p>© 2027 澄见 · ${langSwitch(lang, { zh: bareHere(here), tw: `/tw${bareHere(here) === "/" ? "/" : bareHere(here)}`, en: `/en${bareHere(here) === "/" ? "/" : bareHere(here)}` })}</p>
     </div>
     </div>
   </footer>`;

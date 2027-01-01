@@ -35,8 +35,8 @@ export function copy(lang) {
     lockedHint: zh ? "证据、修改任务和草稿在完整报告里。" : "Evidence, the edit task, and the draft are in the full report.",
   };
   const quota = zh
-    ? "免费 3 次/天，约 1 分钟出结果，不保存你的网址和报告。"
-    : "Free, 3 checks a day. About 1 minute. Your URL and the report are not saved.";
+    ? "免费 3 次/天，约 1 分钟出结果，只为当次检测用，不存到账号。"
+    : "Free, 3 checks a day. About 1 minute. Used only for this check, not saved to an account.";
 
   return {
     lang: lang === "tw" ? "zh-Hant" : zh ? "zh-Hans" : "en",
@@ -64,11 +64,14 @@ export function copy(lang) {
     featuresLead: zh
       ? "选一项，看看 AI 怎么说你的品牌，以及页面上该改哪一句。"
       : "Pick one. See how AI talks about your brand, and which sentence on the page to change.",
+    featureGroupAsk: zh ? "问 AI，看它怎么说你的品牌" : "Ask an AI how it talks about your brand",
+    featureGroupPage: zh ? "查页面，看 AI 能不能读懂" : "Check the page: can AI read it",
     featureTry: zh ? "立即体验 →" : "Try it →",
     featurePlanned: zh ? "立即体验" : "Try it",
     features: [
       {
         id: "geo",
+        group: "ask",
         live: true,
         href: "#geo",
         title: zh ? "GEO排名查询" : "Appearance in AI answers",
@@ -76,6 +79,7 @@ export function copy(lang) {
       },
       {
         id: "brand",
+        group: "ask",
         live: true,
         href: "#monitor",
         title: zh ? "AI品牌词查询" : "Brand-term check",
@@ -83,6 +87,7 @@ export function copy(lang) {
       },
       {
         id: "cite",
+        group: "ask",
         live: true,
         href: "#citations",
         title: zh ? "AI引用页面查询" : "Cited pages",
@@ -90,6 +95,7 @@ export function copy(lang) {
       },
       {
         id: "crawlers",
+        group: "page",
         live: true,
         href: "#crawlers",
         title: zh ? "AI爬虫抓取检测" : "AI crawler check",
@@ -97,6 +103,7 @@ export function copy(lang) {
       },
       {
         id: "fakebot",
+        group: "page",
         live: true,
         href: "#botcheck",
         title: zh ? "AI真假爬虫识别" : "Real or fake crawler",
@@ -104,6 +111,7 @@ export function copy(lang) {
       },
       {
         id: "prompts",
+        group: "ask",
         live: true,
         href: "#prompts",
         title: zh ? "AI提示词挖掘" : "Question ideas",
@@ -111,6 +119,7 @@ export function copy(lang) {
       },
       {
         id: "intent",
+        group: "ask",
         live: true,
         href: "#intent",
         title: zh ? "AI提问词意图分析" : "Question intent",
@@ -118,6 +127,7 @@ export function copy(lang) {
       },
       {
         id: "sentiment",
+        group: "ask",
         live: true,
         href: "#sentiment",
         title: zh ? "AI品牌情感分析" : "Brand sentiment",
@@ -125,24 +135,28 @@ export function copy(lang) {
       },
       {
         id: "score",
+        group: "page",
         live: true,
         title: zh ? "页面就绪度评分" : "Page-readiness score",
         detail: zh ? "给网页打 0 到 100 分，先告诉你该改哪几处。" : "Scores the page from 0 to 100, and shows what to fix first.",
       },
       {
         id: "structure",
+        group: "page",
         live: true,
         title: zh ? "页面结构检查" : "Page structure check",
         detail: zh ? "看标题、简介和大标题写清楚没有，买家能不能一眼看懂。" : "Checks whether the title, summary, and main heading are clear enough for a buyer.",
       },
       {
         id: "tech",
+        group: "page",
         live: true,
         title: zh ? "网站地图与正本网址" : "Site map and canonical URL",
         detail: zh ? "看网站地图齐不齐，页面有没有指到正确的网址。" : "Checks that the site map is there, and that the page points at the right address.",
       },
       {
         id: "export",
+        group: "page",
         live: true,
         title: zh ? "报告导出与复测对比" : "Export and compare",
         detail: zh ? "把报告打印下来，或和上次对照，看改了什么。" : "Print the report, or compare it with last time and see what changed.",
@@ -160,7 +174,7 @@ export function copy(lang) {
       promise: zh
         ? "填品牌名和网址，约 1 分钟，实测 DeepSeek、豆包、通义千问、智谱 GLM 有没有提到你的品牌，并看到页面能不能被 AI 读懂、先改哪一句。"
         : "Enter your brand name and URL. In about 1 minute, see whether DeepSeek, Doubao, Qwen, and Zhipu GLM mention your brand, and whether AI can read your page.",
-      notes: zh ? "免费 3 次/天 · 不用注册 · 不会存你的网址和报告" : "Free, 3 checks a day · no account · the URL and the report are not saved",
+      notes: zh ? "免费 3 次/天 · 不用注册 · 只为当次检测用，不存到账号" : "Free, 3 checks a day · no account · used only for this check, not saved to an account",
     },
     homeSteps: zh
       ? [
@@ -178,7 +192,7 @@ export function copy(lang) {
       : ["Write the URL and the facts", "Read public pages", "Write the action cards", "You edit the site", "Check again"],
     form: {
       brand: zh ? "品牌名" : "Brand name",
-      brandHint: zh ? "例如：甲乙灯具（最多 40 字，我们拿它去问 AI 有没有提到你）" : "Example: Acme Lighting (up to 40 characters; we ask the AIs whether they mention it)",
+      brandHint: zh ? "例如：甲乙灯具（最多 40 字，我们拿回答去核对有没有提到你）" : "Example: Acme Lighting (up to 40 characters; we check the answers for mentions of it)",
       url: zh ? "网址" : "URL",
       description: zh ? "你们是做什么的（选填）" : "What you sell (optional)",
       audience: zh ? "卖给谁（选填）" : "Who buys it (optional)",
@@ -276,7 +290,7 @@ export function copy(lang) {
           ["这个工具做什么？", "你给一个公开网址。它告诉你标题和简介写清楚没有、AI 能不能读到，并写成你可以自己改的步骤。改页面的是你。"],
           ["它不做什么？", "不告诉你现在排第几。分数不是排名预测。监测会按你选的频率再查，免费的那一次检查不会自己再跑。"],
           ["为什么有的结果被锁住？", `免费结果先展开 ${LIMITS.maxUnlocked} 条，其中 1 条带完整改法。其余只显示问题名称。完整报告在付费档位里看。登录后可在账户页选档付款，支付确认后开通。`],
-          ["会保存我的网址和页面吗？", "免费检测不保存网址、页面和报告。监测项目会保存品牌、问题和结果，绑在你的账户下（建项目需要先免费注册）。免费检测会把问题发给 DeepSeek、豆包、通义千问、智谱 GLM 各问一次，看回答里有没有你的品牌；我们不会把品牌名加进问题里。工具页问 AI 时，品牌名和问题会发给你选的那一家。"],
+          ["会保存我的网址和页面吗？", "免费检测只为完成当次检测处理你提交的网址和公开页面，不把报告保存到账号中。监测项目会保存品牌、问题和结果，绑在你的账户下（建项目需要先免费注册）。免费检测会把问题发给 DeepSeek、豆包、通义千问、智谱 GLM 各问一次，看回答里有没有你的品牌；我们不会把品牌名加进问题里。工具页问 AI 时，品牌名和问题会发给你选的那一家。"],
           ["首页的案例是真的吗？", "是真的。某国有大行真实诊断：12 个问题 × 4 家国内 AI 实测，主体与竞品匿名，口径逐项标注。"],
           ["免费检查和四档监测有什么区别？", `免费检测可以直接用，不用注册。建监测项目需要先免费注册，项目绑在账户里，新项目先试用 7 天。轻量版 $${money(PLANS[0].priceUsd)} / 月（¥${money(PLANS[0].priceCny)}）：16 个问题、每月 2,000 个额度、每天查、每周 3 条建议、1 个项目。标准版 $${money(PLANS[1].priceUsd)} / 月（¥${money(PLANS[1].priceCny)}）：120 个问题、每月 15,000 个额度。进阶版 $${money(PLANS[2].priceUsd)} / 月（¥${money(PLANS[2].priceCny)}）：403 个问题、每月 50,000 个额度，可以每天或每周查。企业版 $${money(PLANS[3].priceUsd)} / 月（¥${money(PLANS[3].priceCny)}）：1,000 个问题、每月 124,000 个额度。问题数按 2 家中文 AI、每天查、每题问 3 次估算（每题每月约 124 个额度）；选更多或更贵的 AI，问题数相应减少。年付都省 15%。另有按次诊断 ¥${money(ONCE.priceCny)}（$${money(ONCE.priceUsd)}），只查一次，不算在四档里。登录后在账户页付款，也可以先在首页留资。`],
         ].map(([q, a]) => ({ q, a }))
@@ -284,7 +298,7 @@ export function copy(lang) {
           ["What does the tool do?", "You give a public URL. It tells you whether the title and summary are clear, whether an AI can read the page, and what you can edit yourself."],
           ["What does it not do?", "It does not say what rank you have. The score is not a ranking prediction. A saved monitoring project checks again on the schedule you pick. The free one-time check does not repeat by itself."],
           ["Why are some results locked?", `The free result opens ${LIMITS.maxUnlocked} items first, and one of them includes the full edit. The rest show only the issue name. The full report is part of the paid plans. Sign in and pay on your account page; it opens once payment is confirmed.`],
-          ["Do you store the URL or the page?", "The free check does not save the URL, the page, or the report. A monitoring project saves the brand, questions, and results under your account or project link. The free check sends your question once each to DeepSeek, Doubao, Qwen, and GLM and looks for your brand in the answers; we do not add the brand name to the question. In the tools, the brand and the question go to the AI you picked."],
+          ["Do you store the URL or the page?", "The free check only handles the URL and the public page you submit to complete that one check, and does not save the report to an account. A monitoring project saves the brand, questions, and results under your account or project link. The free check sends your question once each to DeepSeek, Doubao, Qwen, and GLM and looks for your brand in the answers; we do not add the brand name to the question. In the tools, the brand and the question go to the AI you picked."],
           ["Is the homepage case real?", "Yes. A real diagnosis of a major state-owned bank: 12 questions across 4 Chinese AIs, bank and competitors anonymized, method labeled item by item."],
           ["What is the difference between the free check and the four plans?", `The free check is ready to use, no account needed. Starting a monitoring project needs a free account; the project lives in your account and starts with a 7-day trial. Lite is $${PLANS[0].priceUsd} a month (¥${money(PLANS[0].priceCny)}): 16 questions, 2,000 credits, daily, 3 suggestions a week, 1 project. Standard is $${PLANS[1].priceUsd} a month (¥${money(PLANS[1].priceCny)}): 120 questions, 15,000 credits. Premium is $${PLANS[2].priceUsd} a month (¥${money(PLANS[2].priceCny)}): 403 questions, 50,000 credits, daily or weekly. Enterprise is $${PLANS[3].priceUsd} a month (¥${money(PLANS[3].priceCny)}): 1,000 questions, 124,000 credits. Question counts are estimated on 2 Chinese AIs checked daily, 3 samples per question (about 124 credits per question a month); more or pricier AIs mean fewer questions. Yearly billing is 15% less. A one-time diagnosis is ¥${money(ONCE.priceCny)} ($${ONCE.priceUsd}) and is not one of the four plans. Sign in to pay on your account page, or leave your contact details on the homepage.`],
         ].map(([q, a]) => ({ q, a })),
@@ -314,8 +328,8 @@ export function copy(lang) {
       providers: zh ? "问哪些 AI（最多 3 个）" : "Which AIs (up to 3)",
       submit: zh ? "开始查询" : "Ask now",
       privacy: zh
-        ? "品牌名和问题会发给你选的 AI。我们不保存。每个工具 10 分钟里可以查 3 次。"
-        : "The brand and the questions go to the AIs you pick. We do not keep them. Each tool can be used 3 times in 10 minutes.",
+        ? "品牌名和问题会发给你选的 AI，只为当次查询用，不存到账号。每个工具 10 分钟里可以查 3 次。"
+        : "The brand and the questions go to the AIs you pick, only for this query, not saved to an account. Each tool can be used 3 times in 10 minutes.",
       missing: zh ? "未取得回答" : "No answer received",
       mentioned: zh ? "提到" : "Mentioned",
       notMentioned: zh ? "未提到" : "Not mentioned",
@@ -375,8 +389,8 @@ export function copy(lang) {
     footer: {
       product: zh ? "澄见免费 AI 提及检测：四家实测" : "Free AI mention check across four AIs",
       privacy: zh
-        ? "不保存网址和报告。问 AI 时，品牌名和问题会发给你选的 AI，服务器不保存这些内容。"
-        : "The URL and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and the server does not store them.",
+        ? "只为当次使用，不存到账号。问 AI 时，品牌名和问题会发给你选的 AI，服务器不保存这些内容。"
+        : "Used only for this run, not saved to an account. When you ask an AI, the brand and the question go to the one you picked, and the server does not store them.",
     },
     resultTitle: zh ? "本次检查完成" : "This check is complete",
     resultReminder: zh

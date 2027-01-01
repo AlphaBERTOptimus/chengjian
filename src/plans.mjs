@@ -413,6 +413,7 @@ export function planCard(plan, lang = "zh") {
         line("可以加购额度", `一次加 ${money(plan.extraCredits)} 个`),
         line("访客埋点计数", `每月最多记录 ${visitsLabel(plan.analyticsPerMonth, lang)}访问，含 AI 引荐识别与 AI 爬虫分类`),
         line("CSV 表格", "可导入 Looker Studio 等看板工具"),
+        line("报告数据文件", `每月可取 ${money(plan.apiPerMonth)} 次；MCP 接入尚未开放`),
       ]
       : [
         line(`${money(cap)} questions`, `Checked daily (estimated on 2 Chinese AIs), ${money(plan.credits)} credits a month`),
@@ -423,6 +424,7 @@ export function planCard(plan, lang = "zh") {
         line("Add more credits", `${money(plan.extraCredits)} at a time`),
         line("Visit counting (tag)", `Records up to ${visitsLabel(plan.analyticsPerMonth, lang)} visits a month, with AI-referral recognition and AI-crawler classification`),
         line("CSV table", "Import it into Looker Studio or another board"),
+        line("Report data file", `${money(plan.apiPerMonth)} fetches a month; an MCP connection is not open yet`),
       ],
     premium: zh
       ? [
@@ -544,13 +546,13 @@ export function planComparison(lang = "zh") {
       row(zh ? "每周建议" : "Suggestions a week", plans.map(tips).concat(no)),
       row(zh ? "可见度指数" : "Visibility index", [yes, yes, yes, yes, no]),
       row(zh ? "情感：是夸还是批评" : "Praise or criticism", [yes, yes, yes, yes, no]),
-      row(zh ? "声量份额" : "Share of voice", [yes, yes, yes, yes, no]),
-      row(zh ? "品牌画像" : "Brand profile", [yes, yes, yes, yes, no]),
-      row(zh ? "竞品出现了、你没有" : "A competitor showed up and you did not", [yes, yes, yes, yes, no]),
-      row(zh ? "引用来源，并标出是不是你的网站" : "Cited pages, marked as yours or not", [yes, yes, yes, yes, no]),
-      row(zh ? "问题打标签、批量放入" : "Tag questions, or paste a list", [yes, yes, yes, yes, no]),
-      row(zh ? "从一个词拆出问题" : "Turn a keyword into questions", [yes, yes, yes, yes, no]),
-      row(zh ? "把一个问题再拆开" : "Split one question further", [yes, yes, yes, yes, no]),
+      row(zh ? "声量份额" : "Share of voice", [no, no, yes, yes, no]),
+      row(zh ? "品牌画像" : "Brand profile", [no, no, yes, yes, no]),
+      row(zh ? "竞品出现了、你没有" : "A competitor showed up and you did not", [no, yes, yes, yes, no]),
+      row(zh ? "引用来源，并标出是不是你的网站" : "Cited pages, marked as yours or not", [no, yes, yes, yes, no]),
+      row(zh ? "问题打标签、批量放入" : "Tag questions, or paste a list", [no, no, no, yes, no]),
+      row(zh ? "从一个词拆出问题" : "Turn a keyword into questions", [no, no, no, yes, no]),
+      row(zh ? "把一个问题再拆开" : "Split one question further", [no, no, no, yes, no]),
       row(zh ? "检查网站能不能被 AI 读到" : "Check whether an AI can read the site", [yes, yes, yes, yes, yes]),
       row(zh ? "报告换成自己的名字" : "Put your own name on the report", [yes, yes, yes, yes, no]),
       row(zh ? "导出表格和 PDF" : "Export a table or a PDF", [yes, yes, yes, yes, yes]),

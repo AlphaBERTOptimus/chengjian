@@ -344,8 +344,9 @@ export function renderAuthResult({ lang = "zh", ok, title, message, linkHref = "
   return shell({ lang, title: `${title} · 澄见`, body });
 }
 
-export function renderForgotPasswordPage({ lang = "zh", error = "", sent = false }) {
+export function renderForgotPasswordPage({ lang = "zh", error = "", sent = false, mailReady = true }) {
   const zh = lang !== "en";
+  const closed = !mailReady && !sent;
   const body = `<section class="wrap section">
     <p class="kicker">${zh ? "账户" : "Account"}</p>
     <h1>${zh ? "找回密码" : "Reset your password"}</h1>
@@ -354,15 +355,19 @@ export function renderForgotPasswordPage({ lang = "zh", error = "", sent = false
         ? "如果这个邮箱注册过澄见账号，我们已经把重置链接发过去了，1 小时内有效。没收到先看垃圾邮件箱；用手机号注册、没绑邮箱的账号请用手机号验证码登录。"
         : "If that email has a Chengjian account, we sent a reset link that works for 1 hour. Check spam if it does not arrive. Accounts created with a phone number and no email should sign in with a texted code."}</p>
     <p><a href="${zh ? "/login" : "/en/login"}">${zh ? "回到登录" : "Back to sign in"}</a></p>`
-      : `<p>${zh
+      : `${closed
+        ? `<p class="form-error" role="status">${zh
+          ? "邮件发送还没开通，暂时用不了找回密码。请先用邮箱密码或手机号验证码登录。开通需要配置邮件服务，现在提交也不会发出邮件。"
+          : "Email sending is not open yet, so password reset is unavailable. Sign in with your email password or a texted code. A mail provider still needs to be configured; submitting now will not send a message."}</p>`
+        : `<p>${zh
         ? "填注册邮箱，我们发一封带重置链接的邮件。用手机号注册、没绑邮箱的账号没有密码可找回，请用手机号验证码登录。"
-        : "Enter your registration email and we will send a reset link. Accounts created with a phone number and no email have no password to reset — sign in with a texted code."}</p>
+        : "Enter your registration email and we will send a reset link. Accounts created with a phone number and no email have no password to reset — sign in with a texted code."}</p>`}
     ${errorHtml(error, lang)}
-    <form class="check-form" method="post" action="/api/auth/forgot-password">
+    ${closed ? "" : `<form class="check-form" method="post" action="/api/auth/forgot-password">
       <input type="hidden" name="lang" value="${zh ? "zh" : "en"}">
       <label>${zh ? "邮箱" : "Email"}<input name="email" type="email" required autocomplete="email" maxlength="254"></label>
       <button class="btn btn-primary" type="submit">${zh ? "发送重置链接" : "Send reset link"}</button>
-    </form>
+    </form>`}
     <p><a href="${zh ? "/login" : "/en/login"}">${zh ? "想起来了？去登录" : "Remembered it? Sign in"}</a></p>`}
   </section>`;
   return shell({ lang, title: `${zh ? "找回密码" : "Reset your password"} · 澄见`, body });

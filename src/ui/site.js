@@ -360,6 +360,7 @@ monitorForm?.addEventListener("submit", async (event) => {
   const data = new FormData(monitorForm);
   const providers = [...monitorForm.querySelectorAll("input[name=providers]:checked")].map((item) => item.value);
   const button = monitorForm.querySelector("button[type=submit]");
+  const out = document.getElementById("monitor-out") || document.getElementById("result");
   if (button) button.disabled = true;
   try {
     const response = await fetch("/api/monitor", {
@@ -384,21 +385,23 @@ monitorForm?.addEventListener("submit", async (event) => {
         ? ui.budget
         : payload.error === "rate-limit"
           ? ui.monitorLimit
-          : (ui.monitorInput || ui.errors?.["bad-input"] || "");
+          : payload.error === "retry"
+            ? (ui.errors?.retry || "")
+            : (ui.monitorInput || ui.errors?.["bad-input"] || "");
       const alert = document.createElement("p");
       alert.className = "form-error";
       alert.setAttribute("role", "alert");
       alert.textContent = message;
-      result.replaceChildren(alert);
+      if (out) out.replaceChildren(alert);
       return;
     }
-    result.innerHTML = monitorReport({ ...payload, labels: ui.monitorLabels || {} });
+    if (out) out.innerHTML = monitorReport({ ...payload, labels: ui.monitorLabels || payload.labels || {} });
   } catch {
     const alert = document.createElement("p");
     alert.className = "form-error";
     alert.setAttribute("role", "alert");
     alert.textContent = ui.errors?.unreachable || "";
-    result.replaceChildren(alert);
+    if (out) out.replaceChildren(alert);
   } finally {
     if (button) button.disabled = false;
   }

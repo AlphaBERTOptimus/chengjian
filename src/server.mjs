@@ -20,6 +20,7 @@ import { brandMark, langSwitch, renderDoc, renderPage, siteFooter, siteNav } fro
 import { renderCaseBank } from "./ui/case-page.mjs";
 import { llmsTxt, origin, robotsTxt, sitemapXml } from "./seo.mjs";
 import { renderBuyerPage, renderFactsPage, renderQuestionsIndex, renderSharePage, shareOgSvg } from "./ui/buyer-pages.mjs";
+import { botReport, citationReport, geoReport, intentReport, monitorReport, promptReport, sentimentReport } from "./ui/components.mjs";
 import { makeShareToken, parseShareToken } from "./share-report.mjs";
 import { openStore, newId, newToken } from "./store.mjs";
 import { checklistText, renderChecklistPage } from "./ui/checklist.mjs";
@@ -98,8 +99,15 @@ function csp(nonce) {
 }
 
 function send(res, status, body, headers) {
+  const payload = body == null ? "" : body;
+  if (res.chengjianHead) {
+    const buf = Buffer.isBuffer(payload) ? payload : Buffer.from(String(payload));
+    res.writeHead(status, securityHeaders({ ...headers, "Content-Length": String(buf.length) }));
+    res.end();
+    return;
+  }
   res.writeHead(status, securityHeaders(headers));
-  res.end(body);
+  res.end(payload);
 }
 
 function readBody(req) {
@@ -210,7 +218,17 @@ function toolMessage(body, lang) {
   return note;
 }
 
-function toolHtml({ lang, title, message, back, chrome = false }) {
+const TOOL_VIEWS = {
+  monitor: monitorReport,
+  geo: geoReport,
+  citations: citationReport,
+  bots: botReport,
+  prompts: promptReport,
+  intent: intentReport,
+  sentiment: sentimentReport,
+};
+
+function toolHtml({ lang, title, message, back, chrome = false, resultHtml = "" }) {
   const prefix = lang === "en" ? "/en" : lang === "tw" ? "/tw" : "";
   const homeHref = `${prefix}/`;
   const toolsHref = `${prefix}/tools`;
@@ -249,6 +267,7 @@ function toolHtml({ lang, title, message, back, chrome = false }) {
     <p class="kicker">澄见</p>
     <h1>${htmlEscape(title)}</h1>
     <p>${htmlEscape(message)}</p>
+    ${resultHtml}
     <p><a href="${htmlEscape(backHref)}">${htmlEscape(backLabel)}</a></p>
   </main>
   ${footer}
@@ -265,6 +284,7 @@ const toolBack = {
   bots: "#botcheck",
   prompts: "#prompts",
   intent: "#intent",
+  sentiment: "#sentiment",
 };
 
 function replyNamed(req, res, name, status, body, lang) {
@@ -272,21 +292,25 @@ function replyNamed(req, res, name, status, body, lang) {
     lang: lang === "en" ? "en" : lang === "tw" ? "tw" : "zh",
     title: lang === "en" ? "This submit" : "这次提交",
     back: toolBack[name] || "",
+    name,
   });
 }
 
-function replyTool(req, res, status, body, { lang = "zh", title, back }) {
+function replyTool(req, res, status, body, { lang = "zh", title, back, name = "" }) {
   const language = lang === "en" ? "en" : lang === "tw" ? "tw" : "zh";
   if (wantsToolJson(req)) {
     jsonSend(res, status, language === "tw" ? convertValueToZhHant(body) : body);
     return;
   }
   const pageTitle = title || (language === "en" ? "This submit" : "这次提交");
+  const view = TOOL_VIEWS[name];
+  const resultHtml = body?.ok && view ? view(language === "tw" ? convertValueToZhHant(body) : body) : "";
   const html = toolHtml({
     lang: language,
     title: pageTitle,
     message: toolMessage(body, language),
     back,
+    resultHtml,
   });
   send(res, status, language === "tw" ? convertHtmlToZhHant(html) : html, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
 }
@@ -318,6 +342,10 @@ const handleWatch = createWatchRoutes({
 });
 
 const server = createServer(async (req, res) => {
+  if (req.method === "HEAD") {
+    req.method = "GET";
+    res.chengjianHead = true;
+  }
   const url = new URL(req.url || "/", "http://localhost");
   const path = url.pathname;
   const tw = langOfPath(path) === "tw";
@@ -393,7 +421,12 @@ const server = createServer(async (req, res) => {
       return;
     }
     if (req.method === "GET" && (path === "/en/questions" || path === "/en/questions/")) {
-      send(res, 302, "", { Location: "/questions", "Cache-Control": "no-cache" });
+      const nonce = randomBytes(16).toString("base64");
+      send(res, 200, renderQuestionsIndex({ nonce, crawlerTool: crawlerToolEnabled(), lang: "en" }), {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": csp(nonce),
+        "Cache-Control": "no-cache",
+      });
       return;
     }
     if (req.method === "GET" && (path === "/questions" || path === "/questions/")) {
@@ -415,7 +448,12 @@ const server = createServer(async (req, res) => {
       return;
     }
     if (req.method === "GET" && (path === "/en/facts" || path === "/en/facts/")) {
-      send(res, 302, "", { Location: "/facts", "Cache-Control": "no-cache" });
+      const nonce = randomBytes(16).toString("base64");
+      send(res, 200, renderFactsPage({ nonce, crawlerTool: crawlerToolEnabled(), lang: "en" }), {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": csp(nonce),
+        "Cache-Control": "no-cache",
+      });
       return;
     }
     if (req.method === "GET" && (path === "/facts" || path === "/facts/")) {
@@ -440,8 +478,16 @@ const server = createServer(async (req, res) => {
       }
     }
     if (req.method === "GET" && /^\/en\/(q|compare)\/[a-z0-9-]+\/?$/.test(path)) {
-      send(res, 302, "", { Location: path.slice(3), "Cache-Control": "no-cache" });
-      return;
+      const nonce = randomBytes(16).toString("base64");
+      const html = renderBuyerPage({ path, nonce, crawlerTool: crawlerToolEnabled(), lang: "en" });
+      if (html) {
+        send(res, 200, html, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Content-Security-Policy": csp(nonce),
+          "Cache-Control": "no-cache",
+        });
+        return;
+      }
     }
     if (req.method === "GET" && /^\/(q|compare)\/[a-z0-9-]+\/?$/.test(path)) {
       const nonce = randomBytes(16).toString("base64");

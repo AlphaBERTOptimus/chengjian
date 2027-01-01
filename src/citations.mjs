@@ -105,24 +105,38 @@ export function belongsToDomain(url, domain) {
 }
 
 async function askKimi(provider, question, fetchImpl) {
-  const response = await fetchImpl(`${provider.baseUrl.replace(/\/$/, "")}/responses`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${provider.key}`,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify({
-      model: provider.model,
-      input: question,
-      tools: [{ type: "web_search" }],
-      include: ["web_search_call.action.sources"],
-    }),
-    signal: AbortSignal.timeout(20000),
-  });
-  const text = await response.text();
-  if (!response.ok) throw new Error("upstream");
-  return JSON.parse(text || "{}");
+  const bases = [provider.baseUrl];
+  if (String(provider.baseUrl).includes("api.moonshot.ai")) bases.push(String(provider.baseUrl).replace("api.moonshot.ai", "api.moonshot.cn"));
+  if (String(provider.baseUrl).includes("api.moonshot.cn")) bases.push(String(provider.baseUrl).replace("api.moonshot.cn", "api.moonshot.ai"));
+  let lastError = new Error("upstream");
+  for (const base of bases) {
+    try {
+      const response = await fetchImpl(`${String(base).replace(/\/$/, "")}/responses`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${provider.key}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          model: provider.model,
+          input: question,
+          tools: [{ type: "web_search" }],
+          include: ["web_search_call.action.sources"],
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const text = await response.text();
+      if (!response.ok) {
+        lastError = new Error("upstream");
+        continue;
+      }
+      return JSON.parse(text || "{}");
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError;
 }
 
 export function urlsInText(text) {

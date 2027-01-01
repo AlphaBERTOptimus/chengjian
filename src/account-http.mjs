@@ -339,7 +339,7 @@ export function createAccountRoutes({
 
     if (req.method === "GET" && bare === "/forgot-password") {
       const lang = en ? "en" : "zh";
-      send(res, 200, renderForgotPasswordPage({ lang }), htmlHeaders());
+      send(res, 200, renderForgotPasswordPage({ lang, mailReady: Boolean(mail.configured) }), htmlHeaders());
       return true;
     }
 
@@ -365,7 +365,7 @@ export function createAccountRoutes({
       });
       if (!result.ok) {
         if (wantsJson(req)) jsonSend(res, result.status || 503, { ok: false, error: result.error });
-        else send(res, result.status || 503, renderForgotPasswordPage({ lang, error: result.error }), htmlHeaders());
+        else send(res, result.status || 503, renderForgotPasswordPage({ lang, error: result.error, mailReady: Boolean(mail.configured) }), htmlHeaders());
         return true;
       }
       // 通用响应：注册过、没注册、纯手机号账号都一样；devLink 绝不进响应，

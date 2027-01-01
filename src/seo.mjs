@@ -95,7 +95,7 @@ ${buyer}
 
 export function llmsTxt(site) {
   const buyer = BUYER_PAGES.map((page) => `- [${page.title}](${site}${buyerPagePath(page)}): ${page.description}`).join("\n");
-  return `# 网站诊断与行动计划
+  return `# 澄见免费 AI 提及检测：四家实测
 
 > 澄见是 GEO / AI 搜索可见度工具。免费检测填品牌名和网址：查页面能不能被 AI 读懂，并拿一个买家问题问 DeepSeek、豆包、通义千问、智谱 GLM 各一次，看回答里有没有你的品牌；没测到的标「未测」并写明原因。持续监测 ¥299/月起。事实与边界见事实页（2026-12-31 更新）。
 
@@ -152,7 +152,7 @@ export function jsonLd({ lang, site, faq, description }) {
       {
         "@type": "WebApplication",
         "@id": `${site}/#app`,
-        name: lang === "en" ? "Site diagnosis and action plan" : "网站诊断与行动计划",
+        name: lang === "en" ? "Free AI mention check across four AIs" : "澄见免费 AI 提及检测：四家实测",
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web",
         url: pageUrl,

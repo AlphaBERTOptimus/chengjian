@@ -186,7 +186,7 @@ function demoCard(lang, id) {
     ])}`;
   } else if (id === "fakebot") {
     body = demoRows([
-      ["203.0.113.10", zh ? "真 · Google 爬虫" : "Real · Google crawler"],
+      ["66.249.66.1", zh ? "真 · Google 爬虫" : "Real · Google crawler"],
       ["198.51.100.8", zh ? "假 · 不是这些公司的爬虫" : "Not that company's crawler"],
     ]);
   } else if (id === "prompts") {
@@ -560,7 +560,7 @@ export function renderPage({ lang, nonce, report = null, error = "", mention = n
   <script type="application/ld+json" nonce="${escapeText(nonce)}">${ld}</script>
 </head>
 <body>
-  <a class="skip" href="${onSample ? "#sample" : "#diagnose"}">${escapeText(text.skip)}</a>
+  <a class="skip" href="${onSample ? "#sample" : onTools ? "#monitor" : onPricing ? "#main" : "#diagnose"}">${escapeText(onTools || onPricing ? (lang === "en" ? "Skip to content" : "跳到正文") : text.skip)}</a>
   <div class="topbar" aria-hidden="true"></div>
   <header class="site-header">
     <div class="wrap header-inner">
@@ -671,6 +671,7 @@ export function renderPage({ lang, nonce, report = null, error = "", mention = n
         <button class="btn btn-primary" type="submit">${escapeText(text.monitor.submit)}</button>
         <p class="quota">${escapeText(text.monitor.privacy)}</p>
       </form>
+      <div id="monitor-out" class="result" data-tool-out aria-live="polite"></div>
     </section>
     <section id="geo" class="wrap section">
       <h2>${escapeText(text.tools.geoTitle)}</h2>

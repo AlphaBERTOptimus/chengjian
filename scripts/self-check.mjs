@@ -306,6 +306,16 @@ const emptySentiment = await runBrandSentiment({
   providers: [deepseek],
   fetchImpl: emptyChat,
 });
+const unnamedSentiment = await runBrandSentiment({
+  input: { brand: "测试假品牌XYZ", question: "", providers: ["deepseek"], lang: "zh" },
+  providers: [deepseek],
+  fetchImpl: async (_url, options) => {
+    const body = JSON.parse(options.body);
+    const system = body.messages?.[0]?.content || "";
+    if (String(system).includes("sentiment")) return chatReply(JSON.stringify({ items: [] }));
+    return chatReply("我不太了解这个名字，没法评价具体好处和不足。");
+  },
+});
 const emptyPrompts = await runPrompts({
   input: { topic: "台灯", provider: "deepseek", lang: "zh" },
   provider: deepseek,
@@ -328,6 +338,7 @@ const emptyCite = await runCitations({
   fetchPage: async () => true,
 });
 check("empty model answers do not invent a result", emptyGeo.providers[0].questions[0].answered === 0 && emptySentiment.ok === false && emptySentiment.error === "retry" && emptyPrompts.ok === false && emptyIntent.ok === false && emptyMonitor.providers[0].questions[0].ok === false && emptyCite.providers[0].questions[0].ok === false);
+check("sentiment with an answer but no brand sentence is a clear empty result, not a retry", unnamedSentiment.ok === true && unnamedSentiment.items.length === 0 && unnamedSentiment.emptyNote.includes("没有可判定的品牌原句"));
 
 // Free check AI mention sampling (plan B): four domestic engines, one
 // ask each, not-tested degradation instead of invented results.
@@ -340,7 +351,7 @@ check("free sample template question does not name the brand", templateQ.source 
 const pageCategory = inferPageCategory({ title: "甲乙灯具 - LED工矿灯厂家", metaDescription: "专注LED工矿灯与防爆灯生产出口，支持OEM定制。甲乙灯具位于深圳。", h1s: ["工业照明解决方案"] }, "甲乙灯具");
 const pageQ = freeSampleQuestion({ brand: "甲乙灯具", questions: [], lang: "zh", pageCategory });
 check("blank description infers category from page meta", pageCategory.includes("LED工矿灯") && !pageCategory.includes("甲乙") && pageQ.source === "page" && pageQ.question.includes("LED工矿灯") && !pageQ.question.includes("甲乙") && !pageQ.question.includes("靠谱的供应商"));
-check("category inference falls back to title then h1, empty when page says nothing", inferPageCategory({ title: "甲乙 - 酒店布草供应商 | 官网", metaDescription: "", h1s: [] }, "甲乙") === "酒店布草供应商" && inferPageCategory({ title: "甲乙官网", metaDescription: "", h1s: ["跨境电商代运营服务"] }, "甲乙") === "跨境电商代运营服务" && inferPageCategory({ title: "首页", metaDescription: "", h1s: [] }, "甲乙") === "" && freeSampleQuestion({ brand: "甲乙", description: "做酒店布草", lang: "zh", pageCategory: "LED工矿灯" }).source === "template");
+check("category inference falls back to title then h1, empty when page says nothing", inferPageCategory({ title: "甲乙 - 酒店布草供应商 | 官网", metaDescription: "", h1s: [] }, "甲乙") === "酒店布草供应商" && inferPageCategory({ title: "甲乙官网", metaDescription: "", h1s: ["跨境电商代运营服务"] }, "甲乙") === "跨境电商代运营服务" && inferPageCategory({ title: "首页", metaDescription: "", h1s: [] }, "甲乙") === "" && inferPageCategory({ title: "Example Domain", metaDescription: "", h1s: ["Example Domain"] }, "Example") === "" && freeSampleQuestion({ brand: "甲乙", description: "做酒店布草", lang: "zh", pageCategory: "LED工矿灯" }).source === "template");
 const pageMention = untestedMention({ brand: "甲乙灯具", question: pageQ.question, questionSource: pageQ.source, lang: "zh", reason: "not-configured" });
 check("page-inferred question discloses its source in the result", pageMention.questionNote.includes("推断") && mentionReport(pageMention).includes("推断") && mentionReport(pageMention).includes("LED工矿灯"));
 const noKeyMention = await runFreeSample({ brand: "甲乙", question: "工矿灯哪家好", lang: "zh", providers: [] });
@@ -373,7 +384,7 @@ const freeMentionMock = await runFreeSample({
 check("mock engines report mentioned, not mentioned, and timeout as not tested", freeMentionMock.engines[0].status === "mentioned" && freeMentionMock.engines[0].excerpt.includes("甲乙") && freeMentionMock.engines[1].status === "not-mentioned" && freeMentionMock.engines[2].status === "not-mentioned" && freeMentionMock.engines[3].status === "not-tested" && freeMentionMock.engines[3].reason === "timeout" && freeMentionMock.engines[3].mentioned === null && !JSON.stringify(freeMentionMock).includes("secret-key"));
 check("free sample asks qwen-plus once per engine", freeModelsAsked.join() === "deepseek-flash,ep-test,qwen-plus,glm-4-flash" && freeMentionMock.engines[2].model === "qwen-plus" && freeMentionMock.asksPerEngine === 1);
 const freeMentionHtml = mentionReport(freeMentionMock);
-check("mock mention renders excerpt and states", freeMentionHtml.includes("提到了") && freeMentionHtml.includes("这次没提到") && freeMentionHtml.includes("未测") && freeMentionHtml.includes("甲乙灯具") && freeMentionHtml.includes(freeMentionMock.askedAt));
+check("mock mention renders excerpt and states", freeMentionHtml.includes("提到了") && freeMentionHtml.includes("这次没提到") && freeMentionHtml.includes("未测") && freeMentionHtml.includes("甲乙灯具") && freeMentionHtml.includes(freeMentionMock.askedAtLabel) && freeMentionHtml.includes("北京时间") && !freeMentionHtml.includes(freeMentionMock.askedAt));
 // Every not-tested engine shows its own labelled plain reason:
 // timeout, error, and not-configured must be distinguishable.
 const errorMention = await runFreeSample({
@@ -1005,6 +1016,15 @@ check("share og image is svg summary", shareOg.status === 200 && shareOg.type.in
 const shareBad = await get(`/share/${shareToken.slice(0, -2)}aa`);
 check("tampered share link 404s", shareBad.status === 404);
 check("health", health.status === 200 && health.text === "ok");
+const headHome = await fetch(`http://127.0.0.1:${port}/`, { method: "HEAD" });
+check("HEAD / matches GET /", headHome.status === 200 && (await headHome.text()) === "");
+const enQuestions = await get("/en/questions");
+const enFacts = await get("/en/facts");
+const enBuyer = await get("/en/q/ai-mention-rate");
+const twQuestions = await get("/tw/questions");
+check("english buyer pages serve english instead of redirecting to chinese", enQuestions.status === 200 && enQuestions.text.includes("GEO questions owners ask") && enQuestions.text.includes('lang="en"') && enFacts.status === 200 && enFacts.text.includes("Chengjian facts") && enBuyer.status === 200 && enBuyer.text.includes("How do you measure brand mention rate") && twQuestions.status === 200 && twQuestions.text.includes("lang=\"zh-Hant\""));
+const forgotClosed = await get("/forgot-password");
+check("forgot password page says mail is not open before submit", forgotClosed.status === 200 && forgotClosed.text.includes("邮件发送还没开通") && !forgotClosed.text.includes('action="/api/auth/forgot-password"'));
 const missingPage = await get("/no-such-page");
 const favicon = await get("/favicon.ico");
 const headingText = [en.text.match(/<title>(.*?)<\/title>/)?.[1] || "", ...[...en.text.matchAll(/<h[1-3][^>]*>(.*?)<\/h[1-3]>/gs)].map((item) => item[1].replace(/<[^>]+>/g, ""))];
@@ -1108,7 +1128,9 @@ check("mention card opens monitoring", cardHtml(toolsPage.text, "brand").include
 check("eight tools are linked", toolsPage.status === 200 && ["geo", "brand", "cite", "fakebot", "prompts", "intent", "sentiment"].every((id) => cardHtml(toolsPage.text, id).includes("立即体验") && cardHtml(toolsPage.text, id).includes("href=")));
 const geoForm = toolsPage.text.slice(toolsPage.text.indexOf('id="geo-form"'), toolsPage.text.indexOf('id="cite-form"'));
 const botForm = toolsPage.text.slice(toolsPage.text.indexOf('id="bot-form"'), toolsPage.text.indexOf('id="prompt-form"'));
-check("tools stay open without a key on the page", !toolsPage.text.includes("计划中") && !enTools.text.includes("计划中") && !toolsPage.text.includes("暂未开放：等待配置接口") && toolsPage.text.includes('id="monitor-form"') && toolsPage.text.includes('id="geo-form"') && toolsPage.text.includes('id="cite-form"') && toolsPage.text.includes('id="prompt-form"') && toolsPage.text.includes('id="intent-form"') && toolsPage.text.includes('id="sentiment-form"') && !geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled") && !home.text.includes('id="monitor-form"') && home.text.includes("更多免费工具"));
+check("tools stay open without a key on the page", !toolsPage.text.includes("计划中") && !enTools.text.includes("计划中") && !toolsPage.text.includes("暂未开放：等待配置接口") && toolsPage.text.includes('id="monitor-form"') && toolsPage.text.includes('id="monitor-out"') && toolsPage.text.includes('id="geo-form"') && toolsPage.text.includes('id="cite-form"') && toolsPage.text.includes('id="prompt-form"') && toolsPage.text.includes('id="intent-form"') && toolsPage.text.includes('id="sentiment-form"') && !geoForm.includes("disabled") && botForm.includes('id="bot-form"') && !botForm.includes("disabled") && !home.text.includes('id="monitor-form"') && home.text.includes("更多免费工具"));
+check("tools and pricing skip links point at an existing target", toolsPage.text.includes('href="#monitor"') && !toolsPage.text.includes('class="skip" href="#diagnose"') && pricing.text.includes('class="skip" href="#main"') && home.text.includes('class="skip" href="#diagnose"'));
+check("tools preview does not call a documentation IP a real Google crawler", toolsPage.text.includes("66.249.66.1") && !toolsPage.text.includes("203.0.113.10"));
 check("buy panel uses login payment and lead capture", pricing.text.includes("申请购买") && pricing.text.includes("登录后在账户页选档付款") && pricing.text.includes("去首页留资联系") && !home.text.includes("mailto:") && !pricing.text.includes("mailto:") && !pricing.text.includes("复制邮箱") && !pricing.text.includes("复制邮件内容") && !home.text.includes("申请人工诊断报告") && !home.text.includes("即将开放") && !home.text.includes("这里不收款") && !home.text.includes("预约咨询") && !home.text.includes("免费初诊"));
 check("pages do not say the price is unset", !home.text.includes("待定") && !en.text.includes("待定") && !llms.text.includes("待定") && !home.text.includes("计划中") && !en.text.includes("计划中"));
 check("priced plans show current prices and question counts", home.text.includes("¥980") && home.text.includes("¥299") && home.text.includes("¥1,269") && home.text.includes("¥3,499") && home.text.includes("¥9,989") && home.text.includes("$49") && home.text.includes("$1,489") && home.text.includes("轻量版") && home.text.includes("标准版") && home.text.includes("进阶版") && home.text.includes("企业版") && home.text.includes("按次诊断") && !home.text.includes("专业版") && !home.text.includes("终极提升版") && !home.text.includes("待定") && !home.text.includes("不限额度") && pricing.text.includes("申请购买") && pricing.text.includes("去首页留资联系") && !pricing.text.includes("mailto:") && !pricing.text.includes("复制邮箱") && pricing.text.includes("约 16 个问题") && pricing.text.includes("120 个问题") && pricing.text.includes("403 个问题") && pricing.text.includes("1,000 个问题") && home.text.includes("2,000") && home.text.includes("15,000") && home.text.includes("50,000") && home.text.includes("124,000") && home.text.includes("每天查") && enPricing.text.includes("2,000 credits a month") && enPricing.text.includes("$49") && enPricing.text.includes("/ month") && home.text.includes("推荐") && pricing.text.includes("查看完整功能对照") && pricing.text.includes("包含轻量版全部") && pricing.text.includes("声量份额") && pricing.text.includes("免费试用 7 天") && enPricing.text.includes("See the full comparison") && !home.text.includes("ai-optimization-guide") && !home.text.includes("schema.org markup") && !home.text.includes("¥680") && !home.text.includes("web_search_call"));
@@ -1162,7 +1184,7 @@ if (await ssrfBlocked("https://example.com/")) {
       && (bare.json.unchecked || []).some((item) => item.code === "content-not-requested"),
   );
   check("api check without keys still returns four not-tested engines", Array.isArray(bare.json.mention?.engines) && bare.json.mention.engines.length === 4 && bare.json.mention.engines.every((item) => item.status === "not-tested" && item.reasonText.includes("未测")));
-  check("api check without description infers category from the page", bare.json.mention?.questionSource === "page" && bare.json.mention.question.includes("Example Domain") && !bare.json.mention.question.includes("靠谱的供应商") && bare.json.mention.questionNote.includes("推断"));
+  check("api check without description does not treat Example Domain as a business category", bare.json.mention?.questionSource === "template" && !bare.json.mention.question.includes("Example Domain") && bare.json.mention.question.includes("靠谱的供应商"));
 }
 const noBrand = await postCheck({ url: "https://example.com/", lang: "zh" });
 check("api check rejects a missing brand", noBrand.status === 400 && noBrand.json.ok === false && noBrand.json.error === "bad-input");

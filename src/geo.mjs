@@ -70,7 +70,7 @@ async function settleLimited(jobs, limit, run) {
   return settled;
 }
 
-export async function runGeo({ input, providers, fetchImpl = fetch, budgetMs = TOOL_BUDGET_MS }) {
+export async function runGeo({ input, providers, fetchImpl = fetch, budgetMs = Math.max(TOOL_BUDGET_MS, 120_000) }) {
   const selected = input.providers.map((id) => providers.find((item) => item.id === id)).filter(Boolean);
   const jobs = [];
   for (const provider of selected) {
@@ -83,7 +83,7 @@ export async function runGeo({ input, providers, fetchImpl = fetch, budgetMs = T
     provider: job.provider,
     messages: [{ role: "user", content: job.question }],
     fetchImpl,
-    timeoutMs: 12_000,
+    timeoutMs: 22_000,
     deadline,
   }));
   const lang = input.lang === "en" ? "en" : "zh";

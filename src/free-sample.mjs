@@ -41,7 +41,26 @@ function stripBrand(text, brand) {
 const GENERIC_PAGE_WORDS = new Set([
   "首页", "主页", "官网", "官方网站", "欢迎", "欢迎来到", "home", "homepage",
   "official site", "official website", "welcome", "index",
+  "domain", "example domain", "example", "iana",
 ]);
+
+export function formatAskedAt(iso, lang = "zh") {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return String(iso || "");
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  const pick = (type) => parts.find((item) => item.type === type)?.value || "";
+  const stamp = `${pick("year")}-${pick("month")}-${pick("day")} ${pick("hour")}:${pick("minute")}:${pick("second")}`;
+  return lang === "en" ? `${stamp} Beijing time` : `${stamp}（北京时间）`;
+}
 
 function cleanCategoryPiece(value, brand) {
   let piece = stripBrand(String(value || "").replace(/\s+/g, " "), brand)
@@ -50,7 +69,10 @@ function cleanCategoryPiece(value, brand) {
   // Drop trailing site furniture ("…官网", "… official site").
   piece = piece.replace(/(官方网站|官网|首页|主页|official (?:web)?site|homepage)$/i, "").trim();
   if (piece.length < 4) return "";
-  if (GENERIC_PAGE_WORDS.has(piece.toLowerCase())) return "";
+  const lower = piece.toLowerCase();
+  if (GENERIC_PAGE_WORDS.has(lower)) return "";
+  if (/^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(lower)) return "";
+  if (/\bdomain\b/.test(lower) && piece.length <= 24) return "";
   return piece.slice(0, 60);
 }
 
@@ -144,9 +166,10 @@ const REASON_TEXT = {
 };
 
 function methodNote(lang, askedAt) {
+  const when = formatAskedAt(askedAt, lang);
   return lang === "en"
-    ? `Each of the four AIs was asked the question below once, at ${askedAt}. They answer from what the model knows, without live web search, so this is not the same as their search answer. Ask again and the wording can change. "Not tested" means we could not ask that AI this time; it is never counted as "not mentioned".`
-    : `下面四家 AI 每家只问了 1 次，提问时间 ${askedAt}。它们是按模型记住的知识回答，没有联网搜索，和它们联网时的说法可能不一样。再问一次，说法也可能变。标「未测」的是这次没问成，绝不算成「没提到」。`;
+    ? `Each of the four AIs was asked the question below once, at ${when}. They answer from what the model knows, without live web search, so this is not the same as their search answer. Ask again and the wording can change. "Not tested" means we could not ask that AI this time; it is never counted as "not mentioned".`
+    : `下面四家 AI 每家只问了 1 次，提问时间 ${when}。它们是按模型记住的知识回答，没有联网搜索，和它们联网时的说法可能不一样。再问一次，说法也可能变。标「未测」的是这次没问成，绝不算成「没提到」。`;
 }
 
 function notTestedRow(id, lang, reason, model = "") {
@@ -178,6 +201,7 @@ function baseResult({ brand, question, questionSource, lang, askedAt }) {
     questionSource,
     questionNote: questionNote(lang, questionSource),
     askedAt,
+    askedAtLabel: formatAskedAt(askedAt, lang),
     asksPerEngine: 1,
     collection: "memory",
     methodNote: methodNote(lang, askedAt),

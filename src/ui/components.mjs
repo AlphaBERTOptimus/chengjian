@@ -372,7 +372,7 @@ export function mentionReport(mention) {
     <p class="reminder">${esc(mention.methodNote || "")}</p>
     <p>${esc(labels.question || "")}：<q>${esc(mention.question || "")}</q></p>
     ${mention.questionNote ? `<p class="reminder">${esc(mention.questionNote)}</p>` : ""}
-    <p>${esc(labels.askedAt || "")}：${esc(mention.askedAt || "")}</p>
+    <p>${esc(labels.askedAt || "")}：${esc(mention.askedAtLabel || mention.askedAt || "")}</p>
     ${register}
     <ul class="mention-list">${rows}</ul>
   </section>`;
@@ -470,11 +470,12 @@ export function monitorReport(model) {
 export function geoReport(model) {
   const labels = model.labels || {};
   const rows = (model.providers || []).map((provider) => {
+    const missing = labels.missing || "未取得回答";
     const body = (provider.questions || []).map((item) => `<tr>
       <td>${esc(item.question)}</td>
-      <td>${esc(item.probability || "")}</td>
-      <td>${item.averageOrder == null ? "" : esc(item.averageOrder)}</td>
-      <td>${esc(item.answered)}/${esc(item.asked)}</td>
+      <td>${item.answered ? esc(item.probability || "") : esc(missing)}</td>
+      <td>${item.answered && item.averageOrder != null ? esc(item.averageOrder) : ""}</td>
+      <td>${item.answered ? `${esc(item.answered)}/${esc(item.asked)}` : `${esc(missing)} · 0/${esc(item.asked)}`}</td>
     </tr>`).join("");
     return `<section><h3>${esc(provider.name)}</h3>
       <div class="monitor-table-wrap"><table class="monitor-table"><thead><tr>
@@ -539,7 +540,10 @@ export function sentimentReport(model) {
   const labels = model.labels || {};
   const share = model.share || {};
   const quotes = (model.items || []).map((item) => `<li>${esc(item.label)} · ${esc(item.sentence)}</li>`).join("");
-  return `<section class="report" data-component="sentiment-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p><p>${esc(labels.positive || "夸奖")} ${esc(share.positive || "")} · ${esc(labels.neutral || "平淡")} ${esc(share.neutral || "")} · ${esc(labels.negative || "批评")} ${esc(share.negative || "")}</p><ul>${quotes}</ul></section>`;
+  const empty = !(model.items || []).length
+    ? `<p class="reminder">${esc(model.emptyNote || labels.sentimentEmpty || "这次回答里没有可判定的品牌原句。")}</p>`
+    : `<p>${esc(labels.positive || "夸奖")} ${esc(share.positive || "")} · ${esc(labels.neutral || "平淡")} ${esc(share.neutral || "")} · ${esc(labels.negative || "批评")} ${esc(share.negative || "")}</p><ul>${quotes}</ul>`;
+  return `<section class="report" data-component="sentiment-report"><h2>${esc(model.title || "")}</h2><p class="reminder">${esc(model.methodNote || "")}</p>${empty}</section>`;
 }
 
 export function intentReport(model) {

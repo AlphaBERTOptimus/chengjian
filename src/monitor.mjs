@@ -316,18 +316,38 @@ export async function postChatCompletion({ provider, messages, fetchImpl = fetch
     }
     // fall through to compatible-mode only when enough budget remains
   }
-  const url = `${provider.baseUrl.replace(/\/$/, "")}/chat/completions`;
+  let url = `${provider.baseUrl.replace(/\/$/, "")}/chat/completions`;
   const base = { model: provider.model, messages };
   const firstLimit = Math.max(1, Number(maxTokens) || CHAT_MAX_TOKENS);
   const left = () => (deadline ? Math.max(0, deadline - Date.now()) : timeoutMs);
+  const moonshotAlt = (value) => {
+    if (String(value).includes("api.moonshot.cn")) return String(value).replace("api.moonshot.cn", "api.moonshot.ai");
+    if (String(value).includes("api.moonshot.ai")) return String(value).replace("api.moonshot.ai", "api.moonshot.cn");
+    return "";
+  };
   const attempt = async (limit) => {
     const budget = Math.min(timeoutMs, left());
     if (budget < 1000) return { ok: false, status: 0, content: "", finishReason: "deadline", json: {} };
     let tokenField = "max_tokens";
-    let response = await postChat(url, provider.key, requestBody(provider, base, tokenField, limit), fetchImpl, budget);
+    let response;
+    try {
+      response = await postChat(url, provider.key, requestBody(provider, base, tokenField, limit), fetchImpl, budget);
+    } catch (err) {
+      const message = String(err && err.message || err);
+      const timedOut = err?.name === "TimeoutError" || err?.name === "AbortError" || /abort|timeout/i.test(message);
+      if (timedOut || left() < 3000) throw err;
+      response = await postChat(url, provider.key, requestBody(provider, base, tokenField, limit), fetchImpl, Math.min(timeoutMs, left()));
+    }
     if (response.status === 400 && /max_completion_tokens/i.test(response.text || "")) {
       tokenField = "max_completion_tokens";
       response = await postChat(url, provider.key, requestBody(provider, base, tokenField, limit), fetchImpl, budget);
+    }
+    if ((provider?.id === "kimi" || provider?.baseId === "kimi") && (response.status === 401 || response.status === 403)) {
+      const alt = moonshotAlt(url);
+      if (alt && left() >= 1000) {
+        url = alt;
+        response = await postChat(url, provider.key, requestBody(provider, base, tokenField, limit), fetchImpl, Math.min(timeoutMs, left()));
+      }
     }
     const read = readChoice(response);
     return { ...read, status: response.status, text: response.text, ok: response.ok && Boolean(read.content.trim()) };

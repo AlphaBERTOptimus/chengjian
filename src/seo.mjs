@@ -87,8 +87,11 @@ export function sitemapXml(site) {
   <url><loc>${site}/tw/pricing</loc></url>
   <url><loc>${site}/tw/tools</loc></url>
   <url><loc>${site}/questions</loc></url>
+  <url><loc>${site}/en/questions</loc></url>
   <url><loc>${site}/facts</loc></url>
+  <url><loc>${site}/en/facts</loc></url>
 ${buyer}
+${BUYER_PAGES.map((page) => `  <url><loc>${site}${buyerPagePath(page, "en")}</loc></url>`).join("\n")}
 </urlset>
 `;
 }

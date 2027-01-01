@@ -310,11 +310,13 @@ export const BUYER_PAGES = [
   },
 ];
 
-export function buyerPagePath(page) {
-  return page.kind === "compare" ? `/compare/${page.slug}` : `/q/${page.slug}`;
+export function buyerPagePath(page, lang = "zh") {
+  const bare = page.kind === "compare" ? `/compare/${page.slug}` : `/q/${page.slug}`;
+  return lang === "en" ? `/en${bare}` : bare;
 }
 
 export function buyerPageByPath(path) {
   const clean = String(path || "").replace(/\/$/, "") || "/";
-  return BUYER_PAGES.find((page) => buyerPagePath(page) === clean) || null;
+  const bare = clean.replace(/^\/(?:en|tw)(?=\/)/, "");
+  return BUYER_PAGES.find((page) => buyerPagePath(page) === bare) || null;
 }

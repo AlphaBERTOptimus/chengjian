@@ -35,18 +35,18 @@ export function copy(lang) {
     lockedHint: zh ? "证据、修改任务和草稿在完整报告里。" : "Evidence, the edit task, and the draft are in the full report.",
   };
   const quota = zh
-    ? "免费，约 30 秒出结果，不保存你的网址和报告。"
-    : "Free. About 30 seconds. Your URL and the report are not saved.";
+    ? "免费 3 次/天，约 1 分钟出结果，不保存你的网址和报告。"
+    : "Free, 3 checks a day. About 1 minute. Your URL and the report are not saved.";
 
   return {
     lang: lang === "tw" ? "zh-Hant" : zh ? "zh-Hans" : "en",
     labels,
     quota,
     meta: {
-      title: zh ? "网站诊断与行动计划 · 澄见" : "Site diagnosis and action plan · Chengjian",
+      title: zh ? "澄见免费 AI 提及检测：四家实测 · 澄见" : "Free AI mention check across four AIs · Chengjian",
       description: zh
-        ? "免费检测看你的页面能不能被 AI 读懂、先改哪一句；想看 DeepSeek、豆包等 AI 有没有提到你的品牌，再建监测项目。"
-        : "The free check shows whether AI can read and understand your page, and which sentence to change first. Set up monitoring to see whether AIs mention your brand.",
+        ? "填品牌名和网址，约 1 分钟实测 DeepSeek、豆包、通义千问、智谱 GLM 有没有提到你的品牌，并检查页面能不能被 AI 读懂。免费 3 次/天，不用注册。"
+        : "Enter your brand name and URL. In about 1 minute, see whether DeepSeek, Doubao, Qwen, and Zhipu GLM mention your brand, plus whether AI can read your page. Free, 3 checks a day, no account.",
     },
     nav: [
       { id: "home", href: `${lang === "en" ? "/en" : lang === "tw" ? "/tw" : ""}/`, label: zh ? "首页" : "Home" },
@@ -158,20 +158,20 @@ export function copy(lang) {
         ? "想要修改建议时，再写你们是做什么的、卖给谁、买家常问什么。"
         : "Add what you sell, who buys it, and what buyers ask, when you want edit suggestions.",
       promise: zh
-        ? "贴上你的网址，约 30 秒，看到你的页面能不能被 AI 读懂，以及页面上先改哪一句。免费检测只查页面，不问 AI 有没有提到你的品牌；想看提及，再建监测项目。"
-        : "Paste your URL. In about 30 seconds, see whether AI can read and understand your page, and which sentence to change first. The free check only examines the page; it does not ask AIs whether they mention your brand. Set up monitoring to track mentions.",
-      notes: zh ? "免费 · 不用注册 · 不会存你的网址和报告" : "Free · no account · the URL and the report are not saved",
+        ? "填品牌名和网址，约 1 分钟，实测 DeepSeek、豆包、通义千问、智谱 GLM 有没有提到你的品牌，并看到页面能不能被 AI 读懂、先改哪一句。"
+        : "Enter your brand name and URL. In about 1 minute, see whether DeepSeek, Doubao, Qwen, and Zhipu GLM mention your brand, and whether AI can read your page.",
+      notes: zh ? "免费 3 次/天 · 不用注册 · 不会存你的网址和报告" : "Free, 3 checks a day · no account · the URL and the report are not saved",
     },
     homeSteps: zh
       ? [
-          ["01", "贴网址", "不用注册，也不用提前准备。"],
-          ["02", "看页面能不能被 AI 读懂", "标题、简介和大标题写清楚没有，先改哪一句。"],
-          ["03", "照着改", "每条都写成：问题是什么、对业务的影响、怎么改。"],
+          ["01", "填品牌名和网址", "不用注册，也不用提前准备。"],
+          ["02", "看四家 AI 有没有提到你", "DeepSeek、豆包、通义千问、智谱 GLM 各问一次；没测到的会明说未测。"],
+          ["03", "照着改页面", "页面检查告诉你先改哪一句，每条都写清问题、影响和改法。"],
         ]
       : [
-          ["01", "Paste the URL", "No account, and nothing to prepare first."],
-          ["02", "See whether AI can read the page", "Whether the title, summary, and main heading are clear, and which sentence to change first."],
-          ["03", "Follow the edit", "Each point says what is wrong, what it does to the business, and what to change."],
+          ["01", "Enter brand name and URL", "No account, and nothing to prepare first."],
+          ["02", "See whether four AIs mention you", "DeepSeek, Doubao, Qwen, and Zhipu GLM are each asked once; any not measured is labeled as such."],
+          ["03", "Follow the page edit", "The page check shows which sentence to change first, with the problem, impact, and fix."],
         ],
     steps: zh
       ? ["写下网址和事实", "读取公开页面", "生成行动卡", "你自己改页面", "再测一次"]
@@ -205,10 +205,11 @@ export function copy(lang) {
         ],
     scopeTitle: zh ? "免费检测看什么" : "What the free check looks at",
     scopeBody: zh
-      ? "只看你公开网页上已经写出来的内容，不登录后台。这些检查会打成 0 到 100 分。分数不是排名预测。"
-      : "It only reads what is already on the public page. It does not log in. The checks become a score from 0 to 100. It is not a ranking prediction.",
+      ? "先拿一个买家问题实测 DeepSeek、豆包、通义千问、智谱 GLM 有没有提到你的品牌，再看公开网页能不能被 AI 读懂，不登录后台。页面检查打成 0 到 100 分，分数不是排名预测。"
+      : "It asks DeepSeek, Doubao, Qwen, and Zhipu GLM one buyer question to see whether they mention your brand, then checks whether AI can read your public page. It does not log in. The page score is not a ranking prediction.",
     scopeItems: zh
       ? [
+          "四家 AI 的回答里有没有你的品牌",
           "网页标题和简介写清楚没有",
           "页面最显眼的大标题在不在",
           "搜索引擎和 AI 能不能顺利读到你的页面",
@@ -217,6 +218,7 @@ export function copy(lang) {
           "你补充的客户和问题，页面上有没有原话",
         ]
       : [
+          "Whether the four AIs mention your brand",
           "Whether the page title and short summary are clear",
           "Whether the page has one obvious main heading",
           "Whether search engines and AI can read the page",
@@ -371,7 +373,7 @@ export function copy(lang) {
       negative: zh ? "批评" : "Criticism",
     },
     footer: {
-      product: zh ? "网站诊断与行动计划" : "Site diagnosis and action plan",
+      product: zh ? "澄见免费 AI 提及检测：四家实测" : "Free AI mention check across four AIs",
       privacy: zh
         ? "不保存网址和报告。问 AI 时，品牌名和问题会发给你选的 AI，服务器不保存这些内容。"
         : "The URL and the report are not saved. When you ask an AI, the brand and the question go to the one you picked, and the server does not store them.",

@@ -80,13 +80,20 @@ function lexiconItems(excerpts, lang, names) {
 
 async function askAnswer({ provider, question, fetchImpl, deadline }) {
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const result = await postChatCompletion({
-      provider,
-      messages: [{ role: "user", content: question }],
-      fetchImpl,
-      timeoutMs: 22_000,
-      deadline,
-    });
+    let result;
+    try {
+      result = await postChatCompletion({
+        provider,
+        messages: [{ role: "user", content: question }],
+        fetchImpl,
+        timeoutMs: 22_000,
+        deadline,
+      });
+    } catch {
+      // A timeout or network error from one model counts as "no answer"
+      // from that model, so the next model can still be asked.
+      continue;
+    }
     if (result.ok && result.content.trim()) return result.content;
   }
   return "";
@@ -94,7 +101,9 @@ async function askAnswer({ provider, question, fetchImpl, deadline }) {
 
 export async function classifySentiment({ excerpts, provider, lang = "zh", fetchImpl = fetch, deadline = 0, names = [] }) {
   const packed = excerpts.map((item) => ({ id: item.id, excerpt: item.excerpt }));
-  const result = await postChatCompletion({
+  let result;
+  try {
+    result = await postChatCompletion({
     provider,
     messages: [
       {
@@ -107,15 +116,22 @@ export async function classifySentiment({ excerpts, provider, lang = "zh", fetch
     maxTokens: 900,
     timeoutMs: 18_000,
     deadline,
-  });
-  if (!result.ok) {
+    });
+  } catch {
+    // A timeout while judging must not fail a request that already has answers.
     return { generated: true, methodNote: SENTIMENT_NOTE[lang === "en" ? "en" : "zh"], items: [] };
   }
-  return {
-    generated: true,
-    methodNote: SENTIMENT_NOTE[lang === "en" ? "en" : "zh"],
-    items: sentimentsFromModel(result.content, excerpts, lang === "en" ? "en" : "zh", names),
-  };
+  const none = { generated: true, methodNote: SENTIMENT_NOTE[lang === "en" ? "en" : "zh"], items: [] };
+  if (!result.ok) return none;
+  let items;
+  try {
+    items = sentimentsFromModel(result.content, excerpts, lang === "en" ? "en" : "zh", names);
+  } catch {
+    // The judging reply was not usable JSON. Fall back to the word list
+    // instead of failing the whole request.
+    return none;
+  }
+  return { ...none, items };
 }
 
 function splitProviders(value) {

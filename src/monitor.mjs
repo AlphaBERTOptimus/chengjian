@@ -389,6 +389,13 @@ async function askOnce(provider, question, fetchImpl, deadline, context = "") {
   return { content: result.content, citations: extractCitations(result.json, result.content) };
 }
 
+// Name only the models that actually answered, so the note does not claim
+// a result came from a model that returned nothing.
+function answeredProviderNames(rows, selected, lang) {
+  const answered = rows.filter((row) => row.answered > 0).map((row) => row.name);
+  return answered.length ? answered : selected.map((item) => item.name[lang] || item.name.en);
+}
+
 export async function runMonitor({ input, providers, fetchImpl = fetch }) {
   const selected = input.providers.map((id) => providers.find((item) => item.id === id)).filter(Boolean);
   const jobs = [];
@@ -443,7 +450,7 @@ export async function runMonitor({ input, providers, fetchImpl = fetch }) {
   return {
     ok: true,
     lang,
-    methodNote: `${sourceNote(selected.map((item) => item.name[lang] || item.name.en), lang)} ${METHOD_NOTE[lang]}`.trim(),
+    methodNote: `${sourceNote(answeredProviderNames(rows, selected, lang), lang)} ${METHOD_NOTE[lang]}`.trim(),
     claimsSearchPerformance: false,
     claimsAiMonitoring: true,
     providers: rows,

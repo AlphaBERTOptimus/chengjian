@@ -33,6 +33,13 @@ function sign(body, env) {
   return createHmac("sha256", secret(env)).update(`chengjian-share-v1.${body}`).digest("base64url").slice(0, 32);
 }
 
+// The share page shows the check date. Use the Beijing calendar day
+// (fixed UTC+8), the same day the report itself shows, instead of the
+// UTC day, which is one day behind between 00:00 and 08:00 Beijing time.
+export function beijingDate(now = Date.now()) {
+  return new Date(now + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 export function shareSummary(result, mention, now = Date.now()) {
   let host = "";
   try {
@@ -46,7 +53,7 @@ export function shareSummary(result, mention, now = Date.now()) {
     .filter((engine) => ENGINE_NAMES[engine.id] && STATUSES.has(engine.status))
     .map((engine) => [engine.id, engine.status]);
   const total = Number.isFinite(result?.score?.total) ? Math.max(0, Math.min(100, Math.round(result.score.total))) : null;
-  return { v: 1, brand, host, score: total, engines, at: new Date(now).toISOString().slice(0, 10), exp: now + MAX_AGE_MS };
+  return { v: 1, brand, host, score: total, engines, at: beijingDate(now), exp: now + MAX_AGE_MS };
 }
 
 export function makeShareToken(result, mention, env = process.env, now = Date.now()) {

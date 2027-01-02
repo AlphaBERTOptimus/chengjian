@@ -813,12 +813,12 @@ const server = createServer(async (req, res) => {
         const result = await runMonitor({ input: normalized.value, providers });
         if (!anyModelAnswer(result, "monitor")) {
           logEvent("monitor-error");
-          replyNamed(req, res, "monitor", 502, { ok: false, error: "retry", upstream: result.providers?.find((item) => item.upstream)?.upstream || null }, payload.lang);
+          replyNamed(req, res, "monitor", 502, { ok: false, error: "retry" }, payload.lang);
           return;
         }
         if (sentiment) await attachSentiment(result, normalized.value, providers);
         logEvent("monitor-ok");
-        replyNamed(req, res, "monitor", 200, withLabels(normalized.value.lang, result, "monitor"), payload.lang);
+        replyNamed(req, res, "monitor", 200, withLabels(normalized.value.lang, withoutUpstreamDetails(result), "monitor"), payload.lang);
       } catch {
         logEvent("monitor-error");
         replyNamed(req, res, "monitor", 502, { ok: false, error: "retry" }, payload.lang);
@@ -1055,6 +1055,25 @@ async function readPayload(req) {
   } catch (err) {
     return { error: err.code === "too-large-request" ? "too-large-request" : "bad-input" };
   }
+}
+
+// Public monitor responses must not carry the model vendor's raw error.
+// Moonshot's quota error, for example, includes the organisation id and a
+// partial key id. The failure is still logged server-side as chat-fail.
+function withoutUpstreamDetails(result) {
+  if (!result || !Array.isArray(result.providers)) return result;
+  const strip = (obj) => {
+    if (!obj || typeof obj !== "object") return obj;
+    const { upstream, ...rest } = obj;
+    return rest;
+  };
+  return {
+    ...strip(result),
+    providers: result.providers.map((provider) => ({
+      ...strip(provider),
+      questions: Array.isArray(provider?.questions) ? provider.questions.map(strip) : provider?.questions,
+    })),
+  };
 }
 
 async function handleAi(req, res, name, run) {

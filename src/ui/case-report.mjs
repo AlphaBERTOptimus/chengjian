@@ -36,7 +36,7 @@ steps: zh? [
 ],
 drafts: [{
 label: t("爬虫规则文件片段（robots.txt）", "Crawler-rules snippet (robots.txt)"),
-text: "User-agent: GPTBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Bytespider\nAllow: /\n\nSitemap: https://【官网域名】/sitemap.xml",
+text: t("User-agent: GPTBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Bytespider\nAllow: /\n\nSitemap: https://【官网域名】/sitemap.xml", "User-agent: GPTBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Bytespider\nAllow: /\n\nSitemap: https://[your-domain]/sitemap.xml"),
 }],
 effort: t("预计 1 天", "About 1 day"),
 owner: t("网站同事来做，品牌同事确认简介卡口径", "Web team builds it; brand team confirms the card wording"),

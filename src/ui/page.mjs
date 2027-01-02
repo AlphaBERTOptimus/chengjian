@@ -385,6 +385,7 @@ function pricingPage(text, lang) {
       plans: text.plans.map((plan) => ({ ...plan, buyLabel: text.buyLabel, buyHint: text.buy.hint, openMail: text.buy.openMail })),
       once: { ...text.once, buyLabel: text.buyLabel, buyHint: text.buy.hint, openMail: text.buy.openMail },
       compare: text.compare,
+      lang,
     })}
     <p class="quota">${escapeText(text.pricingNote)}</p>
     <section class="pricing-refund">

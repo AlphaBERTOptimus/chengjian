@@ -567,7 +567,7 @@ function buyPanel(plan) {
       </details>`;
 }
 
-export function pricingBoard({ plans = [], once = null, compare = null } = {}) {
+export function pricingBoard({ plans = [], once = null, compare = null, lang = "zh" } = {}) {
   const cards = plans.map((plan) => `
     <article class="price-card${plan.featured ? " price-card--featured" : ""}">
       ${plan.badge ? `<p class="price-card__badge">${esc(plan.badge)}</p>` : ""}
@@ -596,7 +596,7 @@ export function pricingBoard({ plans = [], once = null, compare = null } = {}) {
     </article>` : "";
   const table = compare ? `
     <p class="compare-jump"><a href="#plan-compare">${esc(compare.link)}</a></p>
-    <p class="table-scroll-hint">← 左右滑动 / Swipe →</p><div class="compare-scroll" id="plan-compare">
+    <p class="table-scroll-hint">${lang === "en" ? "← Swipe →" : "← 左右滑动 / Swipe →"}</p><div class="compare-scroll" id="plan-compare">
       <table class="plan-compare">
         <caption>${esc(compare.title)}</caption>
         <thead><tr>${compare.headers.map((cell) => `<th scope="col">${esc(cell)}</th>`).join("")}</tr></thead>
